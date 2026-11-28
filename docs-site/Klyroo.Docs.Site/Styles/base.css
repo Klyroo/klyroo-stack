@@ -21,6 +21,14 @@
   @media (prefers-reduced-motion: reduce) {
     html { scroll-behavior: auto; }
   }
+
+  /* A link on the ground is ink with an underline in the color of the line; the color of a line is never the color of text. Living in @layer base lets utility classes on components (menu items, buttons, search results) keep their own color. */
+  :where(.world) a {
+    color: var(--sc-strong);
+    text-decoration-color: var(--accent);
+    text-decoration-thickness: 2px;
+    text-underline-offset: 0.2em;
+  }
 }
 
 .world ::selection { background: var(--sc-sys); color: #111111; }
@@ -43,15 +51,6 @@
 .world :focus-visible { outline: 3px solid var(--sc-focus); outline-offset: 3px; border-radius: 4px; }
 .sc-nav :focus-visible, .sc-sign :focus-visible, .sc-plat :focus-visible, .sc-foot :focus-visible, .code-block :focus-visible, .board-code :focus-visible, .board-chips :focus-visible,
 .stop-sign:focus-visible, .crumbs :focus-visible, .ln-sign :focus-visible, .pk-board :focus-visible, .cl-sign :focus-visible { outline-color: var(--sc-sys); }
-
-/* A link on the ground is ink with an underline in the color of the line; the color of a line is never the color of text. The low specificity leaves every component its own color. */
-:where(.world) a {
-  color: var(--sc-strong);
-  text-decoration-color: var(--accent);
-  text-decoration-thickness: 2px;
-  text-underline-offset: 0.2em;
-}
-.world a[data-color] { color: revert-layer; text-decoration-color: revert-layer; }
 
 /* Code is text to copy: no ligatures, so => and != read as the characters a reader types, the same in inline code and in code blocks. */
 code, kbd, samp, pre { font-variant-ligatures: none; font-feature-settings: "calt" 0, "liga" 0; }

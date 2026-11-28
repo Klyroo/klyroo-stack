@@ -152,7 +152,7 @@ html:has(.world), body:has(.world) { background: #f4f1e8; }
 .sc .sign, .sc .sc-pillars, .sc .ch-card, .sc .sc-templates, .sc .track-board, .sc .change, .sc .board {
   --klyroo-bg: var(--sc-panel);
   --klyroo-bg-muted: #14171d;
-  --klyroo-bg-elevated: #14171d;
+  --klyroo-bg-elevated: #222733;
   --klyroo-bg-accented: #1c2028;
   --klyroo-bg-overlay: #14171d;
   --klyroo-text: var(--sc-panel-text);
