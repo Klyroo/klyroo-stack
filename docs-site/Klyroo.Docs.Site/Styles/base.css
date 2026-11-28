@@ -32,7 +32,8 @@
 }
 
 .world ::selection { background: var(--sc-sys); color: #111111; }
-.world { caret-color: var(--sc-ink); accent-color: var(--sc-ink); }
+.world { caret-color: var(--sc-edge); accent-color: var(--sc-edge); }
+:root.dark .world { caret-color: var(--sc-sys); accent-color: var(--sc-sys); }
 
 .world, .world * {
   scrollbar-color: color-mix(in oklab, var(--sc-strong) 40%, var(--sc-line)) transparent;

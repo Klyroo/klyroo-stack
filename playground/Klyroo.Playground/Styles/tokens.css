@@ -105,16 +105,23 @@
   --klyroo-primary-contrast: var(--on-accent);
   --klyroo-bg: var(--bg);
   --klyroo-bg-muted: var(--sunken);
-  --klyroo-bg-elevated: var(--raised);
+  --klyroo-bg-elevated: var(--sunken);
   --klyroo-bg-accented: var(--code-head);
   --klyroo-bg-overlay: var(--raised);
+  --klyroo-bg-inverted: var(--strong);
   --klyroo-text: var(--text);
   --klyroo-text-highlighted: var(--strong);
   --klyroo-text-toned: var(--text);
   --klyroo-text-muted: var(--muted);
   --klyroo-text-dimmed: var(--dim);
+  --klyroo-text-inverted: var(--raised);
   --klyroo-border: var(--line);
   --klyroo-border-muted: var(--line);
   --klyroo-border-accented: var(--line-strong);
+  --klyroo-border-inverted: var(--strong);
   --klyroo-header-height: var(--header-h);
+}
+
+:root.dark {
+  --klyroo-bg-elevated: #171f2b;
 }

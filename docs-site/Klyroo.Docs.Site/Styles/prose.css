@@ -219,7 +219,7 @@
 
 /* Callouts are platform signs: a strip of the kind on the left edge, the sign on signage white with a heavy outline, the title in Archivo wide. */
 .callout {
-  --c: var(--sc-ink);
+  --c: var(--sc-edge);
   margin: 1.5rem 0 0;
   padding: 0.875rem 1.125rem 1rem 1.5rem;
   border: 3px solid var(--sc-rule);
@@ -234,6 +234,10 @@
 .callout[data-color="success"] { --c: #1f9d5c; }
 .callout[data-color="warning"] { --c: #f0a500; }
 .callout[data-color="error"] { --c: #d64533; }
+:root.dark .callout[data-color="info"] { --c: #6ea3ff; }
+:root.dark .callout[data-color="success"] { --c: #58d68d; }
+:root.dark .callout[data-color="warning"] { --c: #ffd056; }
+:root.dark .callout[data-color="error"] { --c: #ff7a68; }
 .callout > * { margin-block: 0.5rem 0; max-width: none; }
 .callout > .callout-title { margin: 0; color: var(--sc-strong); font: 800 0.9375rem/1.3 var(--sc-font); font-variation-settings: "wdth" 112; }
 .callout a, .callout a > code { color: var(--sc-strong); }
@@ -299,7 +303,8 @@
 
 /* Task lists, footnotes, definition lists */
 .contains-task-list { list-style: none; padding-inline-start: 0.25rem; }
-.task-list-item input { margin-inline-end: 0.5rem; accent-color: var(--sc-ink); }
+.task-list-item input { margin-inline-end: 0.5rem; accent-color: var(--sc-edge); }
+:root.dark .task-list-item input { accent-color: var(--sc-sys); }
 
 .footnotes { margin-top: 3rem; padding-top: 1rem; border-top: 4px solid var(--sc-rule); color: var(--sc-muted); font-size: 0.875rem; }
 .footnotes ol { margin: 0; }

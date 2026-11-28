@@ -391,6 +391,7 @@
 .modes .tick { position: relative; z-index: 1; flex: none; width: 1.2rem; height: 1.2rem; box-sizing: border-box; border-radius: 50%; background: var(--sc-station); border: 3.5px solid var(--sc-edge); }
 .mode { background: none; border: 0; padding: 0.35rem 0.25rem; border-radius: 0.375rem; cursor: help; color: var(--sc-text); font: 700 1.0625rem/1.2 var(--sc-font); font-variation-settings: "wdth" 108; text-align: left; }
 .mode:hover { background: color-mix(in srgb, var(--sc-sys), transparent 55%); }
+:root.dark .mode:hover { background: color-mix(in srgb, var(--sc-sys) 22%, transparent); color: var(--sc-strong); }
 .mode:focus-visible { outline: 3px solid var(--sc-focus); outline-offset: 2px; }
 
 .sc-tabs { gap: 0.75rem; }
@@ -450,7 +451,8 @@
 
 /* ---------- Browser surfaces ---------- */
 .is-showcase ::selection { background: var(--sc-sys); color: #111111; }
-.is-showcase { caret-color: var(--sc-ink); accent-color: var(--sc-ink); }
+.is-showcase { caret-color: var(--sc-edge); accent-color: var(--sc-edge); }
+:root.dark .is-showcase { caret-color: var(--sc-sys); accent-color: var(--sc-sys); }
 
 /* ---------- The journey: the scroll timeline ---------- */
 @media (prefers-reduced-motion: no-preference) and (min-width: 821px) {

@@ -14,7 +14,7 @@
   z-index: 60;
   box-sizing: border-box;
   height: var(--sc-nav-h);
-  background: #111111;
+  background: var(--sc-panel);
   border-bottom: 6px solid var(--sc-sys);
 }
 .sc-nav-inner {
@@ -66,6 +66,8 @@
 .sc-nav :focus-visible { outline: 2px solid var(--sc-sys); outline-offset: 2px; }
 .sc-net-dot { flex: none; display: inline-block; width: 0.8125rem; height: 0.8125rem; border-radius: 4px; border: 2px solid #f4f1e8; box-sizing: border-box; }
 .sc-net-dot + * { margin-left: 0.25rem; }
+.sc-nav [role="menuitem"] { text-decoration: none; }
+.sc-nav [data-slot="content"] { box-shadow: 0 12px 32px rgb(0 0 0 / 0.45); }
 
 @media (min-width: 1180px) {
   .sc-nav .sc-search-wide { display: inline-flex; }
@@ -157,6 +159,7 @@ a:hover > .sc-pill { filter: none; }
   background-position: left center, right center, left center, right center;
   background-attachment: local, local, scroll, scroll;
 }
+:root.dark :is(.model, .output, .mini-scroll) { --cue-edge: rgb(246 243 234 / 0.28); }
 :is(.board-code [data-slot="code-value"], .sc-code pre) { --cue-bg: var(--sc-well, #0a0c10); --cue-edge: rgb(246 243 234 / 0.38); }
 .sc-code pre { background-image: linear-gradient(to right, var(--cue-bg) 45%, transparent), linear-gradient(to left, var(--cue-bg) 45%, transparent), linear-gradient(to right, var(--cue-edge), transparent), linear-gradient(to left, var(--cue-edge), transparent) !important; }
 

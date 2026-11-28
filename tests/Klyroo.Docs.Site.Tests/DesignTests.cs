@@ -174,6 +174,23 @@ public class DesignTests
         Assert.DoesNotContain("BASH", bash);
         Assert.Contains("<span class=\"code-title\"></span>", CodeBlockHtml.Render("plain", null));
     }
+
+    [Fact]
+    public void Base_link_styles_stay_layered_and_dark_and_light_tokens_stay_distinct()
+    {
+        var styles = Path.GetFullPath(Path.Combine(AppContext.BaseDirectory, "..", "..", "..", "..", "..", "docs-site", "Klyroo.Docs.Site", "Styles"));
+        var baseCss = File.ReadAllText(Path.Combine(styles, "base.css"));
+        var layerStart = baseCss.IndexOf("@layer base", StringComparison.Ordinal);
+        var linkRule = baseCss.IndexOf(":where(.world) a", StringComparison.Ordinal);
+        var selectionRule = baseCss.IndexOf(".world ::selection", StringComparison.Ordinal);
+        Assert.True(layerStart >= 0 && linkRule > layerStart && linkRule < selectionRule, ":where(.world) a must stay inside @layer base so component utility classes win.");
+
+        var tokensCss = File.ReadAllText(Path.Combine(styles, "tokens.css"));
+        Assert.Contains("--sc-station: #0d121b;", tokensCss);
+        Assert.Contains("--klyroo-bg-elevated: #1e2738;", tokensCss);
+        Assert.Contains("--klyroo-neutral-text: #f6f3ea;", tokensCss);
+        Assert.Contains("color-scheme: dark;", tokensCss);
+    }
 }
 
 public class OverviewLinkTests

@@ -91,17 +91,23 @@
   /* The Klyroo.UI components of the page read these. */
   --klyroo-bg: var(--sc-ground);
   --klyroo-bg-muted: var(--sc-sunken);
-  --klyroo-bg-elevated: var(--sc-raised);
+  --klyroo-bg-elevated: var(--sc-sunken);
   --klyroo-bg-accented: var(--sc-sunken);
   --klyroo-bg-overlay: var(--sc-raised);
+  --klyroo-bg-inverted: var(--sc-ink);
   --klyroo-text: var(--sc-text);
   --klyroo-text-highlighted: var(--sc-strong);
   --klyroo-text-toned: var(--sc-text);
   --klyroo-text-muted: var(--sc-muted);
   --klyroo-text-dimmed: var(--sc-muted);
+  --klyroo-text-inverted: #f6f3ea;
   --klyroo-border: var(--sc-line);
   --klyroo-border-muted: var(--sc-line);
   --klyroo-border-accented: var(--sc-edge);
+  --klyroo-border-inverted: var(--sc-ink);
+  --klyroo-neutral: var(--sc-ink);
+  --klyroo-neutral-text: var(--sc-strong);
+  --klyroo-neutral-contrast: #ffffff;
   --klyroo-primary: var(--sc-sys);
   --klyroo-primary-text: var(--sc-ink);
   --klyroo-primary-contrast: var(--sc-ink);
@@ -119,7 +125,7 @@
   --sc-line: #2b3446;
   --sc-rule: #596175;
   --sc-edge: #f4f1e8;
-  --sc-station: #f4f1e8;
+  --sc-station: #0d121b;
   --sc-label: #ece8dc;
   --sc-focus: #ffd23f;
   --sc-panel: #05080d;
@@ -128,6 +134,15 @@
   --danger: #ff8a75;
   --lit: color-mix(in oklab, var(--sc-sys) 13%, transparent);
   --accent-soft: color-mix(in oklab, var(--sc-sys) 20%, transparent);
+  --klyroo-bg-elevated: #1e2738;
+  --klyroo-bg-accented: #242f42;
+  --klyroo-bg-inverted: #f4f1e8;
+  --klyroo-text-inverted: #111111;
+  --klyroo-border-accented: #5a657a;
+  --klyroo-border-inverted: #f4f1e8;
+  --klyroo-neutral: #f4f1e8;
+  --klyroo-neutral-text: #f4f1e8;
+  --klyroo-neutral-contrast: #111111;
   --klyroo-primary-text: var(--sc-sys);
 
   --tok-comment: #8a96a8;
@@ -150,19 +165,26 @@ html:has(.world), body:has(.world) { background: #f4f1e8; }
 */
 .sc-nav, .sc-sign, .sc-plat, .sc-foot, .sc-code, .sc-popover-surface, .code-block, .board-code, .board-chips, .stop-sign, .crumbs ol, .ln-sign, .pk-board, .cl-sign, .table-scroll thead,
 .sc .sign, .sc .sc-pillars, .sc .ch-card, .sc .sc-templates, .sc .track-board, .sc .change, .sc .board {
+  color-scheme: dark;
   --klyroo-bg: var(--sc-panel);
   --klyroo-bg-muted: #14171d;
   --klyroo-bg-elevated: #222733;
   --klyroo-bg-accented: #1c2028;
   --klyroo-bg-overlay: #14171d;
+  --klyroo-bg-inverted: #f6f3ea;
   --klyroo-text: var(--sc-panel-text);
   --klyroo-text-highlighted: #ffffff;
   --klyroo-text-toned: #dcd8cb;
   --klyroo-text-muted: var(--sc-panel-muted);
   --klyroo-text-dimmed: var(--sc-panel-muted);
+  --klyroo-text-inverted: #111111;
   --klyroo-border: var(--sc-panel-line);
   --klyroo-border-muted: var(--sc-panel-line);
   --klyroo-border-accented: #4a4f5b;
+  --klyroo-border-inverted: #f6f3ea;
+  --klyroo-neutral: #f6f3ea;
+  --klyroo-neutral-text: #f6f3ea;
+  --klyroo-neutral-contrast: #111111;
   --klyroo-primary: var(--sc-sys);
   --klyroo-primary-text: var(--sc-sys);
   --klyroo-primary-contrast: var(--sc-ink);
