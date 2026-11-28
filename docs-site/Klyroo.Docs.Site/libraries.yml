@@ -38,3 +38,7 @@ libraries:
     name: Klyroo.Agent
     playground: agent
     accent: "#6366f1"
+  - repo: klyroo-hotkey
+    name: Klyroo.Hotkey
+    accent: "#c85b37"
+    mark: img/hotkey.png

@@ -20,6 +20,10 @@ else
     <section class="lh" aria-labelledby="hero-title">
         <div class="lh-top">
             <div class="sc-sign lh-sign">
+                @if (_library?.Mark is { } mark)
+                {
+                    <img src="@mark" width="56" height="56" alt="" class="lh-mark" />
+                }
                 <h1 class="lh-title" id="hero-title">
                     <span class="line">@Site.Settings.Headline[0]</span>
                     @if (Site.Settings.Headline.Count > 1)

@@ -6,11 +6,12 @@ Add `Klyroo.Hotkey` to your .NET backend to manage [Hotkey cloud browsers](https
 
 The library is an optional server-side add-on. Register it in the server's `Program.cs` alongside `AddKlyrooStack()`. Keep the API key in server configuration outside the project's source and select the browser from an authenticated user's server-side mapping.
 
-Build the package from the sibling `klyroo-hotkey` repository and use the output as a local NuGet feed:
+Build the package from the sibling [`klyroo-hotkey` repository](https://github.com/Klyroo/klyroo-hotkey) and use the output as a local NuGet feed:
 
 ```bash
 dotnet pack ../klyroo-hotkey/src/Klyroo.Hotkey -c Release -o ./artifacts/hotkey
-dotnet add /path/to/Server.csproj package Klyroo.Hotkey --version 0.1.0-preview.1 --source "$PWD/artifacts/hotkey"
+dotnet add /path/to/Server.csproj package Klyroo.Hotkey --version 0.1.0-preview.1 --no-restore
+dotnet restore /path/to/Server.csproj --source "$PWD/artifacts/hotkey" --source https://api.nuget.org/v3/index.json
 ```
 
 ```csharp
@@ -18,15 +19,9 @@ using Klyroo.Hotkey;
 using Klyroo.Stack;
 
 builder.Services.AddKlyrooStack();
-builder.Services.AddHttpClient("Hotkey")
-    .ConfigurePrimaryHttpMessageHandler(() => new HttpClientHandler
-    {
-        AllowAutoRedirect = false,
-        UseCookies = false
-    })
-    .AddTypedClient((http, services) => new HotkeyClient(
-        http, services.GetRequiredService<IConfiguration>()["Hotkey:ApiKey"]
-            ?? throw new InvalidOperationException("Missing server setting Hotkey:ApiKey.")));
+builder.Services.AddKlyrooHotkey(
+    services => services.GetRequiredService<IConfiguration>()["Hotkey:ApiKey"]
+        ?? throw new InvalidOperationException("Missing server setting Hotkey:ApiKey."));
 ```
 
 ## Use it in an authenticated workflow

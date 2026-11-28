@@ -27,6 +27,7 @@
                     <p><strong>Blazor web.</strong> Build with Klyroo.Stack and Razor components using static server rendering, Interactive Server, WebAssembly or Auto.</p>
                     <p><strong>MAUI Blazor Hybrid.</strong> Use the <code>klyroo-maui</code> template to run your Razor pages in a <code>BlazorWebView</code> on Android, iOS, macOS or Windows.</p>
                     <p><strong>Native .NET MAUI.</strong> Build screens with native C# views from Klyroo.UI.Maui and the other MAUI libraries. Start from source with the <a href="https://github.com/Klyroo/klyroo-ui/tree/main/samples/Klyroo.Maui.Native"><u>native MAUI sample</u></a>.</p>
+                    <p><strong>Cloud browsers.</strong> Add <a href="#hotkey"><u>Klyroo.Hotkey</u></a> to your backend for persistent browser profiles and human handoffs.</p>
                     <p class="hint">
                         <span class="hint-badge" aria-hidden="true"></span>
                         <span>Hover or focus a line badge (<KlyKbd Value="Tab" Size="KlySize.Sm" />) to isolate its line, select it to ride it.</span>
@@ -158,7 +159,7 @@
                     <MetroMap Layout="_layout" Prefix="close" Mode="close" ViewBox="@_layout.FramedViewBox()" />
                 </div>
             </div>
-            <h3 class="close-libs-title">Every line, with its stops</h3>
+            <h3 class="close-libs-title">Klyroo libraries</h3>
             <ul class="legend">
                 @foreach (var line in _layout.Lines)
                 {
@@ -174,6 +175,17 @@
                         </ol>
                         <span class="lib-links"><KlyLink Href="@_urls.Docs(line.Line)" Raw="true" Class="lib-link">Docs</KlyLink><KlyLink Href="@_urls.Playground(line.Line)" Raw="true" Class="lib-link">Playground</KlyLink></span>
                         <p class="legend-tag">@line.Line.Tagline</p>
+                    </li>
+                }
+                @if (Libraries.Find("klyroo-hotkey") is { } hotkey)
+                {
+                    <li class="legend-line" id="hotkey">
+                        <a class="legend-name hotkey-name" href="@Libraries.SiteUrl(hotkey.Repo)">
+                            <img src="@hotkey.Mark" width="34" height="34" alt="" />
+                            <span>@hotkey.Name</span>
+                        </a>
+                        <p class="hotkey-summary">Cloud browser profiles, expiring handoff links and signed events for .NET backends.</p>
+                        <span class="lib-links"><KlyLink Href="hotkey/" Raw="true" Class="lib-link">Integration guide</KlyLink></span>
                     </li>
                 }
             </ul>
