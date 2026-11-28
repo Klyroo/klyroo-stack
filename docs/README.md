@@ -14,7 +14,7 @@ The documentation of the Klyroo hub, grouped by the kind of help each page gives
 ## Reference
 
 - [API reference](api-reference.md): every public type and member of `Klyroo.Stack.Core` and `Klyroo.Stack`, generated from the XML documentation.
-- [Platforms](platforms.md): render modes, .NET MAUI Blazor Hybrid, NativeAOT and trimming, with what has and has not been verified.
+- [Platforms](platforms.md): render modes, .NET MAUI (Blazor Hybrid and native views), NativeAOT and trimming, with what has and has not been verified.
 - [FAQ](faq.md): troubleshooting, known limitations and common questions.
 - [Benchmarks](benchmarks.md): measured timings and assembly sizes of the headless engines, with the command that reproduces them.
 - [MCP server package page](../src/Klyroo.Stack.Mcp/README.md): tools, prompts, resources, options and client configuration.

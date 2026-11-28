@@ -4,7 +4,7 @@ This page explains how the hub is built and why. It assumes you have read [Getti
 
 ## The ecosystem and the hub
 
-Klyroo is eight independent libraries, each in its own repository with its own tests, versions and releases: Klyroo.UI, Query, Table, Form, Dashboard, Display, Spreadsheet and Agent. This repository, `klyroo-stack`, does not add a ninth library with features of its own. It contains four things that sit on top of the other eight:
+Klyroo is nine independent libraries, each in its own repository with its own tests, versions and releases: the eight UI and core libraries bundled by `Klyroo.Stack` (Klyroo.UI, Query, Table, Form, Dashboard, Display, Spreadsheet and Agent), plus [`Klyroo.Hotkey`](hotkey.md), an optional server-side library for cloud browsers, human handoffs and signed webhooks. This repository, `klyroo-stack`, does not add a tenth library with features of its own. It contains four things that sit on top of the ecosystem:
 
 - **Two meta-packages**, `Klyroo.Stack` and `Klyroo.Stack.Core`, that reference the other libraries and register them together.
 - **The MCP server**, `Klyroo.Stack.Mcp`, a `dotnet` tool that serves documentation to coding agents.
@@ -33,7 +33,7 @@ Klyroo.Stack (Blazor, MAUI Blazor Hybrid)
 
 Klyroo.UI has no `.Core` package. The catalog lists `Klyroo.UI.Build.Tasks` in that slot, which is the MSBuild task package of Klyroo.UI and not a headless engine, so `Klyroo.Stack.Core` does not reference it.
 
-A few packages are add-ons that the hub does not reference: `Klyroo.UI.Server`, `Klyroo.UI.Images`, `Klyroo.UI.Images.Local`, `Klyroo.Query.EntityFrameworkCore`, `Klyroo.Form.DataAnnotations` and `Klyroo.Agent.AI`. `KlyrooStackModule.AddOnPackages` lists them per library.
+A few packages are add-ons that the hub does not reference: `Klyroo.UI.Server`, `Klyroo.UI.Images`, `Klyroo.UI.Images.Local`, `Klyroo.Query.EntityFrameworkCore`, `Klyroo.Form.DataAnnotations`, `Klyroo.Agent.AI` and the optional server-side [`Klyroo.Hotkey`](hotkey.md) library. `KlyrooStackModule.AddOnPackages` lists the add-on packages per bundled library.
 
 ## What `AddKlyrooStack()` does
 
@@ -45,7 +45,7 @@ Because `AddKlyrooUi` reuses the options object that an earlier call created, th
 
 ## The catalog
 
-`KlyrooStackCatalog.Modules` is a list of eight `KlyrooStackModule` records. Each one holds the repository id, the library name, the headless and Blazor package names, the template short name, the agent skill path, a summary and a list of key component names. The catalog exists so that tools do not hard-code the layout of the ecosystem: the home page of the documentation site uses it, and your own tooling can answer "which package do I add for `KlyFormEngine`" from one place.
+`KlyrooStackCatalog.Modules` is a list of eight `KlyrooStackModule` records, one for each library bundled by `Klyroo.Stack`. Each one holds the repository id, the library name, the headless and Blazor package names, the template short name, the agent skill path, a summary and a list of key component names. The catalog exists so that tools do not hard-code the layout of the ecosystem: the home page of the documentation site uses it, and your own tooling can answer "which package do I add for `KlyFormEngine`" from one place.
 
 The catalog is data written by hand next to the code. Tests check that every module has an id, a name, a UI package and key components, that ids are unique, and that every `TemplateShortName` is a template of `Klyroo.Templates`. They cannot check that a package exists on NuGet, so treat `LandingPagePath` as a hint.
 

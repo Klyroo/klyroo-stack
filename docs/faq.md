@@ -38,9 +38,9 @@ The component is not in the bundle. Component pages cover Klyroo.UI and the Klyr
 
 - The MCP server has component pages (parameters, events, examples) for Klyroo.UI and Klyroo.Table only. The other libraries are covered by their Markdown documentation pages.
 - The MCP server answers from the documentation bundled at build time. It does not see newer components until the tool is rebuilt and republished.
-- `Klyroo.Stack` does not include `Klyroo.Query.EntityFrameworkCore`, `Klyroo.UI.Server`, `Klyroo.UI.Images`, `Klyroo.Form.DataAnnotations` or `Klyroo.Agent.AI`. Add them when you need EF Core execution, the server-side cookies for static rendering, the image pipeline, forms that read the data annotation attributes of your models, or the agent bridge as `Microsoft.Extensions.AI` functions.
-- `KlyrooStackCatalog` lists the main types of each library, not every component.
-- The documentation site is not deployed. Run it locally, as described in the [README](../README.md#run-the-documentation-site-locally).
+- `Klyroo.Stack` does not include `Klyroo.Query.EntityFrameworkCore`, `Klyroo.UI.Server`, `Klyroo.UI.Images`, `Klyroo.Form.DataAnnotations`, `Klyroo.Agent.AI` or the optional server-side [`Klyroo.Hotkey`](hotkey.md) library. Add them when you need EF Core execution, the server-side cookies for static rendering, the image pipeline, forms that read the data annotation attributes of your models, the agent bridge as `Microsoft.Extensions.AI` functions, or Hotkey cloud browsers.
+- `KlyrooStackCatalog` lists the main types of each library bundled by `Klyroo.Stack`, not every component.
+- The static documentation site is published on GitHub Pages (`docs-site/`); the separate interactive Blazor demo app under `site/` is run locally, as described in the [README](../README.md#run-the-documentation-site-locally).
 - MAUI Blazor Hybrid support is verified on Android only, according to the Klyroo.UI documentation. See [Platforms](platforms.md).
 
 ## Questions

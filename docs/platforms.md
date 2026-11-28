@@ -30,7 +30,7 @@ For static server rendering that reads the user's time zone (data lists cut days
 
 ## Native .NET MAUI
 
-Use [`Klyroo.UI.Maui`](https://github.com/Klyroo/klyroo-ui/tree/main/src/Klyroo.UI.Maui) and the companion MAUI projects when building native views in C# on Android, iOS, Mac Catalyst or Windows. The [native sample](https://github.com/Klyroo/klyroo-ui/tree/main/samples/Klyroo.Maui.Native) references the native UI project from source.
+Six repositories provide native .NET MAUI view projects in C# (no WebView, no Blazor) for Android, iOS, Mac Catalyst and Windows: [`Klyroo.UI.Maui`](https://github.com/Klyroo/klyroo-ui/tree/main/src/Klyroo.UI.Maui), [`Klyroo.Table.Maui`](https://github.com/Klyroo/klyroo-table/tree/main/src/Klyroo.Table.Maui), [`Klyroo.Form.Maui`](https://github.com/Klyroo/klyroo-form/tree/main/src/Klyroo.Form.Maui), [`Klyroo.Dashboard.Maui`](https://github.com/Klyroo/klyroo-dashboard/tree/main/src/Klyroo.Dashboard.Maui), [`Klyroo.Display.Maui`](https://github.com/Klyroo/klyroo-display/tree/main/src/Klyroo.Display.Maui) and [`Klyroo.Spreadsheet.Maui`](https://github.com/Klyroo/klyroo-spreadsheet/tree/main/src/Klyroo.Spreadsheet.Maui). Each native project is built and unit-tested by its repository's `.github/workflows/maui.yml` workflow, and the [native sample](https://github.com/Klyroo/klyroo-ui/tree/main/samples/Klyroo.Maui.Native) references the native UI project from source.
 
 ## .NET MAUI Blazor Hybrid
 
@@ -64,6 +64,6 @@ The `klyroo-maui` template is a complete MAUI Blazor Hybrid app built on the .NE
 
 ## Limitations
 
-- The meta-package does not include `Klyroo.Query.EntityFrameworkCore`, `Klyroo.UI.Server`, `Klyroo.UI.Images`, `Klyroo.Form.DataAnnotations` or `Klyroo.Agent.AI`.
+- The meta-package does not include `Klyroo.Query.EntityFrameworkCore`, `Klyroo.UI.Server`, `Klyroo.UI.Images`, `Klyroo.Form.DataAnnotations`, `Klyroo.Agent.AI` or the optional server-side [`Klyroo.Hotkey`](hotkey.md) library.
 - The MCP server runs on the .NET runtime, not as a native binary.
 - The tool and the templates require the .NET 10 runtime or newer.
