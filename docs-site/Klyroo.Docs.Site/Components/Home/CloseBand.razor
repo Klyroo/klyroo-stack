@@ -43,8 +43,9 @@
             <ul class="family">
                 @foreach (var library in Libraries.Items)
                 {
+                    var current = library.Repo.Equals(Site.Settings.RepoName, StringComparison.OrdinalIgnoreCase);
                     <li style="--c: @(library.Accent ?? "var(--sc-muted)")">
-                        <a href="@Libraries.SiteUrl(library.Repo)" class="family-name"><LineBadge Label="@library.Name" Fill="@(library.Accent ?? "#888888")" OnFill="@AccentColor.Compute(library.Accent ?? "#888888").OnFill" Size="KlySize.Md" /></a>
+                        <a href="@Libraries.SiteUrl(library.Repo)" class="family-name" aria-current="@(current ? "true" : null)"><LineBadge Label="@library.Name" Fill="@(library.Accent ?? "#888888")" OnFill="@AccentColor.Compute(library.Accent ?? "#888888").OnFill" Size="KlySize.Md" /></a>
                     </li>
                 }
             </ul>

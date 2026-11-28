@@ -177,15 +177,21 @@
                         <p class="legend-tag">@line.Line.Tagline</p>
                     </li>
                 }
-                @if (Libraries.Find("klyroo-hotkey") is { } hotkey)
+                @if (Libraries.Find(NetworkData.HotkeyRepo) is { } hotkey)
                 {
                     <li class="legend-line" id="hotkey">
                         <a class="legend-name hotkey-name" href="@Libraries.SiteUrl(hotkey.Repo)">
                             <img src="@hotkey.Mark" width="34" height="34" alt="" />
                             <span>@hotkey.Name</span>
                         </a>
-                        <p class="hotkey-summary">Cloud browser profiles, expiring handoff links and signed events for .NET backends.</p>
-                        <span class="lib-links"><KlyLink Href="hotkey/" Raw="true" Class="lib-link">Integration guide</KlyLink></span>
+                        <ol class="legend-strip" aria-label="Stations of Klyroo.Hotkey" style="--c: @hotkey.Accent">
+                            @foreach (var station in NetworkData.HotkeyStations)
+                            {
+                                <li><i class="tick" aria-hidden="true"></i><span>@station.Label</span></li>
+                            }
+                        </ol>
+                        <span class="lib-links"><KlyLink Href="@Libraries.SiteUrl(hotkey.Repo)" Raw="true" Class="lib-link">Docs</KlyLink><KlyLink Href="hotkey/" Raw="true" Class="lib-link">Integration guide</KlyLink></span>
+                        <p class="legend-tag">@NetworkData.HotkeyTagline</p>
                     </li>
                 }
             </ul>

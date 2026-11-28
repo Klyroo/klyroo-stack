@@ -43,6 +43,17 @@ public sealed record TemplateInfo(string ShortName, string Kind, string Creates)
 /// </summary>
 public static class NetworkData
 {
+    public const string HotkeyRepo = "klyroo-hotkey";
+    public const string HotkeyTagline = "Cloud browsers and human handoffs from .NET";
+
+    public static IReadOnlyList<Station> HotkeyStations { get; } =
+    [
+        new("Profiles", "Browser profiles", "Provision a browser using your authenticated user's stable external ID."),
+        new("Handoffs", "Human handoffs", "Send an expiring link to the person who can complete the requested step."),
+        new("Live view", "Live views", "Embed a browser from an origin allowed by the workspace."),
+        new("Events", "Signed events", "Verify the signature over the original webhook bytes before processing the event."),
+    ];
+
     public static IReadOnlyList<MetroLine> Lines { get; } =
     [
         new("klyroo-table", [new(Heading.NE, 70), new(Heading.E, 220)], LabelSide.Above,

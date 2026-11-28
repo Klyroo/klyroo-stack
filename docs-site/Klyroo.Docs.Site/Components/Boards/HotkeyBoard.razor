@@ -1,0 +1,65 @@
+@* The board of Klyroo.Hotkey: provisioning a persistent browser profile for a user, requesting a human handoff with an expiring link, and verifying the signed webhook delivery that follows. The values are sample data. *@
+<DemoBoard File="ReportingWorkflow.cs" Lines="_lines" Chips="_chips" Class="is-dense" Label="A browser profile, a human handoff and a signed event">
+    <Results>
+        <ResultPanel Title="Browser profile" Note="sample response">
+            <div class="form-stack is-compact">
+                <div class="field" data-target="profile">
+                    <span class="field-label">External ID</span>
+                    <div class="control"><code>user_829</code></div>
+                </div>
+                <div class="field" data-target="profile">
+                    <span class="field-label">Browser state</span>
+                    <div class="control">Asleep</div>
+                </div>
+            </div>
+        </ResultPanel>
+        <ResultPanel Title="Human handoff" Note="sample request">
+            <div class="form-stack is-compact">
+                <div class="field wide" data-target="handoff">
+                    <span class="field-label">Reporting portal</span>
+                    <div class="control">Sign in to your reporting portal</div>
+                </div>
+                <div class="field">
+                    <span class="field-label">Status</span>
+                    <div class="control">Waiting for the user</div>
+                </div>
+                <div class="field" data-target="handoff">
+                    <span class="field-label">Handoff link</span>
+                    <div class="control locked"><span>Expiring URL</span><KlyIcon Name="ph:lock-key" /></div>
+                </div>
+            </div>
+        </ResultPanel>
+        <ResultPanel Title="Webhook delivery" Note="sample event" Class="model-panel">
+            <pre class="model"><code><span class="model-line" data-target="event">@BoardMarkup.Code("{ \"id\": \"evt_42\", \"type\": \"ask.done\" }")</span></code></pre>
+            <pre class="model result-lines"><code><span class="model-line" data-target="event"><span class="status ok">verified</span>HMAC-SHA256 over raw body</span></code></pre>
+            <p class="annot-line">
+                <span class="annot" data-annot-for="profile">one persistent browser profile per external user ID</span>
+                <span class="annot" data-annot-for="handoff">deliver the expiring link only to the authorized user</span>
+                <span class="annot" data-annot-for="event">deduplicate on evt_42 before resuming the workflow</span>
+            </p>
+        </ResultPanel>
+    </Results>
+</DemoBoard>
+
+@code {
+    private static readonly IReadOnlyList<BoardLine> _lines =
+    [
+        new("var browser = await hotkey.GetOrCreateBrowserAsync(", "profile"),
+        new("    new BrowserCreate(ExternalId: userId));", "profile"),
+        new(""),
+        new("var ask = await hotkey.CreateAskAsync(new AskCreate(", "handoff"),
+        new("    browser.Id, \"Sign in to your reporting portal\",", "handoff"),
+        new("    Url: new Uri(\"https://reports.example.com/sign-in\")));", "handoff"),
+        new(""),
+        new("// In the webhook handler, after Hotkey sends an event.", "event"),
+        new("var delivery = HotkeyWebhook.VerifyAndRead(", "event"),
+        new("    rawBody, signatureHeader, webhookSecret);", "event"),
+    ];
+
+    private static readonly IReadOnlyList<BoardChip> _chips =
+    [
+        new("profile", "Profile", "Reuse the browser associated with the user's external ID."),
+        new("handoff", "Handoff", "Let the authorized user complete the sign-in through an expiring link."),
+        new("event", "Signed event", "Verify the signature over the raw body before processing the event."),
+    ];
+}

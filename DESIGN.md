@@ -10,6 +10,7 @@ colors:
   library-display: "#ec4899"
   library-spreadsheet: "#14b8a6"
   library-agent: "#6366f1"
+  library-hotkey: "#c85b37"
   on-accent: "#090c11"
   syntax-comment-light: "#586272"
   syntax-string-light: "#0d6b3d"

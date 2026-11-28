@@ -7,16 +7,16 @@
    On a narrow box the diagram becomes a vertical strip with the same stations. *@
 <div class="ls-wrap">
     <figure class="ls" style="--c: @Fill; --on: @OnFill">
-        <figcaption class="sr-only">The @Library.Name line and its @Line.Stations.Count stations</figcaption>
+        <figcaption class="sr-only">The @Library.Name line and its @Stations.Count stations</figcaption>
         <svg class="ls-svg" viewBox="0 0 @W @H" aria-hidden="true" focusable="false">
             <path class="ls-route" d="@Route" />
         </svg>
         <div class="ls-badge"><LineBadge Label="@Library.Name" Fill="@Fill" OnFill="@OnFill" /></div>
         <ol class="ls-stops">
-            @for (var i = 0; i < Line.Stations.Count; i++)
+            @for (var i = 0; i < Stations.Count; i++)
             {
-                var station = Line.Stations[i];
-                var x = Line.Stations.Count == 1 ? FirstX : FirstX + i * (LastX - FirstX) / (Line.Stations.Count - 1);
+                var station = Stations[i];
+                var x = Stations.Count == 1 ? FirstX : FirstX + i * (LastX - FirstX) / (Stations.Count - 1);
                 var anchor = FeatureId(station);
                 <li style="--x: @Percent(x, W); --y: @Percent(RailY, H)">
                     <KlyTooltip Text="@station.Text" Placement="KlyPlacement.Top">
@@ -52,7 +52,7 @@
 @code {
     private const double W = 700, H = 240, RailY = 100, FirstX = 232, LastX = 470, HubX = 640, HubY = 160;
 
-    [Parameter, EditorRequired] public MetroLine Line { get; set; } = default!;
+    [Parameter, EditorRequired] public IReadOnlyList<Station> Stations { get; set; } = [];
     [Parameter, EditorRequired] public LibraryInfo Library { get; set; } = default!;
     [Parameter, EditorRequired] public string Fill { get; set; } = "";
     [Parameter] public string OnFill { get; set; } = "#111111";

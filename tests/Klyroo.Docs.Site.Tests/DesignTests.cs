@@ -5,7 +5,7 @@ namespace Klyroo.Docs.Site.Tests;
 
 public class DesignTests
 {
-    public static TheoryData<string> Accents => ["#10b981", "#ff4154", "#00d8ff", "#f59e0b", "#8b5cf6", "#ec4899", "#14b8a6", "#6366f1"];
+    public static TheoryData<string> Accents => ["#10b981", "#ff4154", "#00d8ff", "#f59e0b", "#8b5cf6", "#ec4899", "#14b8a6", "#6366f1", "#c85b37"];
 
     [Theory]
     [MemberData(nameof(Accents))]
@@ -106,6 +106,7 @@ public class DesignTests
     [InlineData("dashboard")]
     [InlineData("display")]
     [InlineData("agent")]
+    [InlineData("hotkey")]
     [InlineData("ui")]
     public void Every_authored_board_can_be_named_in_the_settings(string board)
     {

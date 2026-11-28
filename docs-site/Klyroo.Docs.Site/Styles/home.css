@@ -19,6 +19,7 @@
   overflow: hidden;
 }
 :root.dark .lh-sign { outline: 1px solid var(--sc-panel-line); }
+.lh-mark { display: block; }
 .lh-title {
   margin: 0;
   color: #ffffff;

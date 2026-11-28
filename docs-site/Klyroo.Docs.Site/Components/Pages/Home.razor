@@ -47,9 +47,9 @@ else
                     <PlatformSign Command="@install" Number="1" AriaLabel="@($"Install {Site.Settings.Title}")" />
                 }
             </div>
-            @if (_line is not null && _library is not null)
+            @if (_stations is not null && _library is not null)
             {
-                <LineStops Line="_line" Library="_library" Fill="@_theme.Fill" OnFill="@_theme.OnFill" />
+                <LineStops Stations="_stations" Library="_library" Fill="@_theme.Fill" OnFill="@_theme.OnFill" />
             }
         </div>
 
@@ -75,6 +75,9 @@ else
                     break;
                 case { Board: "agent" }:
                     <AgentBoard />
+                    break;
+                case { Board: "hotkey" }:
+                    <HotkeyBoard />
                     break;
                 case { Board: "ui" }:
                     <UiBoard />
@@ -111,7 +114,7 @@ else
 }
 
 @code {
-    private MetroLine? _line;
+    private IReadOnlyList<Station>? _stations;
     private LibraryInfo? _library;
     private AccentTheme _theme = default!;
     private RenderFragment ArrowIcon => @<KlyIcon Name="ph:arrow-right" />;
@@ -119,8 +122,10 @@ else
 
     protected override void OnInitialized()
     {
-        _line = NetworkData.Lines.FirstOrDefault(l => l.Repo.Equals(Site.Settings.RepoName, StringComparison.OrdinalIgnoreCase));
         _library = Libraries.Find(Site.Settings.RepoName);
+        _stations = _library?.Repo == NetworkData.HotkeyRepo
+            ? NetworkData.HotkeyStations
+            : NetworkData.Lines.FirstOrDefault(l => l.Repo.Equals(Site.Settings.RepoName, StringComparison.OrdinalIgnoreCase))?.Stations;
         _theme = AccentColor.Compute(Site.Settings.Accent);
     }
 

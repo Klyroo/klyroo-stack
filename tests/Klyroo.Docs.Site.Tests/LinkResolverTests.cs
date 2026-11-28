@@ -1,3 +1,4 @@
+using Klyroo.Docs.Site.Components.Showcase;
 using Klyroo.Docs.Site.Library;
 
 namespace Klyroo.Docs.Site.Tests;
@@ -76,6 +77,7 @@ public sealed class PlaygroundLinkTests
         Assert.Equal("https://klyroo.github.io/klyroo-stack/playground/table/", libraries.PlaygroundOf("klyroo-table"));
         Assert.Equal("https://klyroo.github.io/klyroo-stack/playground/ui/", libraries.PlaygroundOf("klyroo-ui"));
         Assert.Null(libraries.PlaygroundOf("klyroo-stack"));
-        Assert.All(libraries.Items, l => Assert.NotNull(libraries.PlaygroundOf(l.Repo)));
+        Assert.Null(libraries.PlaygroundOf(NetworkData.HotkeyRepo));
+        Assert.All(NetworkData.Lines, l => Assert.NotNull(libraries.PlaygroundOf(l.Repo)));
     }
 }
