@@ -40,12 +40,14 @@
     <Using Include="Klyroo.Display" />
     <Using Include="Klyroo.Spreadsheet" />
     <Using Include="Klyroo.Agent" />
+    <Using Include="Klyroo.Hotkey" />
   </ItemGroup>
 
   <ItemGroup>
     <PackageReference Include="Microsoft.AspNetCore.Components.WebAssembly" />
     <ProjectReference Include="..\..\src\Klyroo.Stack\Klyroo.Stack.csproj" />
     <ProjectReference Include="..\..\..\klyroo-form\src\Klyroo.Form.DataAnnotations\Klyroo.Form.DataAnnotations.csproj" />
+    <ProjectReference Include="..\..\..\klyroo-hotkey\src\Klyroo.Hotkey\Klyroo.Hotkey.csproj" />
   </ItemGroup>
 
   <ItemGroup>
@@ -71,7 +73,7 @@
 
   <!-- Fonts are downloaded at build time and served from the app's own origin: index.html links _klyroo/fonts/klyroo.fonts.css. -->
   <ItemGroup>
-    <KlyrooFont Include="Geist" Role="sans" Weights="400..700" Subsets="latin" Preload="false" />
+    <KlyrooFont Include="Geist" Role="sans" Weights="400..700" Subsets="latin" Preload="true" />
     <KlyrooFont Include="Geist Mono" Role="mono" Weights="400..600" Subsets="latin" Preload="false" />
   </ItemGroup>
 

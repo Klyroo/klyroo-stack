@@ -29,9 +29,10 @@
                             <ul class="sc-foot-libs">
                                 @foreach (var library in Libraries.Items)
                                 {
+                                    var tone = AccentColor.Compute(library.Accent ?? "#888888");
                                     <li>
                                         <a href="@Libraries.SiteUrl(library.Repo)" aria-current="@(IsCurrent(library) ? "true" : null)" aria-label="@(IsCurrent(library) ? library.Name + " (this line)" : library.Name)">
-                                            <LineBadge Label="@library.Name" Fill="@(library.Accent ?? "#888888")" OnFill="@AccentColor.Compute(library.Accent ?? "#888888").OnFill" Size="KlySize.Sm" />
+                                            <LineBadge Label="@library.Name" Fill="@tone.Fill" OnFill="@tone.OnFill" Size="KlySize.Sm" />
                                         </a>
                                     </li>
                                 }

@@ -40,5 +40,6 @@ libraries:
     accent: "#6366f1"
   - repo: klyroo-hotkey
     name: Klyroo.Hotkey
+    playground: hotkey
     accent: "#c85b37"
     mark: img/hotkey.png

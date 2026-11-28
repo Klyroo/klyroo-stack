@@ -26,7 +26,7 @@ public static class AccentColor
     public const string DarkLightestSurface = "#1a212b";
     public const string Ink = "#090c11";
 
-    private const double TextContrast = 4.6;
+    private const double TextContrast = 5.2;
     private const double DisplayContrast = 3.2;
 
     public static bool TryParse(string? text, out (byte R, byte G, byte B) color)

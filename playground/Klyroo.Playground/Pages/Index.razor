@@ -1,5 +1,7 @@
 @page "/"
 @using System.Globalization
+@using System.Security.Cryptography
+@using System.Text
 @using Klyroo.Playground.Data
 
 <PageTitle>Klyroo playground</PageTitle>
@@ -8,7 +10,7 @@
     <div class="pg-head">
         <h1 class="pg-title">Try each Klyroo library <span class="accent">in the browser</span></h1>
         <p class="pg-lead">
-            Eight playgrounds, one per library. The result is drawn by the real components and engines running in WebAssembly on sample data, the knobs are real parameters of
+            Nine playgrounds, one per library. The result is drawn by the real components and engines running in WebAssembly on sample data, the knobs are real parameters of
             the library, and the code beside the result is the C# and Razor that produces it, copyable as it stands. Nothing is sent to a server.
         </p>
     </div>
@@ -56,6 +58,7 @@
     /// <summary>A row of the query miniature, formatted as it is shown.</summary>
     private sealed record MiniRow(string Name, string Department, string Salary);
     private IReadOnlyList<KlyFact> _sheetFacts = [];
+    private IReadOnlyList<KlyFact> _hotkeyFacts = [];
     private string _agentJson = "";
     private const string _miniQuery = "SELECT id, total\nFROM orders\nWHERE status = 'paid'\n  AND total > 100;\n";
 
@@ -86,6 +89,21 @@
         var form = new FormController<ContactModel>(_miniForm, new ContactModel { Name = "Ada" });
         agent.RegisterForm(form);
         _agentJson = AgentJson.Write(new AgentSnapshotResult([.. agent.Snapshot().Take(1)]));
+
+        // The hotkey miniature verifies a real HMAC-SHA256 webhook payload with HotkeyWebhook.VerifyAndRead.
+        var now = DateTimeOffset.UtcNow;
+        var ts = now.ToUnixTimeSeconds();
+        const string secret = "whsec_demo";
+        const string payload = """{"id":"evt_42","type":"ask.done","created":"2026-11-28T12:00:00Z","data":{"status":"completed"}}""";
+        var raw = Encoding.UTF8.GetBytes(payload);
+        var sigInput = Encoding.UTF8.GetBytes($"{ts}.{payload}");
+        var sig = $"t={ts},v1={Convert.ToHexString(HMACSHA256.HashData(Encoding.UTF8.GetBytes(secret), sigInput)).ToLowerInvariant()}";
+        var verified = HotkeyWebhook.VerifyAndRead(raw, sig, secret, now);
+        _hotkeyFacts =
+        [
+            new KlyFact("Signature") { Value = verified is not null ? "Verified (HMAC-SHA256)" : "Rejected", Color = verified is not null ? KlyColor.Success : KlyColor.Error },
+            new KlyFact("Event") { Value = verified is not null ? $"{verified.Type} ({verified.Id})" : "—" },
+        ];
     }
 
     private RenderFragment Miniature(string slug) => slug switch
@@ -109,6 +127,7 @@
         "dashboard" => @<KlyDashboardGrid Columns="1"><KlyDashboardStat Label="Revenue" Value="148900" Compare="130400" Trend="@(new double[] { 102, 98, 115, 110, 132, 128, 149 })" Format="DashboardFormatPreset.Compact" /></KlyDashboardGrid>,
         "display" => @<KlyCodeBlock Label="Orders.sql" Code="@_miniQuery" Language="CodeLanguage.Sql" LineNumbers HighlightLines="@([new CodeLineRange(3, 4)])" Copy="false" />,
         "spreadsheet" => @<KlyFacts Items="_sheetFacts" Surface="KlySurface.Plain" />,
+        "hotkey" => @<KlyFacts Items="_hotkeyFacts" Surface="KlySurface.Plain" />,
         _ => @<PgCode Code="@_agentJson" Language="CodeLanguage.Json" />,
     };
 }

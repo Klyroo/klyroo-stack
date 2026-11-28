@@ -93,3 +93,10 @@
     linear-gradient(var(--tx) 1px, transparent 1px) 0 0 / 64px 64px,
     linear-gradient(90deg, var(--tx) 1px, transparent 1px) 0 0 / 64px 64px;
 }
+
+/* hotkey: dashed signal rails for cloud browser sessions and signed deliveries. */
+.tex-signal-bars .ground::before {
+  background:
+    repeating-linear-gradient(90deg, var(--tx-major) 0 18px, transparent 18px 30px) 0 0 / 100% 48px,
+    linear-gradient(var(--tx) 1px, transparent 1px) 0 0 / 100% 24px;
+}

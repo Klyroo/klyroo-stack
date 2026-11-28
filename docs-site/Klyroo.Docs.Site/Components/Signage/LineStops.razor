@@ -41,8 +41,8 @@
             <ul>
                 @foreach (var other in Libraries.Items.Where(l => !l.Repo.Equals(Library.Repo, StringComparison.OrdinalIgnoreCase)))
                 {
-                    var accent = other.Accent ?? "#888888";
-                    <li><a href="@Libraries.SiteUrl(other.Repo)" aria-label="@(other.Name + " documentation")"><LineBadge Label="@other.Name" Fill="@accent" OnFill="@AccentColor.Compute(accent).OnFill" Size="KlySize.Sm" /></a></li>
+                    var tone = AccentColor.Compute(other.Accent ?? "#888888");
+                    <li><a href="@Libraries.SiteUrl(other.Repo)" aria-label="@(other.Name + " documentation")"><LineBadge Label="@other.Name" Fill="@tone.Fill" OnFill="@tone.OnFill" Size="KlySize.Sm" /></a></li>
                 }
             </ul>
         </nav>

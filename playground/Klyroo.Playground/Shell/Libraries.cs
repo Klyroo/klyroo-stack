@@ -38,6 +38,9 @@ public static class Libraries
         new("agent", "Klyroo.Agent", "klyroo-agent", "#6366f1", "node-dots", "A bridge between a model and your UI",
             "A simulated console, with no model and no network: send snapshot, query and act calls as JSON and see the results, the refusals and the confirmation policy.",
             ["snapshot", "query", "act", "refusals", "confirmation"]),
+        new("hotkey", "Klyroo.Hotkey", "klyroo-hotkey", "#c85b37", "signal-bars", "Cloud browsers, human handoffs and signed webhooks",
+            "Run the real HotkeyClient and HotkeyWebhook.VerifyAndRead against an in-browser HTTP simulator: provision persistent browsers, recover from 409 conflicts, create human handoffs, mint live embeds and verify HMAC-SHA256 webhooks.",
+            ["profiles", "409 recovery", "asks", "live embeds", "HMAC webhooks", "scoped keys"]),
     ];
 
     public static LibraryInfo? Find(string? slug) => All.FirstOrDefault(l => string.Equals(l.Slug, slug, StringComparison.OrdinalIgnoreCase));

@@ -80,7 +80,7 @@ jobs:
       - name: Check out the other libraries (for the playground)
         if: inputs.playground
         run: |
-          for r in klyroo-query klyroo-table klyroo-form klyroo-dashboard klyroo-spreadsheet klyroo-agent; do
+          for r in klyroo-query klyroo-table klyroo-form klyroo-dashboard klyroo-spreadsheet klyroo-agent klyroo-hotkey; do
             [ -d "$r" ] || git clone --depth 1 "https://github.com/klyroo/$r.git" "$r"
           done
       - name: Publish the playground below /playground/

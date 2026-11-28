@@ -179,6 +179,7 @@ a:hover > .sc-pill { filter: none; }
 .sc-foot-libs a:hover .sc-pill { outline: 3px solid #ffffff; outline-offset: 2px; }
 .sc-foot-meta { display: flex; flex-wrap: wrap; justify-content: space-between; gap: 0.75rem 2rem; font: 500 0.875rem/1.5 var(--sc-font); padding-top: 1.25rem; border-top: 1px solid var(--sc-panel-line); }
 .sc-foot a { color: #ffffff; text-decoration-color: var(--sc-sys); }
+.sc-foot-meta a { text-decoration: underline; text-decoration-thickness: 2px; text-underline-offset: 0.2em; }
 :root.dark .sc-foot { border-bottom: 0; }
 
 @media (max-width: 1000px) {

@@ -194,7 +194,11 @@ h1[tabindex="-1"]:focus-visible { outline: none; }
   .pg-code .code-scroll { max-height: calc(100vh - var(--header-h) - 9rem); }
 }
 
-/* The library nav: dot, muted label, the current one in accent ink on accent-soft. */
+/* The library nav: dot, muted label, the current one in accent ink on accent-soft. Single-row horizontal scroll on phones without widening the page. */
+.pg-libnav { position: relative; width: 100%; max-width: 100%; min-width: 0; overflow: hidden; }
+.pg-libnav > .page-wrap { min-width: 0; max-width: min(100%, var(--page-w)); }
+.pg-libnav-list { width: 100%; max-width: 100%; min-width: 0; overflow-x: auto; scrollbar-width: none; -webkit-overflow-scrolling: touch; }
+.pg-libnav-list::-webkit-scrollbar { display: none; }
 .pg-libnav a { display: inline-flex; align-items: center; gap: 0.5rem; height: 2.25rem; padding: 0 0.75rem; border-radius: var(--r-sm); font-size: 0.875rem; font-weight: 500; white-space: nowrap; text-decoration: none; }
 .pg-libnav a:hover { background: var(--accent-soft); }
 .pg-libnav .dot { width: 0.5rem; height: 0.5rem; border-radius: 50%; background: var(--dot, var(--dim)); flex: none; }

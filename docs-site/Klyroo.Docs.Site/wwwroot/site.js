@@ -11,8 +11,9 @@
   const toc = document.querySelector("[data-toc]");
   if (toc && "IntersectionObserver" in window) {
     const links = [...toc.querySelectorAll("a[href*='#']")];
+    const safeDecode = (value) => { try { return decodeURIComponent(value); } catch { return value; } };
     const entries = links
-      .map((link) => ({ link, heading: document.getElementById(decodeURIComponent(link.getAttribute("href").split("#")[1] || "")) }))
+      .map((link) => ({ link, heading: document.getElementById(safeDecode(link.getAttribute("href").split("#")[1] || "")) }))
       .filter((entry) => entry.heading);
     const visible = new Set();
     let current = null;

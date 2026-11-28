@@ -223,12 +223,15 @@ public sealed partial class MarkdownRenderer
                 {
                     link.GetAttributes().AddProperty("rel", untrusted is null ? "noopener noreferrer" : "noopener noreferrer nofollow");
                 }
-                if (untrusted is not null && link.IsImage)
+                if (link.IsImage)
                 {
                     var imageAttributes = link.GetAttributes();
                     imageAttributes.AddProperty("loading", "lazy");
                     imageAttributes.AddProperty("decoding", "async");
-                    imageAttributes.AddProperty("referrerpolicy", "no-referrer");
+                    if (untrusted is not null || ContentUrl.IsExternal(link.Url))
+                    {
+                        imageAttributes.AddProperty("referrerpolicy", "no-referrer");
+                    }
                 }
             }
         }
@@ -258,7 +261,7 @@ public sealed partial class MarkdownRenderer
         // A table whose header cells are all empty (a table written only to lay out rows) gets no header band.
         html = EmptyHeader().Replace(html, "");
         var tables = 0;
-        html = Regex.Replace(html, "<table", _ => $"<div class=\"table-scroll\" tabindex=\"0\" role=\"region\" aria-label=\"Table {++tables}\"><table")
+        html = TableStart().Replace(html, _ => $"<div class=\"table-scroll\" tabindex=\"0\" role=\"region\" aria-label=\"Table {++tables}\"><table")
             .Replace("</table>", "</table></div>", StringComparison.Ordinal);
 
         var text = Whitespace().Replace(PlainText(document), " ").Trim();
@@ -289,6 +292,9 @@ public sealed partial class MarkdownRenderer
 
     [GeneratedRegex("""<h(?<level>[2-4]) id="(?<id>[^"]+)">(?<text>.*?)</h\k<level>>""", RegexOptions.Singleline)]
     private static partial Regex SectionHeading();
+
+    [GeneratedRegex("<table")]
+    private static partial Regex TableStart();
 
     [GeneratedRegex("<[^>]+>")]
     private static partial Regex Tags();

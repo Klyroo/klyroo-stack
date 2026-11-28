@@ -1,0 +1,780 @@
+@page "/hotkey"
+@using System.Globalization
+@using System.Net
+@using System.Security.Cryptography
+@using System.Text
+@using System.Text.Json
+@inject Knobs K
+@implements IDisposable
+
+<PgShell Library="_lib" DocsPage="guides/" OnReset="Reset"
+         Lead="Run the real HotkeyClient and HotkeyWebhook.VerifyAndRead in WebAssembly against an in-browser HTTP simulator. Provision persistent browser profiles, recover from 409 browser_exists conflicts, create human handoffs, mint live-view embeds and test HMAC-SHA256 webhook verification without sending any network request.">
+    <Knobs>
+        <PgGroup Title="Browser profile">
+            <PgText Key="externalId" Label="External ID" Hint="Your stable user or tenant ID (BrowserCreate.ExternalId)." @bind-Value="_externalId" />
+            <PgSelect Key="tz" Label="Time zone" T="string" Options="_timeZones" @bind-Value="_timeZone" />
+            <PgSelect Key="lang" Label="Language" T="string" Options="_languages" @bind-Value="_language" />
+            <PgSwitch Key="conflict" Label="Simulate 409 browser_exists" Hint="POST /v1/browsers returns 409 Conflict once; GetOrCreateBrowserAsync fetches existing_browser_id and checks ExternalId." @bind-Value="_simulateConflict" />
+            <div class="flex flex-wrap gap-1.5 pt-1">
+                <KlyButton Label="Get or create" Size="KlySize.Xs" Color="KlyColor.Primary" OnClick="ProvisionBrowserAsync" Loading="_busy" />
+                <KlyButton Label="Wake" Size="KlySize.Xs" Variant="ButtonVariant.Outline" Color="KlyColor.Neutral" OnClick="WakeAsync" Disabled="@(_browser is null || _browser.State == "awake" || _busy)" />
+                <KlyButton Label="Sleep" Size="KlySize.Xs" Variant="ButtonVariant.Outline" Color="KlyColor.Neutral" OnClick="SleepAsync" Disabled="@(_browser is null || _browser.State == "asleep" || _busy)" />
+            </div>
+        </PgGroup>
+
+        <PgGroup Title="Human handoff (Ask)">
+            <PgText Key="reason" Label="Reason" Hint="Shown to the person completing the handoff." @bind-Value="_askReason" />
+            <PgSelect Key="askTarget" Label="Target" T="string" Options="_askTargets" @bind-Value="_askTarget" />
+            <PgNumber Key="timeout" Label="Timeout (minutes)" Hint="AskCreate.TimeoutMinutes (1 to 1440)." Min="1" Max="1440" Step="5" @bind-Value="_timeoutMinutes" />
+            <PgSwitch Key="saveSignIn" Label="Save sign-in" Hint="Reuse the authenticated session in future runs." @bind-Value="_saveSignIn" />
+            <div class="flex flex-wrap gap-1.5 pt-1">
+                <KlyButton Label="Create ask" Size="KlySize.Xs" Color="KlyColor.Primary" OnClick="CreateAskAsync" Disabled="@(_browser is null || _busy)" />
+                <KlyButton Label="Renew link" Size="KlySize.Xs" Variant="ButtonVariant.Outline" Color="KlyColor.Neutral" OnClick="RenewAskLinkAsync" Disabled="@(_ask is null || _ask.Status != "waiting" || _busy)" />
+                <KlyButton Label="Complete (user)" Size="KlySize.Xs" Variant="ButtonVariant.Outline" Color="KlyColor.Success" OnClick="SimulateUserCompletedAskAsync" Disabled="@(_ask is null || _ask.Status != "waiting" || _busy)" />
+                <KlyButton Label="Cancel ask" Size="KlySize.Xs" Variant="ButtonVariant.Outline" Color="KlyColor.Error" OnClick="CancelAskAsync" Disabled="@(_ask is null || _ask.Status != "waiting" || _busy)" />
+            </div>
+        </PgGroup>
+
+        <PgGroup Title="Live-view embed &amp; scoped key">
+            <PgSelect Key="embedMode" Label="Embed mode" T="string" Options="_embedModes" @bind-Value="_embedMode" />
+            <PgSelect Key="embedTtl" Label="Embed lifetime" T="string" Options="_embedTtls" @bind-Value="_embedExpiresIn" />
+            <div class="flex flex-wrap gap-1.5 pt-1">
+                <KlyButton Label="Mint embed" Size="KlySize.Xs" Variant="ButtonVariant.Outline" Color="KlyColor.Neutral" OnClick="CreateEmbedAsync" Disabled="@(_browser is null || _busy)" />
+                <KlyButton Label="Revoke embed" Size="KlySize.Xs" Variant="ButtonVariant.Ghost" Color="KlyColor.Neutral" OnClick="RevokeEmbedAsync" Disabled="@(_embed is null || _busy)" />
+                <KlyButton Label="Mint scoped key" Size="KlySize.Xs" Variant="ButtonVariant.Outline" Color="KlyColor.Neutral" OnClick="CreateAgentKeyAsync" Disabled="@(_browser is null || _busy)" />
+            </div>
+        </PgGroup>
+
+        <PgGroup Title="Signed webhook verifier">
+            <PgText Key="secret" Label="Webhook secret" Hint="Passed to HotkeyWebhook.VerifyAndRead." @bind-Value="_webhookSecret" />
+            <PgSelect Key="webhookCase" Label="Delivery scenario" T="string" Options="_webhookCases" @bind-Value="_webhookScenario" />
+            <div class="flex flex-wrap gap-1.5 pt-1">
+                <KlyButton Label="Deliver &amp; verify" Size="KlySize.Xs" Color="KlyColor.Primary" OnClick="VerifyWebhookDelivery" />
+                <KlyButton Label="Clear dedupe set" Size="KlySize.Xs" Variant="ButtonVariant.Ghost" Color="KlyColor.Neutral" OnClick="ClearDedupe" Disabled="@(_processedEventIds.Count == 0)" />
+            </div>
+        </PgGroup>
+    </Knobs>
+
+    <Stage>
+        <KlyAlert Variant="KlyVariant.Soft" Color="KlyColor.Info" Title="Local WebAssembly simulation"
+                  Description="Every call below executes through the real Klyroo.Hotkey.HotkeyClient (source-generated System.Text.Json) and Klyroo.Hotkey.HotkeyWebhook.VerifyAndRead (real HMAC-SHA256) against an in-memory HTTP message handler. No credentials or requests leave your browser." />
+
+        <PgPanel Title="Browser, handoff &amp; credentials" Note="@(_browser is null ? "not provisioned yet" : $"{_browser.Id} · {_browser.State}")">
+            <div class="flex flex-col gap-4">
+                @if (_lastError is not null)
+                {
+                    <KlyAlert Variant="KlyVariant.Soft" Color="KlyColor.Error" Title="SDK rejected the call" Description="@_lastError" />
+                }
+
+                <div class="min-w-0">
+                    <p class="m-0 mb-2 text-xs font-semibold uppercase tracking-wide text-(--klyroo-text-dimmed)">Browser profile</p>
+                    <KlyFacts Items="@BrowserFacts()" Surface="KlySurface.Plain" />
+                </div>
+
+                @if (_ask is not null)
+                {
+                    <div class="min-w-0 border-t border-(--klyroo-border) pt-3">
+                        <p class="m-0 mb-2 text-xs font-semibold uppercase tracking-wide text-(--klyroo-text-dimmed)">Current human handoff</p>
+                        <KlyFacts Items="@AskFacts(_ask)" Surface="KlySurface.Plain" />
+                    </div>
+                }
+
+                @if (_embed is not null)
+                {
+                    <div class="min-w-0 border-t border-(--klyroo-border) pt-3">
+                        <p class="m-0 mb-2 text-xs font-semibold uppercase tracking-wide text-(--klyroo-text-dimmed)">Live-view embed</p>
+                        <KlyFacts Items="@EmbedFacts(_embed)" Surface="KlySurface.Plain" />
+                    </div>
+                }
+
+                @if (_agentKey is not null)
+                {
+                    <div class="min-w-0 border-t border-(--klyroo-border) pt-3">
+                        <div class="mb-2 flex flex-wrap items-center justify-between gap-2">
+                            <p class="m-0 text-xs font-semibold uppercase tracking-wide text-(--klyroo-text-dimmed)">Scoped browser agent key (@_agentKey.Id)</p>
+                            <KlyButton Label="Revoke key" Size="KlySize.Xs" Variant="ButtonVariant.Ghost" Color="KlyColor.Error" OnClick="RevokeAgentKeyAsync" />
+                        </div>
+                        <KlySecretBlock Label="@($"Scoped to {_agentKey.Browser} · shown once")" Value="@(_agentKey.Secret ?? "revoked")" />
+                    </div>
+                }
+            </div>
+        </PgPanel>
+
+        <PgPanel Title="Webhook verification" Note="@(_webhookVerdict ?? "not tested yet")">
+            <div class="flex flex-col gap-3">
+                <div class="flex flex-wrap items-center gap-2">
+                    <KlyBadge Label="@(_webhookVerdict ?? "Pending")" Variant="KlyVariant.Soft" Color="@_webhookColor" Size="KlySize.Sm" />
+                    <span class="note-mono">Processed IDs: @(_processedEventIds.Count == 0 ? "none" : string.Join(", ", _processedEventIds))</span>
+                </div>
+                @if (_webhookHeader is not null)
+                {
+                    <div class="min-w-0">
+                        <p class="m-0 mb-1 text-xs text-(--klyroo-text-dimmed)">Hotkey-Signature header</p>
+                        <PgCode Code="@_webhookHeader" Highlight="false" />
+                    </div>
+                    <div class="min-w-0">
+                        <p class="m-0 mb-1 text-xs text-(--klyroo-text-dimmed)">Raw UTF-8 bytes passed to HotkeyWebhook.VerifyAndRead</p>
+                        <PgCode Code="@_webhookPayload" Language="CodeLanguage.Json" />
+                    </div>
+                }
+                @if (_webhookDetail is not null)
+                {
+                    <p class="m-0 text-sm text-(--klyroo-text-muted)">@_webhookDetail</p>
+                }
+            </div>
+        </PgPanel>
+
+        <PgPanel Title="HTTP wire trace" Note="@($"{Words.Plural(_trace.Count, "request")}, newest first")">
+            @if (_trace.Count == 0)
+            {
+                <p class="m-0 text-sm text-(--klyroo-text-muted)">Press Get or create to watch HotkeyClient execute real requests.</p>
+            }
+            else
+            {
+                <div class="flex flex-col gap-3" data-testid="hotkey-trace">
+                    @foreach (var entry in _trace)
+                    {
+                        <div class="flex min-w-0 flex-col gap-1.5 border-t border-(--klyroo-border) pt-3 first:border-t-0 first:pt-0">
+                            <div class="flex flex-wrap items-center gap-2 text-xs">
+                                <KlyBadge Label="@entry.Method" Variant="KlyVariant.Subtle" Color="KlyColor.Primary" Size="KlySize.Sm" />
+                                <code class="mono text-(--klyroo-text-highlighted)">@entry.Path</code>
+                                <KlyBadge Label="@($"{(int)entry.Status} {entry.Status}")" Variant="KlyVariant.Soft" Color="@((int)entry.Status < 400 ? KlyColor.Success : KlyColor.Warning)" Size="KlySize.Sm" />
+                                @if (!string.IsNullOrEmpty(entry.IdempotencyKey))
+                                {
+                                    <span class="note-mono">Idempotency-Key: @entry.IdempotencyKey</span>
+                                }
+                                <span class="note-mono">@entry.RequestId</span>
+                            </div>
+                            <PgCode Code="@entry.Body" Language="CodeLanguage.Json" />
+                        </div>
+                    }
+                </div>
+            }
+        </PgPanel>
+
+        <CodePanel Tabs="CodeTabs" />
+    </Stage>
+</PgShell>
+
+@code {
+    private sealed record TraceEntry(string Method, string Path, HttpStatusCode Status, string? IdempotencyKey, string RequestId, string Body);
+
+    private readonly LibraryInfo _lib = Libraries.Find("hotkey")!;
+
+    private static readonly IReadOnlyList<PgOption<string>> _timeZones = PgOptions.Of(
+        ("Europe/Paris", "Europe/Paris"),
+        ("America/New_York", "America/New_York"),
+        ("UTC", "UTC"),
+        ("Asia/Tokyo", "Asia/Tokyo"));
+
+    private static readonly IReadOnlyList<PgOption<string>> _languages = PgOptions.Of(
+        ("fr-FR", "fr-FR (French)"),
+        ("en-US", "en-US (English)"),
+        ("de-DE", "de-DE (German)"));
+
+    private static readonly IReadOnlyList<PgOption<string>> _askTargets = PgOptions.Of(
+        ("url", "New tab at HTTPS URL"),
+        ("tab", "Existing tab #1"));
+
+    private static readonly IReadOnlyList<PgOption<string>> _embedModes = PgOptions.Of(
+        ("view", "view (read-only watch)"),
+        ("interact", "interact (user control)"));
+
+    private static readonly IReadOnlyList<PgOption<string>> _embedTtls = PgOptions.Of(
+        ("300", "300s (5 minutes)"),
+        ("900", "900s (15 minutes)"),
+        ("3600", "3600s (1 hour)"));
+
+    private static readonly IReadOnlyList<PgOption<string>> _webhookCases = PgOptions.Of(
+        ("valid", "Valid HMAC-SHA256 & fresh timestamp"),
+        ("tampered", "Tampered raw body (+1 trailing space)"),
+        ("wrong-secret", "Wrong signing secret"),
+        ("expired", "Stale timestamp (-6 min, outside ±300s)"),
+        ("replay", "Duplicate event ID replay"));
+
+    private string _externalId = "user_829";
+    private string _timeZone = "Europe/Paris";
+    private string _language = "fr-FR";
+    private bool _simulateConflict = true;
+
+    private string _askReason = "Sign in to your reporting portal";
+    private string _askTarget = "url";
+    private int _timeoutMinutes = 15;
+    private bool _saveSignIn = true;
+
+    private string _embedMode = "view";
+    private string _embedExpiresIn = "300";
+
+    private string _webhookSecret = "whsec_demo_secret";
+    private string _webhookScenario = "valid";
+
+    private bool _busy;
+    private string? _lastError;
+    private HotkeyBrowser? _browser;
+    private HotkeyAsk? _ask;
+    private HotkeyEmbed? _embed;
+    private HotkeyAgentKey? _agentKey;
+
+    private string? _webhookVerdict;
+    private KlyColor _webhookColor = KlyColor.Neutral;
+    private string? _webhookHeader;
+    private string _webhookPayload = "";
+    private string? _webhookDetail;
+    private string _lastEventId = "evt_101";
+    private int _eventCounter = 101;
+    private readonly List<string> _processedEventIds = [];
+    private readonly List<TraceEntry> _trace = [];
+
+    private SimulatedHotkeyHandler _handler = default!;
+    private HttpClient _http = default!;
+    private HotkeyClient _client = default!;
+
+    protected override async Task OnInitializedAsync()
+    {
+        K.Load();
+        _externalId = K.Str("externalId", _externalId);
+        _timeZone = K.Str("tz", _timeZone);
+        _language = K.Str("lang", _language);
+        _simulateConflict = K.Bool("conflict", _simulateConflict);
+        _askReason = K.Str("reason", _askReason);
+        _askTarget = K.Str("askTarget", _askTarget);
+        _timeoutMinutes = K.Int("timeout", _timeoutMinutes, 1, 1440);
+        _saveSignIn = K.Bool("saveSignIn", _saveSignIn);
+        _embedMode = K.Str("embedMode", _embedMode);
+        _embedExpiresIn = K.Str("embedTtl", _embedExpiresIn);
+        _webhookSecret = K.Str("secret", _webhookSecret);
+        _webhookScenario = K.Str("webhookCase", _webhookScenario);
+
+        InitClient();
+        await ProvisionBrowserAsync();
+        await CreateAskAsync();
+        VerifyWebhookDelivery();
+    }
+
+    private void InitClient()
+    {
+        _http?.Dispose();
+        _handler = new SimulatedHotkeyHandler(RecordTrace);
+        _http = new HttpClient(_handler) { BaseAddress = new Uri("https://api.hotkey.so/v1/") };
+        _client = new HotkeyClient(_http, "hk_live_demo_in_browser_only");
+    }
+
+    private void RecordTrace(TraceEntry entry)
+    {
+        _trace.Insert(0, entry);
+        if (_trace.Count > 12) _trace.RemoveAt(_trace.Count - 1);
+    }
+
+    private async Task ProvisionBrowserAsync()
+    {
+        await RunAsync(async () =>
+        {
+            _handler.ForceNextConflict = _simulateConflict;
+            _browser = await _client.GetOrCreateBrowserAsync(
+                new BrowserCreate(
+                    Name: $"Profile for {_externalId}",
+                    ExternalId: _externalId,
+                    TimeZone: _timeZone,
+                    Languages: [_language]),
+                idempotencyKey: $"provision-{_externalId}");
+        });
+    }
+
+    private async Task WakeAsync()
+    {
+        if (_browser is null) return;
+        await RunAsync(async () => _browser = await _client.WakeBrowserAsync(_browser.Id, $"wake-{_browser.Id}-{_trace.Count}"));
+    }
+
+    private async Task SleepAsync()
+    {
+        if (_browser is null) return;
+        await RunAsync(async () => _browser = await _client.SleepBrowserAsync(_browser.Id, $"sleep-{_browser.Id}-{_trace.Count}"));
+    }
+
+    private async Task CreateAskAsync()
+    {
+        if (_browser is null) return;
+        await RunAsync(async () =>
+        {
+            var settings = _askTarget == "tab"
+                ? new AskCreate(_browser.Id, _askReason, Tab: 1, TimeoutMinutes: _timeoutMinutes, SaveSignIn: _saveSignIn)
+                : new AskCreate(_browser.Id, _askReason, Url: new Uri("https://reports.example.com/sign-in"), TimeoutMinutes: _timeoutMinutes, SaveSignIn: _saveSignIn);
+            _ask = await _client.CreateAskAsync(settings, idempotencyKey: $"ask-{_browser.Id}-{_trace.Count}");
+        });
+    }
+
+    private async Task RenewAskLinkAsync()
+    {
+        if (_ask is null) return;
+        await RunAsync(async () => _ask = await _client.RenewAskLinkAsync(_ask.Id, $"renew-{_ask.Id}-{_trace.Count}"));
+    }
+
+    private async Task CancelAskAsync()
+    {
+        if (_ask is null) return;
+        await RunAsync(async () => _ask = await _client.CancelAskAsync(_ask.Id, "Cancelled by operator", $"cancel-{_ask.Id}-{_trace.Count}"));
+    }
+
+    private async Task SimulateUserCompletedAskAsync()
+    {
+        if (_ask is null) return;
+        _handler.MarkAskDone(_ask.Id);
+        await RunAsync(async () => _ask = await _client.GetAskAsync(_ask.Id));
+        _webhookScenario = "valid";
+        VerifyWebhookDelivery();
+    }
+
+    private async Task CreateEmbedAsync()
+    {
+        if (_browser is null) return;
+        var ttl = int.TryParse(_embedExpiresIn, NumberStyles.Integer, CultureInfo.InvariantCulture, out var parsed) ? parsed : 300;
+        await RunAsync(async () => _embed = await _client.CreateEmbedAsync(
+            _browser.Id,
+            new EmbedCreate(Origins: ["https://app.example.com"], ExpiresIn: ttl, Mode: _embedMode)));
+    }
+
+    private async Task RevokeEmbedAsync()
+    {
+        if (_embed is null) return;
+        await RunAsync(async () =>
+        {
+            await _client.RevokeEmbedAsync(_embed.Id);
+            _embed = null;
+        });
+    }
+
+    private async Task CreateAgentKeyAsync()
+    {
+        if (_browser is null) return;
+        await RunAsync(async () => _agentKey = await _client.CreateBrowserAgentKeyAsync(
+            _browser.Id,
+            $"worker-{_externalId}",
+            idempotencyKey: $"key-{_browser.Id}-{_trace.Count}"));
+    }
+
+    private async Task RevokeAgentKeyAsync()
+    {
+        if (_agentKey is null) return;
+        await RunAsync(async () =>
+        {
+            await _client.RevokeAgentKeyAsync(_agentKey.Id);
+            _agentKey = null;
+        });
+    }
+
+    private void VerifyWebhookDelivery()
+    {
+        var secret = string.IsNullOrWhiteSpace(_webhookSecret) ? "whsec_demo_secret" : _webhookSecret;
+        var now = DateTimeOffset.UtcNow;
+        var eventId = _webhookScenario == "replay" ? _lastEventId : $"evt_{++_eventCounter}";
+        _lastEventId = eventId;
+
+        var askId = _ask?.Id ?? "ask_demo_1";
+        var browserId = _browser?.Id ?? "brw_demo_1";
+        var canonicalBody = $$$"""{"id":"{{{eventId}}}","type":"ask.done","created":"{{{now.ToString("O", CultureInfo.InvariantCulture)}}}","browser":{"id":"{{{browserId}}}","external_id":"{{{JsonEncodedText.Encode(_externalId)}}}"},"data":{"ask":"{{{askId}}}","status":"done"}}""";
+
+        var signedTimestamp = _webhookScenario == "expired"
+            ? now.AddMinutes(-6).ToUnixTimeSeconds()
+            : now.ToUnixTimeSeconds();
+        var signingInput = Encoding.UTF8.GetBytes($"{signedTimestamp}.{canonicalBody}");
+        var digest = Convert.ToHexString(HMACSHA256.HashData(Encoding.UTF8.GetBytes(secret), signingInput)).ToLowerInvariant();
+        _webhookHeader = $"t={signedTimestamp},v1={digest}";
+
+        var deliveredBody = _webhookScenario == "tampered" ? canonicalBody + " " : canonicalBody;
+        _webhookPayload = deliveredBody;
+
+        var verifySecret = _webhookScenario == "wrong-secret" ? secret + "_wrong" : secret;
+        var verified = HotkeyWebhook.VerifyAndRead(Encoding.UTF8.GetBytes(deliveredBody), _webhookHeader, verifySecret, now);
+
+        if (verified is null)
+        {
+            _webhookVerdict = "Rejected (HTTP 401)";
+            _webhookColor = KlyColor.Error;
+            _webhookDetail = _webhookScenario switch
+            {
+                "tampered" => "VerifyAndRead returned null: one extra trailing space changed the raw UTF-8 bytes so the HMAC-SHA256 digest no longer matched.",
+                "wrong-secret" => "VerifyAndRead returned null: constant-time HMAC comparison failed with the mismatched secret.",
+                "expired" => "VerifyAndRead returned null: signature timestamp is 6 minutes old, outside the ±300 second replay window.",
+                _ => "VerifyAndRead returned null.",
+            };
+            return;
+        }
+
+        if (_processedEventIds.Contains(verified.Id))
+        {
+            _webhookVerdict = "Duplicate skipped (HTTP 200)";
+            _webhookColor = KlyColor.Warning;
+            _webhookDetail = $"Signature is valid, but {verified.Id} is already in the processed event store — acknowledge with 200 OK without re-running side effects.";
+            return;
+        }
+
+        _processedEventIds.Insert(0, verified.Id);
+        if (_processedEventIds.Count > 8) _processedEventIds.RemoveAt(_processedEventIds.Count - 1);
+        _webhookVerdict = "Verified & processed (HTTP 200)";
+        _webhookColor = KlyColor.Success;
+        _webhookDetail = $"Authenticated {verified.Type} ({verified.Id}) over exact raw bytes with FixedTimeEquals and recorded the event ID for deduplication.";
+    }
+
+    private void ClearDedupe()
+    {
+        _processedEventIds.Clear();
+        _webhookDetail = "Cleared processed event IDs. Next replay delivery will be treated as unseen.";
+    }
+
+    private async Task RunAsync(Func<Task> action)
+    {
+        _busy = true;
+        _lastError = null;
+        try
+        {
+            await action();
+        }
+        catch (Exception ex) when (ex is HotkeyException or ArgumentException or InvalidDataException)
+        {
+            _lastError = ex.Message;
+        }
+        finally
+        {
+            _busy = false;
+        }
+    }
+
+    private async Task Reset()
+    {
+        K.Reset();
+        _externalId = "user_829";
+        _timeZone = "Europe/Paris";
+        _language = "fr-FR";
+        _simulateConflict = true;
+        _askReason = "Sign in to your reporting portal";
+        _askTarget = "url";
+        _timeoutMinutes = 15;
+        _saveSignIn = true;
+        _embedMode = "view";
+        _embedExpiresIn = "300";
+        _webhookSecret = "whsec_demo_secret";
+        _webhookScenario = "valid";
+        _browser = null;
+        _ask = null;
+        _embed = null;
+        _agentKey = null;
+        _lastError = null;
+        _processedEventIds.Clear();
+        _trace.Clear();
+        InitClient();
+        await ProvisionBrowserAsync();
+        await CreateAskAsync();
+        VerifyWebhookDelivery();
+    }
+
+    private IReadOnlyList<KlyFact> BrowserFacts() => _browser is null
+        ? [new KlyFact("Status") { Value = "Not provisioned" }]
+        : [
+            new KlyFact("Browser ID") { Value = _browser.Id },
+            new KlyFact("External ID") { Value = _browser.ExternalId ?? "—" },
+            new KlyFact("State") { Value = _browser.State, Color = _browser.State == "awake" ? KlyColor.Success : KlyColor.Neutral },
+            new KlyFact("Locale") { Value = $"{_browser.TimeZone} · {string.Join(", ", _browser.Languages ?? [])}" },
+        ];
+
+    private static IReadOnlyList<KlyFact> AskFacts(HotkeyAsk ask) =>
+    [
+        new KlyFact("Ask ID") { Value = ask.Id },
+        new KlyFact("Status") { Value = ask.Status, Color = ask.Status switch { "done" => KlyColor.Success, "cancelled" => KlyColor.Error, _ => KlyColor.Warning } },
+        new KlyFact("Reason") { Value = ask.Reason ?? "—" },
+        new KlyFact("Save sign-in") { Value = ask.SaveSignIn ? "Yes" : "No" },
+        new KlyFact("Expiring link") { Value = ask.Link?.ToString() ?? "—" },
+    ];
+
+    private static IReadOnlyList<KlyFact> EmbedFacts(HotkeyEmbed embed) =>
+    [
+        new KlyFact("Embed ID") { Value = embed.Id },
+        new KlyFact("Mode") { Value = embed.Mode ?? "view" },
+        new KlyFact("Allowed origin") { Value = string.Join(", ", embed.Origins ?? []) },
+        new KlyFact("Expires") { Value = embed.Expires?.ToString("HH:mm:ss 'UTC'", CultureInfo.InvariantCulture) ?? "—" },
+    ];
+
+    private IReadOnlyList<CodeTab> CodeTabs =>
+    [
+        new("ProvisionAndHandoff.cs", "csharp", ProvisionCode()),
+        new("WebhookEndpoint.cs", "csharp", WebhookCode()),
+        new("LiveEmbedAndKey.cs", "csharp", EmbedAndKeyCode()),
+    ];
+
+    private string ProvisionCode()
+    {
+        var targetArg = _askTarget == "tab"
+            ? "Tab: 1"
+            : "Url: new Uri(\"https://reports.example.com/sign-in\")";
+        return $$"""
+            using Klyroo.Hotkey;
+
+            // Register once in Program.cs (server-side only):
+            builder.Services.AddKlyrooHotkey(
+                sp => sp.GetRequiredService<IConfiguration>()["Hotkey:ApiKey"]!);
+
+            // 1. Provision or recover the user's persistent browser profile:
+            var browser = await hotkey.GetOrCreateBrowserAsync(
+                new BrowserCreate(
+                    Name: "Profile for {{_externalId}}",
+                    ExternalId: "{{_externalId}}",
+                    TimeZone: "{{_timeZone}}",
+                    Languages: ["{{_language}}"]),
+                idempotencyKey: "provision-{{_externalId}}",
+                cancellationToken);
+
+            // 2. Ask the authorized user to sign in or approve an action:
+            var ask = await hotkey.CreateAskAsync(
+                new AskCreate(
+                    Browser: browser.Id,
+                    Reason: "{{_askReason.Replace("\"", "\\\"")}}",
+                    {{targetArg}},
+                    TimeoutMinutes: {{_timeoutMinutes}},
+                    SaveSignIn: {{(_saveSignIn ? "true" : "false")}}),
+                idempotencyKey: $"ask-{browser.Id}-{Guid.NewGuid():N}",
+                cancellationToken);
+
+            // Send ask.Link ONLY to the authenticated user who owns browser.ExternalId.
+            """;
+    }
+
+    private string WebhookCode() => $$"""
+        using Klyroo.Hotkey;
+
+        app.MapPost("/webhooks/hotkey", async (
+            HttpRequest request,
+            IProcessedEventStore processedEvents,
+            CancellationToken ct) =>
+        {
+            using var buffer = new MemoryStream();
+            await request.Body.CopyToAsync(buffer, ct);
+            var signature = request.Headers["Hotkey-Signature"].ToString();
+
+            // Verify HMAC-SHA256 over the exact raw bytes BEFORE parsing JSON:
+            var delivery = HotkeyWebhook.VerifyAndRead(
+                buffer.ToArray(),
+                signature,
+                webhookSecret);
+
+            if (delivery is null)
+                return Results.Unauthorized();
+
+            // Deduplicate retries using the authenticated event ID:
+            if (!await processedEvents.TryMarkSeenAsync(delivery.Id, ct))
+                return Results.Ok();
+
+            if (delivery.Type == "ask.done")
+            {
+                // Resume the workflow for delivery.Browser?.ExternalId
+            }
+
+            return Results.Ok();
+        });
+        """;
+
+    private string EmbedAndKeyCode() => $$"""
+        using Klyroo.Hotkey;
+
+        // Mint a short-lived live-view embed locked to your app origin:
+        var embed = await hotkey.CreateEmbedAsync(
+            browser.Id,
+            new EmbedCreate(
+                Origins: ["https://app.example.com"],
+                ExpiresIn: {{_embedExpiresIn}},
+                Mode: "{{_embedMode}}"),
+            cancellationToken);
+
+        // Mint a browser-scoped agent key (never give workers the workspace key):
+        var key = await hotkey.CreateBrowserAgentKeyAsync(
+            browser.Id,
+            name: "worker-{{_externalId}}",
+            idempotencyKey: $"key-{browser.Id}",
+            cancellationToken);
+        """;
+
+    public void Dispose() => _http?.Dispose();
+
+    // In-memory HTTP message handler implementing Hotkey's /v1/ wire contract so the real HotkeyClient runs inside WebAssembly.
+    private sealed class SimulatedHotkeyHandler(Action<TraceEntry> onTrace) : HttpMessageHandler
+    {
+        private readonly Dictionary<string, string> _externalToId = new(StringComparer.Ordinal);
+        private readonly Dictionary<string, BrowserState> _browsers = new(StringComparer.Ordinal);
+        private readonly Dictionary<string, AskState> _asks = new(StringComparer.Ordinal);
+        private int _seq;
+        public bool ForceNextConflict { get; set; }
+
+        private sealed class BrowserState(string id, string name, string? externalId, string state, string? tz, string lang)
+        {
+            public string Id { get; } = id;
+            public string Name { get; set; } = name;
+            public string? ExternalId { get; } = externalId;
+            public string State { get; set; } = state;
+            public string? TimeZone { get; set; } = tz;
+            public string Language { get; set; } = lang;
+        }
+
+        private sealed class AskState(string id, string browserId, string? externalId, string reason, bool saveSignIn)
+        {
+            public string Id { get; } = id;
+            public string BrowserId { get; } = browserId;
+            public string? ExternalId { get; } = externalId;
+            public string Status { get; set; } = "waiting";
+            public string Reason { get; } = reason;
+            public bool SaveSignIn { get; } = saveSignIn;
+            public string? Note { get; set; }
+            public int LinkVersion { get; set; } = 1;
+        }
+
+        public void MarkAskDone(string askId)
+        {
+            if (_asks.TryGetValue(askId, out var ask)) ask.Status = "done";
+        }
+
+        protected override async Task<HttpResponseMessage> SendAsync(HttpRequestMessage request, CancellationToken cancellationToken)
+        {
+            var path = request.RequestUri?.AbsolutePath ?? "/";
+            var reqBody = request.Content is null ? null : await request.Content.ReadAsStringAsync(cancellationToken);
+            var idempotencyKey = request.Headers.TryGetValues("Idempotency-Key", out var vals) ? string.Join(",", vals) : null;
+            var requestId = $"req_{++_seq:D4}";
+
+            var (status, json) = Route(request.Method, path, reqBody);
+            onTrace(new TraceEntry(request.Method.Method, path, status, idempotencyKey, requestId, json));
+
+            var response = new HttpResponseMessage(status)
+            {
+                Content = new StringContent(json, Encoding.UTF8, "application/json"),
+            };
+            response.Headers.Add("Request-Id", requestId);
+            return response;
+        }
+
+        private (HttpStatusCode Status, string Json) Route(HttpMethod method, string path, string? body)
+        {
+            if (method == HttpMethod.Post && path == "/v1/browsers")
+            {
+                using var doc = JsonDocument.Parse(body ?? "{}");
+                var root = doc.RootElement;
+                var ext = root.TryGetProperty("external_id", out var e) ? e.GetString() : null;
+                var name = root.TryGetProperty("name", out var n) ? n.GetString() ?? "Browser" : "Browser";
+                var tz = root.TryGetProperty("timezone", out var t) ? t.GetString() : "UTC";
+                var lang = root.TryGetProperty("languages", out var l) && l.ValueKind == JsonValueKind.Array && l.GetArrayLength() > 0
+                    ? l[0].GetString() ?? "en-US"
+                    : "en-US";
+
+                if (ext is not null && (_externalToId.TryGetValue(ext, out var existingId) || ForceNextConflict))
+                {
+                    if (existingId is null)
+                    {
+                        existingId = $"brw_{++_seq:D4}";
+                        _externalToId[ext] = existingId;
+                        _browsers[existingId] = new BrowserState(existingId, name, ext, "asleep", tz, lang);
+                    }
+                    ForceNextConflict = false;
+                    return (HttpStatusCode.Conflict, $$$"""{"error":{"code":"browser_exists","message":"A browser with this external_id already exists.","browser":"{{{existingId}}}"}}""");
+                }
+
+                var id = $"brw_{++_seq:D4}";
+                var created = new BrowserState(id, name, ext, "asleep", tz, lang);
+                _browsers[id] = created;
+                if (ext is not null) _externalToId[ext] = id;
+                return (HttpStatusCode.Created, BrowserJson(created));
+            }
+
+            if (method == HttpMethod.Get && path.StartsWith("/v1/browsers/", StringComparison.Ordinal))
+            {
+                var id = path["/v1/browsers/".Length..];
+                return _browsers.TryGetValue(id, out var b)
+                    ? (HttpStatusCode.OK, BrowserJson(b))
+                    : (HttpStatusCode.NotFound, """{"error":{"code":"not_found","message":"Browser not found."}}""");
+            }
+
+            if (method == HttpMethod.Post && path.StartsWith("/v1/browsers/", StringComparison.Ordinal) && path.EndsWith("/wake", StringComparison.Ordinal))
+            {
+                var id = path["/v1/browsers/".Length..^"/wake".Length];
+                if (!_browsers.TryGetValue(id, out var b)) return (HttpStatusCode.NotFound, """{"error":{"code":"not_found","message":"Browser not found."}}""");
+                b.State = "awake";
+                return (HttpStatusCode.OK, BrowserJson(b));
+            }
+
+            if (method == HttpMethod.Post && path.StartsWith("/v1/browsers/", StringComparison.Ordinal) && path.EndsWith("/sleep", StringComparison.Ordinal))
+            {
+                var id = path["/v1/browsers/".Length..^"/sleep".Length];
+                if (!_browsers.TryGetValue(id, out var b)) return (HttpStatusCode.NotFound, """{"error":{"code":"not_found","message":"Browser not found."}}""");
+                b.State = "asleep";
+                return (HttpStatusCode.OK, BrowserJson(b));
+            }
+
+            if (method == HttpMethod.Post && path.StartsWith("/v1/browsers/", StringComparison.Ordinal) && path.EndsWith("/embed", StringComparison.Ordinal))
+            {
+                var id = path["/v1/browsers/".Length..^"/embed".Length];
+                using var doc = JsonDocument.Parse(body ?? "{}");
+                var mode = doc.RootElement.TryGetProperty("mode", out var m) ? m.GetString() ?? "view" : "view";
+                var ttl = doc.RootElement.TryGetProperty("expires_in", out var ex) ? ex.GetInt32() : 300;
+                var embedId = $"emb_{++_seq:D4}";
+                var expires = DateTimeOffset.UtcNow.AddSeconds(ttl).ToString("O", CultureInfo.InvariantCulture);
+                return (HttpStatusCode.Created, $$"""{"id":"{{embedId}}","browser":"{{id}}","status":"active","mode":"{{mode}}","origins":["https://app.example.com"],"expires":"{{expires}}","url":"https://embed.hotkey.so/s/{{embedId}}"}""");
+            }
+
+            if (method == HttpMethod.Delete && path.StartsWith("/v1/embeds/", StringComparison.Ordinal))
+                return (HttpStatusCode.NoContent, "{}");
+
+            if (method == HttpMethod.Post && path == "/v1/asks")
+            {
+                using var doc = JsonDocument.Parse(body ?? "{}");
+                var root = doc.RootElement;
+                var browserId = root.GetProperty("browser").GetString()!;
+                var reason = root.GetProperty("reason").GetString()!;
+                var saveSignIn = root.TryGetProperty("save_sign_in", out var s) && s.GetBoolean();
+                var ext = _browsers.TryGetValue(browserId, out var b) ? b.ExternalId : null;
+                var ask = new AskState($"ask_{++_seq:D4}", browserId, ext, reason, saveSignIn);
+                _asks[ask.Id] = ask;
+                return (HttpStatusCode.Created, AskJson(ask));
+            }
+
+            if (method == HttpMethod.Get && path.StartsWith("/v1/asks/", StringComparison.Ordinal))
+            {
+                var id = path["/v1/asks/".Length..];
+                return _asks.TryGetValue(id, out var a)
+                    ? (HttpStatusCode.OK, AskJson(a))
+                    : (HttpStatusCode.NotFound, """{"error":{"code":"not_found","message":"Ask not found."}}""");
+            }
+
+            if (method == HttpMethod.Post && path.StartsWith("/v1/asks/", StringComparison.Ordinal) && path.EndsWith("/link", StringComparison.Ordinal))
+            {
+                var id = path["/v1/asks/".Length..^"/link".Length];
+                if (!_asks.TryGetValue(id, out var a)) return (HttpStatusCode.NotFound, """{"error":{"code":"not_found","message":"Ask not found."}}""");
+                a.LinkVersion++;
+                return (HttpStatusCode.OK, AskJson(a));
+            }
+
+            if (method == HttpMethod.Post && path.StartsWith("/v1/asks/", StringComparison.Ordinal) && path.EndsWith("/cancel", StringComparison.Ordinal))
+            {
+                var id = path["/v1/asks/".Length..^"/cancel".Length];
+                if (!_asks.TryGetValue(id, out var a)) return (HttpStatusCode.NotFound, """{"error":{"code":"not_found","message":"Ask not found."}}""");
+                a.Status = "cancelled";
+                a.Note = "Cancelled by operator";
+                return (HttpStatusCode.OK, AskJson(a));
+            }
+
+            if (method == HttpMethod.Post && path == "/v1/agent_keys")
+            {
+                using var doc = JsonDocument.Parse(body ?? "{}");
+                var name = doc.RootElement.GetProperty("name").GetString()!;
+                var browserId = doc.RootElement.GetProperty("browser").GetString()!;
+                var keyId = $"key_{++_seq:D4}";
+                return (HttpStatusCode.Created, $$"""{"id":"{{keyId}}","name":"{{JsonEncodedText.Encode(name)}}","browser":"{{browserId}}","secret":"hk_browser_scoped_{{keyId}}_demo_token"}""");
+            }
+
+            if (method == HttpMethod.Delete && path.StartsWith("/v1/agent_keys/", StringComparison.Ordinal))
+                return (HttpStatusCode.NoContent, "{}");
+
+            return (HttpStatusCode.NotFound, """{"error":{"code":"not_found","message":"Unknown simulated endpoint."}}""");
+        }
+
+        private static string BrowserJson(BrowserState b) =>
+            $$"""{"id":"{{b.Id}}","name":"{{JsonEncodedText.Encode(b.Name)}}","external_id":"{{JsonEncodedText.Encode(b.ExternalId ?? "")}}","state":"{{b.State}}","agent":"ready","waiting_asks":0,"timezone":"{{JsonEncodedText.Encode(b.TimeZone ?? "UTC")}}","languages":["{{JsonEncodedText.Encode(b.Language)}}"]}""";
+
+        private static string AskJson(AskState a) =>
+            $$$"""{"id":"{{{a.Id}}}","browser":{"id":"{{{a.BrowserId}}}","external_id":"{{{JsonEncodedText.Encode(a.ExternalId ?? "")}}}"},"status":"{{{a.Status}}}","reason":"{{{JsonEncodedText.Encode(a.Reason)}}}","tab":1,"link":"https://handoff.hotkey.so/{{{a.Id}}}?v={{{a.LinkVersion}}}","save_sign_in":{{{(a.SaveSignIn ? "true" : "false")}}}}""";
+    }
+}

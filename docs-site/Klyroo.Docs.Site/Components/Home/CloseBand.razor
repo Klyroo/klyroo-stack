@@ -25,7 +25,8 @@
                         <a href="@library.Href" class="family-name" aria-current="@(library.Current ? "true" : null)">
                             @if (library.Accent is { } accent)
                             {
-                                <LineBadge Label="@library.Name" Fill="@accent" OnFill="@AccentColor.Compute(accent).OnFill" Size="KlySize.Md" />
+                                var tone = AccentColor.Compute(accent);
+                                <LineBadge Label="@library.Name" Fill="@tone.Fill" OnFill="@tone.OnFill" Size="KlySize.Md" />
                             }
                             else
                             {
@@ -44,8 +45,9 @@
                 @foreach (var library in Libraries.Items)
                 {
                     var current = library.Repo.Equals(Site.Settings.RepoName, StringComparison.OrdinalIgnoreCase);
+                    var tone = AccentColor.Compute(library.Accent ?? "#888888");
                     <li style="--c: @(library.Accent ?? "var(--sc-muted)")">
-                        <a href="@Libraries.SiteUrl(library.Repo)" class="family-name" aria-current="@(current ? "true" : null)"><LineBadge Label="@library.Name" Fill="@(library.Accent ?? "#888888")" OnFill="@AccentColor.Compute(library.Accent ?? "#888888").OnFill" Size="KlySize.Md" /></a>
+                        <a href="@Libraries.SiteUrl(library.Repo)" class="family-name" aria-current="@(current ? "true" : null)"><LineBadge Label="@library.Name" Fill="@tone.Fill" OnFill="@tone.OnFill" Size="KlySize.Md" /></a>
                     </li>
                 }
             </ul>

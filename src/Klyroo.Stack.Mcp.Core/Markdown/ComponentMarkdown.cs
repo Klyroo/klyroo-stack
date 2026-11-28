@@ -177,6 +177,11 @@ public static class ComponentMarkdown
         return sb.ToString();
     }
 
+    private static readonly JsonSerializerOptions MetadataJsonOptions = new(JsonSerializerDefaults.Web)
+    {
+        DefaultIgnoreCondition = System.Text.Json.Serialization.JsonIgnoreCondition.WhenWritingNull,
+    };
+
     /// <summary>
     /// Parameters, events, slots and <c>Ui</c> slots as JSON. Compact: one string per member (<c>Name: type = default</c>);
     /// full: an object per member with description, required, bindable and allowed values, and the theme slots and variants.
@@ -207,7 +212,7 @@ public static class ComponentMarkdown
         });
         return JsonSerializer.Serialize(
             new { slug = component.Slug, name = component.Name, group = component.Group, package = component.Package, docs = $"/components/{component.Slug}", components = types },
-            new JsonSerializerOptions(JsonSerializerDefaults.Web) { DefaultIgnoreCondition = System.Text.Json.Serialization.JsonIgnoreCondition.WhenWritingNull });
+            MetadataJsonOptions);
     }
 
     private static string Compact(BundleParameter p)

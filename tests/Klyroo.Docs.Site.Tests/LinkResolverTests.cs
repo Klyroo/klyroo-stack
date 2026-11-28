@@ -76,8 +76,8 @@ public sealed class PlaygroundLinkTests
         var libraries = Klyroo.Docs.Site.Library.Libraries.Load(Path.Combine(AppContext.BaseDirectory, "libraries.yml"));
         Assert.Equal("https://klyroo.github.io/klyroo-stack/playground/table/", libraries.PlaygroundOf("klyroo-table"));
         Assert.Equal("https://klyroo.github.io/klyroo-stack/playground/ui/", libraries.PlaygroundOf("klyroo-ui"));
+        Assert.Equal("https://klyroo.github.io/klyroo-stack/playground/hotkey/", libraries.PlaygroundOf(NetworkData.HotkeyRepo));
         Assert.Null(libraries.PlaygroundOf("klyroo-stack"));
-        Assert.Null(libraries.PlaygroundOf(NetworkData.HotkeyRepo));
-        Assert.All(NetworkData.Lines.Where(l => l.Repo != NetworkData.HotkeyRepo), l => Assert.NotNull(libraries.PlaygroundOf(l.Repo)));
+        Assert.All(NetworkData.Lines, l => Assert.NotNull(libraries.PlaygroundOf(l.Repo)));
     }
 }

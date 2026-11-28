@@ -145,6 +145,10 @@
   line-height: 1.65;
   max-width: 100%;
 }
+.markdown-body .code-block {
+  content-visibility: auto;
+  contain-intrinsic-size: auto 180px;
+}
 :root.dark .code-block { outline: 1px solid var(--sc-panel-line); }
 /* The gutter: the color of the line down the left edge, over the bar and the code. */
 .code-block::before { content: ""; position: absolute; inset: 0 auto 0 0; width: 7px; background: var(--rail, var(--accent)); z-index: 1; }
@@ -254,6 +258,10 @@
   max-width: 100%;
   scrollbar-width: thin;
   scrollbar-color: var(--sc-strong) color-mix(in oklab, var(--sc-strong) 14%, transparent);
+}
+.markdown-body .table-scroll {
+  content-visibility: auto;
+  contain-intrinsic-size: auto 240px;
 }
 :root.dark .table-scroll { border-width: 2px; }
 .table-scroll:focus-visible { outline: 3px solid var(--sc-focus); outline-offset: 3px; }
