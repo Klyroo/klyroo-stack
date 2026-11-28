@@ -5,6 +5,10 @@
         <div class="ch-edge" aria-hidden="true"><span class="platform"></span><span class="strip"></span></div>
         <header class="ch-head">
             <h2 id="ch-@Line.Key-title"><KlyBadge Label="@Line.Library.Name" Size="KlySize.Xl" Class="ch-pill" style="@($"--kly-color: {Line.Badge.Fill}; --kly-color-contrast: {Line.Badge.OnFill}")" /></h2>
+            @if (Line.Line.Repo == NetworkData.HotkeyRepo)
+            {
+                <p class="ch-scope">Optional server-side add-on · not bundled in <code>Klyroo.Stack</code></p>
+            }
             <p class="ch-tagline">@Line.Line.Tagline</p>
         </header>
         <ol class="ch-stops" aria-label="Stations of the @Line.Library.Name line">

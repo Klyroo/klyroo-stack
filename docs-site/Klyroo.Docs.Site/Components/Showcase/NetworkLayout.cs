@@ -72,7 +72,7 @@ public sealed class NetworkLayout
     /// <summary>The visible area of the compact interchange of a narrow screen.</summary>
     public const string CompactViewBox = "-180 -168 360 336";
 
-    /// <summary>The eight stubs of the compact interchange: each line leaves the disc in its own direction and ends in its badge, so the thesis (eight lines, one interchange) fits a phone.</summary>
+    /// <summary>The nine stubs of the compact interchange: each line leaves the disc in its own direction and ends in its badge, so the thesis (nine lines, one interchange) fits a phone.</summary>
     public IReadOnlyList<CompactStub> CompactStubs()
     {
         const double badgeHeight = 28;
@@ -268,7 +268,7 @@ public sealed class NetworkLayout
 
     /// <summary>
     /// The CSS of the scroll journey, as keyframes computed from the camera of each line: the stage rides line after line while the page scrolls through the chapters
-    /// (the page is nine screens: the first one is the opening, then one per chapter). <c>--journey</c> is the view timeline of the whole journey, declared on the section.
+    /// (the page is ten screens: the first one is the opening, then one per chapter). <c>--journey</c> is the view timeline of the whole journey, declared on the section.
     /// </summary>
     public string JourneyCss()
     {

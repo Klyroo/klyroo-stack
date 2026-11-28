@@ -74,6 +74,18 @@ public class ShowcaseTests
     }
 
     [Fact]
+    public void Every_pillar_declares_its_scope_rule_and_proof()
+    {
+        Assert.Equal(4, NetworkData.Pillars.Count);
+        Assert.All(NetworkData.Pillars, p =>
+        {
+            Assert.False(string.IsNullOrWhiteSpace(p.Scope));
+            Assert.False(string.IsNullOrWhiteSpace(p.Rule));
+            Assert.False(string.IsNullOrWhiteSpace(p.Proof));
+        });
+    }
+
+    [Fact]
     public void Every_station_is_a_feature_of_the_readme_of_its_library_and_the_tagline_is_the_one_of_site_yml()
     {
         if (Workspace() is not { } workspace)

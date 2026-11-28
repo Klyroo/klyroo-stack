@@ -10,7 +10,7 @@
 </HeadContent>
 
 <div class="sc">
-    @* The journey: the map stays behind the opening and the eight chapters, which scroll past on the left. *@
+    @* The journey: the map stays behind the opening and the nine chapters, which scroll past on the left. *@
     <section class="journey" id="libraries" aria-labelledby="hero-title">
         <div class="rail">
             <div class="opening">
@@ -26,8 +26,8 @@
                 <div class="copy">
                     <p><strong>Blazor web.</strong> Build with Klyroo.Stack and Razor components using static server rendering, Interactive Server, WebAssembly or Auto.</p>
                     <p><strong>MAUI Blazor Hybrid.</strong> Use the <code>klyroo-maui</code> template to run your Razor pages in a <code>BlazorWebView</code> on Android, iOS, macOS or Windows.</p>
-                    <p><strong>Native .NET MAUI.</strong> Build screens with native C# views from Klyroo.UI.Maui and the other MAUI libraries. Start from source with the <a href="https://github.com/Klyroo/klyroo-ui/tree/main/samples/Klyroo.Maui.Native"><u>native MAUI sample</u></a>.</p>
-                    <p><strong>Cloud browsers.</strong> Add <a href="#line-hotkey"><u>Klyroo.Hotkey</u></a> to your backend for persistent browser profiles and human handoffs.</p>
+                    <p><strong>Native .NET MAUI.</strong> Build screens with native C# views from Klyroo.UI.Maui and five companion MAUI libraries (Table, Form, Dashboard, Display, Spreadsheet). Start from source with the <a href="https://github.com/Klyroo/klyroo-ui/tree/main/samples/Klyroo.Maui.Native"><u>native MAUI sample</u></a>.</p>
+                    <p><strong>Cloud browsers.</strong> Add <a href="#line-hotkey"><u>Klyroo.Hotkey</u></a> to your backend for persistent browser profiles, human handoffs and signed webhooks.</p>
                     <p class="hint">
                         <span class="hint-badge" aria-hidden="true"></span>
                         <span>Hover or focus a line badge (<KlyKbd Value="Tab" Size="KlySize.Sm" />) to isolate its line, select it to ride it.</span>
@@ -48,11 +48,11 @@
         </div>
     </section>
 
-    @* The four rules, as four parallel tracks: each one is a line with its station-name board, what it says, the proof, and a board that shows the proof. *@
+    @* The four principles, as four parallel tracks: each one states its scope across the libraries, what it says, the proof, and a board that shows the proof. *@
     <section class="sc-sec sc-phil" id="philosophy" aria-labelledby="phil-title">
         <div class="sc-wrap">
-            <h2 id="phil-title" class="sc-h2">Four rules hold the network together.</h2>
-            <p class="sc-lede">Whichever line you ride, the same four rules apply. Each one is stated here with the thing in the repositories that backs it.</p>
+            <h2 id="phil-title" class="sc-h2">Four principles shape the network.</h2>
+            <p class="sc-lede">Not every line does the same job — UI components, headless engines, AI bridges and server-side browser clients each follow the principles that fit their layer, backed by code in the repositories.</p>
             <ol class="tracks" id="features">
                 @foreach (var pillar in NetworkData.Pillars)
                 {
@@ -63,6 +63,7 @@
                             <KlyIcon Name="ph:arrow-right" Class="board-arrow" />
                         </div>
                         <div class="track-text">
+                            <p class="rule-scope">@pillar.Scope</p>
                             <p class="rule-lead">@pillar.Rule</p>
                             <p class="proof">@pillar.Proof</p>
                         </div>
@@ -79,17 +80,22 @@
                                         <SignCode Language="bash" Title="Terminal" Value="dotnet add package Klyroo.Stack.Core --prerelease" />
                                         <div class="change-row">
                                             <span class="roundel" style="--r: #10b981"><span>UI</span></span>
-                                            <div><h4>Klyroo.Stack</h4><p>The Blazor package of all eight libraries, registered with one call.</p></div>
+                                            <div><h4>Klyroo.Stack</h4><p>The eight Blazor and core libraries, registered with one call.</p></div>
                                         </div>
                                         <SignCode Language="csharp" Title="Program.cs" Value="using Klyroo.Stack;&#10;&#10;builder.Services.AddKlyrooStack();" />
+                                        <div class="change-row">
+                                            <span class="roundel roundel-light" style="--r: #c85b37"><span>API</span></span>
+                                            <div><h4>Klyroo.Hotkey</h4><p>Optional server-side client for cloud browsers and human handoffs.</p></div>
+                                        </div>
+                                        <SignCode Language="csharp" Title="Program.cs (server)" Value="builder.Services.AddKlyrooHotkey(s => s.GetRequiredService&lt;IConfiguration&gt;()[&quot;Hotkey:ApiKey&quot;]!);" />
                                     </div>
                                     break;
                                 case "typed-end-to-end":
-                                    <SignCode Language="csharp" Title="Klyroo.Form and Klyroo.Query" Value="@TypedCode" />
+                                    <SignCode Language="csharp" Title="Klyroo.Form, Klyroo.Query and Klyroo.Hotkey" Value="@TypedCode" />
                                     break;
                                 case "every-render-mode":
                                     <div class="modes">
-                                        <p class="modes-lead">Five stops on one line. Point at a stop.</p>
+                                        <p class="modes-lead">Six UI targets on one line. Point at a stop.</p>
                                         <ol>
                                             @foreach (var (mode, text) in Modes)
                                             {
@@ -143,8 +149,8 @@
         <div class="sc-wrap">
             <div class="close-top">
                 <div class="close-copy">
-                    <h2 id="close-title" class="sc-h2">One network. Install all of it.</h2>
-                    <p class="sc-lede">@Site.Settings.Tagline. Take the whole stack with one registration call, or only the line you need.</p>
+                    <h2 id="close-title" class="sc-h2">One network. Take the stack or one line.</h2>
+                    <p class="sc-lede">Install <code>Klyroo.Stack</code> for the eight Blazor and core libraries with one registration call, pick individual libraries, or add <code>Klyroo.Hotkey</code> on your server.</p>
                     <PlatformSign Command="@InstallCommand" Packages="Site.HomeContent.Packages" Urls="_urls" ShowPackages="true" />
                     <div class="close-actions" id="packages">
                         <KlyButton Href="@_urls.Repository" Target="KlyLinkTarget.Blank" Color="KlyColor.Primary" Size="KlySize.Lg" LeadingIcon="@GithubIcon">GitHub</KlyButton>
@@ -184,7 +190,7 @@
                                 <KlyLink Href="hotkey/" Raw="true" Class="lib-link">Integration guide</KlyLink>
                             }
                         </span>
-                        <p class="legend-tag">@line.Line.Tagline</p>
+                        <p class="legend-tag">@line.Line.Tagline@if (line.Line.Repo == NetworkData.HotkeyRepo) { <span class="legend-note"> · Optional server-side add-on (not bundled in <code>Klyroo.Stack</code>)</span> }</p>
                     </li>
                 }
             </ul>
@@ -223,7 +229,7 @@
             : $"dotnet new {template.ShortName} -n MyApp";
 
     private const string TypedCode =
-        "// Klyroo.Form: the fields are the members of your class\nFormSchema.For<Order>(s => { s.Field(o => o.Seats, f => f.Range(1, 500)); ... })\n\n// Klyroo.Query: sortable fields and filters are expressions\nc => c.Country!.Name";
+        "// Klyroo.Form: fields come from your C# model\nFormSchema.For<Order>(s => { s.Field(o => o.Seats, f => f.Range(1, 500)); ... })\n\n// Klyroo.Query: sortable fields and filters are expressions\nc => c.Country!.Name\n\n// Klyroo.Hotkey: typed browser, handoff and webhook contracts\nnew AskCreate(browser.Id, \"Approve transfer\", Url: portalUri)";
 
     private const string McpCode =
         "dotnet tool install --global Klyroo.Stack.Mcp --prerelease\nclaude mcp add --transport stdio klyroo -- klyroo-stack-mcp";
@@ -231,9 +237,10 @@
     private static readonly (string Mode, string Text)[] Modes =
     [
         ("Static SSR", "Links, the native Popover API and cookies work without a circuit. This page is rendered this way."),
-        ("Interactive Server", "Interactive components run in an interactive render mode, here a circuit."),
+        ("Interactive Server", "Interactive components run in a server circuit."),
         ("WebAssembly", "Register the services in the server project and in the .Client project."),
-        ("Auto", "Register the services in the server project and in the .Client project."),
-        (".NET MAUI Hybrid", "The same pages run in a BlazorWebView."),
+        ("Auto", "Server first, then WebAssembly — register the same options in both projects."),
+        (".NET MAUI Hybrid", "The same Razor pages run in a BlazorWebView on Android, iOS, macOS and Windows."),
+        ("Native .NET MAUI", "Native C# views in Klyroo.UI.Maui and five companion packages (Table, Form, Dashboard, Display, Spreadsheet), with no WebView."),
     ];
 }

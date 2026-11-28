@@ -27,8 +27,8 @@ public sealed record MetroLine(string Repo, IReadOnlyList<Leg> Legs, LabelSide S
     public string InstallCommand => Install ?? $"dotnet add package {Package} --prerelease";
 }
 
-/// <summary>One of the four rules of the network (the pillars the user chose), with the proof the product gives for it.</summary>
-public sealed record Pillar(string Title, string Short, string Rule, string Proof)
+/// <summary>One of the four principles of the network, its scope across the libraries, and the proof the repositories give for it.</summary>
+public sealed record Pillar(string Title, string Short, string Scope, string Rule, string Proof)
 {
     /// <summary>The id of its rule on the page: <c>headless-first</c>.</summary>
     public string Id => Title.ToLowerInvariant().Replace(' ', '-');
@@ -38,7 +38,7 @@ public sealed record Pillar(string Title, string Short, string Rule, string Proo
 public sealed record TemplateInfo(string ShortName, string Kind, string Creates);
 
 /// <summary>
-/// What the showcase says, as data: the eight lines with their stations, the four rules and the templates. Every line is a library of
+/// What the showcase says, as data: the nine lines with their stations, the four principles and the templates. Every line is a library of
 /// <c>libraries.yml</c>; every station is a bullet of the README of its library. Nothing here is a number the repositories do not state.
 /// </summary>
 public static class NetworkData
@@ -125,17 +125,21 @@ public static class NetworkData
     public static IReadOnlyList<Pillar> Pillars { get; } =
     [
         new("Headless first", "Headless first",
-            "Domain engines and backend clients carry no UI dependency; UI packages stay thin shells over them.",
-            "Klyroo.Stack.Core bundles the seven Core engines with no Razor or ASP.NET Core dependency (IsAotCompatible and IsTrimmable), and Klyroo.Hotkey runs purely on the server."),
+            "Domain engines & backend client (Klyroo.UI is the component layer)",
+            "Business logic and backend clients carry no UI dependency; Blazor and MAUI packages stay thin shells over them.",
+            "Klyroo.Stack.Core bundles the seven .Core engines with no Razor or ASP.NET Core dependency (IsAotCompatible and IsTrimmable), and Klyroo.Hotkey runs purely on the server."),
         new("Typed end to end", "Typed end to end",
+            "All 9 libraries",
             "Schemas, component parameters and API contracts are typed C#, so a name or shape you mistype does not compile.",
-            "Klyroo.Form and Klyroo.Query bind fields with C# expressions such as c => c.Country!.Name, and Klyroo.Hotkey types every browser, handoff and webhook contract."),
+            "Klyroo.Form and Klyroo.Query bind fields with C# expressions such as c => c.Country!.Name, Klyroo.Agent exchanges typed AgentValue records, and Klyroo.Hotkey types every browser, handoff and webhook contract."),
         new("Every render mode", "Every render mode",
+            "UI & Blazor libraries (Klyroo.Hotkey stays server-side)",
             "UI libraries target Static SSR, Interactive Server, WebAssembly, Auto, MAUI Blazor Hybrid and native .NET MAUI.",
-            "This page is rendered once as static HTML with no circuit and no WebAssembly, while server-only libraries such as Klyroo.Hotkey stay behind your authenticated backend API."),
+            "This page is rendered once as static HTML with no circuit and no WebAssembly. Six libraries also ship native C# MAUI views with no WebView, while Klyroo.Hotkey stays behind your backend API."),
         new("Operable by AI", "Operable by AI",
-            "Agents get machine-readable docs, typed UI controls and cloud browser handoffs when a human must step in.",
-            "Klyroo.Stack.Mcp serves Klyroo.UI docs over stdio, Klyroo.Agent lets an agent snapshot, query and act on controllers, and Klyroo.Hotkey manages cloud browsers with expiring human handoffs."),
+            "Klyroo.Agent · Klyroo.Hotkey · Klyroo.Stack.Mcp",
+            "Coding agents read machine-readable docs, UI agents drive typed controllers, and Hotkey hands external browser steps to a human.",
+            "Klyroo.Stack.Mcp serves Klyroo.UI and ecosystem docs over stdio, Klyroo.Agent lets an agent snapshot, query and act on controllers, and Klyroo.Hotkey manages cloud browsers with expiring human handoffs."),
     ];
 
     public static IReadOnlyList<TemplateInfo> Templates { get; } =
