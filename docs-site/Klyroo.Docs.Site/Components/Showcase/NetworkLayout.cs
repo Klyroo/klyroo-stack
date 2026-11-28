@@ -81,13 +81,14 @@ public sealed class NetworkLayout
         {
             var heading = line.Line.Legs[0].Heading;
             var (vx, vy) = Vector(heading);
-            var reach = IsDiagonal(heading) ? 74 : 112;
+            var reach = heading == Heading.NNW ? 104 : IsDiagonal(heading) ? 74 : 112;
             var end = new Pt(vx * reach, vy * reach);
             var name = line.Library.Name.Replace("Klyroo.", "", StringComparison.Ordinal);
             var width = Math.Round(22 + name.Length * 7.6);
             var (x, y) = heading switch
             {
                 Heading.N => (end.X - width / 2, end.Y - badgeHeight),
+                Heading.NNW => (end.X - width, end.Y - badgeHeight),
                 Heading.S => (end.X - width / 2, end.Y),
                 _ when vx > 0 => (end.X, end.Y - badgeHeight / 2),
                 _ => (end.X - width, end.Y - badgeHeight / 2),
@@ -142,6 +143,8 @@ public sealed class NetworkLayout
         Heading.S => (0, 1),
         Heading.SW => (-1, 1),
         Heading.W => (-1, 0),
+        Heading.NW => (-1, -1),
+        Heading.NNW => (-0.5, -1),
         _ => (-1, -1),
     };
 

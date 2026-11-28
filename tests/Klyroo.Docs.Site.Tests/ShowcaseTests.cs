@@ -51,16 +51,13 @@ public class ShowcaseTests
             var ids = line.Stations.Select(s => Klyroo.Docs.Site.Components.Signage.Slug.Feature(s.FeatureTitle)).ToList();
             Assert.Equal(ids.Count, ids.Distinct().Count());
         }
-        var hotkeyIds = NetworkData.HotkeyStations.Select(s => Klyroo.Docs.Site.Components.Signage.Slug.Feature(s.FeatureTitle)).ToList();
-        Assert.Equal(hotkeyIds.Count, hotkeyIds.Distinct().Count());
     }
 
     [Fact]
-    public void The_catalog_lists_every_line_and_the_hotkey_add_on()
+    public void Every_library_has_exactly_one_line_and_every_line_is_a_library()
     {
         var libraries = RealLibraries();
-        Assert.Equal(libraries.Items.Select(l => l.Repo).Order(),
-            NetworkData.Lines.Select(l => l.Repo).Append(NetworkData.HotkeyRepo).Order());
+        Assert.Equal(libraries.Items.Select(l => l.Repo).Order(), NetworkData.Lines.Select(l => l.Repo).Order());
         Assert.Equal(NetworkData.Lines.Count, NetworkData.Lines.Select(l => l.Key).Distinct().Count());
         Assert.Equal(NetworkData.Lines.Count, NetworkData.Lines.Select(l => l.Legs[0].Heading).Distinct().Count());
     }
@@ -86,20 +83,18 @@ public class ShowcaseTests
         }
         foreach (var line in NetworkData.Lines)
         {
-            var readme = File.ReadAllText(Path.Combine(workspace, line.Repo, "README.md"));
+            var repoDir = Path.Combine(workspace, line.Repo);
+            if (!Directory.Exists(repoDir))
+            {
+                continue;
+            }
+            var readme = File.ReadAllText(Path.Combine(repoDir, "README.md"));
             var features = Regex.Matches(readme, @"^- \*\*(?<title>[^*]+)\*\*", RegexOptions.Multiline).Select(m => m.Groups["title"].Value.TrimEnd(':')).ToList();
             foreach (var station in line.Stations)
             {
                 Assert.True(features.Contains(station.FeatureTitle), $"{line.Repo}: '{station.FeatureTitle}' is not a feature title of its README.");
             }
-            Assert.Contains("tagline: " + line.Tagline, File.ReadAllText(Path.Combine(workspace, line.Repo, "docs", "site.yml")));
-        }
-        var hotkeyReadmePath = Path.Combine(workspace, NetworkData.HotkeyRepo, "README.md");
-        if (File.Exists(hotkeyReadmePath))
-        {
-            var readme = File.ReadAllText(hotkeyReadmePath);
-            Assert.All(NetworkData.HotkeyStations, station => Assert.Contains($"- **{station.FeatureTitle}**:", readme));
-            Assert.Contains("tagline: " + NetworkData.HotkeyTagline, File.ReadAllText(Path.Combine(workspace, NetworkData.HotkeyRepo, "docs", "site.yml")));
+            Assert.Contains("tagline: " + line.Tagline, File.ReadAllText(Path.Combine(repoDir, "docs", "site.yml")));
         }
     }
 

@@ -78,6 +78,6 @@ public sealed class PlaygroundLinkTests
         Assert.Equal("https://klyroo.github.io/klyroo-stack/playground/ui/", libraries.PlaygroundOf("klyroo-ui"));
         Assert.Null(libraries.PlaygroundOf("klyroo-stack"));
         Assert.Null(libraries.PlaygroundOf(NetworkData.HotkeyRepo));
-        Assert.All(NetworkData.Lines, l => Assert.NotNull(libraries.PlaygroundOf(l.Repo)));
+        Assert.All(NetworkData.Lines.Where(l => l.Repo != NetworkData.HotkeyRepo), l => Assert.NotNull(libraries.PlaygroundOf(l.Repo)));
     }
 }

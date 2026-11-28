@@ -21,7 +21,14 @@
         </ol>
         <div class="ch-actions">
             <KlyButton Href="@Urls.Docs(Line.Line)" Color="KlyColor.Primary" Size="KlySize.Md" TrailingIcon="@ArrowIcon">Read the docs</KlyButton>
-            <KlyButton Href="@Urls.Playground(Line.Line)" Variant="ButtonVariant.Outline" Size="KlySize.Md" Class="ch-play" TrailingIcon="@ArrowIcon">Open the playground</KlyButton>
+            @if (Urls.Playground(Line.Line) is { } playground)
+            {
+                <KlyButton Href="@playground" Variant="ButtonVariant.Outline" Size="KlySize.Md" Class="ch-play" TrailingIcon="@ArrowIcon">Open the playground</KlyButton>
+            }
+            else if (Line.Line.Repo == NetworkData.HotkeyRepo)
+            {
+                <KlyButton Href="hotkey/" Variant="ButtonVariant.Outline" Size="KlySize.Md" Class="ch-play" TrailingIcon="@ArrowIcon">Integration guide</KlyButton>
+            }
         </div>
         <div class="ch-install">
             <code><CommandText Text="@Line.Line.InstallCommand" /></code>

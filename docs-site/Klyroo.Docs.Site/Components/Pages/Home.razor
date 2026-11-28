@@ -123,9 +123,7 @@ else
     protected override void OnInitialized()
     {
         _library = Libraries.Find(Site.Settings.RepoName);
-        _stations = _library?.Repo == NetworkData.HotkeyRepo
-            ? NetworkData.HotkeyStations
-            : NetworkData.Lines.FirstOrDefault(l => l.Repo.Equals(Site.Settings.RepoName, StringComparison.OrdinalIgnoreCase))?.Stations;
+        _stations = NetworkData.Lines.FirstOrDefault(l => l.Repo.Equals(Site.Settings.RepoName, StringComparison.OrdinalIgnoreCase))?.Stations;
         _theme = AccentColor.Compute(Site.Settings.Accent);
     }
 

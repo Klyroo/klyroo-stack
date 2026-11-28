@@ -1,7 +1,7 @@
 namespace Klyroo.Docs.Site.Components.Showcase;
 
-/// <summary>The eight directions a leg of a line can take: the grammar of a transit diagram only knows 0 and 45 degrees.</summary>
-public enum Heading { N, NE, E, SE, S, SW, W, NW }
+/// <summary>The directions a leg of a line can take from the interchange: the eight compass directions plus NNW for the ninth line.</summary>
+public enum Heading { N, NE, E, SE, S, SW, W, NW, NNW }
 
 /// <summary>Which side of the line its station labels sit on, as seen on the page (not along the direction of travel).</summary>
 public enum LabelSide { Above, Below, Left, Right }
@@ -19,12 +19,12 @@ public sealed record Station(string Label, string FeatureTitle, string Text);
 /// <param name="Tagline">The tagline of <c>docs/site.yml</c> of the library, as written there.</param>
 /// <param name="Package">The NuGet package that the install line of the chapter adds.</param>
 /// <param name="Start">How far from the interchange the first station may be, in map units: past the discs of the interchange, and clear of the labels of the lines beside it.</param>
-public sealed record MetroLine(string Repo, IReadOnlyList<Leg> Legs, LabelSide Side, string Tagline, string Package, IReadOnlyList<Station> Stations, double Start = 62)
+public sealed record MetroLine(string Repo, IReadOnlyList<Leg> Legs, LabelSide Side, string Tagline, string Package, IReadOnlyList<Station> Stations, double Start = 62, string? Install = null)
 {
     /// <summary>The short name, <c>table</c> for <c>klyroo-table</c>: the key of the line in addresses, ids and CSS.</summary>
     public string Key => Repo.StartsWith("klyroo-", StringComparison.Ordinal) ? Repo["klyroo-".Length..] : Repo;
 
-    public string InstallCommand => $"dotnet add package {Package} --prerelease";
+    public string InstallCommand => Install ?? $"dotnet add package {Package} --prerelease";
 }
 
 /// <summary>One of the four rules of the network (the pillars the user chose), with the proof the product gives for it.</summary>
@@ -44,15 +44,6 @@ public sealed record TemplateInfo(string ShortName, string Kind, string Creates)
 public static class NetworkData
 {
     public const string HotkeyRepo = "klyroo-hotkey";
-    public const string HotkeyTagline = "Cloud browsers and human handoffs from .NET";
-
-    public static IReadOnlyList<Station> HotkeyStations { get; } =
-    [
-        new("Profiles", "Browser profiles", "Provision a browser using your authenticated user's stable external ID."),
-        new("Handoffs", "Human handoffs", "Send an expiring link to the person who can complete the requested step."),
-        new("Live view", "Live views", "Embed a browser from an origin allowed by the workspace."),
-        new("Events", "Signed events", "Verify the signature over the original webhook bytes before processing the event."),
-    ];
 
     public static IReadOnlyList<MetroLine> Lines { get; } =
     [
@@ -73,7 +64,7 @@ public static class NetworkData
                 new("Facets", "Paging and facets", "Offset paging, keyset cursor paging with a stable sort, and option counts per filter."),
                 new("Validation", "Request validation", "Sanitize drops unknown keys, operators the filter does not allow, malformed values and oversized pages before a request reaches your data."),
             ], Start: 75),
-        new("klyroo-form", [new(Heading.N, 250), new(Heading.NW, 60), new(Heading.N, 30)], LabelSide.Right,
+        new("klyroo-form", [new(Heading.N, 250), new(Heading.NE, 60), new(Heading.N, 30)], LabelSide.Right,
             "Schema-driven forms, validation and wizards for .NET developers, with a headless engine and Blazor components", "Klyroo.Form",
             [
                 new("Typed fields", "Typed schema", "Fields are declared from the members of a C# class, and a field of the wrong kind does not compile."),
@@ -81,6 +72,14 @@ public static class NetworkData
                 new("Steps", "Wizards and pages", "Multi-step forms with skippable steps and async before-next hooks, and sectioned pages that show a completion status per section."),
                 new("Drafts", "Unsaved changes", "KlyFormNavigationGuard blocks navigation while the form is dirty, and ExportDraft() and RestoreDraft() keep a draft across a reload."),
             ], Start: 108),
+        new("klyroo-hotkey", [new(Heading.NNW, 160), new(Heading.N, 175)], LabelSide.Left,
+            "Cloud browsers and human handoffs from .NET", "Klyroo.Hotkey",
+            [
+                new("Profiles", "Browser profiles", "Provision a cloud browser per user using your authenticated user's stable external ID."),
+                new("Handoffs", "Human handoffs", "Send an expiring link to the authorized person who can complete a sign-in or confirmation."),
+                new("Live view", "Live views", "Embed an authorized browser from an origin allowed by the workspace."),
+                new("Events", "Signed events", "Verify the HMAC-SHA256 signature over the raw webhook bytes before resuming a workflow."),
+            ], Install: "dotnet pack src/Klyroo.Hotkey -c Release -o artifacts"),
         new("klyroo-dashboard", [new(Heading.NW, 55), new(Heading.W, 205)], LabelSide.Above,
             "Analytical dashboards for .NET developers", "Klyroo.Dashboard",
             [
@@ -126,17 +125,17 @@ public static class NetworkData
     public static IReadOnlyList<Pillar> Pillars { get; } =
     [
         new("Headless first", "Headless first",
-            "Every domain capability is an engine with no UI; the Blazor components are thin shells over it.",
-            "Klyroo.Stack.Core references the seven Core engines, none of which depends on Razor or ASP.NET Core, and is marked IsAotCompatible and IsTrimmable."),
+            "Domain engines and backend clients carry no UI dependency; UI packages stay thin shells over them.",
+            "Klyroo.Stack.Core bundles the seven Core engines with no Razor or ASP.NET Core dependency (IsAotCompatible and IsTrimmable), and Klyroo.Hotkey runs purely on the server."),
         new("Typed end to end", "Typed end to end",
-            "Fields, filters and sorts are C# expressions, so a name you mistype does not compile.",
-            "A Klyroo.Form schema is declared from the members of your class, and a Klyroo.Query schema from expressions such as c => c.Country!.Name."),
+            "Schemas, component parameters and API contracts are typed C#, so a name or shape you mistype does not compile.",
+            "Klyroo.Form and Klyroo.Query bind fields with C# expressions such as c => c.Country!.Name, and Klyroo.Hotkey types every browser, handoff and webhook contract."),
         new("Every render mode", "Every render mode",
-            "Static server rendering, Interactive Server, WebAssembly, Auto and .NET MAUI Blazor Hybrid are all first-class.",
-            "This page is rendered once as static HTML, with no circuit and no WebAssembly, and its tabs, tooltips, popovers and search are Klyroo.UI components."),
+            "UI libraries target Static SSR, Interactive Server, WebAssembly, Auto, MAUI Blazor Hybrid and native .NET MAUI.",
+            "This page is rendered once as static HTML with no circuit and no WebAssembly, while server-only libraries such as Klyroo.Hotkey stay behind your authenticated backend API."),
         new("Operable by AI", "Operable by AI",
-            "Agents get the documentation and the live controls through machine-readable surfaces.",
-            "Klyroo.Stack.Mcp serves the Klyroo.UI documentation over stdio, the site generates llms.txt, and Klyroo.Agent lets an agent snapshot, query and act on forms, dashboards and imports."),
+            "Agents get machine-readable docs, typed UI controls and cloud browser handoffs when a human must step in.",
+            "Klyroo.Stack.Mcp serves Klyroo.UI docs over stdio, Klyroo.Agent lets an agent snapshot, query and act on controllers, and Klyroo.Hotkey manages cloud browsers with expiring human handoffs."),
     ];
 
     public static IReadOnlyList<TemplateInfo> Templates { get; } =

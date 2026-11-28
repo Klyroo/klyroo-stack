@@ -41,6 +41,7 @@ Install the hub when you want every library with one registration call, or when 
 | Server-only helpers or the image pipeline of Klyroo.UI | `Klyroo.UI.Server` and `Klyroo.UI.Images`, which `Klyroo.Stack` does not include |
 | Forms that read `[Required]`, `[StringLength]`, `[Range]` and the other attributes of your models | `Klyroo.Form.DataAnnotations`, which `Klyroo.Stack` does not include |
 | The agent bridge as `Microsoft.Extensions.AI` functions for an `IChatClient` | `Klyroo.Agent.AI`, which `Klyroo.Stack` does not include |
+| Cloud browsers, human handoffs and signed webhooks from a .NET backend | [`Klyroo.Hotkey`](https://github.com/klyroo/klyroo-hotkey) (optional server-side library; see the [Hotkey integration guide](docs/hotkey.md)) |
 | Your coding agent to know the Klyroo.UI API | `Klyroo.Stack.Mcp` |
 
 ## Prerequisites
@@ -254,7 +255,7 @@ Klyroo is a family of independent .NET libraries that compose. Each one has its 
 | [Klyroo.Display](https://github.com/klyroo/klyroo-display) | Code highlighting, secret and file list components, media player controls and file preview |
 | [Klyroo.Spreadsheet](https://github.com/klyroo/klyroo-spreadsheet) | Import wizard for CSV, TSV and pasted data, with column and value mapping |
 | [Klyroo.Agent](https://github.com/klyroo/klyroo-agent) | Bridge that lets AI agents read and act on Klyroo forms, dashboards and imports |
-| [Klyroo.Hotkey](docs/hotkey.md) | Optional server-side SDK for Hotkey cloud browsers, human handoffs and signed webhooks |
+| [Klyroo.Hotkey](https://github.com/klyroo/klyroo-hotkey) | Server-side .NET client for Hotkey cloud browsers, human handoffs and signed webhooks |
 | **[Klyroo.Stack](https://github.com/klyroo/klyroo-stack)** | Meta-package, MCP documentation server and `dotnet new` templates |
 
 ## Contributing

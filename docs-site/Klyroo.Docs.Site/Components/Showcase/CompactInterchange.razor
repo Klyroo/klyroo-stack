@@ -2,7 +2,7 @@
    data as the map; a hover or the focus of a badge isolates its line, as on the map. *@
 <div class="sc-map sc-compact">
     <svg viewBox="@NetworkLayout.CompactViewBox" role="group" aria-labelledby="compact-title" focusable="false">
-        <title id="compact-title">Eight lines meet at the Klyroo.Stack interchange</title>
+        <title id="compact-title">@Layout.Lines.Count lines meet at the Klyroo.Stack interchange</title>
         @foreach (var stub in Layout.CompactStubs())
         {
             <g class="line-g" data-line="@stub.Line.Key" style="--c: @stub.Line.Badge.Fill">
