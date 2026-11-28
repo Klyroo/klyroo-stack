@@ -158,8 +158,9 @@ public class RemoteInputMenuTests(PlaygroundServer server) : PlaygroundTest(serv
     {
         await Open(mode, "input-menu");
         var menu = Menu("remote-free");
+        await RecordAnnouncements(menu);
         await Input("remote-free").ClickAsync();
-        await Assertions.Expect(menu.Locator("[data-slot=announcer]")).ToHaveTextAsync("Loading...");
+        await ExpectAnnounced(menu, "Loading...");
         await AssertNoAccessibilityViolations();
         await Assertions.Expect(Options(menu)).ToHaveCountAsync(20);
 
