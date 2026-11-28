@@ -9,6 +9,7 @@ The documentation of the Klyroo hub, grouped by the kind of help each page gives
 ## How-to guides
 
 - [Guides](guides.md): register single libraries, share options with the WebAssembly client, find the owner of a component, test with xUnit and bUnit, drive a form from an agent, connect the MCP server, use the templates, publish with NativeAOT, and run the site from source.
+- [Connect Hotkey](hotkey.md) to provision cloud browsers and request human handoffs from a Klyroo backend.
 
 ## Reference
 
