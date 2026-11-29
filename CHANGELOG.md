@@ -78,6 +78,12 @@ The format is based on [Keep a Changelog](https://keepachangelog.com/en/1.1.0/),
 - The `klyroo-maui` template generated a project that did not build: it had no `App` class, `MainPage`, `index.html` or platform folders. It is now a complete MAUI Blazor Hybrid app.
 - The documentation site no longer lists `klyroo-behaviors.js` in Klyroo.Agent, which removed the module.
 
+## [0.1.0-preview.2]
+
+### Changed
+
+- New Klyroo geometric `K` brand identity (light, dark, and gold variants, adaptive SVG favicons, multi-size `.ico`, `apple-touch-icon.png`, and dark/light OpenGraph cards), Klyroo `K` NuGet package icon (`256x256`), and `.NET 10` + `.NET 11` multi-targeting (`net10.0;net11.0`).
+
 ## [0.1.0-preview.1] - 2026-11-24
 
 ### Added
