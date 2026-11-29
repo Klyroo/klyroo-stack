@@ -28,7 +28,7 @@ internal static class TestSupport
     public static string ToolAssembly()
     {
         var configuration = new DirectoryInfo(Path.TrimEndingDirectorySeparator(AppContext.BaseDirectory)).Parent!.Name; // bin/<Configuration>/net11.0
-        var path = Path.Combine(RepoRoot, "src", "Klyroo.Stack.Mcp", "bin", configuration, "net11.0", "Klyroo.Stack.Mcp.dll");
+        var path = Path.Combine(RepoRoot, "src", "Klyroo.Stack.Mcp", "bin", configuration, "net10.0", "Klyroo.Stack.Mcp.dll");
         Assert.True(File.Exists(path), $"The tool is not built: {path}");
         return path;
     }
