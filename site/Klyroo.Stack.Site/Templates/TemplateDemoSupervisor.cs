@@ -349,7 +349,9 @@ public sealed class TemplateDemoSupervisor : BackgroundService, ITemplateDemoSta
         var project = Path.Combine(repository, "templates", template.Name, template.WebProject!);
         var output = Path.Combine(project, "bin", _options.Configuration);
         var dll = Directory.Exists(output)
-            ? Directory.EnumerateFiles(output, assembly, SearchOption.AllDirectories).FirstOrDefault()
+            ? Directory.EnumerateFiles(output, assembly, SearchOption.AllDirectories)
+                .OrderByDescending(File.GetLastWriteTimeUtc)
+                .FirstOrDefault()
             : null;
         if (dll is null)
         {

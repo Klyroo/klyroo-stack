@@ -16,7 +16,7 @@ for repo in ui query table form dashboard display spreadsheet agent stack; do
   dir="$root/klyroo-$repo"
   slnx="$(ls "$dir"/*.slnx | head -n 1)"
   echo "::group::pack klyroo-$repo"
-  dotnet pack "$slnx" -c "$configuration" -o "$feed" --nologo
+  dotnet pack "$slnx" -c "$configuration" -p:ShouldUnsetParentConfigurationAndPlatform=false -o "$feed" --nologo
   echo "::endgroup::"
 done
 

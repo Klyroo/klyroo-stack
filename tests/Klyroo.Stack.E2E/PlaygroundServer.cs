@@ -72,7 +72,9 @@ public sealed class PlaygroundServer : IAsyncLifetime
             if (direct)
             {
                 // The host itself, not "dotnet run" in front of it: a test that kills the host needs to kill that process and nothing else.
-                var dll = Directory.EnumerateFiles(Path.Combine(project, "bin", Configuration), "Klyroo.Stack.Site.dll", SearchOption.AllDirectories).First();
+                var dll = Directory.EnumerateFiles(Path.Combine(project, "bin", Configuration), "Klyroo.Stack.Site.dll", SearchOption.AllDirectories)
+                    .OrderByDescending(File.GetLastWriteTimeUtc)
+                    .First();
                 start = new ProcessStartInfo("dotnet", [dll, "--urls", baseUrl]) { WorkingDirectory = project };
             }
             else
