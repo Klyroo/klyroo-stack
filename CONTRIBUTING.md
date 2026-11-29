@@ -60,7 +60,7 @@ of suppressing it, and justify any `#pragma` or `[SuppressMessage]` in the code.
 
 ## Documentation sites
 
-The README and `docs/` of every library are published as a site at `https://klyroo.github.io/<repo>/`. The site is built here, in `docs-site/Klyroo.Docs.Site`, from the files of the library as they are, and each library publishes it with its own `.github/workflows/docs.yml`. See [`docs-site/README.md`](docs-site/README.md) for the settings (`docs/site.yml`), the links and the export.
+The README and `docs/` of every library are published as a site at `https://<short>.klyroo.xyz/`. The site is built here, in `docs-site/Klyroo.Docs.Site`, from the files of the library as they are, and each library publishes it with its own `.github/workflows/docs.yml`. See [`docs-site/README.md`](docs-site/README.md) for the settings (`docs/site.yml`), the links and the export.
 
 Preview a library from a folder that holds this repository, `klyroo-ui` and the library:
 

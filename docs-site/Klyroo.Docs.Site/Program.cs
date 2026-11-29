@@ -54,11 +54,16 @@ catch (ContentException error)
 
 // Allows running from the repository, without a publish, in any environment: the static web assets of Klyroo.UI are served from where they are built.
 builder.WebHost.UseStaticWebAssets();
+var exportBasePath = cli["base-path"] is { Length: > 0 } explicitBase
+    ? "/" + explicitBase.Trim('/') + (explicitBase.Trim('/').Length > 0 ? "/" : "")
+    : libraries.CustomDomain(site.Settings.RepoName) is not null
+        ? "/"
+        : "/" + site.Settings.RepoName.Trim('/') + "/";
 if (export)
 {
     // The site is served in this process, on a free port, below the path it will have on GitHub Pages: <base href> and every address follow it.
     builder.WebHost.UseUrls("http://127.0.0.1:0");
-    builder.Configuration["PathBase"] = site.Settings.RepoName;
+    builder.Configuration["PathBase"] = exportBasePath == "/" ? "" : exportBasePath.Trim('/');
     builder.Logging.SetMinimumLevel(LogLevel.Warning);
 }
 
@@ -117,8 +122,13 @@ try
 {
     var address = app.Urls.First();
     using var http = new HttpClient { BaseAddress = new Uri(address) };
-    var exporter = new StaticExporter(http, "/" + site.Settings.RepoName.Trim('/') + "/", outFolder!, site);
-    return await exporter.RunAsync(Console.Out) ? 0 : 1;
+    var exporter = new StaticExporter(http, exportBasePath, outFolder!, site);
+    var ok = await exporter.RunAsync(Console.Out);
+    if (ok && libraries.CustomDomain(site.Settings.RepoName) is { } cname)
+    {
+        File.WriteAllText(Path.Combine(outFolder!, "CNAME"), cname + "\n");
+    }
+    return ok ? 0 : 1;
 }
 finally
 {

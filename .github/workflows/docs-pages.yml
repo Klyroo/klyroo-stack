@@ -1,6 +1,6 @@
 name: Docs pages
 
-# Builds the documentation site of one Klyroo library and publishes it to GitHub Pages at https://klyroo.github.io/<repo>/.
+# Builds the documentation site of one Klyroo library and publishes it to GitHub Pages (https://klyroo.xyz/ for klyroo-stack, https://<short>.klyroo.xyz/ for each library).
 # It is called from .github/workflows/docs.yml of each library repository:
 #
 #   jobs:
@@ -85,9 +85,7 @@ jobs:
           done
       - name: Publish the playground below /playground/
         if: inputs.playground
-        env:
-          REPO: ${{ inputs.repo }}
-        run: klyroo-stack/build/publish-playground.sh "$GITHUB_WORKSPACE/_site/playground" "/$REPO/playground/" "$GITHUB_WORKSPACE/_site/404.html"
+        run: klyroo-stack/build/publish-playground.sh "$GITHUB_WORKSPACE/_site/playground" "/playground/" "$GITHUB_WORKSPACE/_site/404.html"
       - uses: actions/upload-pages-artifact@v4
         with:
           path: _site

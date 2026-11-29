@@ -3,11 +3,11 @@ namespace Klyroo.Playground.Shell;
 /// <summary>One library with a playground: the address of its page, its accent (the one of libraries.yml) and where its documentation lives.</summary>
 public sealed record LibraryInfo(string Slug, string Name, string Repo, string Accent, string Texture, string Tagline, string Summary, IReadOnlyList<string> Features)
 {
-    public const string DocsBase = "https://klyroo.github.io/";
+    public const string Domain = "klyroo.xyz";
 
-    public string DocsUrl => $"{DocsBase}{Repo}/";
-    public string GuidesUrl => $"{DocsBase}{Repo}/guides/";
-    public string ApiUrl => $"{DocsBase}{Repo}/api-reference/";
+    public string DocsUrl => $"https://{Slug}.{Domain}/";
+    public string GuidesUrl => $"https://{Slug}.{Domain}/guides/";
+    public string ApiUrl => $"https://{Slug}.{Domain}/api-reference/";
 }
 
 public static class Libraries

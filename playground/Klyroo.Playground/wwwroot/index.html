@@ -7,8 +7,8 @@
     <meta name="referrer" content="strict-origin-when-cross-origin" />
     <title>Klyroo playground</title>
     <meta name="description" content="Try each Klyroo library in the browser: the real components and engines, running in WebAssembly on sample data." />
-    <!-- The playground is served below a path (GitHub Pages: /klyroo-stack/playground/). build/publish-playground.sh rewrites this line and the one in 404.html. -->
-    <base href="/klyroo-stack/playground/" />
+    <!-- The playground is served below /playground/ on https://klyroo.xyz/playground/. build/publish-playground.sh rewrites this line and the one in 404.html. -->
+    <base href="/playground/" />
     <script>
         // Color mode before the first paint, from the key Klyroo.UI writes.
         (function () { try { var m = localStorage.getItem('klyroo-color-mode') || 'system'; var d = m === 'dark' || (m === 'system' && matchMedia('(prefers-color-scheme: dark)').matches); document.documentElement.classList.toggle('dark', d); document.documentElement.style.colorScheme = d ? 'dark' : 'light'; } catch (e) { } })();

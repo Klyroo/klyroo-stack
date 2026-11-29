@@ -8,7 +8,7 @@
         // GitHub Pages has no server routes: any address below the playground lands here. Send the route to index.html as ?/route, which restores it
         // (see index.html). build/publish-playground.sh rewrites the base path below.
         (function (l) {
-            var base = '/klyroo-stack/playground/';
+            var base = '/playground/';
             if (l.pathname.indexOf(base) !== 0) { l.replace(base); return; }
             var route = l.pathname.slice(base.length);
             l.replace(base + '?/' + route.replace(/&/g, '~and~') + (l.search ? '&' + l.search.slice(1).replace(/&/g, '~and~') : '') + l.hash);
@@ -16,6 +16,6 @@
     </script>
 </head>
 <body>
-    <noscript>This page needs JavaScript. <a href="/klyroo-stack/playground/">Open the Klyroo playground.</a></noscript>
+    <noscript>This page needs JavaScript. <a href="/playground/">Open the Klyroo playground.</a></noscript>
 </body>
 </html>

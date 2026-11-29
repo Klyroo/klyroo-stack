@@ -1,10 +1,12 @@
-# The Klyroo libraries that have a documentation site, in the order of the header menu. A site lives at https://klyroo.github.io/<repo>/.
+# The Klyroo libraries that have a documentation site, in the order of the header menu.
+# The stack hub lives at https://klyroo.xyz/ and each library at https://<short>.klyroo.xyz/ (e.g. https://table.klyroo.xyz/).
 # accent is the color of the line of the library (a #rrggbb; docs/site.yml can override it).
 # Add a library here and every site lists it after the next deployment of that site.
 organization: klyroo
+domain: klyroo.xyz
 pages: https://klyroo.github.io
 # The playground app (klyroo-stack/playground) and, per library, the page of its playground below it. Without a slug a library has no playground link.
-playground: https://klyroo.github.io/klyroo-stack/playground/
+playground: https://klyroo.xyz/playground/
 libraries:
   - repo: klyroo-ui
     name: Klyroo.UI

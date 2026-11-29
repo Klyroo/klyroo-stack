@@ -1,7 +1,9 @@
-@* The mark of the family: a K drawn with a stem and a chevron on a rounded tile. The tile takes the accent of the library, the K its text color. *@
-<svg class="mark" viewBox="0 0 28 28" width="@Size" height="@Size" aria-hidden="true" focusable="false">
-    <rect class="mark-tile" width="28" height="28" rx="8" />
-    <path class="mark-stroke" d="M9.75 7.5v13M19 7.5l-6.75 6.5L19 20.5" fill="none" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round" />
+@* The Klyroo geometric K mark, adaptive to light/dark mode with its ascending arm tinted in the active library's accent. *@
+<svg class="mark" viewBox="0 0 256 256" width="@Size" height="@Size" fill="none" aria-hidden="true" focusable="false">
+    <rect x="6" y="6" width="244" height="244" rx="58" stroke-width="10" class="fill-[#f8f7f4] stroke-[#d8d5cb] dark:fill-[#111114] dark:stroke-[#2d291c]" />
+    <rect x="56" y="48" width="36" height="160" rx="12" class="fill-[#111114] dark:fill-[#f8f7f4]" />
+    <path d="M107 118 L168 51 C173 46 180 45 187 47 L204 54 C210 56 211 64 206 69 L140 139 C136 143 128 144 123 141 L109 133 C104 130 103 123 107 118 Z" fill="var(--accent, #ffd23f)" />
+    <path d="M128 154 L150 134 C154 130 161 131 165 136 L206 194 C210 200 207 208 199 208 L173 208 C167 208 162 205 158 200 L126 164 C123 161 124 157 128 154 Z" class="fill-[#111114] dark:fill-[#f8f7f4]" />
 </svg>
 
 @code {

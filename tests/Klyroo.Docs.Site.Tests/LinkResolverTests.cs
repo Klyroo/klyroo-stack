@@ -71,12 +71,18 @@ public class LinkResolverTests
 public sealed class PlaygroundLinkTests
 {
     [Fact]
-    public void LibrariesYmlLinksEveryLibraryToItsPlayground()
+    public void LibrariesYmlLinksEveryLibraryToItsPlaygroundAndCustomDomain()
     {
         var libraries = Klyroo.Docs.Site.Library.Libraries.Load(Path.Combine(AppContext.BaseDirectory, "libraries.yml"));
-        Assert.Equal("https://klyroo.github.io/klyroo-stack/playground/table/", libraries.PlaygroundOf("klyroo-table"));
-        Assert.Equal("https://klyroo.github.io/klyroo-stack/playground/ui/", libraries.PlaygroundOf("klyroo-ui"));
-        Assert.Equal("https://klyroo.github.io/klyroo-stack/playground/hotkey/", libraries.PlaygroundOf(NetworkData.HotkeyRepo));
+        Assert.Equal("https://klyroo.xyz/", libraries.SiteUrl("klyroo-stack"));
+        Assert.Equal("https://ui.klyroo.xyz/", libraries.SiteUrl("klyroo-ui"));
+        Assert.Equal("https://table.klyroo.xyz/", libraries.SiteUrl("klyroo-table"));
+        Assert.Equal("https://hotkey.klyroo.xyz/", libraries.SiteUrl(NetworkData.HotkeyRepo));
+        Assert.Equal("klyroo.xyz", libraries.CustomDomain("klyroo-stack"));
+        Assert.Equal("table.klyroo.xyz", libraries.CustomDomain("klyroo-table"));
+        Assert.Equal("https://klyroo.xyz/playground/table/", libraries.PlaygroundOf("klyroo-table"));
+        Assert.Equal("https://klyroo.xyz/playground/ui/", libraries.PlaygroundOf("klyroo-ui"));
+        Assert.Equal("https://klyroo.xyz/playground/hotkey/", libraries.PlaygroundOf(NetworkData.HotkeyRepo));
         Assert.Null(libraries.PlaygroundOf("klyroo-stack"));
         Assert.All(NetworkData.Lines, l => Assert.NotNull(libraries.PlaygroundOf(l.Repo)));
     }

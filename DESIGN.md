@@ -374,7 +374,7 @@ components:
 This file holds two separate design systems that share the docs-site build and the eight `library-*` colors and nothing else.
 
 - **Docs family** (the first system, unprefixed tokens): every page of the eight library docs sites and the doc pages of klyroo-stack.
-- **Organisation showcase** (the second system, `showcase-` tokens): the home page of a site with `home: showcase` in its `docs/site.yml`, today the klyroo-stack home at https://klyroo.github.io/klyroo-stack/.
+- **Organisation showcase** (the second system, `showcase-` tokens): the home page of a site with `home: showcase` in its `docs/site.yml`, today the klyroo-stack home at https://klyroo.xyz/.
 
 When building a surface, follow the one system that governs it and do not borrow rules across.
 
@@ -402,7 +402,7 @@ The system below governs the showcase home and, with the docs sites section abov
 
 # Design System: Klyroo organisation showcase
 
-Scope: the map, the journey and the sections of the home page of a site whose `docs/site.yml` sets `home: showcase`, today only the klyroo-stack site (https://klyroo.github.io/klyroo-stack/). It is built by `docs-site/Klyroo.Docs.Site/Components/Showcase` and styled by `Styles/showcase.css`, where every rule sits under `.is-showcase` so the effects of the map stay on that page; the tokens, nav band, platform sign, code panel and footer are shared with the documentation sites (`Styles/tokens.css`, `Styles/signage.css`). Its tokens carry the `showcase-` prefix in the frontmatter; the eight library colors are the shared `library-*` tokens. 
+Scope: the map, the journey and the sections of the home page of a site whose `docs/site.yml` sets `home: showcase`, today only the klyroo-stack site (https://klyroo.xyz/). It is built by `docs-site/Klyroo.Docs.Site/Components/Showcase` and styled by `Styles/showcase.css`, where every rule sits under `.is-showcase` so the effects of the map stay on that page; the tokens, nav band, platform sign, code panel and footer are shared with the documentation sites (`Styles/tokens.css`, `Styles/signage.css`). Its tokens carry the `showcase-` prefix in the frontmatter; the eight library colors are the shared `library-*` tokens. 
 
 ## Overview
 

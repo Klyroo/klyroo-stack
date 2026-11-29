@@ -2,7 +2,7 @@
 
   <!--
     The Klyroo playground: one interactive page per library, running the real components and engines in WebAssembly with sample data,
-    published as static files (build/publish-playground.sh) for GitHub Pages at https://klyroo.github.io/klyroo-stack/playground/.
+    published as static files (build/publish-playground.sh) for GitHub Pages at https://klyroo.xyz/playground/.
     It is a standalone app (no server), so it is also the host of its page: the Klyroo.UI build features (Tailwind, fonts, icons)
     come from the sibling klyroo-ui checkout, imported by hand like the other projects of this repository do.
   -->

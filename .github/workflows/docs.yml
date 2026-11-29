@@ -1,6 +1,6 @@
 name: Docs
 
-# Publishes https://klyroo.github.io/klyroo-stack/: the Klyroo showcase (the home page), the docs of Klyroo.Stack from
+# Publishes https://klyroo.xyz/: the Klyroo showcase (the home page), the docs of Klyroo.Stack from
 # README.md and docs/ (settings in docs/site.yml), and the playgrounds of every library below /playground/.
 # The build is docs-site/ and playground/ of this repository: see their READMEs.
 

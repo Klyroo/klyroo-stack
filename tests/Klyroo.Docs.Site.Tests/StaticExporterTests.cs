@@ -18,13 +18,13 @@ public class StaticExporterTests : IDisposable
         }
     }
 
-    // A server that answers from a table of path to (status, content type, body), below /klyroo-demo/. The 404 page answers anything else.
-    private sealed class FakeServer(Dictionary<string, (HttpStatusCode Status, string Type, string Body)> files) : HttpMessageHandler
+    // A server that answers from a table of path to (status, content type, body), below pathBase. The 404 page answers anything else.
+    private sealed class FakeServer(Dictionary<string, (HttpStatusCode Status, string Type, string Body)> files, string baseHref = "/klyroo-demo/") : HttpMessageHandler
     {
         protected override Task<HttpResponseMessage> SendAsync(HttpRequestMessage request, CancellationToken cancellationToken)
         {
             var path = request.RequestUri!.AbsolutePath;
-            var (status, type, body) = files.TryGetValue(path, out var found) ? found : (HttpStatusCode.NotFound, "text/html", "<html><head><base href=\"/klyroo-demo/\"></head><body><h1>Not found</h1></body></html>");
+            var (status, type, body) = files.TryGetValue(path, out var found) ? found : (HttpStatusCode.NotFound, "text/html", $"<html><head><base href=\"{baseHref}\"></head><body><h1>Not found</h1></body></html>");
             return Task.FromResult(new HttpResponseMessage(status) { Content = new StringContent(body, Encoding.UTF8, type) });
         }
     }
@@ -114,6 +114,28 @@ public class StaticExporterTests : IDisposable
     {
         var (ok, log) = await ExportAsync(Files("<pre><code>background: url(&quot;/img/team.jpg&quot;); src=&quot;x.png&quot;</code></pre>"));
         Assert.True(ok, log);
+    }
+
+    [Fact]
+    public async Task Writes_root_domain_export_below_slash()
+    {
+        var rootFiles = new Dictionary<string, (HttpStatusCode, string, string)>
+        {
+            ["/"] = (HttpStatusCode.OK, "text/html", "<html><head><base href=\"/\" /><link rel=\"stylesheet\" href=\"app.css\" /></head><body><h1>Title</h1><a href=\"guides/#one\">guides</a></body></html>"),
+            ["/guides/"] = (HttpStatusCode.OK, "text/html", "<html><head><base href=\"/\" /></head><body><h1>Guides</h1><h2 id=\"one\">One</h2></body></html>"),
+            ["/overview/"] = (HttpStatusCode.OK, "text/html", "<html><head><base href=\"/\" /></head><body><h1>Overview</h1></body></html>"),
+            ["/search-index.json"] = (HttpStatusCode.OK, "application/json", "[]"),
+            ["/app.css"] = (HttpStatusCode.OK, "text/css", "body{}"),
+        };
+        using var http = new HttpClient(new FakeServer(rootFiles, "/")) { BaseAddress = new Uri("http://localhost:5000") };
+        var log = new StringWriter();
+        var ok = await new StaticExporter(http, "/", _out, Site()).RunAsync(log);
+
+        Assert.True(ok, log.ToString());
+        Assert.True(File.Exists(Path.Combine(_out, "index.html")));
+        Assert.True(File.Exists(Path.Combine(_out, "guides", "index.html")));
+        Assert.True(File.Exists(Path.Combine(_out, "404.html")));
+        Assert.True(File.Exists(Path.Combine(_out, "app.css")));
     }
 
     [Fact]

@@ -3,7 +3,7 @@
 #
 #   build/publish-playground.sh <out-dir> [base-path] [site-404]
 #
-# base-path is where the files will be served (default /klyroo-stack/playground/, which is https://klyroo.github.io/klyroo-stack/playground/).
+# base-path is where the files will be served (default /playground/, which is https://klyroo.xyz/playground/).
 # Use / for a server that serves the playground at its root. The script writes:
 #   - the app (index.html, _framework/, app.css, the self-hosted fonts, the sample files) with <base href> set to base-path;
 #   - 404.html, the GitHub Pages fallback: Pages has no server routes, so an address such as <base-path>table/ lands on 404.html, which sends the
@@ -24,10 +24,10 @@ fi
 
 here="$(cd "$(dirname "$0")/.." && pwd)"
 out="$1"
-base="${2:-/klyroo-stack/playground/}"
+base="${2:-/playground/}"
 [[ "$base" == /* ]] || base="/$base"
 [[ "$base" == */ ]] || base="$base/"
-default_base="/klyroo-stack/playground/"
+default_base="/playground/"
 
 # Never empty a folder that is not the output of an earlier run.
 if [[ -e "$out" ]]; then

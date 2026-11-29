@@ -16,10 +16,13 @@ public sealed class Libraries
 {
     public required string Organization { get; init; }
 
-    /// <summary>The address all the sites are below (<c>https://klyroo.github.io</c>), without a trailing slash.</summary>
+    /// <summary>The custom root domain (e.g. <c>klyroo.xyz</c>), when set. <c>klyroo-stack</c> lives at the root and every other <c>klyroo-&lt;short&gt;</c> at <c>&lt;short&gt;.&lt;domain&gt;</c>.</summary>
+    public string? Domain { get; init; }
+
+    /// <summary>The fallback GitHub Pages host (<c>https://klyroo.github.io</c>), without a trailing slash, used when <see cref="Domain"/> is unset.</summary>
     public required string PagesUrl { get; init; }
 
-    /// <summary>The address of the playground app (<c>https://klyroo.github.io/klyroo-stack/playground/</c>), with a trailing slash. Null when there is none.</summary>
+    /// <summary>The address of the playground app (<c>https://klyroo.xyz/playground/</c>), with a trailing slash. Null when there is none.</summary>
     public string? PlaygroundUrl { get; init; }
 
     public required IReadOnlyList<LibraryInfo> Items { get; init; }
@@ -29,8 +32,23 @@ public sealed class Libraries
 
     public LibraryInfo? Find(string repo) => Items.FirstOrDefault(l => l.Repo.Equals(repo, StringComparison.OrdinalIgnoreCase));
 
+    /// <summary>The custom domain hostname for a repository (<c>klyroo.xyz</c> or <c>table.klyroo.xyz</c>), or null when <see cref="Domain"/> is unset.</summary>
+    public string? CustomDomain(string repo)
+    {
+        if (Domain is not { Length: > 0 } domain)
+        {
+            return null;
+        }
+        if (repo.Equals("klyroo-stack", StringComparison.OrdinalIgnoreCase))
+        {
+            return domain;
+        }
+        var shortName = repo.StartsWith("klyroo-", StringComparison.OrdinalIgnoreCase) ? repo["klyroo-".Length..] : repo;
+        return $"{shortName}.{domain}";
+    }
+
     /// <summary>The address of the site of a library, with a trailing slash.</summary>
-    public string SiteUrl(string repo) => $"{PagesUrl}/{repo}/";
+    public string SiteUrl(string repo) => CustomDomain(repo) is { } host ? $"https://{host}/" : $"{PagesUrl}/{repo}/";
 
     public string GithubUrl(string repo) => $"https://github.com/{Organization}/{repo}";
 
@@ -44,6 +62,7 @@ public sealed class Libraries
         return new Libraries
         {
             Organization = file.Organization ?? "klyroo",
+            Domain = file.Domain is { Length: > 0 } domain ? domain.Trim().TrimEnd('/') : null,
             PagesUrl = (file.Pages ?? "https://klyroo.github.io").TrimEnd('/'),
             PlaygroundUrl = file.Playground is { Length: > 0 } playground ? playground.TrimEnd('/') + "/" : null,
             Items = [.. (file.Libraries ?? []).Select(l => new LibraryInfo(l.Repo ?? throw new ContentException($"{path}: a library has no repo."), l.Name ?? l.Repo, l.Accent, l.Playground, l.Mark))],
@@ -53,6 +72,7 @@ public sealed class Libraries
     private sealed class LibrariesFile
     {
         public string? Organization { get; set; }
+        public string? Domain { get; set; }
         public string? Pages { get; set; }
         public string? Playground { get; set; }
         public List<LibraryEntry>? Libraries { get; set; }

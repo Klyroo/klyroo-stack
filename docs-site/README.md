@@ -1,6 +1,6 @@
 # Documentation sites of the Klyroo libraries
 
-One site, `Klyroo.Docs.Site`, renders the documentation of any Klyroo library from its repository, and a static export turns the result into the files GitHub Pages serves. Each library is published at `https://klyroo.github.io/<repo>/` (`klyroo-table` at `https://klyroo.github.io/klyroo-table/`), by the workflow `.github/workflows/docs.yml` of its own repository.
+One site, `Klyroo.Docs.Site`, renders the documentation of any Klyroo library from its repository, and a static export turns the result into the files GitHub Pages serves. Each library is published at `https://<short>.klyroo.xyz/` (`klyroo-table` at `https://table.klyroo.xyz/`), by the workflow `.github/workflows/docs.yml` of its own repository.
 
 The site is the Markdown docs template of Klyroo.UI (`klyroo-ui/templates/docs`): Markdig and YamlDotNet, the navigation tree, the table of contents, `KlyContentSearch` with a `search-index.json` file, color mode, static server rendering only and `PathBase`. The code in `Klyroo.Docs.Site/Content` is derived from the template's shared Markdown code. What changed is described under [What differs from the template](#what-differs-from-the-template).
 
@@ -151,7 +151,7 @@ The README and the docs are written for GitHub, and their links keep working the
 | `guides.md#anchor`, `docs/guides.md`, `../README.md#installation`, `README.md` of the docs index | The route of the page with the fragment kept (`guides/#anchor`, `./#installation`, `documentation/`). |
 | `../src/...`, `../samples/...`, `../CHANGELOG.md`, a folder | `https://github.com/klyroo/<repo>/blob/<branch>/<path>` (`tree` for a folder). A path that is not in the repository fails the export. |
 | `https://github.com/klyroo/<this repo>/blob/main/docs/<page>.md#anchor` | The route of that page. |
-| `https://github.com/klyroo/<another library>` or its `docs/<page>.md` | The page of that library's site, `https://klyroo.github.io/<another library>/<page>/`. The fragment is not checked: that site's own export checks its anchors. |
+| `https://github.com/klyroo/<another library>` or its `docs/<page>.md` | The page of that library's site, `https://<short>.klyroo.xyz/<page>/`. The fragment is not checked: that site's own export checks its anchors. |
 | Any other address | Unchanged. |
 
 Heading ids follow GitHub (`## Install the CLI` is `#install-the-cli`, a repeat gets `-1`), so the anchors written for GitHub keep working. The addresses of pages end with a slash, so a static server answers them without a redirect.
