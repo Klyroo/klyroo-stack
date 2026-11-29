@@ -509,6 +509,70 @@ public static class KlyrooStackProducts
                 new("UndoStack<T>", "Generic bounded Undo/Redo stack with labels and state notifications.", "/agent/docs", "Core"),
                 new("AgentBridgeService", "Connects FormController<TModel>, DashboardController & SpreadsheetImporter to AI agents.", "/agent/docs", "UI"),
                 new("klyroo-agent.js", "Static web asset for browser-side snapshot, query, act and WebMCP (navigator.modelContext).", "/agent/docs", "UI")
+            ]),
+
+        new(
+            Slug: "hotkey",
+            Name: "Klyroo.Hotkey",
+            ShortName: "Hotkey",
+            Tagline: "Server-side .NET 11 NativeAOT client & HMAC-SHA256 webhook verifier for Hotkey cloud browsers",
+            HeroHeadline: "Cloud browsers",
+            HeroAccent: "& human handoffs.",
+            Description: "Zero-reflection, NativeAOT server-side client for the Hotkey persistent cloud browser API: idempotent browser provisioning (GetOrCreateBrowserAsync), human-in-the-loop sign-in handoffs (CreateAskAsync), short-lived live embeds (CreateEmbedAsync), and constant-time HMAC-SHA256 webhook verification (HotkeyWebhook.VerifyAndRead).",
+            AccentHex: "#c25934",
+            BadgeColor: KlyColor.Warning,
+            RepoName: "klyroo-hotkey",
+            RepoPath: "klyroo-hotkey",
+            CorePackage: "Klyroo.Hotkey",
+            UiPackage: "Klyroo.Hotkey",
+            DocsHref: "/hotkey/docs",
+            Platforms: ["ASP.NET Core / Minimal APIs", "Blazor Server / BFF Backend", "Background Workers", "NativeAOT Binaries"],
+            Features:
+            [
+                ("Idempotent Persistent Browsers", "Provision one durable cloud browser per user via GetOrCreateBrowserAsync with frozen-payload Idempotency-Key retries and automatic 409 conflict reconciliation.", "Idempotent"),
+                ("Human-in-the-Loop Handoffs", "Pause automation on MFA or login walls with CreateAskAsync, deliver a short-lived interactive link to the user, and resume when the signed webhook fires.", "Handoff"),
+                ("Constant-Time Webhook Verification", "HotkeyWebhook.VerifyAndRead checks the ±300s timestamp window and verifies HMAC-SHA256 in fixed time with stackalloc buffers and zeroized secret memory.", "Security First"),
+                ("Hardened NativeAOT Transport", "AddKlyrooHotkey configures SocketsHttpHandler with AllowAutoRedirect=false, UseCookies=false, 32 KiB header cap, source-generated JSON, and strict path-segment validation.", "NativeAOT")
+            ],
+            CoreCodeTitle: "Klyroo.Hotkey · Server Endpoint & Human Handoff",
+            CoreCode: """
+                using Klyroo.Hotkey;
+
+                builder.Services.AddKlyrooHotkey(sp =>
+                    sp.GetRequiredService<IConfiguration>()["Hotkey:ApiKey"]!);
+
+                var browser = await hotkey.GetOrCreateBrowserAsync(
+                    new BrowserCreate(ExternalId: userId, TimeZone: "Europe/Paris"),
+                    idempotencyKey: $"provision:{userId}");
+
+                var ask = await hotkey.CreateAskAsync(new AskCreate(
+                    Browser: browser.Id,
+                    Reason: "Sign in to your reporting portal",
+                    Url: new Uri("https://reports.example.com/sign-in"),
+                    TimeoutMinutes: 15,
+                    SaveSignIn: true));
+                """,
+            UiCodeTitle: "Klyroo.Hotkey · Constant-Time Webhook Verification",
+            UiCode: """
+                app.MapPost("/webhooks/hotkey", async (HttpRequest req, IConfiguration cfg) =>
+                {
+                    using var ms = new MemoryStream();
+                    await req.Body.CopyToAsync(ms);
+
+                    var evt = HotkeyWebhook.VerifyAndRead(
+                        ms.ToArray(),
+                        req.Headers["X-Hotkey-Signature"],
+                        cfg["Hotkey:WebhookSecret"]!);
+
+                    return evt is null ? Results.Unauthorized() : Results.Ok();
+                });
+                """,
+            Components:
+            [
+                new("HotkeyClient", "Typed NativeAOT HTTP client for accounts, workspaces, browsers, tabs, asks, embeds and webhooks.", "/hotkey/docs", "Core"),
+                new("HotkeyWebhook", "Constant-time HMAC-SHA256 signature & ±300s replay verifier for raw webhook payloads.", "/hotkey/docs/webhooks-and-security", "Core"),
+                new("HotkeyException", "Typed API error carrying StatusCode, Code, RequestId, ExistingBrowserId and RetryAfter.", "/hotkey/docs/api", "Core"),
+                new("AddKlyrooHotkey", "DI extension registering a hardened SocketsHttpHandler (no redirects, no cookies, 32 KiB header limit).", "/hotkey/docs/installation", "Core")
             ])
     ];
 

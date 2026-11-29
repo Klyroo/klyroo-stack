@@ -289,7 +289,7 @@ public class ToolsTests
         var page = Tools.GetDocumentationPage("/form/docs/getting-started");
         Assert.Contains("FormSchema", page);
 
-        foreach (var library in new[] { "query", "table", "form", "dashboard", "display", "spreadsheet", "agent" })
+        foreach (var library in new[] { "query", "table", "form", "dashboard", "display", "spreadsheet", "agent", "hotkey" })
         {
             Assert.Contains(TestSupport.Service.Bundle.LibraryDocs, g => g.Path == $"/{library}/docs/getting-started");
         }
@@ -320,6 +320,7 @@ public class ToolsTests
     [InlineData("FormService", "Klyroo.Form", "klyroo-saas")]
     [InlineData("KlySpreadsheetImport", "Klyroo.Spreadsheet", "klyroo-admin")]
     [InlineData("AgentBridgeService", "Klyroo.Agent", "klyroo-headless")]
+    [InlineData("HotkeyClient", "Klyroo.Hotkey", "klyroo-headless")]
     [InlineData("klyroo-query", "Klyroo.Query", "klyroo-headless")]
     [InlineData("Klyroo.Form.Core", "Klyroo.Form", "klyroo-saas")]
     [InlineData("klyroo.display", "Klyroo.Display", "klyroo-saas")]

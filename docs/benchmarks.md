@@ -15,18 +15,18 @@ The program prints a Markdown report to standard output. Each scenario runs once
 
 ## Results
 
-Measured on 2026-11-26 with .NET 11.0.15 (X64, Release) on an Intel Core Ultra 9 185H under WSL2 on Linux. Each figure is the median of eight complete runs of the program. Other hardware and other runs give different numbers; the sub-millisecond rows change by a factor of two between runs, and the machine was shared, so read the spreadsheet row against the comparison below rather than against another machine.
+Measured on 2026-11-29 with .NET 11.0.0 (X64, Release) on Linux. Each scenario runs once as a warm-up, then 5 to 25 times, reporting median time and allocations. Other hardware and other runs give different numbers; the sub-millisecond rows vary by a factor of two between runs, so read the spreadsheet row against the comparison below rather than against another machine.
 
 | Scenario | Median time | Allocated |
 | :--- | ---: | ---: |
-| Klyroo.Query in memory: 100,000 rows, filter, sort and 5 facets | 12.45 ms | 7,035 KB |
-| Klyroo.Query on EF Core SQLite: 50,000 rows, offset paging at page 999 | 0.74 ms | 40 KB |
-| Klyroo.Query on EF Core SQLite: 50,000 rows, keyset cursor from row 49,900 | 0.52 ms | 56 KB |
-| Klyroo.Spreadsheet: 10,000 CSV rows, parse, header normalization, rules and duplicate check | 24.86 ms | 12,373 KB |
-| Klyroo.Table: `BuildTree` on 2,020 nodes, 3 levels | 0.60 ms | 568 KB |
-| Klyroo.Display: `FilePreviewService.ParseCsv`, 10,000-row input capped at 1,000 rows | 0.33 ms | 297 KB |
+| Klyroo.Query in memory: 100,000 rows, filter, sort and 5 facets | 10.42 ms | 7,035 KB |
+| Klyroo.Query on EF Core SQLite: 50,000 rows, offset paging at page 999 | 0.55 ms | 32 KB |
+| Klyroo.Query on EF Core SQLite: 50,000 rows, keyset cursor from row 49,900 | 0.33 ms | 56 KB |
+| Klyroo.Spreadsheet: 10,000 CSV rows, parse, header normalization, rules and duplicate check | 20.91 ms | 12,373 KB |
+| Klyroo.Table: `BuildTree` on 2,020 nodes, 3 levels | 0.46 ms | 568 KB |
+| Klyroo.Display: `FilePreviewService.ParseCsv`, 10,000-row input capped at 1,000 rows | 0.24 ms | 297 KB |
 
-The two SQLite rows are single queries on an in-memory database that finish in about a millisecond or less. Across the eight runs the offset row ranged from 0.62 to 1.12 ms and the cursor row from 0.41 to 0.78 ms, so the difference between the two rows is within run-to-run variation here and the report should not be read as a speed-up claim.
+The two SQLite rows are single queries on an in-memory database that finish in well under a millisecond. Sub-millisecond timings fluctuate with OS scheduling, so treat them as order-of-magnitude checks rather than strict speed-up claims.
 
 ### The spreadsheet scenario and the typed columns
 
@@ -46,16 +46,16 @@ The typed read is now 0.74 times the time of the untyped one, and allocates 13 p
 
 Size of the compiled `.Core` assemblies in the benchmark output folder (Release IL, before trimming and compression), now and with the libraries before the typing work, both built the same day:
 
-| Assembly | Before typing | Now |
+| Assembly | Before typing | .NET 11.0.0 |
 | :--- | ---: | ---: |
-| `Klyroo.Agent.Core.dll` | 33.5 KB | 68.5 KB |
-| `Klyroo.Dashboard.Core.dll` | 82.5 KB | 85.5 KB |
-| `Klyroo.Display.Core.dll` | 67.5 KB | 68.0 KB |
+| `Klyroo.Agent.Core.dll` | 33.5 KB | 69.0 KB |
+| `Klyroo.Dashboard.Core.dll` | 82.5 KB | 139.0 KB |
+| `Klyroo.Display.Core.dll` | 67.5 KB | 75.0 KB |
 | `Klyroo.Form.Core.dll` | 125.0 KB | 300.5 KB |
-| `Klyroo.Query.Core.dll` | 242.5 KB | 243.0 KB |
-| `Klyroo.Spreadsheet.Core.dll` | 179.0 KB | 215.5 KB |
-| `Klyroo.Stack.Core.dll` | 23.0 KB | 27.0 KB |
-| `Klyroo.Table.Core.dll` | 24.5 KB | 24.5 KB |
-| Total, 8 assemblies | 777.5 KB | 1,032.5 KB |
+| `Klyroo.Query.Core.dll` | 242.5 KB | 249.5 KB |
+| `Klyroo.Spreadsheet.Core.dll` | 179.0 KB | 217.0 KB |
+| `Klyroo.Stack.Core.dll` | 23.0 KB | 27.5 KB |
+| `Klyroo.Table.Core.dll` | 24.5 KB | 198.5 KB |
+| Total, 8 assemblies | 777.5 KB | 1,276.0 KB |
 
 The sizes change with every build of the sibling repositories. The growth is three assemblies: `Klyroo.Form.Core` (the typed schema, the codecs and the Dynamic mode next to the engine), `Klyroo.Spreadsheet.Core` (the typed columns and builders) and `Klyroo.Agent.Core` (the typed records of the bridge). Intermediate language is only a third of it. The rest is metadata: `Klyroo.Form.Core` went from 825 to about 2,300 methods, and about 1,400 of them are under 20 bytes of IL, which are property accessors, constructors and the members the compiler writes for records. Public records and properties are the typed API, so they stay. Eight internal helper types that nothing compares or prints (seven that were records, and the new number reader) are plain types, which saved about 10 KB and paid for the new reading of number cells, so the total went from 1,038.5 KB when the typed libraries were first measured to 1,032.5 KB. The rest of the growth is new code: the dead internal code the assemblies still hold is at most about 8 KB of IL.

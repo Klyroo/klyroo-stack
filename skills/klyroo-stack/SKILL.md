@@ -1,6 +1,6 @@
 ---
 name: klyroo-stack
-description: Master router skill for the 8-repository Klyroo ecosystem (UI, Query, Table, Form, Dashboard, Display, Spreadsheet, Agent).
+description: Master router skill for the 9-library Klyroo ecosystem (UI, Query, Table, Form, Dashboard, Display, Spreadsheet, Agent, Hotkey).
 ---
 
 # Klyroo Master Skill
@@ -15,3 +15,4 @@ Use this hub to jump directly to the specialized repository and skill for your t
 6. **Code Highlighting, Secrets, File Lists, Media Rules & File Preview (`klyroo-display`)**: [SKILL.md](https://github.com/klyroo/klyroo-display/blob/main/skills/klyroo-display/SKILL.md)
 7. **Spreadsheet Import Engine & Wizard (`klyroo-spreadsheet`)**: [SKILL.md](https://github.com/klyroo/klyroo-spreadsheet/blob/main/skills/klyroo-spreadsheet/SKILL.md)
 8. **Composable Behaviors & Semantic Agent Bridge (`klyroo-agent`)**: [SKILL.md](https://github.com/klyroo/klyroo-agent/blob/main/skills/klyroo-agent/SKILL.md)
+9. **Cloud Browsers, Human Handoffs & Webhooks (`klyroo-hotkey`)**: [SKILL.md](https://github.com/klyroo/klyroo-hotkey/blob/main/skills/klyroo-hotkey/SKILL.md)

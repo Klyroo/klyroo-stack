@@ -33,12 +33,12 @@ public sealed record KlyrooStackModule(
     string LandingPagePath = "");
 
 /// <summary>
-/// The registry of the eight libraries of the Klyroo ecosystem. It maps a component or controller name to the library, packages,
+/// The registry of the nine libraries of the Klyroo ecosystem. It maps a component or controller name to the library, packages,
 /// <c>dotnet new</c> short name and agent skill that own it.
 /// </summary>
 public static class KlyrooStackCatalog
 {
-    /// <summary>One entry for each of the eight libraries of the Klyroo ecosystem.</summary>
+    /// <summary>One entry for each of the nine libraries of the Klyroo ecosystem.</summary>
     public static IReadOnlyList<KlyrooStackModule> Modules { get; } =
     [
         new(
@@ -156,6 +156,20 @@ public static class KlyrooStackCatalog
             AddOnPackages: ["Klyroo.Agent.AI"],
             AccentHex: "#6366f1",
             LandingPagePath: "/agent"),
+
+        new(
+            Id: "klyroo-hotkey",
+            Name: "Klyroo.Hotkey",
+            RepositoryPath: "klyroo-hotkey",
+            SolutionFile: "klyroo-hotkey/Klyroo.Hotkey.slnx",
+            CorePackage: "Klyroo.Hotkey",
+            UiPackage: "Klyroo.Hotkey",
+            TemplateShortName: "klyroo-headless",
+            SkillPath: "klyroo-hotkey/skills/klyroo-hotkey/SKILL.md",
+            Summary: "Server-side .NET 11 NativeAOT client and HMAC-SHA256 webhook verifier for Hotkey persistent cloud browsers, human-in-the-loop sign-in handoffs, and embedded views.",
+            KeyComponents: ["HotkeyClient", "HotkeyWebhook", "HotkeyException", "HotkeyBrowser", "HotkeyAsk", "HotkeyEmbed", "HotkeyEvent", "BrowserCreate", "AskCreate", "EmbedCreate"],
+            AccentHex: "#c25934",
+            LandingPagePath: "/hotkey"),
     ];
 
     /// <summary>Finds the owning <see cref="KlyrooStackModule"/> for a given component or controller name (case-insensitive).</summary>

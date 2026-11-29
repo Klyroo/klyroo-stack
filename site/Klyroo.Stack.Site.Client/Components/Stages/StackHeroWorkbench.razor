@@ -8,7 +8,7 @@
         <div class="flex items-center justify-between gap-3 border-b border-(--klyroo-border) bg-(--klyroo-bg-muted)/50 px-4 py-3">
             <span class="font-mono text-xs font-medium text-(--klyroo-text-highlighted)">Program.cs</span>
             <span class="flex items-baseline gap-1.5 font-mono text-[11px] uppercase tracking-wider text-(--klyroo-text-muted)">
-                <span class="font-pixel text-lg font-bold text-(--klyroo-primary-text)">14</span> lines
+                <span class="font-pixel text-lg font-bold text-(--klyroo-primary-text)">15</span> lines
             </span>
         </div>
 
@@ -254,6 +254,20 @@
                             </button>
                         </div>
                         break;
+
+                    case "hotkey":
+                        <div class="space-y-2 font-mono text-[11.5px]">
+                            <div class="flex items-center justify-between gap-2">
+                                <span class="text-(--klyroo-text-muted)">HMAC-SHA256</span>
+                                <span class="rounded bg-emerald-500/15 px-1.5 py-0.5 text-(--klyroo-success-text)">FixedTimeEquals</span>
+                            </div>
+                            <div class="flex items-center justify-between gap-2">
+                                <span class="text-(--klyroo-text-muted)">Transport</span>
+                                <span class="font-semibold text-(--klyroo-text-highlighted)">No redirects · 32 KiB cap</span>
+                            </div>
+                            <p class="text-[11px] text-(--klyroo-text-muted)">Persistent cloud browsers + human handoff links</p>
+                        </div>
+                        break;
                 }
             </div>
         </div>
@@ -297,6 +311,7 @@
         ("  .UseSpreadsheet(s => s.EnableNfdAutoMap())", "spreadsheet"),
         ("  .UseAgent(a => a.ConfirmSubmit = true)", "agent"),
         (");", null),
+        ("builder.Services.AddKlyrooHotkey(sp => cfg[\"Hotkey:ApiKey\"]!);", "hotkey"),
         ("var app = builder.Build();", null),
         ("app.MapKlyrooAi(); // llms.txt + MCP docs", "agent"),
         ("app.Run();", null),
@@ -308,7 +323,7 @@
             "<KlyModal Title=\"Deploy\">\n  <ChildContent><KlyButton Label=\"Open\" /></ChildContent>\n  <Body><KlySelect @bind-Value=\"_env\" /></Body>\n</KlyModal>",
             ["Static SSR", "Blazor Server", "WebAssembly", ".NET MAUI Hybrid"],
             "Zero-roundtrip popovers, dialogs & roving focus."),
-        new("query", 114, "Klyroo.Query.Core", "Klyroo.Query", "Headless (0 CSS)", "100k rows in 12.5 ms",
+        new("query", 114, "Klyroo.Query.Core", "Klyroo.Query", "Headless (0 CSS)", "100k rows in 10.4 ms",
             "var schema = DataListSchema.For<Order>(s => s\n  .RowKey(o => o.Id)\n  .Search(o => o.Customer)\n  .Field(o => o.Arr, f => f.Sortable()));",
             ["Static SSR", "Blazor Server", "WebAssembly", ".NET MAUI Hybrid", "NativeAOT API"],
             "Runs in Minimal APIs, EF Core SQL & Blazor URLs."),
@@ -328,7 +343,7 @@
             "<KlySecretBlock Label=\"API key\" Value=\"@apiKey\" VisibleChars=\"4\" />",
             ["Static SSR", "Blazor Server", "WebAssembly", ".NET MAUI Hybrid", "NativeAOT API"],
             "Highlighted code, secrets, file lists, constrained media & lightbox."),
-        new("spreadsheet", 234, "Klyroo.Spreadsheet.Core", "Klyroo.Spreadsheet", "klyroo-spreadsheet.css", "10k CSV rows in 24.9 ms",
+        new("spreadsheet", 234, "Klyroo.Spreadsheet.Core", "Klyroo.Spreadsheet", "klyroo-spreadsheet.css", "10k CSV rows in 20.9 ms",
             "var importer = new SpreadsheetImporter<RateRow>(schema);\nimporter.LoadText(csv, \"tarifs.csv\");\n// 20-row header scan + NFD + 80% auto-map",
             ["Blazor Server", "WebAssembly", ".NET MAUI Hybrid", "NativeAOT API", "MCP / AI Agents"],
             "Turns dirty European CSVs into validated batches."),
@@ -336,6 +351,10 @@
             "agent.RegisterForm(form, confirmSubmit: true);\nagent.RegisterDashboard(dashboard);\nawait agent.ActAsync([new(\"Project\", \"setValue\", [\"Atlas\"])]);",
             ["Blazor Server", "WebAssembly", ".NET MAUI Hybrid", "NativeAOT API", "MCP / AI Agents"],
             "Semantic Snapshot/Query/Act without CSS selectors."),
+        new("hotkey", 306, "Klyroo.Hotkey", "Klyroo.Hotkey", "Server-only (0 CSS)", "NativeAOT + HMAC-SHA256",
+            "var browser = await hotkey.GetOrCreateBrowserAsync(\n  new BrowserCreate(ExternalId: userId));\nvar evt = HotkeyWebhook.VerifyAndRead(body, sig, secret);",
+            ["Blazor Server", "NativeAOT API", "MCP / AI Agents"],
+            "Server-side persistent cloud browsers & human handoffs."),
     ];
 
     private static readonly MiniOrder[] SampleOrders =

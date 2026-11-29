@@ -279,6 +279,7 @@
   [data-lib="display"]     { --lib-accent: #be185d; --lib-accent-bright: #f472b6; --lib-pill-bg: #be185d; --lib-glow: #ec489926; }
   [data-lib="spreadsheet"] { --lib-accent: #0f766e; --lib-accent-bright: #2dd4bf; --lib-pill-bg: #0f766e; --lib-glow: #14b8a626; }
   [data-lib="agent"]       { --lib-accent: #4338ca; --lib-accent-bright: #818cf8; --lib-pill-bg: #4338ca; --lib-glow: #6366f12a; }
+  [data-lib="hotkey"]      { --lib-accent: #9a3412; --lib-accent-bright: #fb923c; --lib-pill-bg: #9a3412; --lib-glow: #c259342a; }
 
   .dark [data-lib="ui"]          { --lib-accent: #34d399; }
   .dark [data-lib="query"]       { --lib-accent: #ff5c6c; }
@@ -288,6 +289,7 @@
   .dark [data-lib="display"]     { --lib-accent: #f472b6; }
   .dark [data-lib="spreadsheet"] { --lib-accent: #2dd4bf; }
   .dark [data-lib="agent"]       { --lib-accent: #818cf8; }
+  .dark [data-lib="hotkey"]      { --lib-accent: #fb923c; }
 
   /* Highlighter accent in light mode, clean luminous accent text in dark mode (always >= 4.5:1 contrast). */
   .lib-accent-word {

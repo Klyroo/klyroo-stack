@@ -1,0 +1,154 @@
+@namespace Klyroo.Stack.Site.Client.Components.Stages
+@using System.Security.Cryptography
+@using System.Text
+@using Klyroo.Hotkey
+
+@* Live Klyroo.Hotkey Security & Webhook Verification Stage: computes real HMAC-SHA256 signatures and runs HotkeyWebhook.VerifyAndRead live in C#. *@
+<div class="overflow-hidden rounded-2xl border border-(--klyroo-border) bg-(--klyroo-bg)">
+    <div class="grid divide-y divide-(--klyroo-border) xl:grid-cols-[minmax(0,1.05fr)_minmax(0,1.15fr)] xl:divide-x xl:divide-y-0">
+        @* Left: Live Webhook Signature & Tamper Controls *@
+        <div class="relative isolate flex flex-col justify-between overflow-hidden bg-(--pg-code-bg) p-6 text-[#e5e7eb]">
+            <div>
+                <div class="flex items-center justify-between gap-2">
+                    <span class="inline-flex items-center gap-2 font-mono text-xs font-semibold text-white">
+                        <span class="size-2 rounded-full lib-pulse-dot" style="background:var(--lib-accent)"></span>
+                        HotkeyWebhook.VerifyAndRead · Live HMAC-SHA256
+                    </span>
+                    <span class="rounded-md border border-white/15 bg-white/5 px-2 py-0.5 font-mono text-[11px] text-[#fed7aa]">
+                        ±300s window
+                    </span>
+                </div>
+
+                <p class="mt-3 max-w-md text-xs leading-relaxed text-[#9ca3af]">
+                    Test real constant-time HMAC-SHA256 webhook verification. Sign a valid delivery, tamper with the raw body, or age the timestamp past 300 seconds to watch <code class="font-mono text-white">VerifyAndRead</code> fail closed.
+                </p>
+
+                <div class="mt-5 flex flex-wrap gap-2">
+                    <button type="button"
+                            class="inline-flex min-h-8 items-center rounded-lg px-3 py-1.5 font-mono text-xs font-semibold text-white transition-colors"
+                            style="background:var(--lib-pill-bg)"
+                            @onclick="SignValid">
+                        Sign Valid Delivery
+                    </button>
+                    <button type="button"
+                            class="inline-flex min-h-8 items-center rounded-lg border border-amber-400/40 bg-amber-400/10 px-3 py-1.5 font-mono text-xs font-medium text-amber-200 hover:bg-amber-400/20"
+                            @onclick="TamperBody">
+                        Tamper Payload
+                    </button>
+                    <button type="button"
+                            class="inline-flex min-h-8 items-center rounded-lg border border-rose-400/40 bg-rose-400/10 px-3 py-1.5 font-mono text-xs font-medium text-rose-200 hover:bg-rose-400/20"
+                            @onclick="ExpireTimestamp">
+                        Replay (&gt;300s Old)
+                    </button>
+                </div>
+
+                <div class="mt-5 space-y-2 rounded-xl border border-white/10 bg-black/30 p-3.5 font-mono text-[11px]">
+                    <div class="flex items-center justify-between gap-2 text-[#9ca3af]">
+                        <span>X-Hotkey-Signature</span>
+                        <span>@_scenario</span>
+                    </div>
+                    <p class="break-all text-[#fed7aa]">@_signature</p>
+                </div>
+            </div>
+
+            <div class="mt-6 border-t border-white/10 pt-3 font-mono text-[11px] text-[#9ca3af]">
+                <span>FixedTimeEquals + ZeroMemory · Zero reflection (<code class="text-white">HotkeyJsonContext</code>)</span>
+            </div>
+        </div>
+
+        @* Right: Verification Verdict & Parsed HotkeyEvent *@
+        <div class="flex min-w-0 flex-col justify-between p-5">
+            <div>
+                <div class="flex items-center justify-between gap-2 font-mono text-[11px]">
+                    <span class="font-semibold uppercase tracking-wider text-(--klyroo-text-highlighted)">Verification Result</span>
+                    @if (_verified is not null)
+                    {
+                        <span class="rounded-md bg-emerald-500/15 px-2 py-0.5 font-semibold text-(--klyroo-success-text)">200 OK · Authenticated</span>
+                    }
+                    else
+                    {
+                        <span class="rounded-md bg-rose-500/15 px-2 py-0.5 font-semibold text-(--klyroo-error-text)">401 Unauthorized · Rejected</span>
+                    }
+                </div>
+
+                <div class="mt-4 rounded-xl border border-(--klyroo-border) bg-(--klyroo-bg-muted)/40 p-3.5 font-mono text-xs">
+                    <p class="text-[11px] uppercase tracking-wider text-(--klyroo-text-muted)">Raw UTF-8 Body</p>
+                    <pre class="mt-1.5 overflow-x-auto whitespace-pre-wrap text-(--klyroo-text-highlighted)">@_payload</pre>
+                </div>
+
+                <dl class="mt-4 divide-y divide-(--klyroo-border) rounded-xl border border-(--klyroo-border) font-mono text-xs">
+                    <div class="flex items-center justify-between gap-2 px-3.5 py-2">
+                        <dt class="text-(--klyroo-text-muted)">Event ID</dt>
+                        <dd class="font-semibold text-(--klyroo-text-highlighted)">@(_verified?.Id ?? "null (rejected)")</dd>
+                    </div>
+                    <div class="flex items-center justify-between gap-2 px-3.5 py-2">
+                        <dt class="text-(--klyroo-text-muted)">Event Type</dt>
+                        <dd class="font-semibold text-(--klyroo-text-highlighted)">@(_verified?.Type ?? "—")</dd>
+                    </div>
+                    <div class="flex items-center justify-between gap-2 px-3.5 py-2">
+                        <dt class="text-(--klyroo-text-muted)">Browser ID</dt>
+                        <dd class="text-(--klyroo-text-highlighted)">@(_verified?.Browser?.Id ?? "—")</dd>
+                    </div>
+                </dl>
+            </div>
+
+            <p class="mt-4 font-mono text-[11px] text-(--klyroo-text-muted)">
+                Verified live via <code class="text-(--klyroo-text-highlighted)">HotkeyWebhook.VerifyAndRead(bytes, sig, secret, now)</code>.
+            </p>
+        </div>
+    </div>
+</div>
+
+@code {
+    private const string DemoSecret = "whsec_demo_klyroo_hotkey_2026";
+    private static readonly DateTimeOffset FixedNow = new(2026, 11, 29, 12, 0, 0, TimeSpan.Zero);
+    private const string CleanPayload = """{"id":"evt_01JHK9","type":"ask.completed","created":"2026-11-29T12:00:00Z","browser":{"id":"br_user_42","external_id":"user_42"},"data":{}}""";
+
+    private string _payload = CleanPayload;
+    private string _signature = "";
+    private string _scenario = "Valid";
+    private HotkeyEvent? _verified;
+
+    protected override void OnInitialized() => SignValid();
+
+    private void SignValid()
+    {
+        _scenario = "Valid";
+        _payload = CleanPayload;
+        _signature = ComputeSignature(FixedNow.ToUnixTimeSeconds(), _payload);
+        Verify();
+    }
+
+    private void TamperBody()
+    {
+        _scenario = "Tampered body";
+        _signature = ComputeSignature(FixedNow.ToUnixTimeSeconds(), CleanPayload);
+        _payload = """{"id":"evt_01JHK9","type":"ask.completed","created":"2026-11-29T12:00:00Z","browser":{"id":"br_attacker_99","external_id":"user_99"},"data":{}}""";
+        Verify();
+    }
+
+    private void ExpireTimestamp()
+    {
+        _scenario = "Expired (-600s)";
+        _payload = CleanPayload;
+        _signature = ComputeSignature(FixedNow.AddMinutes(-10).ToUnixTimeSeconds(), _payload);
+        Verify();
+    }
+
+    private void Verify()
+    {
+        _verified = HotkeyWebhook.VerifyAndRead(
+            Encoding.UTF8.GetBytes(_payload),
+            _signature,
+            DemoSecret,
+            now: FixedNow);
+    }
+
+    private static string ComputeSignature(long timestamp, string body)
+    {
+        var key = Encoding.UTF8.GetBytes(DemoSecret);
+        var data = Encoding.UTF8.GetBytes($"{timestamp}.{body}");
+        var mac = HMACSHA256.HashData(key, data);
+        return $"t={timestamp},v1={Convert.ToHexStringLower(mac)}";
+    }
+}

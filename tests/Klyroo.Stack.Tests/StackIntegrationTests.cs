@@ -30,9 +30,9 @@ public sealed class StackIntegrationTests : BunitContext
     });
 
     [Fact]
-    public void KlyrooStackCatalog_indexes_all_8_repositories_and_resolves_components_to_their_owners()
+    public void KlyrooStackCatalog_indexes_all_9_repositories_and_resolves_components_to_their_owners()
     {
-        Assert.Equal(8, KlyrooStackCatalog.Modules.Count);
+        Assert.Equal(9, KlyrooStackCatalog.Modules.Count);
 
         Assert.Equal("klyroo-ui", KlyrooStackCatalog.ResolveComponentModule("KlyButton")?.Id);
         Assert.Equal("klyroo-query", KlyrooStackCatalog.ResolveComponentModule("QueryState")?.Id);
@@ -44,6 +44,8 @@ public sealed class StackIntegrationTests : BunitContext
         Assert.Null(KlyrooStackCatalog.ResolveComponentModule("KlyDisplay"));
         Assert.Equal("klyroo-spreadsheet", KlyrooStackCatalog.ResolveComponentModule("KlySpreadsheetImport")?.Id);
         Assert.Equal("klyroo-agent", KlyrooStackCatalog.ResolveComponentModule("AgentBridgeService")?.Id);
+        Assert.Equal("klyroo-hotkey", KlyrooStackCatalog.ResolveComponentModule("HotkeyClient")?.Id);
+        Assert.Equal("klyroo-hotkey", KlyrooStackCatalog.ResolveComponentModule("HotkeyWebhook")?.Id);
     }
 
     [Fact]

@@ -8,7 +8,7 @@ const baseUrl = urlArgIdx >= 0 && process.argv[urlArgIdx + 1]
   ? process.argv[urlArgIdx + 1]
   : process.env.KLYROO_SITE_URL || 'http://localhost:5180';
 
-const routes = ['/', '/showcase', '/why', '/query/docs', '/table/docs', '/form/docs', '/dashboard/docs', '/display/docs', '/spreadsheet/docs', '/agent/docs'];
+const routes = ['/', '/showcase', '/why', '/hotkey', '/query/docs', '/table/docs', '/form/docs', '/dashboard/docs', '/display/docs', '/spreadsheet/docs', '/agent/docs', '/hotkey/docs'];
 
 const browser = await chromium.launch();
 // @axe-core/playwright needs a page created from an explicit browser context.

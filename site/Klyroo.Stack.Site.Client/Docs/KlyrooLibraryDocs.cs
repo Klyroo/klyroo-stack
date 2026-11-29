@@ -47,6 +47,7 @@ public static partial class KlyrooLibraryDocs
         BuildDisplay(),
         BuildSpreadsheet(),
         BuildAgent(),
+        BuildHotkey(),
     ];
 
     public static LibraryDocTree? FindLibrary(string? slug) =>

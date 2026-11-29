@@ -20,6 +20,7 @@
     <Using Include="Klyroo.Display" />
     <Using Include="Klyroo.Spreadsheet" />
     <Using Include="Klyroo.Agent" />
+    <Using Include="Klyroo.Hotkey" />
     <Using Include="Klyroo.Stack" />
   </ItemGroup>
 
@@ -40,8 +41,9 @@
 
   <ItemGroup>
     <PackageReference Include="Microsoft.AspNetCore.Components.WebAssembly" />
-    <!-- Unified Klyroo meta-package referencing klyroo-ui and all 7 klyroo-* repos directly -->
+    <!-- Unified Klyroo meta-package referencing klyroo-ui and all sibling klyroo-* repos directly -->
     <ProjectReference Include="..\..\src\Klyroo.Stack\Klyroo.Stack.csproj" />
+    <ProjectReference Include="..\..\..\klyroo-hotkey\src\Klyroo.Hotkey\Klyroo.Hotkey.csproj" />
     <ProjectReference Include="..\..\..\klyroo-ui\src\Klyroo.UI.Images\Klyroo.UI.Images.csproj" />
   </ItemGroup>
 

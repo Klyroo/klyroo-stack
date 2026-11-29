@@ -5,6 +5,7 @@
 @page "/display"
 @page "/spreadsheet"
 @page "/agent"
+@page "/hotkey"
 @page "/stack/{Slug}"
 @using Klyroo.Stack.Site.Client.Docs
 @using Klyroo.Stack.Site.Client.Components.Stages
@@ -16,7 +17,7 @@
 {
     <div class="mx-auto max-w-3xl px-4 py-24 text-center">
         <h1 class="text-3xl font-semibold text-(--klyroo-text-highlighted)">Unknown Klyroo library</h1>
-        <p class="mt-2 text-(--klyroo-text-muted)">Return to the Klyroo ecosystem hub to pick one of the 8 libraries.</p>
+        <p class="mt-2 text-(--klyroo-text-muted)">Return to the Klyroo ecosystem hub to pick one of the 9 libraries.</p>
         <div class="mt-6">
             <KlyButton Label="Back to Klyroo Hub" Href="/" />
         </div>
@@ -104,6 +105,9 @@ else
                     case "agent":
                         <AgentHeroStage />
                         break;
+                    case "hotkey":
+                        <HotkeyHeroStage />
+                        break;
                 }
 
                 <div class="mt-5 flex flex-wrap items-center justify-between gap-3">
@@ -168,7 +172,7 @@ else
                     <h2 id="exports-heading" class="text-3xl font-semibold tracking-[-0.025em] text-(--klyroo-text-highlighted)">
                         Included in @Product.Name
                     </h2>
-                    <KlyButton Label="View all 8 Klyroo libraries" Href="/" Color="KlyColor.Neutral" Variant="ButtonVariant.Outline" Class="rounded-lg" />
+                    <KlyButton Label="View all 9 Klyroo libraries" Href="/" Color="KlyColor.Neutral" Variant="ButtonVariant.Outline" Class="rounded-lg" />
                 </div>
 
                 <div class="mt-8 grid gap-4 sm:grid-cols-2 lg:grid-cols-3">
