@@ -166,7 +166,7 @@ Heading ids follow GitHub (`## Install the CLI` is `#install-the-cli`, a repeat 
 
 ## Publishing
 
-`.github/workflows/docs-pages.yml` is a reusable workflow: it checks out the calling repository, `klyroo-stack` and `klyroo-ui` side by side, installs .NET 10, runs the export and publishes it with `actions/upload-pages-artifact` and `actions/deploy-pages`. Each library calls it from `.github/workflows/docs.yml` on a push to `main` that touches `docs/**` or `README.md`, or by hand:
+`.github/workflows/docs-pages.yml` is a reusable workflow: it checks out the calling repository, `klyroo-stack` and `klyroo-ui` side by side, installs .NET 11, runs the export and publishes it with `actions/upload-pages-artifact` and `actions/deploy-pages`. Each library calls it from `.github/workflows/docs.yml` on a push to `main` that touches `docs/**` or `README.md`, or by hand:
 
 ```yaml
 jobs:

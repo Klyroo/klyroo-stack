@@ -18,7 +18,7 @@ public static class CodeSamples
         CodeLanguage.Scss => "$accent: #ec4899;\n\n.button {\n  color: $accent;\n  &:hover { color: darken($accent, 10%); }\n}\n",
         CodeLanguage.Sql => "SELECT id, total\nFROM orders\nWHERE status = 'paid'\n  AND total > 100\n  AND shipped_at IS NULL;\n",
         CodeLanguage.TypeScript => "interface Order {\n  id: number;\n  total: number;\n}\n\nexport const label = (order: Order): string => `Order ${order.id}`;\n",
-        CodeLanguage.Xml => "<?xml version=\"1.0\" encoding=\"utf-8\"?>\n<Project Sdk=\"Microsoft.NET.Sdk.Razor\">\n  <PropertyGroup>\n    <TargetFramework>net10.0</TargetFramework>\n  </PropertyGroup>\n</Project>\n",
+        CodeLanguage.Xml => "<?xml version=\"1.0\" encoding=\"utf-8\"?>\n<Project Sdk=\"Microsoft.NET.Sdk.Razor\">\n  <PropertyGroup>\n    <TargetFramework>net11.0</TargetFramework>\n  </PropertyGroup>\n</Project>\n",
         CodeLanguage.Yaml => "name: build\non: [push]\njobs:\n  test:\n    runs-on: ubuntu-latest\n    steps:\n      - run: dotnet test\n",
         _ => "Plain text has no colors:\nthe code is shown as it is,\nline numbers and emphasized lines still work.\n",
     };

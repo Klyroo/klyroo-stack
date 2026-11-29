@@ -8,14 +8,14 @@ The benchmark project is not part of the solution. It references the sibling rep
 
 ```bash
 dotnet build benchmarks/Klyroo.Stack.Benchmarks -c Release
-dotnet benchmarks/Klyroo.Stack.Benchmarks/bin/Release/net10.0/Klyroo.Stack.Benchmarks.dll
+dotnet benchmarks/Klyroo.Stack.Benchmarks/bin/Release/net11.0/Klyroo.Stack.Benchmarks.dll
 ```
 
 The program prints a Markdown report to standard output. Each scenario runs once as a warm-up, then a fixed number of times (5 to 25, depending on the scenario), and the report shows the median time and the bytes allocated by the last run.
 
 ## Results
 
-Measured on 2026-11-26 with .NET 10.0.15 (X64, Release) on an Intel Core Ultra 9 185H under WSL2 on Linux. Each figure is the median of eight complete runs of the program. Other hardware and other runs give different numbers; the sub-millisecond rows change by a factor of two between runs, and the machine was shared, so read the spreadsheet row against the comparison below rather than against another machine.
+Measured on 2026-11-26 with .NET 11.0.15 (X64, Release) on an Intel Core Ultra 9 185H under WSL2 on Linux. Each figure is the median of eight complete runs of the program. Other hardware and other runs give different numbers; the sub-millisecond rows change by a factor of two between runs, and the machine was shared, so read the spreadsheet row against the comparison below rather than against another machine.
 
 | Scenario | Median time | Allocated |
 | :--- | ---: | ---: |

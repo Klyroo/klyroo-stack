@@ -7,7 +7,7 @@
     come from the sibling klyroo-ui checkout, imported by hand like the other projects of this repository do.
   -->
   <PropertyGroup>
-    <TargetFramework>net10.0</TargetFramework>
+    <TargetFramework>net11.0</TargetFramework>
     <RootNamespace>Klyroo.Playground</RootNamespace>
     <Nullable>enable</Nullable>
     <ImplicitUsings>enable</ImplicitUsings>

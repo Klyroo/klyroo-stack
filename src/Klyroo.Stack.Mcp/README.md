@@ -4,7 +4,7 @@ A local [Model Context Protocol](https://modelcontextprotocol.io) server that gi
 
 ## Install
 
-Requires the .NET 10 runtime or newer.
+Requires the .NET 11 runtime or newer.
 
 ```bash
 dotnet tool install --global Klyroo.Stack.Mcp --prerelease

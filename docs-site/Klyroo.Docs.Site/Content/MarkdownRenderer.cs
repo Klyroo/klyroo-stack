@@ -85,7 +85,7 @@ public sealed record UntrustedMarkdown(string IdPrefix, string? MentionUrlFormat
 public sealed partial class MarkdownRenderer
 {
     // Ids the page layout already uses: a heading called "Main" must not take the id of the main landmark.
-    private static readonly HashSet<string> ReservedIds = new(StringComparer.Ordinal) { "main", "search" };
+    private static readonly HashSet<string> ReservedIds = [with(StringComparer.Ordinal), "main", "search"];
 
     private readonly MarkdownPipeline _pipeline;
 

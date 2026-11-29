@@ -115,7 +115,7 @@ Create a test project with the Razor SDK so bUnit can render components. These a
 ```xml
 <Project Sdk="Microsoft.NET.Sdk.Razor">
   <PropertyGroup>
-    <TargetFramework>net10.0</TargetFramework>
+    <TargetFramework>net11.0</TargetFramework>
     <OutputType>Exe</OutputType>
     <Nullable>enable</Nullable>
     <ImplicitUsings>enable</ImplicitUsings>
@@ -247,7 +247,7 @@ cd MyShop
 dotnet run
 ```
 
-`dotnet new list klyroo` shows the four templates. The two web templates are complete starters with sample data in memory, so they run with no database, and both share the same plumbing: the stock .NET 10 Blazor Web App parts (`MapStaticAssets`, the exception handler, HSTS, HTTPS redirection, a `not-found` page, `launchSettings.json`, `appsettings.json` and a `.gitignore`), `KlyApp` with `KlyFormProvider` and `KlyFilePreviewProvider` in the layout, a color mode button, and `Klyroo.UI.Server` for the cookies of the request.
+`dotnet new list klyroo` shows the four templates. The two web templates are complete starters with sample data in memory, so they run with no database, and both share the same plumbing: the stock .NET 11 Blazor Web App parts (`MapStaticAssets`, the exception handler, HSTS, HTTPS redirection, a `not-found` page, `launchSettings.json`, `appsettings.json` and a `.gitignore`), `KlyApp` with `KlyFormProvider` and `KlyFilePreviewProvider` in the layout, a color mode button, and `Klyroo.UI.Server` for the cookies of the request.
 
 | Template | Shell | Pages |
 | :--- | :--- | :--- |
@@ -279,7 +279,7 @@ Goal: use `FormService` and `FilePreviewService` in the `klyroo-maui` app, which
 ```bash
 dotnet new klyroo-maui -n Notes
 cd Notes
-dotnet build -f net10.0-android
+dotnet build -f net11.0-android
 ```
 
 The .NET MAUI workload for your platform has to be installed (`dotnet workload install maui-android`, or `maui`). A `BlazorWebView` has no server that renders `<head>`, so the template splits the root of the app between two files. `MainPage.xaml` hosts `Routes` in `#app` and a `HeadOutlet` in `head::after`, and `Components/Layout/MainLayout.razor` puts `<KlyHead />` (the theme variables and the fonts, sent to the head through that outlet), then `KlyApp` around the body with `KlyFormProvider` and `KlyFilePreviewProvider` inside it:
@@ -332,7 +332,7 @@ The providers have to sit in the layout, inside `KlyApp`, because the services o
 
 A preview works the same way: inject `FilePreviewService` and call `Open` with a `FilePreviewFile`. The layout classes of the page are in `wwwroot/app.css`, which `index.html` loads after the three precompiled Klyroo sheets: those sheets hold only the classes of the Klyroo components, so `min-h-dvh` or `max-w-3xl` in your own markup would do nothing (the template had both before). `_Imports.razor` lists the namespaces of all eight libraries, so a page can use any of them without adding a `@using`.
 
-A project generated from the template was built for `net10.0-android` with the `maui-android` workload of the .NET 11 SDK, without warnings. It was not run on a device or an emulator, and the iOS, Mac Catalyst and Windows targets were not built.
+A project generated from the template was built for `net11.0-android` with the `maui-android` workload of the .NET 11 SDK, without warnings. It was not run on a device or an emulator, and the iOS, Mac Catalyst and Windows targets were not built.
 
 ## Publish the headless template with NativeAOT
 
@@ -342,7 +342,7 @@ Goal: produce a native binary that uses the headless engines.
 dotnet new klyroo-headless -n Worker
 cd Worker
 dotnet publish -c Release -r linux-x64
-./bin/Release/net10.0/linux-x64/publish/Worker
+./bin/Release/net11.0/linux-x64/publish/Worker
 ```
 
 The template sets `PublishAot` and references `Klyroo.Stack.Core`, whose engines are marked `IsAotCompatible`. The program prints a line that shows each engine working: a query, a spreadsheet import, a CSV preview, a form controller, a KPI format and an undo stack. Use the runtime identifier of your machine instead of `linux-x64`. NativeAOT needs the platform's native toolchain (a C compiler and linker on Linux); that requirement comes from the .NET SDK, not from Klyroo.

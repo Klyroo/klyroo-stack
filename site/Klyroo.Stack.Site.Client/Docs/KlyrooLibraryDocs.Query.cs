@@ -47,7 +47,7 @@ public static partial class KlyrooLibraryDocs
                         TableHeaders: ["Package", "Primary Exports", "Compatibility"],
                         TableRows:
                         [
-                            new("Klyroo.Query.Core", "DataListSchema, DataListRequest, DataListResult<T>, FilterRule, FilterValue, QueryCodecs, DataListStateQuery, InMemoryDataList, QueryableDataList, DataListJsonContext", "NativeAOT · Any .NET 10 host (API, Worker, CLI, WASM, MAUI)"),
+                            new("Klyroo.Query.Core", "DataListSchema, DataListRequest, DataListResult<T>, FilterRule, FilterValue, QueryCodecs, DataListStateQuery, InMemoryDataList, QueryableDataList, DataListJsonContext", "NativeAOT · Any .NET 11 host (API, Worker, CLI, WASM, MAUI)"),
                             new("Klyroo.Query", "QueryState, QueryValue<T>, QueryGroup<TRecord>, QueryClaim, QueryHistory, AddKlyrooQuery()", "browser, ios, android, maccatalyst, windows"),
                             new("Klyroo.Query.EntityFrameworkCore", "EfAsyncQueryExecutor.CountAsync, EfAsyncQueryExecutor.ToListAsync", "EF Core 10 (SQLite, PostgreSQL, SQL Server)")
                         ]),

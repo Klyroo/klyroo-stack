@@ -151,7 +151,6 @@
     private async Task PulseLoadAsync()
     {
         _simulating = true;
-        StateHasChanged();
         await Task.Delay(700);
         _simulating = false;
     }

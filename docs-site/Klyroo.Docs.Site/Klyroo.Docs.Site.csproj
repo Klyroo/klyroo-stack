@@ -6,7 +6,7 @@
     The Klyroo.UI build features come from the sibling klyroo-ui checkout, imported by hand as the other sites of this repository do.
   -->
   <PropertyGroup>
-    <TargetFramework>net10.0</TargetFramework>
+    <TargetFramework>net11.0</TargetFramework>
     <RootNamespace>Klyroo.Docs.Site</RootNamespace>
     <Nullable>enable</Nullable>
     <ImplicitUsings>enable</ImplicitUsings>

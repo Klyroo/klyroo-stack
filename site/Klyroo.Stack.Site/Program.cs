@@ -11,10 +11,11 @@ var builder = WebApplication.CreateBuilder(args);
 // Allow running Release builds in Production environment directly from the repo checkout without missing RCL/font static web assets.
 builder.WebHost.UseStaticWebAssets();
 
-// Compress HTML, CSS, JS, JSON, SVG, and WASM payloads (Brotli + Gzip) for low-latency mobile loads.
+// Compress HTML, CSS, JS, JSON, SVG, and WASM payloads (Zstandard + Brotli + Gzip) for low-latency loads.
 builder.Services.AddResponseCompression(options =>
 {
     options.EnableForHttps = true;
+    options.Providers.Add<ZstandardCompressionProvider>();
     options.Providers.Add<BrotliCompressionProvider>();
     options.Providers.Add<GzipCompressionProvider>();
     options.MimeTypes = ResponseCompressionDefaults.MimeTypes.Concat([
@@ -24,6 +25,7 @@ builder.Services.AddResponseCompression(options =>
         "text/plain"
     ]);
 });
+builder.Services.Configure<ZstandardCompressionProviderOptions>(o => o.CompressionOptions = new ZstandardCompressionOptions { Quality = 3 });
 builder.Services.Configure<BrotliCompressionProviderOptions>(o => o.Level = CompressionLevel.Fastest);
 builder.Services.Configure<GzipCompressionProviderOptions>(o => o.Level = CompressionLevel.Optimal);
 
@@ -59,11 +61,7 @@ app.Use(async (context, next) =>
     await next();
 });
 app.UseKlyrooAi();
-if (app.Environment.IsDevelopment())
-{
-    app.UseWebAssemblyDebugging();
-}
-else
+if (!app.Environment.IsDevelopment())
 {
     app.UseExceptionHandler("/Error", createScopeForErrors: true);
 }

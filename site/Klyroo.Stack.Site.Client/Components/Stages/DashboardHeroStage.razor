@@ -125,7 +125,6 @@
     private async Task ReplayWavesAsync()
     {
         _waveStage = 0;
-        StateHasChanged();
         await Task.Delay(260);
         _waveStage = 1;
         StateHasChanged();

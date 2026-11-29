@@ -18,6 +18,6 @@ dotnet run
 
 The two web templates take `--interactivity Server|WebAssembly|Auto` (a `.Client` project is generated for the last two) and `--product-name "Acme Cloud"`. They load the precompiled Klyroo stylesheets, so they need neither Node nor a Tailwind build.
 
-Requirements: the .NET 10 SDK, and for `klyroo-maui` the .NET MAUI workload (`dotnet workload install maui`).
+Requirements: the .NET 11 SDK, and for `klyroo-maui` the .NET MAUI workload (`dotnet workload install maui`).
 
 Documentation: [Klyroo.Stack on GitHub](https://github.com/klyroo/klyroo-stack), with the [guide to the templates](https://github.com/klyroo/klyroo-stack/blob/main/docs/guides.md).

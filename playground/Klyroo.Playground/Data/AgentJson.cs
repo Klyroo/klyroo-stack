@@ -142,7 +142,6 @@ public static class AgentJson
                 w.WriteString("submitError", s.SubmitError);
                 w.WriteEndObject();
                 break;
-            default: w.WriteStringValue(value.ToDisplayString()); break;
         }
     }
 

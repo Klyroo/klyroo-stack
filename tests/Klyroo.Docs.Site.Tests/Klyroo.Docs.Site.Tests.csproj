@@ -2,7 +2,7 @@
 
   <!-- The reading of a library repository (title, links, order of the pages) and the static export, with a fake repository on disk and a fake server. -->
   <PropertyGroup>
-    <TargetFramework>net10.0</TargetFramework>
+    <TargetFramework>net11.0</TargetFramework>
     <OutputType>Exe</OutputType>
     <IsPackable>false</IsPackable>
     <IsTestProject>true</IsTestProject>

@@ -128,7 +128,9 @@ public sealed class DemoHarness : IAsyncDisposable
             if (File.Exists(Path.Combine(dir.FullName, "Klyroo.Stack.slnx")))
             {
                 var bin = Path.Combine(dir.FullName, "tests", "Klyroo.Stack.FakeDemo", "bin");
-                var dll = Directory.EnumerateFiles(bin, "FakeDemo.dll", SearchOption.AllDirectories).FirstOrDefault()
+                var dll = Directory.EnumerateFiles(bin, "FakeDemo.dll", SearchOption.AllDirectories)
+                    .OrderByDescending(File.GetLastWriteTimeUtc)
+                    .FirstOrDefault()
                     ?? throw new FileNotFoundException("FakeDemo.dll is not built.");
                 return Path.GetDirectoryName(dll)!;
             }

@@ -7,7 +7,7 @@
 #
 # The klyroo-maui template needs the .NET MAUI workload to build as a whole. Its Razor pages and layout do not, so they are always compiled in a plain
 # Razor project against the feed (the platform code, XAML and resources are not part of that check). When the maui-android workload is installed the
-# whole app is also built for net10.0-android; set SKIP_MAUI_BUILD=1 to skip that build.
+# whole app is also built for net11.0-android; set SKIP_MAUI_BUILD=1 to skip that build.
 #
 # Set DOTNET_CLI_HOME and NUGET_PACKAGES to folders of your own to leave the caches of your user alone (the CI job does). AOT_ARGS adds arguments to
 # the NativeAOT publish, for example -p:CppCompilerAndLinker=gcc on a machine without clang.
@@ -107,7 +107,7 @@ cp -r "$work/KlyrooMobile/Components" "$work/MauiPages/Components"
 cat > "$work/MauiPages/MauiPages.csproj" <<XML
 <Project Sdk="Microsoft.NET.Sdk.Razor">
   <PropertyGroup>
-    <TargetFramework>net10.0</TargetFramework>
+    <TargetFramework>net11.0</TargetFramework>
     <RootNamespace>KlyrooMobile</RootNamespace>
     <ImplicitUsings>enable</ImplicitUsings>
     <Nullable>enable</Nullable>
@@ -123,7 +123,7 @@ echo "::endgroup::"
 
 workloads="$(dotnet workload list 2>/dev/null || true)"
 if [[ "${SKIP_MAUI_BUILD:-}" != 1 ]] && grep -Eq '^maui(-android)? ' <<<"$workloads"; then
-  build KlyrooMobile KlyrooMobile.csproj -f net10.0-android
+  build KlyrooMobile KlyrooMobile.csproj -f net11.0-android
 else
   echo "The MAUI workload is not installed (or SKIP_MAUI_BUILD=1): KlyrooMobile is checked through its Razor pages only, not built as a MAUI app."
 fi

@@ -35,7 +35,7 @@ public sealed class PlaygroundServer : IAsyncLifetime
             _ => _playwright.Chromium,
         };
         // KLYROO_BROWSER_EXECUTABLE (/usr/bin/google-chrome) or KLYROO_BROWSER_CHANNEL (chrome, msedge) use a browser of the machine instead of the one
-        // Playwright downloads (pwsh bin/Release/net10.0/playwright.ps1 install --with-deps chromium).
+        // Playwright downloads (pwsh bin/Release/net11.0/playwright.ps1 install --with-deps chromium).
         var options = new BrowserTypeLaunchOptions();
         if (Environment.GetEnvironmentVariable("KLYROO_BROWSER_EXECUTABLE") is { Length: > 0 } executable) options.ExecutablePath = executable;
         else if (Environment.GetEnvironmentVariable("KLYROO_BROWSER_CHANNEL") is { Length: > 0 } channel) options.Channel = channel;
