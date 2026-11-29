@@ -1,0 +1,5 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 256 256" fill="none">
+  <rect x="52" y="42" width="38" height="172" rx="13" fill="currentColor"/>
+  <path d="M106 118 L171 46 C176 41 183 40 190 42 L208 49 C214 51 215 59 210 64 L140 139 C136 144 128 145 123 141 L108 133 C103 130 102 123 106 118 Z" fill="currentColor"/>
+  <path d="M128 155 L151 134 C156 130 163 131 167 136 L210 199 C214 205 210 214 203 214 L175 214 C169 214 163 211 160 205 L126 166 C123 162 124 158 128 155 Z" fill="currentColor" opacity="0.72"/>
+</svg>

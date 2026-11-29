@@ -1,0 +1,9 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="520" height="128" viewBox="0 0 520 128" fill="none">
+  <g transform="translate(8, 8) scale(0.4375)">
+    <rect x="4" y="4" width="248" height="248" rx="56" fill="#111114" stroke="#332e1e" stroke-width="5"/>
+    <rect x="60" y="50" width="34" height="156" rx="12" fill="#f8f7f4"/>
+    <path d="M108 119 L167 54 C172 49 178 48 185 50 L201 56 C206 58 207 65 203 70 L139 138 C135 142 128 143 123 140 L110 133 C105 130 104 123 108 119 Z" fill="#ffd23f"/>
+    <path d="M128 152 L149 133 C153 129 160 130 163 135 L203 192 C207 198 204 206 197 206 L172 206 C166 206 161 203 158 198 L126 162 C123 159 124 155 128 152 Z" fill="#f8f7f4"/>
+  </g>
+  <text x="148" y="88" font-family="'Plus Jakarta Sans', 'Inter', system-ui, -apple-system, sans-serif" font-size="76" font-weight="800" letter-spacing="-0.04em" fill="#f8f7f4">Klyroo<tspan fill="#ffd23f">.</tspan></text>
+</svg>
