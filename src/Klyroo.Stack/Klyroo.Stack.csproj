@@ -1,6 +1,6 @@
 <Project Sdk="Microsoft.NET.Sdk.Razor">
   <PropertyGroup>
-    <TargetFramework>net11.0</TargetFramework>
+    <TargetFrameworks>net10.0;net11.0</TargetFrameworks>
     <RootNamespace>Klyroo.Stack</RootNamespace>
     <PackageId>Klyroo.Stack</PackageId>
     <PackageTags>klyroo;blazor;components;meta-package;maui</PackageTags>

@@ -74,7 +74,9 @@ jobs:
           path: klyroo-ui
       - uses: actions/setup-dotnet@v6
         with:
-          dotnet-version: 11.0.x
+          dotnet-version: |
+            10.0.x
+            11.0.x
       - name: Restore
         run: dotnet restore Klyroo.Stack.slnx
       - name: Build
@@ -173,7 +175,9 @@ jobs:
           path: klyroo-ui
       - uses: actions/setup-dotnet@v6
         with:
-          dotnet-version: 11.0.x
+          dotnet-version: |
+            10.0.x
+            11.0.x
       - name: Pack the templates and check the Core library with the NativeAOT analyzers
         run: |
           dotnet pack templates/Klyroo.Templates/Klyroo.Templates.csproj -c Release -o ./artifacts/nupkgs --nologo
@@ -239,7 +243,9 @@ jobs:
           path: klyroo-ui
       - uses: actions/setup-dotnet@v6
         with:
-          dotnet-version: 11.0.x
+          dotnet-version: |
+            10.0.x
+            11.0.x
       - name: Use caches of their own, so that nothing comes from a previous run
         run: |
           echo "DOTNET_CLI_HOME=$RUNNER_TEMP/dotnet-home" >> "$GITHUB_ENV"
@@ -308,7 +314,9 @@ jobs:
           path: klyroo-ui
       - uses: actions/setup-dotnet@v6
         with:
-          dotnet-version: 11.0.x
+          dotnet-version: |
+            10.0.x
+            11.0.x
       - uses: actions/setup-node@v7
         with:
           node-version: '22'
@@ -397,7 +405,9 @@ jobs:
           path: klyroo-ui
       - uses: actions/setup-dotnet@v6
         with:
-          dotnet-version: 11.0.x
+          dotnet-version: |
+            10.0.x
+            11.0.x
       - name: Pack the nine repositories into a local feed
         run: build/pack-feed.sh "$RUNNER_TEMP/feed"
       - name: Build the browser tests, the documentation site and the nine templates the site runs as demos
