@@ -562,6 +562,12 @@ public sealed partial class MarkdownRenderer
             // Markdig splits the info string at the first space: the rest (title="Program.cs") is the arguments.
             var info = fence is null ? null : $"{fence.Info} {fence.Arguments}";
             // demo="ButtonExample" in the info string puts the marker of a live example before the block: the page (Article.razor) renders the component there.
+            // icons="icons/lucide.json" is the gallery of an icon set of the repository: the page draws it, and the content of the fence is what GitHub shows.
+            if (info is not null && Demos.IconsMarker(info) is { } gallery)
+            {
+                renderer.Write(gallery);
+                return;
+            }
             if (info is not null && Demos.Marker(info) is { } marker) renderer.Write(marker);
             renderer.Write(CodeBlockHtml.Render(code, language, info));
         }

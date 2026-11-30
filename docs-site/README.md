@@ -148,6 +148,10 @@ A fenced block can say which example of the hub site it shows: `` ```razor demo=
 
 The pages are static: the components render once on the server and Klyroo.UI's own script runs the overlays, tabs and accordions in the browser, but a handler written in C# (`OnClick`) does nothing. The links and images that an example draws are left out of the export checks, since they are samples of markup, not addresses of the site. The component pages of Klyroo.UI (`docs/components/`) are generated with these blocks by `dotnet run --project build/Klyroo.Stack.DocsBundle -- --component-pages`.
 
+## Icon galleries
+
+A fenced block can ask for the gallery of an icon set: `` ```text icons="icons/lucide.json" `` names a JSON file below `docs/` (the Iconify prefix, the license, the size of the drawing area and the icons with their markup, their other names and whether the library embeds them; see `IconSet`). The page draws a search box, a panel with the code of the icon you pick (Razor, bare name, prefixed and Iconify forms, each with a copy button) and one tile per icon, all in one sprite. `#icon-<name>` in the address picks an icon. The content of the fence is what GitHub shows. A file that is not in `docs/` stops the build. Klyroo.UI writes its file with `npm run icons`.
+
 ## Links
 
 The README and the docs are written for GitHub, and their links keep working there. On the site:

@@ -1,0 +1,92 @@
+/* The icon gallery of a page: a search bar, the code of the icon picked, then the tiles. Signage look, like the tables and the code blocks around it. */
+.ig { margin: 1.5rem 0 0; }
+.ig-sprite { position: absolute; width: 0; height: 0; overflow: hidden; }
+
+.ig-bar {
+  position: sticky;
+  top: calc(var(--sc-nav-h, 62px) + 0.5rem);
+  z-index: 5;
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 0.5rem 1rem;
+  padding: 0.5rem;
+  border: 3px solid var(--sc-rule);
+  border-radius: 0.75rem;
+  background: var(--sc-raised);
+}
+:root.dark .ig-bar { border-width: 2px; }
+.ig-search { flex: 1 1 14rem; }
+.ig-search input {
+  width: 100%;
+  padding: 0.5rem 0.75rem;
+  border: 2px solid var(--sc-line);
+  border-radius: 0.5rem;
+  background: var(--sc-ground);
+  color: var(--sc-text);
+  font: 600 0.9375rem/1.3 var(--sc-read);
+}
+.ig-search input:focus-visible { outline: 3px solid var(--sc-focus); outline-offset: 2px; }
+.ig-only { display: inline-flex; align-items: center; gap: 0.4rem; font: 600 0.875rem/1.3 var(--sc-read); color: var(--sc-text); }
+.ig-count { margin-inline-start: auto; font: 700 0.8125rem/1.3 var(--sc-mono); color: var(--sc-muted); }
+
+.ig-detail {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 1rem 1.5rem;
+  margin: 0.75rem 0 0;
+  padding: 1rem 1.25rem;
+  border-radius: 0.75rem;
+  background: var(--sc-panel);
+  color: var(--sc-panel-text);
+}
+.ig-detail[hidden] { display: none; }
+.ig-big { flex: none; width: 5rem; height: 5rem; color: var(--sc-panel-text); fill: none; stroke: currentColor; stroke-width: 2; stroke-linecap: round; stroke-linejoin: round; }
+.ig-info { flex: 1 1 18rem; min-width: 0; }
+.markdown-body .ig-title strong { color: var(--sc-panel-text); font-weight: 800; }
+.ig-title { margin: 0 0 0.5rem; max-width: none; font: 800 1.125rem/1.3 var(--sc-font); color: var(--sc-panel-text); }
+.ig-badge { margin-inline-start: 0.5rem; padding: 0.15rem 0.5rem; border-radius: 999px; border: 1px solid var(--sc-panel-line); color: var(--sc-panel-muted); font: 700 0.6875rem/1.3 var(--sc-font); letter-spacing: 0.04em; text-transform: uppercase; vertical-align: middle; }
+.ig-badge[data-embedded] { border-color: var(--sc-sys); color: var(--sc-sys); }
+.ig-codes { display: grid; gap: 0.35rem; margin: 0; max-width: none; }
+.ig-codes > div { display: grid; grid-template-columns: 6.5rem 1fr; align-items: center; gap: 0.5rem; }
+.ig-codes dt { margin: 0; color: var(--sc-panel-muted); font: 700 0.75rem/1.3 var(--sc-font); text-transform: uppercase; letter-spacing: 0.06em; }
+.ig-codes dd { display: flex; align-items: center; gap: 0.5rem; margin: 0; min-width: 0; }
+.markdown-body .ig-codes code { flex: 1; min-width: 0; overflow-x: auto; white-space: nowrap; padding: 0.3rem 0.6rem; border-radius: 0.4rem; background: var(--sc-well); color: var(--sc-panel-text); font: 500 0.8125rem/1.4 var(--sc-mono); scrollbar-width: thin; border: 0; }
+.ig-copy { flex: none; padding: 0.25rem 0.6rem; border: 1px solid var(--sc-panel-line); border-radius: 0.4rem; background: transparent; color: var(--sc-panel-text); font: 700 0.75rem/1.3 var(--sc-font); cursor: pointer; }
+.ig-copy:hover, .ig-copy[data-copied] { background: var(--sc-sys); border-color: var(--sc-sys); color: var(--sc-ink); }
+.ig-copy:focus-visible { outline: 3px solid var(--sc-focus); outline-offset: 2px; }
+
+.ig-grid {
+  display: grid;
+  grid-template-columns: repeat(auto-fill, minmax(6.75rem, 1fr));
+  gap: 0.5rem;
+  max-width: none;
+  margin: 0.75rem 0 0;
+  padding: 0;
+  list-style: none;
+}
+.ig-grid > li { margin: 0; content-visibility: auto; contain-intrinsic-size: auto 5.5rem; }
+.ig-grid > li[hidden] { display: none; }
+.ig-grid button {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: 0.5rem;
+  width: 100%;
+  padding: 0.85rem 0.4rem 0.6rem;
+  border: 2px solid var(--sc-line);
+  border-radius: 0.6rem;
+  background: var(--sc-raised);
+  color: var(--sc-strong);
+  cursor: pointer;
+  transition: background-color 0.15s var(--sc-ease), border-color 0.15s var(--sc-ease);
+}
+.ig-grid button:hover { border-color: var(--sc-rule); background: color-mix(in oklab, var(--sc-sys) 40%, var(--sc-raised)); }
+.ig-grid button[aria-current="true"] { border-color: var(--sc-rule); background: var(--sc-sys); color: var(--sc-ink); }
+.ig-grid button:focus-visible { outline: 3px solid var(--sc-focus); outline-offset: 2px; }
+.ig-grid svg { width: 1.75rem; height: 1.75rem; fill: none; stroke: currentColor; stroke-width: 2; stroke-linecap: round; stroke-linejoin: round; }
+.ig-grid span { max-width: 100%; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; font: 500 0.6875rem/1.3 var(--sc-mono); }
+.ig-empty { margin: 1rem 0 0; color: var(--sc-muted); }
+.ig-license { margin: 1rem 0 0; max-width: none; font-size: 0.8125rem; color: var(--sc-muted); }
+@media (prefers-reduced-motion: reduce) { .ig-grid button { transition: none; } }

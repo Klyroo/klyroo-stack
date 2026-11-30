@@ -66,19 +66,23 @@
             }
 
             <div class="markdown-body doc-body">
-                @foreach (var (html, demo) in _parts)
+                @foreach (var (html, kind, argument) in _parts)
                 {
                     @((MarkupString)html)
-                    @if (demo is not null)
+                    @if (kind == "demo")
                     {
-                        <div class="demo-preview" data-demo="@demo">
+                        <div class="demo-preview" data-demo="@argument">
                             @((MarkupString)"<!--kly-demo-->")
                             <ErrorBoundary>
-                                <ChildContent><DynamicComponent Type="Demos.Find(demo)!" /></ChildContent>
+                                <ChildContent><DynamicComponent Type="Demos.Find(argument!)!" /></ChildContent>
                                 <ErrorContent><p class="demo-error">This example needs an interactive page. Run it on <a href="@("https://klyroo.xyz/components/" + _componentSlug)">klyroo.xyz</a>.</p></ErrorContent>
                             </ErrorBoundary>
                             @((MarkupString)"<!--/kly-demo-->")
                         </div>
+                    }
+                    else if (kind == "icons")
+                    {
+                        <IconGallery Set="Site.IconSets[argument!]" />
                     }
                 }
             </div>
@@ -128,7 +132,7 @@
     private string _editUrl = "";
     private string? _groupHref;
     private int _index;
-    private IReadOnlyList<(string Html, string? Demo)> _parts = [];
+    private IReadOnlyList<(string Html, string? Kind, string? Argument)> _parts = [];
     private string _componentSlug = "";
 
     [Parameter] public string? Slug { get; set; }

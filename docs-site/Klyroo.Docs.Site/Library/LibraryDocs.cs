@@ -204,7 +204,21 @@ public static partial class LibraryDocs
         var home = new DocPage("", "README.md", title, title, null, description, "", [], readme.Text, 3, true, null);
         var search = new List<KlyContentSearchPage> { ToSearch(home, tagline, searchTextLimit) };
         search.AddRange(ordered.Select(p => ToSearch(p, p.MetaDescription, searchTextLimit)));
-        return new DocsSite(settings, home, ordered, navigation, search, problems.Distinct().ToList(), homeContent);
+        // The icon sets the pages ask for with icons="..." in a fence, read once from the folder docs/.
+        var iconSets = new Dictionary<string, IconSet>(StringComparer.Ordinal);
+        foreach (var page in ordered)
+        {
+            foreach (var file in Demos.IconFiles(page.Html).Where(f => !iconSets.ContainsKey(f)))
+            {
+                var path = Path.GetFullPath(Path.Combine(docs, file.Replace('/', Path.DirectorySeparatorChar)));
+                if (!path.StartsWith(docs + Path.DirectorySeparatorChar, StringComparison.Ordinal) || !File.Exists(path))
+                {
+                    throw new ContentException($"{page.SourcePath}: the block asks for the icon set 'docs/{file}', which is not a file of the docs folder.");
+                }
+                iconSets[file] = IconSet.Load(path, "docs/" + file);
+            }
+        }
+        return new DocsSite(settings, home, ordered, navigation, search, problems.Distinct().ToList(), homeContent) { IconSets = iconSets };
     }
 
 

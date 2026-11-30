@@ -66,6 +66,9 @@ public sealed class DocsSite
 
     public SiteSettings Settings { get; }
 
+    /// <summary>The icon sets the pages draw as galleries, by the path the fence gives (<c>icons/lucide.json</c>).</summary>
+    public IReadOnlyDictionary<string, IconSet> IconSets { get; init; } = new Dictionary<string, IconSet>();
+
     /// <summary>What the home page shows below the demonstration, taken from the sections of the README it replaces.</summary>
     public HomeContent HomeContent { get; }
 
