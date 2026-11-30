@@ -258,6 +258,8 @@ dotnet run
 
 **Options.** `--interactivity Server|WebAssembly|Auto` (default `Server`) picks how the pages run. With `Server` there is one project. With `WebAssembly` or `Auto` the template creates `MyShop` (the server: `Program.cs`, `App.razor`, `wwwroot`) and `MyShop.Client` (the layout, the pages, the sample data and `Routes.razor`, because a page that runs in the browser has to live in the client assembly), plus `MyShop.slnx`; the server project references the client project and both call `AddKlyrooStack()` and `AddAppServices()`. `--product-name "Acme Cloud"` sets the name the pages show; without it the project name is written as words (`MyShop` becomes "My Shop"). The render mode of the app is one line, `AppRender.Mode`, and it is the value that `DashboardPersistence.Attach` receives, which is what hands the data of the prerender to the interactive render in every mode.
 
+**The target framework.** `--Framework net10.0|net11.0` (default `net10.0`) sets `TargetFramework` in every project and the version of the Microsoft packages the template references (`Microsoft.AspNetCore.Components.WebAssembly(.Server)`, `Microsoft.Extensions.Logging.Debug`). Two things differ on `net11.0`: the layout of the web templates renders `<BasePath />`, a .NET 11 component, where `net10.0` writes `<base href="/" />`, and the headless template turns on the `runtime-async` compiler feature, which only .NET 11 supports. `Klyroo.Stack` and `Klyroo.Stack.Core` ship both `net10.0` and `net11.0` assemblies, so either choice restores the same package version.
+
 **The version.** The generated `.csproj` references `Klyroo.Stack` at the version of the `Klyroo.Templates` package you installed. Each `template.json` holds a constant symbol, `KlyrooVersion`, with a placeholder value; a pre-pack target in `Klyroo.Templates.csproj` writes a copy of every `template.json` with `$(Version)` and packs the copy. A release changes the version in `build/Version.props` and nowhere else, and a test fails when a template file carries a version of its own.
 
 **Where the sample data lives.** The store of each app is a scoped service, so with Interactive Server the data starts again with every circuit (a full page reload) and with WebAssembly with every browser tab. Navigating with the links of the app keeps it. Replace the bodies of the store with your data access: the pages only call its methods, and each read takes the cancellation token that Klyroo cancels when a newer request replaces it.
@@ -279,8 +281,10 @@ Goal: use `FormService` and `FilePreviewService` in the `klyroo-maui` app, which
 ```bash
 dotnet new klyroo-maui -n Notes
 cd Notes
-dotnet build -f net11.0-android
+dotnet build -f net10.0-android
 ```
+
+The template targets `net10.0-android` by default; pass `--Framework net11.0` to generate `net11.0-android` and build it with the .NET 11 SDK and its `maui-android` workload.
 
 The .NET MAUI workload for your platform has to be installed (`dotnet workload install maui-android`, or `maui`). A `BlazorWebView` has no server that renders `<head>`, so the template splits the root of the app between two files. `MainPage.xaml` hosts `Routes` in `#app` and a `HeadOutlet` in `head::after`, and `Components/Layout/MainLayout.razor` puts `<KlyHead />` (the theme variables and the fonts, sent to the head through that outlet), then `KlyApp` around the body with `KlyFormProvider` and `KlyFilePreviewProvider` inside it:
 
@@ -332,7 +336,7 @@ The providers have to sit in the layout, inside `KlyApp`, because the services o
 
 A preview works the same way: inject `FilePreviewService` and call `Open` with a `FilePreviewFile`. The layout classes of the page are in `wwwroot/app.css`, which `index.html` loads after the three precompiled Klyroo sheets: those sheets hold only the classes of the Klyroo components, so `min-h-dvh` or `max-w-3xl` in your own markup would do nothing (the template had both before). `_Imports.razor` lists the namespaces of all eight libraries, so a page can use any of them without adding a `@using`.
 
-A project generated from the template was built for `net11.0-android` with the `maui-android` workload of the .NET 11 SDK, without warnings. It was not run on a device or an emulator, and the iOS, Mac Catalyst and Windows targets were not built.
+A project generated from the template was built for `net10.0-android` (.NET 10 SDK) and for `net11.0-android` (.NET 11 SDK) with the `maui-android` workload, without warnings. It was not run on a device or an emulator, and the iOS, Mac Catalyst and Windows targets were not built.
 
 ## Publish the headless template with NativeAOT
 
@@ -342,7 +346,7 @@ Goal: produce a native binary that uses the headless engines.
 dotnet new klyroo-headless -n Worker
 cd Worker
 dotnet publish -c Release -r linux-x64
-./bin/Release/net11.0/linux-x64/publish/Worker
+./bin/Release/net10.0/linux-x64/publish/Worker
 ```
 
 The template sets `PublishAot` and references `Klyroo.Stack.Core`, whose engines are marked `IsAotCompatible`. The program prints a line that shows each engine working: a query, a spreadsheet import, a CSV preview, a form controller, a KPI format and an undo stack. Use the runtime identifier of your machine instead of `linux-x64`. NativeAOT needs the platform's native toolchain (a C compiler and linker on Linux); that requirement comes from the .NET SDK, not from Klyroo.

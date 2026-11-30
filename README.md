@@ -48,12 +48,12 @@ Install the hub when you want every library with one registration call, or when 
 
 To use the library in an app:
 
-- **The .NET 11 SDK**, and an app that targets `net11.0`. The packages are prereleases, so every `dotnet add package` command needs `--prerelease`.
+- **The .NET 10 or .NET 11 SDK**, and an app that targets `net10.0` or `net11.0`. The packages are prereleases, so every `dotnet add package` command needs `--prerelease`.
 - **A Blazor app** for `Klyroo.Stack`: a Blazor Web App or a .NET MAUI Blazor Hybrid app. Interactive components need an interactive render mode (Interactive Server, WebAssembly or Auto). In a WebAssembly or Auto app, register the services in the server project and in the `.Client` project.
 - **Klyroo.UI set up in the app.** `AddKlyrooStack()` registers every library, but the layout still needs the Klyroo.UI stylesheets in `<head>` and `<KlyApp>` around the body, as described in the [Klyroo.UI installation](https://github.com/klyroo/klyroo-ui#installation).
 - **A browser with the native popover API**, which Klyroo.UI uses: Chrome and Edge 114, Safari 17 or Firefox 125, or later. In a .NET MAUI app, that means iOS or Mac Catalyst 17, or an Android System WebView 114 or later.
 - **Network access on the first build** only if your app self-hosts web fonts (`KlyrooFont`), uses icons outside the built-in set, or compiles Tailwind (`KlyrooTailwind`): the build downloads them once and caches them under `obj/klyroo`. Node.js is not needed.
-- **For the MCP server**: the .NET 11 runtime, to run the `Klyroo.Stack.Mcp` .NET tool, and an MCP client (Claude Code, VS Code, Cursor...).
+- **For the MCP server**: the .NET 10 runtime or newer, to run the `Klyroo.Stack.Mcp` .NET tool, and an MCP client (Claude Code, VS Code, Cursor...).
 - **For the project templates**: `dotnet new install Klyroo.Templates`; the `klyroo-maui` template also needs the .NET MAUI workload (`dotnet workload install maui`) and the SDKs of the platforms you target.
 
 To build this repository you need the .NET 11 SDK (a newer SDK works too, see `global.json`) and clones of `klyroo-agent`, `klyroo-dashboard`, `klyroo-display`, `klyroo-form`, `klyroo-query`, `klyroo-spreadsheet`, `klyroo-table` and `klyroo-ui` in the same parent folder: some projects reference them by relative path (`../klyroo-agent/...`). See [Contributing](https://github.com/klyroo/klyroo-stack/blob/main/CONTRIBUTING.md).
@@ -239,7 +239,7 @@ The page needs `<KlyFormProvider />` inside `<KlyApp>` to show the drawer, as in
 - Blazor render modes: Klyroo.UI documents Static SSR, Interactive Server, WebAssembly and Auto. The hub site runs Interactive Server and WebAssembly.
 - .NET MAUI Blazor Hybrid: `Klyroo.Stack` declares `browser`, `ios`, `android`, `maccatalyst` and `windows` as supported platforms. According to the Klyroo.UI documentation only Android has been run on an emulator so far.
 - NativeAOT and trimming: `Klyroo.Stack.Core` is `IsAotCompatible` and `IsTrimmable`. `Klyroo.Stack` is `IsTrimmable` but not declared AOT compatible.
-- The tools and templates need the .NET 11 runtime or newer.
+- The tools and templates need the .NET 10 runtime or newer.
 
 ## Klyroo ecosystem
 
