@@ -56,13 +56,12 @@ public static class ComponentPages
         var components = Documented(bundle);
         var sb = new StringBuilder();
         sb.Append("# Components\n\n");
-        sb.Append($"Klyroo.UI {bundle.Version} documents {components.Count} components in {bundle.Groups.Count(g => components.Any(c => c.Group == g))} families. ");
-        sb.Append("Every page shows the examples of the component, drawn live above their source, then its parameters, events and slots as the library declares them. ");
-        sb.Append($"The same examples run in full, with their state, on the [component pages of klyroo.xyz]({LiveBase.TrimEnd('/')}), and the [API reference](api-reference.md) lists every public type, including the records and enums these pages mention.\n");
+        sb.Append($"{components.Count} components in {bundle.Groups.Count(g => components.Any(c => c.Group == g))} families, each shown live above its code, with its parameters, events and slots. ");
+        sb.Append($"The same examples run in full, with their state, on [klyroo.xyz]({LiveBase.TrimEnd('/')}); the [API reference](api-reference.md) lists every public type.\n");
         foreach (var group in bundle.Groups.Where(g => components.Any(c => c.Group == g)))
         {
             sb.Append($"\n## {group}\n\n");
-            foreach (var component in components.Where(c => c.Group == group)) sb.Append($"- [{component.Name}]({Folder}/{component.Slug}.md): {Plain(component.Description)}\n");
+            foreach (var component in components.Where(c => c.Group == group)) sb.Append($"- [{component.Name}]({Folder}/{component.Slug}.md)\\\n  {Plain(component.Description)}\n");
         }
         return sb.ToString();
     }
@@ -72,7 +71,7 @@ public static class ComponentPages
         var sb = new StringBuilder();
         sb.Append($"# {component.Name}\n\n");
         sb.Append($"{Plain(component.Description)}\n\n");
-        sb.Append($"[Run the examples]({LiveBase}{component.Slug}) with their full state on klyroo.xyz.\n");
+        sb.Append($"[Open the interactive page on klyroo.xyz]({LiveBase}{component.Slug})\n");
 
         if (component.Examples.Count > 0)
         {
