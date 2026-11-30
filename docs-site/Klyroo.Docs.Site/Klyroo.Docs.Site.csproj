@@ -21,6 +21,8 @@
     <ProjectReference Include="..\..\..\klyroo-ui\src\Klyroo.UI\Klyroo.UI.csproj" />
     <!-- Klyroo.Display, which lives in its own repository next to this one, gives the site its code blocks (KlyCodeBlock on the showcase and the boards of the home page) and the CodeHighlighter of every code block of every page. -->
     <ProjectReference Include="..\..\..\klyroo-display\src\Klyroo.Display\Klyroo.Display.csproj" />
+    <!-- The examples of the component pages: compiled Razor components of the hub site, rendered above their source (Components/Pages/Article.razor, Content/Demos.cs). -->
+    <ProjectReference Include="..\..\site\Klyroo.Stack.Site.Client\Klyroo.Stack.Site.Client.csproj" />
     <PackageReference Include="Markdig" />
     <PackageReference Include="YamlDotNet" />
   </ItemGroup>
@@ -46,6 +48,7 @@
   <!-- Klyroo.Display and the classes its blocks use: the stylesheet is compiled from the sources of the page and of the libraries it shows. -->
   <ItemGroup>
     <KlyrooTailwindAdditionalInput Include="..\..\..\klyroo-display\src\Klyroo.Display\**\*.razor" />
+    <KlyrooTailwindAdditionalInput Include="..\..\site\Klyroo.Stack.Site.Client\Examples\**\*.razor" />
   </ItemGroup>
 
   <!-- The list of the Klyroo libraries shown in the header of every site. -->
