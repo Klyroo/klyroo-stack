@@ -31,6 +31,9 @@ public sealed partial class StaticExporter(HttpClient http, string pathBase, str
     [GeneratedRegex("""\s(?<name>href|src|poster|data-src|srcset|imagesrcset|content)\s*=\s*(?:"(?<v>[^"]*)"|'(?<v>[^']*)')""", RegexOptions.IgnoreCase | RegexOptions.CultureInvariant)]
     private static partial Regex Attribute();
 
+    [GeneratedRegex(@"<!--kly-demo-->.*?<!--/kly-demo-->", RegexOptions.Singleline)]
+    private static partial Regex DemoRegion();
+
     [GeneratedRegex("""<a\b[^>]*?\shref\s*=\s*(?:"(?<v>[^"]*)"|'(?<v>[^']*)')""", RegexOptions.IgnoreCase | RegexOptions.CultureInvariant)]
     private static partial Regex Anchor();
 
@@ -190,6 +193,9 @@ public sealed partial class StaticExporter(HttpClient http, string pathBase, str
             }
             _fetched[path] = _fetched[path] with { Ids = ids };
 
+            // The live examples of the component pages draw links and images that lead nowhere in a documentation site (a sample /docs page, a missing image on purpose):
+            // they are examples of markup, not addresses of this site, so the check of links and files leaves them out.
+            text = DemoRegion().Replace(text, "");
             foreach (Match anchor in Anchor().Matches(text))
             {
                 var raw = WebUtility.HtmlDecode(anchor.Groups["v"].Value).Trim();

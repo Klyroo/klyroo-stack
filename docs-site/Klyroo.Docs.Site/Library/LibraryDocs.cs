@@ -131,6 +131,10 @@ public static partial class LibraryDocs
             // The generator of api-reference.md writes a maintainer note under the title ("Generated ... Do not edit by hand."). It is for people editing the repository, so the
             // page of the site leaves it out: the lead already says what the page is.
             var (lead, body) = SplitLead(slug == "api-reference" ? GeneratedNote().Replace(result.Html, "", 1) : result.Html, entry?.Description);
+            if (Demos.Names(body).FirstOrDefault(name => Demos.Find(name) is null) is { } unknown)
+            {
+                throw new ContentException(Demos.Missing(path, unknown));
+            }
             return new DocPage(slug, path, pageTitle, entry?.NavTitle ?? NavTitle(pageTitle, title), entry?.Description, meta, body, result.Headings, result.Text,
                 entry?.TocDepth ?? 3, entry?.IndexText ?? true, group, lead);
         }

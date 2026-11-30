@@ -5,6 +5,7 @@ using Klyroo.Docs.Site.Export;
 using Klyroo.Docs.Site.Library;
 using Klyroo.Display;
 using Klyroo.UI;
+using Klyroo.Stack;
 
 // Two ways to run: serve the site of one library, or write it as static files.
 //
@@ -69,7 +70,9 @@ if (export)
 
 // The accent of the site is written by the page (Components/App.razor) as CSS variables, so the Klyroo.UI colors need no change here.
 // AddKlyrooDisplay registers Klyroo.UI too: the showcase home page and the boards of the home pages draw their code with KlyCodeBlock, and every code block of every page is colored by its CodeHighlighter.
-builder.Services.AddKlyrooDisplay();
+// The component pages draw the examples of the hub site, which use the services of every library (the query state of a data list, for one), so the whole stack is registered.
+builder.Services.AddKlyrooStack();
+builder.Services.AddScoped<Klyroo.Stack.Site.Client.Examples.ProviderCallLog>();
 // Static server rendering only: no circuit, no WebAssembly. Everything that moves runs in the browser (Klyroo's own script).
 builder.Services.AddRazorComponents();
 builder.Services.AddSingleton(site);
