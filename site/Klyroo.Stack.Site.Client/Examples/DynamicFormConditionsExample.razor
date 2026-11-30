@@ -1,0 +1,44 @@
+@using Klyroo.Form.Dynamic
+
+<div class="w-full max-w-2xl">
+    <KlyDynamicFormEngine Schema="Schema" SubmitLabel="Save" />
+</div>
+
+@code {
+    private static readonly DynamicFormSchema Schema = new()
+    {
+        FormKey = "billing",
+        Title = "Billing",
+        Fields =
+        [
+            new DynamicFieldSchema
+            {
+                Key = "accountType", Label = "Account type", Kind = FormFieldKind.Select, DefaultValue = "personal",
+                Options = [new("personal", "Personal"), new("business", "Business")],
+            },
+            // A field whose Condition is false is not drawn, not validated and left out of the output.
+            new DynamicFieldSchema
+            {
+                Key = "company", Label = "Company", Required = true,
+                Condition = form => form.GetValue<string>("accountType") == "business",
+            },
+            new DynamicFieldSchema { Key = "country", Label = "Country", DefaultValue = "FR" },
+            new DynamicFieldSchema
+            {
+                Key = "vat", Label = "VAT number",
+                Condition = form => form.GetValue<string>("accountType") == "business",
+                RequiredWhen = form => form.GetValue<string>("country") != "US",
+                TransformOutput = value => value?.ToString()?.Replace(" ", "").ToUpperInvariant(),
+            },
+            new DynamicFieldSchema
+            {
+                Key = "lines", Label = "Lines", Kind = FormFieldKind.ArrayTable, Required = true, AddItemLabel = "Add line",
+                Fields =
+                [
+                    new DynamicFieldSchema { Key = "sku", Label = "SKU", Required = true, MaxLength = 12 },
+                    new DynamicFieldSchema { Key = "qty", Label = "Quantity", Kind = FormFieldKind.Number, Min = 1, DefaultValue = 1.0 },
+                ],
+            },
+        ],
+    };
+}

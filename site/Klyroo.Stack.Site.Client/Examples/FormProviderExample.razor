@@ -1,0 +1,42 @@
+@inject FormService Forms
+
+@* The layout of the hub site mounts one KlyFormProvider, which draws the overlay this service fills. *@
+<div class="flex w-full max-w-md flex-col gap-3">
+    <KlyButton Label="New project" OnClick="CreateAsync" />
+    @if (_projects.Count == 0)
+    {
+        <p class="m-0 text-sm text-(--klyroo-text-muted)">No project yet.</p>
+    }
+    else
+    {
+        <ul class="m-0 list-disc ps-5 text-sm">
+            @foreach (var name in _projects)
+            {
+                <li>@name</li>
+            }
+        </ul>
+    }
+</div>
+
+@code {
+    private readonly List<string> _projects = [];
+
+    private static readonly FormSchema<NewProject> Schema = FormSchema.For<NewProject>(s =>
+    {
+        s.FormKey = "new-project";
+        s.Title = "New project";
+        s.Field(m => m.Name, f => f.Required());
+    });
+
+    private async Task CreateAsync()
+    {
+        var outcome = await Forms.CreateFormAsync(Schema, mode: FormShellMode.Drawer);
+        // IsCompleted is false when the user closed the form without submitting.
+        if (outcome.IsCompleted) _projects.Add(outcome.Model!.Name);
+    }
+
+    public sealed class NewProject
+    {
+        public string Name { get; set; } = "";
+    }
+}

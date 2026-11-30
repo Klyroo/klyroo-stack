@@ -1,0 +1,38 @@
+<div class="w-full max-w-2xl">
+    <KlyFormEngine Schema="Schema" Model="_order" SubmitLabel="Place order" />
+</div>
+
+@code {
+    private readonly Order _order = new();
+
+    private static readonly FormSchema<Order> Schema = FormSchema.For<Order>(s =>
+    {
+        s.FormKey = "order";
+        s.Title = "New order";
+        s.Field(m => m.Customer, f => f.Label("Customer").Required());
+        var gift = s.Field(m => m.Gift, f => f.Label("This is a gift").AsSwitch());
+        // Shown only while the switch is on, and left out of the validation while hidden.
+        s.Field(m => m.GiftMessage, f => f.Label("Gift message").AsTextarea().VisibleWhen(c => c.Get(gift)).DependsOn(gift));
+        s.List(m => m.Lines, row =>
+        {
+            row.Field(l => l.Sku, f => f.Label("SKU").Required().MaxLength(12));
+            row.Field(l => l.Qty, f => f.Label("Quantity").Range(1, 99));
+            row.Field(l => l.Price, f => f.Label("Unit price").Rule(p => p > 0, "The price must be above zero"));
+        }, addLabel: "Add line", configure: f => f.Required());
+    });
+
+    public sealed class Order
+    {
+        public string Customer { get; set; } = "";
+        public bool Gift { get; set; }
+        public string GiftMessage { get; set; } = "";
+        public List<OrderLine> Lines { get; set; } = [];
+    }
+
+    public sealed class OrderLine
+    {
+        public string Sku { get; set; } = "";
+        public int Qty { get; set; } = 1;
+        public decimal Price { get; set; }
+    }
+}

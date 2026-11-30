@@ -1,0 +1,42 @@
+@using Klyroo.Form.Dynamic
+
+<div class="w-full max-w-4xl">
+    <KlyDynamicFormPage Form="_form" FieldTemplates="_templates" />
+</div>
+
+@code {
+    private readonly DynamicFormController _form = new(new DynamicFormSchema
+    {
+        FormKey = "feedback",
+        Title = "Feedback",
+        Sections =
+        [
+            new DynamicSectionSchema
+            {
+                Key = "rating", Label = "Rating",
+                Fields =
+                [
+                    // A Custom field draws the control the schema's CustomKey names in FieldTemplates.
+                    new DynamicFieldSchema { Key = "rating", Label = "How was it?", Kind = FormFieldKind.Custom, CustomKey = "stars", Required = true },
+                    new DynamicFieldSchema { Key = "comment", Label = "Comment", Kind = FormFieldKind.Textarea },
+                ],
+            },
+        ],
+    });
+
+    private IReadOnlyDictionary<string, RenderFragment<DynamicControlContext>> _templates = default!;
+
+    protected override void OnInitialized() => _templates = new Dictionary<string, RenderFragment<DynamicControlContext>> { ["stars"] = Stars };
+
+    private RenderFragment<DynamicControlContext> Stars => context =>
+        @<div id="@context.Id" role="radiogroup" aria-labelledby="@context.LabelledBy" aria-describedby="@context.DescribedBy"
+              aria-invalid="@(context.Error is null ? null : "true")" class="flex gap-1">
+            @for (var star = 1; star <= 5; star++)
+            {
+                var value = star;
+                <button type="button" disabled="@context.Disabled" aria-pressed="@(context.Current<int>() >= value ? "true" : "false")" aria-label="@($"{value} out of 5")"
+                        class="cursor-pointer border-0 bg-transparent p-0 text-2xl @(context.Current<int>() >= value ? "text-(--klyroo-primary)" : "text-(--klyroo-text-muted)")"
+                        @onclick="@(() => context.Commit(value))" @onblur="context.Blur">★</button>
+            }
+        </div>;
+}

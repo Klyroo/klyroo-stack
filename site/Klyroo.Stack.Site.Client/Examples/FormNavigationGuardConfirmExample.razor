@@ -1,0 +1,57 @@
+<KlyFormNavigationGuard Form="_form" ConfirmLeave="AskAsync" ConfirmExternalNavigation="false" />
+
+<div class="flex w-full max-w-lg flex-col gap-4">
+    <KlyFormEngine TModel="Note" Form="_form" Model="_note" SubmitLabel="Save" ShowReset="false" />
+    <p class="m-0 text-sm text-(--klyroo-text-muted)">
+        Edit the title, then follow <a href="/docs" class="underline">this link</a>: a dialog of your own answers instead of the browser prompt.
+    </p>
+</div>
+
+<KlyModal Open="_asking" OpenChanged="Answered" Title="Leave this page?" Description="You have unsaved changes." Close="false" Size="KlySize.Sm">
+    <Footer>
+        <KlyButton Label="Stay" Color="KlyColor.Neutral" Variant="ButtonVariant.Outline" OnClick="@(() => Answer(false))" />
+        <KlyButton Label="Leave" Color="KlyColor.Error" OnClick="@(() => Answer(true))" />
+    </Footer>
+</KlyModal>
+
+@code {
+    private readonly Note _note = new() { Title = "Meeting notes" };
+    private FormController<Note> _form = default!;
+    private TaskCompletionSource<bool>? _answer;
+    private bool _asking;
+
+    private static readonly FormSchema<Note> Schema = FormSchema.For<Note>(s =>
+    {
+        s.FormKey = "note";
+        s.Field(m => m.Title, f => f.Required());
+    });
+
+    protected override void OnInitialized() => _form = new FormController<Note>(Schema, _note);
+
+    // Return true to let the navigation go ahead, false to stay.
+    private Task<bool> AskAsync(LocationChangingContext context)
+    {
+        _answer = new TaskCompletionSource<bool>();
+        _asking = true;
+        InvokeAsync(StateHasChanged);
+        return _answer.Task;
+    }
+
+    private void Answer(bool leave)
+    {
+        _asking = false;
+        _answer?.TrySetResult(leave);
+    }
+
+    // Escape and a click on the backdrop close the dialog: that is a "stay".
+    private void Answered(bool open)
+    {
+        _asking = open;
+        if (!open) _answer?.TrySetResult(false);
+    }
+
+    public sealed class Note
+    {
+        public string Title { get; set; } = "";
+    }
+}

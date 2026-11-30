@@ -1,0 +1,49 @@
+@implements IDisposable
+
+@* A layout of your own: the form components draw their own summary, so one is added here by hand. It lists the field errors after a failed submit and the form-level errors at once. *@
+<CascadingValue Value="_form">
+    <div class="flex w-full max-w-lg flex-col gap-4">
+        <KlyFormErrorSummary Form="_form" />
+        <KlyFormFieldView Field="_email" />
+        <KlyFormFieldView Field="_code" />
+        <div class="flex items-center gap-3">
+            <KlyButton Label="Redeem" OnClick="RedeemAsync" />
+            <span class="text-sm text-(--klyroo-text-muted)">@_status</span>
+        </div>
+    </div>
+</CascadingValue>
+
+@code {
+    private static readonly FormSchema<Voucher> Schema = FormSchema.For<Voucher>(s =>
+    {
+        s.FormKey = "voucher";
+        s.Field(m => m.Email, f => f.Label("Email").Required().Rule(v => v.Contains('@'), "Enter a valid email address"));
+        s.Field(m => m.Code, f => f.Label("Voucher code").Required());
+    });
+
+    private readonly FormController<Voucher> _form = new(Schema);
+    private readonly FormField<Voucher, string> _email = Schema.Field(m => m.Email);
+    private readonly FormField<Voucher, string> _code = Schema.Field(m => m.Code);
+    private string _status = "";
+
+    protected override void OnInitialized() => _form.Changed += OnChanged;
+
+    private void OnChanged() => InvokeAsync(StateHasChanged);
+
+    // Valid fields are not enough: a save that fails for a reason that belongs to no field reports it with SetFormError and returns false.
+    private async Task RedeemAsync() => _status = await _form.SubmitAsync(SaveAsync) ? "Redeemed" : "";
+
+    private Task<bool> SaveAsync(Voucher voucher, CancellationToken cancellationToken)
+    {
+        _form.SetFormError("The voucher service is not available. Try again later.");
+        return Task.FromResult(false);
+    }
+
+    public void Dispose() => _form.Changed -= OnChanged;
+
+    public sealed class Voucher
+    {
+        public string Email { get; set; } = "";
+        public string Code { get; set; } = "";
+    }
+}

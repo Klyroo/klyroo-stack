@@ -1,0 +1,38 @@
+<div class="flex w-full max-w-lg flex-col gap-4">
+    <KlyFormEngine TModel="Contact" Schema="Schema" Model="_contact" SubmitLabel="Send" OnSave="SaveAsync" OnSubmit="Sent" />
+    @if (_sentTo is not null)
+    {
+        <p class="m-0 text-sm text-(--klyroo-text-muted)">Thanks, we will write to @_sentTo.</p>
+    }
+</div>
+
+@code {
+    private readonly Contact _contact = new();
+    private string? _sentTo;
+
+    // A static field: a new schema instance makes the component start a new controller and drop what was typed.
+    private static readonly FormSchema<Contact> Schema = FormSchema.For<Contact>(s =>
+    {
+        s.FormKey = "contact";
+        s.Title = "Contact us";
+        s.Field(c => c.Name, f => f.Label("Your name").Required());
+        s.Field(c => c.Email, f => f.Label("Email").Required().Rule(e => e.Contains('@'), "Enter a valid email address"));
+        s.Field(c => c.Topic, f => f.AsRadio());
+        s.Field(c => c.Message, f => f.AsTextarea().Required().MaxLength(500));
+    });
+
+    // Runs after validation, while the form shows its saving state. Return false to keep the edits and the form open.
+    private Task<bool> SaveAsync(Contact contact, CancellationToken cancellationToken) => Task.FromResult(true);
+
+    private void Sent(Contact contact) => _sentTo = contact.Email;
+
+    public enum Topic { Sales, Support, Press }
+
+    public sealed class Contact
+    {
+        public string Name { get; set; } = "";
+        public string Email { get; set; } = "";
+        public Topic Topic { get; set; }
+        public string Message { get; set; } = "";
+    }
+}

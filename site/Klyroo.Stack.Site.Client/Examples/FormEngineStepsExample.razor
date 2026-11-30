@@ -1,0 +1,46 @@
+<div class="w-full max-w-lg">
+    <KlyFormEngine TModel="Signup" Schema="Schema" SubmitLabel="Create account" OnSubmit="Created" />
+    @if (_created is not null)
+    {
+        <p class="m-0 mt-3 text-sm text-(--klyroo-text-muted)">Account created for @_created.</p>
+    }
+</div>
+
+@code {
+    private string? _created;
+
+    private void Created(Signup signup) => _created = signup.Email;
+
+    private static readonly FormSchema<Signup> Schema = Build();
+
+    private static FormSchema<Signup> Build()
+    {
+        FormField<Signup, PlanTier> plan = null!;
+        return FormSchema.For<Signup>(s =>
+        {
+            s.FormKey = "signup";
+            s.Title = "Create your account";
+            s.Step("account", "Account", step =>
+            {
+                step.Field(m => m.Email, f => f.Label("Email").Required().Rule(v => v.Contains('@'), "Enter a valid email address"));
+                step.Field(m => m.Password, f => f.AsPassword().Required().Rule(v => v.Length >= 8, "Use at least 8 characters"));
+            });
+            s.Step("plan", "Plan", step => plan = step.Field(m => m.Plan, f => f.AsRadio()));
+            // Passed over, in both directions, while the Free plan is chosen: its field is not required of that user.
+            s.Step("billing", "Billing", step =>
+            {
+                step.Field(m => m.VatNumber, f => f.Label("VAT number").Required());
+            }, skipWhen: c => c.Get(plan) == PlanTier.Free);
+        });
+    }
+
+    public enum PlanTier { Free, Team }
+
+    public sealed class Signup
+    {
+        public string Email { get; set; } = "";
+        public string Password { get; set; } = "";
+        public PlanTier Plan { get; set; }
+        public string VatNumber { get; set; } = "";
+    }
+}

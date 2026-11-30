@@ -1,0 +1,48 @@
+@using Klyroo.Form.Dynamic
+
+<div class="w-full max-w-lg">
+    <KlyDynamicFormEngine Schema="Schema" SubmitLabel="Finish" />
+</div>
+
+@code {
+    private static readonly DynamicFormSchema Schema = new()
+    {
+        FormKey = "onboarding",
+        Title = "Create your workspace",
+        // Runs when the user leaves a step with Next, with the index of that step.
+        OnBeforeNext = async (form, stepIndex) =>
+        {
+            if (stepIndex != 0) return true;
+            var taken = form.GetValue<string>("slug") == "acme";
+            if (taken) form.SetError("slug", "This address is taken", blocking: true);
+            return !taken;
+        },
+        Steps =
+        [
+            new DynamicStepSchema
+            {
+                Key = "workspace", Title = "Workspace",
+                Fields =
+                [
+                    new DynamicFieldSchema { Key = "slug", Label = "Address", Required = true },
+                    new DynamicFieldSchema
+                    {
+                        Key = "plan", Label = "Plan", Kind = FormFieldKind.Radio, DefaultValue = "free",
+                        Options = [new("free", "Free"), new("team", "Team")],
+                    },
+                ],
+            },
+            new DynamicStepSchema
+            {
+                Key = "billing", Title = "Billing",
+                SkipWhen = form => form.GetValue<string>("plan") == "free",
+                Fields = [new DynamicFieldSchema { Key = "vat", Label = "VAT number", Required = true }],
+            },
+            new DynamicStepSchema
+            {
+                Key = "invite", Title = "Invite",
+                Fields = [new DynamicFieldSchema { Key = "emails", Label = "Teammates", Kind = FormFieldKind.Textarea }],
+            },
+        ],
+    };
+}

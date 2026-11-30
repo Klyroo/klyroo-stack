@@ -1,0 +1,39 @@
+@using Klyroo.Form.Dynamic
+
+<div class="w-full max-w-4xl">
+    <KlyDynamicFormPage Form="_form" OnSubmit="Saved" />
+    @if (_saved)
+    {
+        <p class="m-0 mt-3 text-sm text-(--klyroo-text-muted)">Settings saved.</p>
+    }
+</div>
+
+@code {
+    private bool _saved;
+
+    // The page takes a controller, because it needs it to work out the state of each section.
+    private readonly DynamicFormController _form = new(new DynamicFormSchema
+    {
+        FormKey = "settings",
+        Title = "Workspace settings",
+        Sections =
+        [
+            new DynamicSectionSchema
+            {
+                Key = "general", Label = "General",
+                Fields =
+                [
+                    new DynamicFieldSchema { Key = "name", Label = "Workspace name", Required = true },
+                    new DynamicFieldSchema { Key = "domain", Label = "Domain", Required = true },
+                ],
+            },
+            new DynamicSectionSchema
+            {
+                Key = "notes", Label = "Notes", Optional = true,
+                Fields = [new DynamicFieldSchema { Key = "description", Label = "Description" }],
+            },
+        ],
+    });
+
+    private void Saved(IReadOnlyDictionary<string, object?> data) => _saved = true;
+}
