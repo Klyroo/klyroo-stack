@@ -190,9 +190,8 @@
 .demo-preview img[data-broken] { visibility: hidden; background: var(--sc-sunken); }
 .demo-error { margin: 0; font-size: 0.875rem; color: var(--sc-muted); }
 
-/* The component pages of a library. The first paragraph is the link to the full page of the example on the hub site, drawn as a small button. */
-[data-page^="components/"] .doc-body > p:first-child { margin-top: 0; }
-[data-page^="components/"] .doc-body > p:first-child > a:only-child {
+/* The component pages of a library. The paragraph that holds only the link to the full page of the example on the hub site, drawn as a small button. */
+[data-page^="components/"] .doc-body > p > a:only-child[href^="https://klyroo.xyz/components/"] {
   display: inline-flex;
   align-items: center;
   gap: 0.4rem;
@@ -203,8 +202,8 @@
   font: 700 0.8125rem/1.3 var(--sc-font);
   text-decoration: none;
 }
-[data-page^="components/"] .doc-body > p:first-child > a:only-child::after { content: "\2197"; }
-[data-page^="components/"] .doc-body > p:first-child > a:only-child:hover { background: var(--sc-sys); color: var(--sc-ink); }
+[data-page^="components/"] .doc-body > p > a:only-child[href^="https://klyroo.xyz/components/"]::after { content: "\2197"; }
+[data-page^="components/"] .doc-body > p > a:only-child[href^="https://klyroo.xyz/components/"]:hover { background: var(--sc-sys); color: var(--sc-ink); }
 
 /* The index of the components: each family is a grid of cards, the name over its one-line description, the whole card a link. */
 [data-page="components"] .doc-body h2 + ul {

@@ -27,43 +27,59 @@ public static class ComponentPages
     /// <summary>The address of the live example page of a component on the hub site, where the examples run.</summary>
     public const string LiveBase = "https://klyroo.xyz/components/";
 
-    /// <summary>The components the site of Klyroo.UI documents: the ones of the package itself, since the other packages have a site of their own.</summary>
-    public static IReadOnlyList<BundleComponent> Documented(DocsBundle bundle) => [.. bundle.Components.Where(c => c.Package is null)];
+    /// <summary>The components of one library: the ones of the package <paramref name="package"/> (null for Klyroo.UI itself), since each library has a site of its own.</summary>
+    public static IReadOnlyList<BundleComponent> Documented(DocsBundle bundle, string? package) => [.. bundle.Components.Where(c => c.Package == package)];
+
+    /// <summary>The families of a library in the order of the bundle, each with its components. A library with a single family calls it "All components".</summary>
+    private static IReadOnlyList<(string Title, IReadOnlyList<BundleComponent> Components)> Families(DocsBundle bundle, string? package)
+    {
+        var components = Documented(bundle, package);
+        var groups = bundle.Groups.Where(g => components.Any(c => c.Group == g)).ToList();
+        return [.. groups.Select(g => (groups.Count == 1 ? "All components" : g, (IReadOnlyList<BundleComponent>)[.. components.Where(c => c.Group == g)]))];
+    }
 
     /// <summary>The pages by path below <c>docs/</c> (<c>components/button.md</c>, <c>components.md</c>).</summary>
-    public static IReadOnlyDictionary<string, string> Render(DocsBundle bundle)
+    public static IReadOnlyDictionary<string, string> Render(DocsBundle bundle, string? package)
     {
-        var pages = new SortedDictionary<string, string>(StringComparer.Ordinal) { [IndexFile] = Index(bundle) };
-        foreach (var component in Documented(bundle)) pages[$"{Folder}/{component.Slug}.md"] = Page(component);
+        var pages = new SortedDictionary<string, string>(StringComparer.Ordinal) { [IndexFile] = Index(bundle, package) };
+        foreach (var component in Documented(bundle, package)) pages[$"{Folder}/{component.Slug}.md"] = Page(component);
         return pages;
     }
 
     /// <summary>The <c>nav</c> entries of the families, one group each, to place in the <c>nav</c> list of <c>docs/site.yml</c> (indented by two spaces).</summary>
-    public static string Navigation(DocsBundle bundle)
+    public static string Navigation(DocsBundle bundle, string? package)
     {
-        var components = Documented(bundle);
         var sb = new StringBuilder();
-        foreach (var group in bundle.Groups.Where(g => components.Any(c => c.Group == g)))
+        foreach (var (title, components) in Families(bundle, package))
         {
-            sb.Append($"  - group: {group}\n    pages:\n");
-            foreach (var component in components.Where(c => c.Group == group)) sb.Append($"      - {Folder}/{component.Slug}\n");
+            sb.Append($"  - group: {title}\n    pages:\n");
+            foreach (var component in components) sb.Append($"      - {Folder}/{component.Slug}\n");
         }
         return sb.ToString();
     }
 
-    private static string Index(DocsBundle bundle)
+    private static string Index(DocsBundle bundle, string? package)
     {
-        var components = Documented(bundle);
+        var families = Families(bundle, package);
+        var count = families.Sum(f => f.Components.Count);
         var sb = new StringBuilder();
         sb.Append("# Components\n\n");
-        sb.Append($"{components.Count} components in {bundle.Groups.Count(g => components.Any(c => c.Group == g))} families, each shown live above its code, with its parameters, events and slots. ");
+        sb.Append($"{count} components{(families.Count > 1 ? $" in {families.Count} families" : "")}, each shown live above its code, with its parameters, events and slots. ");
         sb.Append($"The same examples run in full, with their state, on [klyroo.xyz]({LiveBase.TrimEnd('/')}); the [API reference](api-reference.md) lists every public type.\n");
-        foreach (var group in bundle.Groups.Where(g => components.Any(c => c.Group == g)))
+        foreach (var (title, components) in families)
         {
-            sb.Append($"\n## {group}\n\n");
-            foreach (var component in components.Where(c => c.Group == group)) sb.Append($"- [{component.Name}]({Folder}/{component.Slug}.md)\\\n  {Plain(component.Description)}\n");
+            sb.Append($"\n## {title}\n\n");
+            foreach (var component in components) sb.Append($"- [{component.Name}]({Folder}/{component.Slug}.md)\\\n  {Summary(component.Description)}\n");
         }
         return sb.ToString();
+    }
+
+    /// <summary>The first sentence of a description, for a card: the page has the rest.</summary>
+    private static string Summary(string description)
+    {
+        var text = Plain(description);
+        var end = text.IndexOf(". ", StringComparison.Ordinal);
+        return end > 0 ? text[..(end + 1)] : text;
     }
 
     private static string Page(BundleComponent component)
