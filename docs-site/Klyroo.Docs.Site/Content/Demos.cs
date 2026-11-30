@@ -17,29 +17,38 @@ public static partial class Demos
     [GeneratedRegex(@"demo=""(?<name>[A-Za-z0-9_]+)""")]
     private static partial Regex InInfo();
 
-    [GeneratedRegex(@"<!--demo:(?<name>[A-Za-z0-9_]+)-->")]
+    [GeneratedRegex(@"icons=""(?<path>[A-Za-z0-9_./-]+)""")]
+    private static partial Regex IconsInInfo();
+
+    [GeneratedRegex(@"<!--(?<kind>demo|icons):(?<arg>[A-Za-z0-9_./-]+)-->")]
     private static partial Regex InHtml();
 
     /// <summary>The marker for the example named in an info string, or null when it names none.</summary>
     public static string? Marker(string info) => InInfo().Match(info) is { Success: true } m ? $"<!--demo:{m.Groups["name"].Value}-->" : null;
 
+    /// <summary>The marker of the icon gallery a fence asks for (<c>icons="icons/lucide.json"</c>, a file below <c>docs/</c>), or null when it asks for none.</summary>
+    public static string? IconsMarker(string info) => IconsInInfo().Match(info) is { Success: true } m ? $"<!--icons:{m.Groups["path"].Value}-->" : null;
+
     /// <summary>The component of an example, or null when the hub site has none of that name.</summary>
     public static Type? Find(string name) => ExamplesAssembly.GetType($"Klyroo.Stack.Site.Client.Examples.{name}");
 
     /// <summary>The names of the examples a rendered body asks for.</summary>
-    public static IEnumerable<string> Names(string html) => InHtml().Matches(html).Select(m => m.Groups["name"].Value);
+    public static IEnumerable<string> Names(string html) => InHtml().Matches(html).Where(m => m.Groups["kind"].Value == "demo").Select(m => m.Groups["arg"].Value);
 
-    /// <summary>A body cut at its markers: the HTML between them, and the name of the example after each piece (null after the last).</summary>
-    public static IReadOnlyList<(string Html, string? Demo)> Split(string html)
+    /// <summary>The icon files a rendered body asks for, as written in the fence.</summary>
+    public static IEnumerable<string> IconFiles(string html) => InHtml().Matches(html).Where(m => m.Groups["kind"].Value == "icons").Select(m => m.Groups["arg"].Value);
+
+    /// <summary>A body cut at its markers: the HTML between them, and what is asked for after each piece (<c>demo</c> with an example name, <c>icons</c> with a file; null after the last).</summary>
+    public static IReadOnlyList<(string Html, string? Kind, string? Argument)> Split(string html)
     {
-        var parts = new List<(string, string?)>();
+        var parts = new List<(string, string?, string?)>();
         var last = 0;
         foreach (Match m in InHtml().Matches(html))
         {
-            parts.Add((html[last..m.Index], m.Groups["name"].Value));
+            parts.Add((html[last..m.Index], m.Groups["kind"].Value, m.Groups["arg"].Value));
             last = m.Index + m.Length;
         }
-        parts.Add((html[last..], null));
+        parts.Add((html[last..], null, null));
         return parts;
     }
 

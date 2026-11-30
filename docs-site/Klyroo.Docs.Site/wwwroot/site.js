@@ -167,4 +167,64 @@
     if (image.complete && image.naturalWidth === 0) mark();
     else image.addEventListener("error", mark, { once: true });
   }
+  // The icon gallery of a page: a search over the names, and a panel with the code of the icon picked (the copy buttons are the ones of the code blocks, data-copy).
+  for (const gallery of document.querySelectorAll("[data-ig]")) {
+    const prefix = gallery.dataset.prefix;
+    const total = Number(gallery.dataset.total);
+    const search = gallery.querySelector("[data-ig-search]");
+    const only = gallery.querySelector("[data-ig-only]");
+    const count = gallery.querySelector("[data-ig-count]");
+    const empty = gallery.querySelector("[data-ig-empty]");
+    const detail = gallery.querySelector("[data-ig-detail]");
+    const tiles = [...gallery.querySelectorAll("[data-ig-grid] > li")];
+    const format = new Intl.NumberFormat("en");
+    let picked = null;
+
+    const filter = () => {
+      const terms = search.value.toLowerCase().split(/\s+/).filter(Boolean);
+      let shown = 0;
+      for (const tile of tiles) {
+        const text = tile.dataset.search;
+        const match = terms.every((term) => text.includes(term)) && (!only.checked || tile.dataset.x === "1");
+        tile.hidden = !match;
+        if (match) shown++;
+      }
+      count.textContent = shown === total ? `${format.format(total)} icons` : `${format.format(shown)} of ${format.format(total)} icons`;
+      empty.hidden = shown !== 0;
+    };
+    search.addEventListener("input", filter);
+    only.addEventListener("change", filter);
+
+    const pick = (name) => {
+      const tile = tiles.find((t) => t.dataset.name === name);
+      if (!tile) return;
+      picked?.removeAttribute("aria-current");
+      picked = tile.querySelector("button");
+      picked.setAttribute("aria-current", "true");
+      const code = {
+        razor: `<KlyIcon Name="${name}" />`,
+        name,
+        prefixed: `i-${prefix}-${name}`,
+        iconify: `${prefix}:${name}`,
+      };
+      gallery.querySelector("[data-ig-name]").textContent = name;
+      gallery.querySelector("[data-ig-big]").setAttribute("href", `#ig-${prefix}-${name}`);
+      const badge = gallery.querySelector("[data-ig-badge]");
+      const embedded = tile.dataset.x === "1";
+      badge.textContent = embedded ? "Embedded in Klyroo.UI" : "Downloaded at build";
+      badge.toggleAttribute("data-embedded", embedded);
+      for (const [key, text] of Object.entries(code)) {
+        gallery.querySelector(`[data-ig-code="${key}"]`).textContent = text;
+        gallery.querySelector(`[data-ig-copy="${key}"]`).setAttribute("data-copy", text);
+      }
+      detail.hidden = false;
+    };
+    gallery.addEventListener("click", (event) => {
+      const button = event.target instanceof Element ? event.target.closest("[data-ig-pick]") : null;
+      if (button) pick(button.dataset.igPick);
+    });
+    // #name in the address picks an icon, so a link can point at one.
+    const fromHash = () => { const name = decodeURIComponent(location.hash.slice(1)); if (name.startsWith("icon-")) pick(name.slice(5)); };
+    fromHash();
+  }
 })();

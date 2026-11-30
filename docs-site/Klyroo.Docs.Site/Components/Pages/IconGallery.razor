@@ -1,0 +1,68 @@
+@* The gallery of an icon set: every icon drawn once in a sprite and shown as a tile with its name, a search box, and a panel that gives the code to use the icon you pick.
+   The page is HTML first: without the script the tiles and their names are all there; site.js adds the search, the panel and the copy buttons. *@
+<div class="ig" data-ig data-prefix="@Set.Prefix" data-total="@Set.Icons.Count">
+    <svg class="ig-sprite" aria-hidden="true" focusable="false">
+        <defs>
+            @foreach (var icon in Set.Icons)
+            {
+                <symbol id="@SymbolId(icon)" viewBox="0 0 @Set.Size @Set.Size">@((MarkupString)icon.Body)</symbol>
+            }
+        </defs>
+    </svg>
+
+    <div class="ig-bar" role="search">
+        <label class="ig-search">
+            <span class="sr-only">Search the @Set.Name icons</span>
+            <input type="search" data-ig-search placeholder="Search @Set.Icons.Count.ToString("N0") icons" autocomplete="off" spellcheck="false" />
+        </label>
+        <label class="ig-only"><input type="checkbox" data-ig-only /> Embedded only</label>
+        <output class="ig-count" data-ig-count aria-live="polite">@Set.Icons.Count.ToString("N0") icons</output>
+    </div>
+
+    <section class="ig-detail" data-ig-detail hidden aria-label="Selected icon">
+        <svg class="ig-big" viewBox="0 0 @Set.Size @Set.Size" aria-hidden="true"><use data-ig-big href="#" /></svg>
+        <div class="ig-info">
+            <p class="ig-title"><strong data-ig-name></strong> <span class="ig-badge" data-ig-badge></span></p>
+            <dl class="ig-codes">
+                @foreach (var (key, label) in Codes)
+                {
+                    <div>
+                        <dt>@label</dt>
+                        <dd><code data-ig-code="@key"></code><button type="button" class="ig-copy" data-copy="" data-ig-copy="@key" aria-label="Copy @label"><span class="code-copy-label">Copy</span></button></dd>
+                    </div>
+                }
+            </dl>
+        </div>
+    </section>
+
+    <ul class="ig-grid" data-ig-grid>
+        @foreach (var icon in Set.Icons)
+        {
+            <li data-name="@icon.Name" data-search="@Search(icon)" data-x="@(icon.Builtin ? "1" : null)">
+                <button type="button" data-ig-pick="@icon.Name" title="@icon.Name" aria-label="@icon.Name">
+                    <svg viewBox="0 0 @Set.Size @Set.Size" aria-hidden="true"><use href="#@SymbolId(icon)" /></svg>
+                    <span>@icon.Name</span>
+                </button>
+            </li>
+        }
+    </ul>
+    <p class="ig-empty" data-ig-empty hidden>No icon of this set has that name.</p>
+    <p class="ig-license">@Set.Name icons, @Set.License license (<a href="@Set.LicenseUrl" rel="noopener noreferrer">terms</a>), as published in the Iconify collection <code>@Set.Prefix</code>.</p>
+</div>
+
+@code {
+    [Parameter, EditorRequired] public IconSet Set { get; set; } = default!;
+
+    private static readonly (string Key, string Label)[] Codes =
+    [
+        ("razor", "Razor"),
+        ("name", "Bare name"),
+        ("prefixed", "Prefixed"),
+        ("iconify", "Iconify"),
+    ];
+
+    private string SymbolId(IconEntry icon) => $"ig-{Set.Prefix}-{icon.Name}";
+
+    /// <summary>What the search looks in: the name and the other names that reach the icon.</summary>
+    private static string Search(IconEntry icon) => icon.Aliases is { Count: > 0 } ? icon.Name + " " + string.Join(' ', icon.Aliases) : icon.Name;
+}
