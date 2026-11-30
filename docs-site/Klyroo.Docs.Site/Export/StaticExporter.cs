@@ -34,6 +34,9 @@ public sealed partial class StaticExporter(HttpClient http, string pathBase, str
     [GeneratedRegex(@"<!--kly-demo-->.*?<!--/kly-demo-->", RegexOptions.Singleline)]
     private static partial Regex DemoRegion();
 
+    [GeneratedRegex(@"<(?:audio|video|source|track)\b[^>]*>", RegexOptions.IgnoreCase)]
+    private static partial Regex MediaTag();
+
     [GeneratedRegex("""<a\b[^>]*?\shref\s*=\s*(?:"(?<v>[^"]*)"|'(?<v>[^']*)')""", RegexOptions.IgnoreCase | RegexOptions.CultureInvariant)]
     private static partial Regex Anchor();
 
@@ -194,8 +197,9 @@ public sealed partial class StaticExporter(HttpClient http, string pathBase, str
             _fetched[path] = _fetched[path] with { Ids = ids };
 
             // The live examples of the component pages draw links and images that lead nowhere in a documentation site (a sample /docs page, a missing image on purpose):
-            // they are examples of markup, not addresses of this site, so the check of links and files leaves them out.
-            text = DemoRegion().Replace(text, "");
+            // they are examples of markup, not addresses of this site, so the check of links and files leaves them out (except for their media, below).
+            // The media of an example are files of the site (sample.mp3, below), so those tags stay in the scan.
+            text = DemoRegion().Replace(text, region => string.Concat(MediaTag().Matches(region.Value).Select(tag => tag.Value)));
             foreach (Match anchor in Anchor().Matches(text))
             {
                 var raw = WebUtility.HtmlDecode(anchor.Groups["v"].Value).Trim();
