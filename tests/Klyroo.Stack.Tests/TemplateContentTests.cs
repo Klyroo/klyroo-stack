@@ -57,6 +57,29 @@ public sealed partial class TemplateContentTests
     }
 
     [Theory]
+    [MemberData(nameof(Templates))]
+    public void A_template_targets_the_framework_that_the_Framework_parameter_picks(string template)
+    {
+        using var json = JsonDocument.Parse(File.ReadAllText(Path.Combine(ContentDirectory, template, ".template.config", "template.json")));
+        var symbols = json.RootElement.GetProperty("symbols");
+
+        var framework = symbols.GetProperty("Framework");
+        Assert.Equal("choice", framework.GetProperty("datatype").GetString());
+        Assert.Equal("net10.0", framework.GetProperty("defaultValue").GetString());
+        Assert.Equal("KLYROO_TFM", framework.GetProperty("replaces").GetString());
+        Assert.Equal(["net10.0", "net11.0"], framework.GetProperty("choices").EnumerateArray().Select(c => c.GetProperty("choice").GetString()).ToArray());
+
+        // A project file names no target framework of its own, or the parameter would not reach it.
+        var hardCoded = new Regex(@"<TargetFrameworks?>[^<]*net\d+\.0|net\d+\.0-(android|ios|maccatalyst|windows)");
+        foreach (var file in Directory.EnumerateFiles(Path.Combine(ContentDirectory, template), "*.csproj", SearchOption.AllDirectories))
+        {
+            var text = File.ReadAllText(file);
+            Assert.DoesNotMatch(hardCoded, text);
+            Assert.Contains("KLYROO_TFM", text);
+        }
+    }
+
+    [Theory]
     [InlineData("klyroo-saas")]
     [InlineData("klyroo-admin")]
     [InlineData("klyroo-maui")]

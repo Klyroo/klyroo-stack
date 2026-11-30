@@ -3,11 +3,11 @@
 # against that feed alone (a nuget.config maps Klyroo.* to it), starts the web apps and requests their pages, and publishes the headless app with NativeAOT.
 #
 #   build/pack-feed.sh <feed>               # once
-#   build/verify-templates.sh <feed> <work-folder>
+#   build/verify-templates.sh <feed> <work-folder> [net10.0|net11.0]    # the target framework of the generated apps, net10.0 by default
 #
 # The klyroo-maui template needs the .NET MAUI workload to build as a whole. Its Razor pages and layout do not, so they are always compiled in a plain
 # Razor project against the feed (the platform code, XAML and resources are not part of that check). When the maui-android workload is installed the
-# whole app is also built for net11.0-android; set SKIP_MAUI_BUILD=1 to skip that build.
+# whole app is also built for the Android target of that framework (the .NET SDK of the framework needs the workload); set SKIP_MAUI_BUILD=1 to skip that build.
 #
 # Set DOTNET_CLI_HOME and NUGET_PACKAGES to folders of your own to leave the caches of your user alone (the CI job does). AOT_ARGS adds arguments to
 # the NativeAOT publish, for example -p:CppCompilerAndLinker=gcc on a machine without clang.
@@ -17,6 +17,8 @@ feed="$(cd "${1:?usage: verify-templates.sh <feed> <work-folder>}" && pwd)"
 mkdir -p "${2:?usage: verify-templates.sh <feed> <work-folder>}"
 work="$(cd "$2" && pwd)"
 root="$(cd "$(dirname "${BASH_SOURCE[0]}")/.." && pwd)"
+framework="${3:-net10.0}"
+case "$framework" in net10.0|net11.0) ;; *) echo "::error::the framework must be net10.0 or net11.0, not $framework"; exit 1 ;; esac
 
 prefix="$(grep -oP '(?<=<VersionPrefix>)[^<]+' "$root/build/Version.props")"
 suffix="$(grep -oP '(?<=<VersionSuffix>)[^<]+' "$root/build/Version.props" || true)"
@@ -38,6 +40,10 @@ cat > "$work/nuget.config" <<XML
 </configuration>
 XML
 
+# The SDK of the framework builds the apps: the MAUI workload of an SDK targets only its own framework.
+if [[ "$framework" == net10.0 ]]; then sdk="10.0.100"; roll="latestFeature"; else sdk="11.0.100"; roll="latestMajor"; fi
+printf '{ "sdk": { "version": "%s", "rollForward": "%s" } }\n' "$sdk" "$roll" > "$work/global.json"
+
 cd "$work"
 echo "::group::install Klyroo.Templates $version from the feed"
 dotnet new uninstall Klyroo.Templates >/dev/null 2>&1 || true
@@ -47,8 +53,8 @@ echo "::endgroup::"
 generate() { # name, template, extra options
   local name="$1" template="$2"; shift 2
   rm -rf "${work:?}/$name"
-  dotnet new "$template" -n "$name" "$@" >/dev/null
-  echo "generated $name ($template $*)"
+  dotnet new "$template" -n "$name" --Framework "$framework" "$@" >/dev/null
+  echo "generated $name ($template --Framework $framework $*)"
 }
 
 build() { # name, project or solution to build, relative to the app folder, extra dotnet build arguments
@@ -107,7 +113,7 @@ cp -r "$work/KlyrooMobile/Components" "$work/MauiPages/Components"
 cat > "$work/MauiPages/MauiPages.csproj" <<XML
 <Project Sdk="Microsoft.NET.Sdk.Razor">
   <PropertyGroup>
-    <TargetFramework>net11.0</TargetFramework>
+    <TargetFramework>$framework</TargetFramework>
     <RootNamespace>KlyrooMobile</RootNamespace>
     <ImplicitUsings>enable</ImplicitUsings>
     <Nullable>enable</Nullable>
@@ -123,7 +129,7 @@ echo "::endgroup::"
 
 workloads="$(dotnet workload list 2>/dev/null || true)"
 if [[ "${SKIP_MAUI_BUILD:-}" != 1 ]] && grep -Eq '^maui(-android)? ' <<<"$workloads"; then
-  build KlyrooMobile KlyrooMobile.csproj -f net11.0-android
+  build KlyrooMobile KlyrooMobile.csproj -f "$framework-android"
 else
   echo "The MAUI workload is not installed (or SKIP_MAUI_BUILD=1): KlyrooMobile is checked through its Razor pages only, not built as a MAUI app."
 fi
