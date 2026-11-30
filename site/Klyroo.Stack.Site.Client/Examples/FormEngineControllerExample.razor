@@ -1,0 +1,38 @@
+@implements IDisposable
+
+<div class="flex w-full max-w-lg flex-col gap-4">
+    <KlyFormEngine TModel="Profile" Form="_form" Model="_profile" SubmitLabel="Save" ShowReset="false" />
+    <p class="m-0 text-sm text-(--klyroo-text-muted)">
+        Changed: @(_form.IsDirty ? "yes" : "no") · Blocking errors: @(_form.HasBlockingErrors ? "yes" : "no")
+    </p>
+</div>
+
+@code {
+    private readonly Profile _profile = new() { Name = "Ada Lovelace", Email = "ada@example.com" };
+    private FormController<Profile> _form = default!;
+
+    private static readonly FormSchema<Profile> Schema = FormSchema.For<Profile>(s =>
+    {
+        s.FormKey = "profile";
+        s.Title = "Your profile";
+        s.Field(m => m.Name, f => f.Required());
+        s.Field(m => m.Email, f => f.Required().Rule(v => v.Contains('@'), "Enter a valid email address"));
+    });
+
+    protected override void OnInitialized()
+    {
+        // With Form the controller is yours: read it from code, and re-render when it changes.
+        _form = new FormController<Profile>(Schema, _profile);
+        _form.Changed += OnChanged;
+    }
+
+    private void OnChanged() => InvokeAsync(StateHasChanged);
+
+    public void Dispose() => _form.Changed -= OnChanged;
+
+    public sealed class Profile
+    {
+        public string Name { get; set; } = "";
+        public string Email { get; set; } = "";
+    }
+}

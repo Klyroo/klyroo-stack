@@ -64,7 +64,7 @@ public static class ComponentPages
         var count = families.Sum(f => f.Components.Count);
         var sb = new StringBuilder();
         sb.Append("# Components\n\n");
-        sb.Append($"{count} components{(families.Count > 1 ? $" in {families.Count} families" : "")}, each shown live above its code, with its parameters, events and slots. ");
+        sb.Append($"{count} pages{(families.Count > 1 ? $" in {families.Count} families" : "")}, each with the live examples above their code, then the parameters, events and slots of its components. ");
         sb.Append($"The same examples run in full, with their state, on [klyroo.xyz]({LiveBase.TrimEnd('/')}); the [API reference](api-reference.md) lists every public type.\n");
         foreach (var (title, components) in families)
         {

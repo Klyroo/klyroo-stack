@@ -1,0 +1,49 @@
+@implements IDisposable
+
+<KlyDashboardPage Dashboard="_dashboard" Title="Operations" Sticky="false">
+    @if (_dashboard.CurrentView == "overview")
+    {
+        <KlyDashboardGrid>
+            <KlyDashboardStat Source="_tickets" Label="Open tickets" Span="6" Value="_tickets.Data" Format="DashboardFormatPreset.Integer" />
+            <KlyDashboardCard Title="Activity query" Span="6">
+                <p class="m-0 text-sm">The activity query has run @_activityLoads time(s). It is Deferred, so it waits for the Activity tab.</p>
+            </KlyDashboardCard>
+        </KlyDashboardGrid>
+    }
+    else if (_dashboard.CurrentView == "activity")
+    {
+        <KlyDashboardGrid>
+            <KlyDashboardFeed Source="_activity" Title="Latest activity" Span="12" Items="_activity.Data" />
+        </KlyDashboardGrid>
+    }
+</KlyDashboardPage>
+
+@code {
+    private readonly DashboardController _dashboard = new("operations");
+    private DashboardResource<double> _tickets = default!;
+    private DashboardResource<IReadOnlyList<DashboardFeedItem>> _activity = default!;
+    private int _activityLoads;
+
+    protected override async Task OnInitializedAsync()
+    {
+        _dashboard.AddView("overview", "Overview");
+        _dashboard.AddView("activity", "Activity", badge: "3");
+
+        _tickets = _dashboard.RegisterResource(new DashboardResource<double>("tickets", _ => Task.FromResult(42d)));
+        _activity = _dashboard.RegisterResource(new DashboardResource<IReadOnlyList<DashboardFeedItem>>("activity", _ =>
+        {
+            _activityLoads++;
+            var now = DateTimeOffset.UtcNow;
+            return Task.FromResult<IReadOnlyList<DashboardFeedItem>>(
+            [
+                new("Ticket 1042 closed", now.AddMinutes(-12), "Resolved by the support team", "SK"),
+                new("Ticket 1043 opened", now.AddHours(-2), "Login fails on mobile", "LM"),
+                new("Ticket 1039 reassigned", now.AddHours(-5), AvatarText: "AB"),
+            ]);
+        }, DashboardQueryStage.Deferred));
+
+        await _dashboard.RefreshAsync();
+    }
+
+    public void Dispose() => _dashboard.Dispose();
+}

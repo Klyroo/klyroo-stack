@@ -1,0 +1,26 @@
+<KlyDashboardGrid>
+    <KlyDashboardChart Title="Line" Span="6" Height="180" Type="DashboardChartType.Line" Categories="_months" Series="_traffic"
+                       Format="DashboardFormatPreset.Compact" />
+    <KlyDashboardChart Title="Stacked area" Span="6" Height="180" Type="DashboardChartType.Area" Stacked="true" Categories="_months" Series="_traffic"
+                       Format="DashboardFormatPreset.Compact" />
+    <KlyDashboardChart Title="Donut" Subtitle="The first series, one slice per category" Span="6" Height="180" Type="DashboardChartType.Donut"
+                       Categories="_channels" Series="_shares" Format="DashboardFormatPreset.Compact" />
+    <KlyDashboardChart Title="Horizontal bars" Span="6" Height="180" Horizontal="true" ShowLegend="false"
+                       Categories="_channels" Series="_shares" Format="DashboardFormatPreset.Compact" />
+</KlyDashboardGrid>
+
+@code {
+    private static readonly IReadOnlyList<string> _months = ["Jan", "Feb", "Mar", "Apr", "May", "Jun"];
+    private static readonly IReadOnlyList<string> _channels = ["Search", "Direct", "Social", "Email"];
+
+    private static readonly IReadOnlyList<DashboardChartSeries> _traffic =
+    [
+        new("web", "Web", [12_000, 13_400, 14_100, 15_800, 16_900, 18_300]),
+        new("mobile", "Mobile", [8_100, 9_000, 9_800, 11_200, 12_700, 14_500]),
+    ];
+
+    private static readonly IReadOnlyList<DashboardChartSeries> _shares =
+    [
+        new("visits", "Visits", [21_000, 14_300, 12_900, 6_400]),
+    ];
+}

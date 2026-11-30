@@ -1,0 +1,34 @@
+<div class="flex w-full flex-col gap-3">
+    <KlyDashboardGrid>
+        <KlyDashboardTable TRow="Customer" Title="Top customers" Subtitle="Click a header to sort, a row to pick it" Rows="_rows" Columns="_columns"
+                           @bind-Sort="_sort" Limit="6" OnRowClick="Pick" />
+    </KlyDashboardGrid>
+    <p class="m-0 text-sm text-(--klyroo-text-muted)">
+        Sort: @(_sort is null ? "none" : $"{_sort.Key}{(_sort.Descending ? " descending" : " ascending")}") · Picked: @(_picked ?? "nobody")
+    </p>
+</div>
+
+@code {
+    private sealed record Customer(string Name, string Region, double Revenue, int Orders, double Growth);
+
+    private DashboardTableSort? _sort = new("revenue", true);
+    private string? _picked;
+
+    private static readonly IReadOnlyList<DashboardTableColumn<Customer>> _columns =
+    [
+        DashboardTableColumn.For<Customer, string>("name", "Customer", r => r.Name),
+        DashboardTableColumn.For<Customer, string>("region", "Region", r => r.Region),
+        DashboardTableColumn.For<Customer, double>("revenue", "Revenue", r => r.Revenue, DashboardFormatPreset.Compact, kind: DashboardTableColumnKind.Bar),
+        DashboardTableColumn.For<Customer, int>("orders", "Orders", r => r.Orders, DashboardFormatPreset.Integer),
+        DashboardTableColumn.For<Customer, double>("growth", "Growth", r => r.Growth, kind: DashboardTableColumnKind.Delta),
+    ];
+
+    private static readonly IReadOnlyList<Customer> _rows =
+    [
+        new("Northwind", "EMEA", 42_300, 310, 12.5), new("Contoso", "Americas", 36_400, 268, -4.0), new("Lumeco", "EMEA", 28_900, 201, 8.3),
+        new("Globex", "Americas", 24_100, 190, 1.2), new("Umbrella", "APAC", 19_600, 143, 21.7), new("Hooli", "APAC", 15_200, 120, -9.8),
+        new("Initech", "Americas", 11_400, 88, 3.4), new("Fabrikam", "EMEA", 8_700, 61, 0.0),
+    ];
+
+    private void Pick(Customer row) => _picked = row.Name;
+}

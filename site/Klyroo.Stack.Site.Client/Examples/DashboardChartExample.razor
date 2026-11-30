@@ -1,0 +1,23 @@
+<div class="flex w-full flex-col gap-3">
+    <KlyDashboardGrid>
+        <KlyDashboardChart Title="Revenue by month" Subtitle="Click a bar" Span="12" Categories="_months" Series="_series"
+                           Format="DashboardFormatPreset.Compact" Totals="DashboardChartTotals.Sum" OnSelect="Pick" />
+    </KlyDashboardGrid>
+    <p class="m-0 text-sm text-(--klyroo-text-muted)">@(_picked ?? "Nothing selected yet.")</p>
+</div>
+
+@code {
+    private static readonly IReadOnlyList<string> _months = ["Jan", "Feb", "Mar", "Apr", "May", "Jun"];
+
+    // The comparison series is drawn muted and is left out of the totals.
+    private static readonly IReadOnlyList<DashboardChartSeries> _series =
+    [
+        new("rev26", "2026", [31_200, 34_800, 33_100, 39_400, 42_000, 48_500]),
+        new("rev25", "2025", [28_900, 30_100, 31_800, 33_000, 36_200, 40_100], IsComparison: true),
+    ];
+
+    private string? _picked;
+
+    private void Pick(DashboardChartSelection point) =>
+        _picked = $"{point.Category}, series {point.Series}: {point.Value:N0}";
+}

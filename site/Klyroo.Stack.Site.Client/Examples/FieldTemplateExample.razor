@@ -1,0 +1,42 @@
+<div class="w-full max-w-lg">
+    <KlyFormEngine TModel="Review" Schema="Schema" Model="_review" SubmitLabel="Post review">
+        <KlyFieldTemplate Field="_rating" Context="c">
+            <div id="@c.Id" role="radiogroup" aria-labelledby="@c.LabelledBy" aria-describedby="@c.DescribedBy" aria-invalid="@(c.Error is null ? null : "true")" class="flex gap-1">
+                @for (var star = 1; star <= 5; star++)
+                {
+                    var value = star;
+                    <button type="button" disabled="@c.Disabled" aria-pressed="@(c.Current() >= value ? "true" : "false")" aria-label="@($"{value} out of 5")"
+                            class="cursor-pointer border-0 bg-transparent p-0 text-2xl @(c.Current() >= value ? "text-(--klyroo-primary)" : "text-(--klyroo-text-muted)")"
+                            @onclick="@(() => c.Commit(value))" @onblur="c.Blur">★</button>
+                }
+            </div>
+        </KlyFieldTemplate>
+        <KlyFieldTemplate Field="_volume" Context="c">
+            <input type="range" min="0" max="11" id="@c.Id" value="@c.Value" aria-describedby="@c.DescribedBy"
+                   @oninput="@(e => c.Set(int.Parse(e.Value!.ToString()!)))" @onblur="c.Blur" />
+        </KlyFieldTemplate>
+    </KlyFormEngine>
+</div>
+
+@code {
+    private readonly Review _review = new();
+
+    private static readonly FormSchema<Review> Schema = FormSchema.For<Review>(s =>
+    {
+        s.FormKey = "review";
+        s.Field(m => m.Rating, f => f.Range(1, 5).Required().Label("How was it?"));
+        s.Field(m => m.Volume, f => f.Range(0, 11).Label("Volume"));
+        s.Field(m => m.Comment, f => f.AsTextarea());
+    });
+
+    // The handles tell each template which field it draws.
+    private readonly FormField<Review, int> _rating = Schema.Field(m => m.Rating);
+    private readonly FormField<Review, int> _volume = Schema.Field(m => m.Volume);
+
+    public sealed class Review
+    {
+        public int Rating { get; set; }
+        public int Volume { get; set; }
+        public string Comment { get; set; } = "";
+    }
+}

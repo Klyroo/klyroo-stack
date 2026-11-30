@@ -1,0 +1,42 @@
+@using System.Globalization
+
+<div class="flex w-full flex-col gap-3">
+    <KlyDashboardGrid>
+        <KlyDashboardCard Title="Orders by region" Subtitle="Your own markup in a card" Source="_orders" Span="12" Menu="true" Expandable="false"
+                          IsEmpty="@(_orders.Data is not { Count: > 0 })" Tabulate="BuildTable" OnCsvExported="OnCsv">
+            <ul class="m-0 flex list-none flex-col gap-1 p-0 text-sm">
+                @foreach (var order in _orders.Data ?? [])
+                {
+                    <li>@order.Region: @order.Orders orders</li>
+                }
+            </ul>
+        </KlyDashboardCard>
+    </KlyDashboardGrid>
+    @if (_csv is not null)
+    {
+        <pre class="m-0 text-xs">@_csv</pre>
+    }
+</div>
+
+@code {
+    private sealed record RegionOrders(string Region, int Orders);
+
+    private string? _csv;
+
+    private readonly DashboardResource<IReadOnlyList<RegionOrders>> _orders = new(
+        "orders", _ => Task.FromResult<IReadOnlyList<RegionOrders>>([new("EMEA", 140), new("Americas", 120), new("APAC", 66)]));
+
+    protected override Task OnInitializedAsync() => _orders.RefreshAsync();
+
+    // The card cannot read the content of your markup, so Tabulate gives the table behind the View as table and Download CSV buttons.
+    private DashboardDataTable BuildTable() => new(
+        [new("region", "Region"), new("orders", "Orders", Numeric: true)],
+        (_orders.Data ?? []).Select(r => (IReadOnlyDictionary<string, string?>)new Dictionary<string, string?>
+        {
+            ["region"] = r.Region,
+            ["orders"] = r.Orders.ToString(CultureInfo.InvariantCulture),
+        }).ToList());
+
+    // With a handler the card starts no download and hands the CSV text over.
+    private void OnCsv(string csv) => _csv = csv;
+}

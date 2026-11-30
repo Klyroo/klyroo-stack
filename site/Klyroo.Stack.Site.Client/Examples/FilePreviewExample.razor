@@ -1,0 +1,30 @@
+@inject FilePreviewService Preview
+
+<div class="flex flex-wrap gap-2">
+    <KlyButton Label="Open a gallery" OnClick="OpenGallery" />
+    <KlyButton Label="Open one file" Variant="ButtonVariant.Outline" OnClick="OpenOne" />
+</div>
+
+@code {
+    private static readonly FilePreviewFile _notes = new()
+    {
+        Src = "/files/notes.md",
+        Name = "notes.md",
+        Content = "# Q3 notes\n\nRevenue grew in **both** regions.",
+        Details = [new FilePreviewDetail("Owner", "Finance team")],
+    };
+
+    private static readonly FilePreviewFile _metrics = new()
+    {
+        Src = "/files/metrics.csv",
+        Name = "metrics.csv",
+        Content = "Region,Revenue\nEurope,148900\nUS,192400",
+    };
+
+    private static readonly FilePreviewFile _logo = new() { Src = DisplayDemo.ImageSrc, Name = "logo.svg", Mime = "image/svg+xml" };
+
+    private void OpenGallery() =>
+        Preview.OpenGallery([_notes, _metrics, _logo], new FilePreviewOptions { Index = 1, Loop = true });
+
+    private void OpenOne() => Preview.Open(_logo);
+}

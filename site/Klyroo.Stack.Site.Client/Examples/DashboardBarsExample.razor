@@ -1,0 +1,28 @@
+<div class="flex w-full flex-col gap-3">
+    <KlyDashboardGrid>
+        <KlyDashboardBars Title="Revenue by region" Subtitle="Pick a bar" Span="6" Items="Regions()" Format="DashboardFormatPreset.Compact" OnSelect="Pick" />
+        <KlyDashboardBars Title="Top 3" Subtitle="Emphasis on the first bar, Limit 3" Span="6" Items="_regions" Limit="3"
+                          Emphasis="DashboardBarsEmphasis.First" Format="DashboardFormatPreset.Compact" />
+        <KlyDashboardBars Title="Signup funnel" Span="12" Items="_funnel" Variant="DashboardBarsVariant.Funnel" Format="DashboardFormatPreset.Integer" />
+    </KlyDashboardGrid>
+    <p class="m-0 text-sm text-(--klyroo-text-muted)">Selected region: @(_selected ?? "none")</p>
+</div>
+
+@code {
+    private static readonly IReadOnlyList<DashboardBarItem> _regions =
+    [
+        new("EMEA", 42_300, Tag: "eu"), new("Americas", 36_400, Tag: "us"), new("APAC", 19_600, Meta: "19.6K, growing"), new("LATAM", 7_800),
+    ];
+
+    private static readonly IReadOnlyList<DashboardBarItem> _funnel =
+    [
+        new("Visitors", 10_000), new("Signups", 2_400), new("Trials", 900), new("Paid", 310),
+    ];
+
+    private string? _selected;
+
+    // Selected only marks the row: the page owns the selection and rebuilds the items.
+    private IReadOnlyList<DashboardBarItem> Regions() => [.. _regions.Select(r => r with { Selected = r.Label == _selected })];
+
+    private void Pick(DashboardBarItem bar) => _selected = bar.Label;
+}

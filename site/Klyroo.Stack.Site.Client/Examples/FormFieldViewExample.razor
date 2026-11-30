@@ -1,0 +1,47 @@
+@implements IDisposable
+
+@* The form component is not used: this page owns the controller, places each field itself and re-renders when the controller changes. *@
+<CascadingValue Value="_form">
+    <div class="flex w-full max-w-2xl flex-col gap-4">
+        <div class="grid gap-4 sm:grid-cols-2">
+            <KlyFormFieldView Field="_name" />
+            <KlyFormFieldView Field="_email" />
+        </div>
+        <KlyFormFieldView Field="_message" />
+        <div class="flex items-center gap-3">
+            <KlyButton Label="Send" OnClick="SendAsync" />
+            <span class="text-sm text-(--klyroo-text-muted)">@_status</span>
+        </div>
+    </div>
+</CascadingValue>
+
+@code {
+    private static readonly FormSchema<Message> Schema = FormSchema.For<Message>(s =>
+    {
+        s.FormKey = "message";
+        s.Field(m => m.Name, f => f.Label("Name").Required());
+        s.Field(m => m.Email, f => f.Label("Email").Required().Rule(v => v.Contains('@'), "Enter a valid email address"));
+        s.Field(m => m.Text, f => f.Label("Message").AsTextarea().Required().MaxLength(300));
+    });
+
+    private readonly FormController<Message> _form = new(Schema);
+    private readonly FormField<Message, string> _name = Schema.Field(m => m.Name);
+    private readonly FormField<Message, string> _email = Schema.Field(m => m.Email);
+    private readonly FormField<Message, string> _message = Schema.Field(m => m.Text);
+    private string _status = "";
+
+    protected override void OnInitialized() => _form.Changed += OnChanged;
+
+    private void OnChanged() => InvokeAsync(StateHasChanged);
+
+    private async Task SendAsync() => _status = await _form.SubmitAsync() ? "Sent" : "Fix the errors above";
+
+    public void Dispose() => _form.Changed -= OnChanged;
+
+    public sealed class Message
+    {
+        public string Name { get; set; } = "";
+        public string Email { get; set; } = "";
+        public string Text { get; set; } = "";
+    }
+}

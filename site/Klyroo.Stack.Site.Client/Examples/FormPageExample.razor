@@ -1,0 +1,43 @@
+<div class="w-full max-w-4xl">
+    <KlyFormPage Schema="Schema" Model="_settings" OnSave="SaveAsync" />
+</div>
+
+@code {
+    private readonly Settings _settings = new() { Name = "Acme", Domain = "acme.example", SessionMinutes = 60 };
+
+    private static readonly FormSchema<Settings> Schema = FormSchema.For<Settings>(s =>
+    {
+        s.FormKey = "settings";
+        s.Title = "Workspace settings";
+        s.Section("general", "General", section =>
+        {
+            section.Field(m => m.Name, f => f.Label("Workspace name").Required());
+            section.Field(m => m.Domain, f => f.Label("Domain").Placeholder("acme.example")
+                .Required().Rule(v => v.Contains('.'), "Enter a domain such as acme.example"));
+        });
+        FormField<Settings, bool> notifications = null!;
+        s.Section("notifications", "Notifications", section =>
+        {
+            notifications = section.Field(m => m.Notifications, f => f.Label("Send notifications").AsSwitch());
+            section.Field(m => m.SlackChannel, f => f.Label("Slack channel").Placeholder("#general")
+                .VisibleWhen(c => c.Get(notifications)).Required(c => c.Get(notifications)).DependsOn(notifications));
+        }, optional: true);
+        s.Section("security", "Security", section =>
+        {
+            section.Field(m => m.TwoFactor, f => f.Label("Require two-factor sign-in").AsSwitch());
+            section.Field(m => m.SessionMinutes, f => f.Label("Session length (minutes)").Range(5, 240));
+        }, optional: true);
+    });
+
+    private Task<bool> SaveAsync(Settings settings, CancellationToken cancellationToken) => Task.FromResult(true);
+
+    public sealed class Settings
+    {
+        public string Name { get; set; } = "";
+        public string Domain { get; set; } = "";
+        public bool Notifications { get; set; }
+        public string SlackChannel { get; set; } = "";
+        public bool TwoFactor { get; set; }
+        public int SessionMinutes { get; set; } = 60;
+    }
+}

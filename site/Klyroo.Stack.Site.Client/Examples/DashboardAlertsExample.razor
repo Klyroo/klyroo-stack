@@ -1,0 +1,21 @@
+<div class="flex w-full flex-col gap-3">
+    <KlyDashboardGrid>
+        <KlyDashboardAlerts Title="By severity" Subtitle="The default order" Span="6" Items="_items" OnAction="Act" />
+        <KlyDashboardAlerts Title="As given, 2 shown" Span="6" Items="_items" Order="DashboardAlertOrder.AsGiven" Limit="2" />
+    </KlyDashboardGrid>
+    <p class="m-0 text-sm text-(--klyroo-text-muted)">Last action: @(_action ?? "none")</p>
+</div>
+
+@code {
+    private static readonly IReadOnlyList<DashboardAlertItem> _items =
+    [
+        new(DashboardAlertSeverity.Success, "Backup finished", "Nightly backup of the orders database", "02:14"),
+        new(DashboardAlertSeverity.Warning, "Disk usage above 80%", "Volume data-2", "83%", ActionLabel: "Review"),
+        new(DashboardAlertSeverity.Error, "Payment webhook failing", "Last 12 deliveries returned 500", "12", ActionLabel: "Open log"),
+        new(DashboardAlertSeverity.Info, "Maintenance on Friday", "From 22:00 to 23:00 UTC"),
+    ];
+
+    private string? _action;
+
+    private void Act(DashboardAlertItem alert) => _action = $"{alert.ActionLabel} on \"{alert.Label}\"";
+}

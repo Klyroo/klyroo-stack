@@ -1,0 +1,36 @@
+@implements IDisposable
+
+<KlyDashboardGrid Columns="2">
+    <KlyDashboardCard Title="Loading" Subtitle="Source never loaded" Source="_idle" Span="1" Skeleton="DashboardSkeletonKind.Bars">
+        <p class="m-0 text-sm">Not shown while the source is idle or loading.</p>
+    </KlyDashboardCard>
+    <KlyDashboardCard Title="Failed" Subtitle="Press Retry to load again" Source="_failed" Span="1">
+        <p class="m-0 text-sm">Loaded after a retry: @_failed.Data orders.</p>
+    </KlyDashboardCard>
+    <KlyDashboardCard Title="Empty" Source="_ready" Span="1" IsEmpty="true"
+                      EmptyTitle="No orders" EmptyDescription="Try another period.">
+        <p class="m-0 text-sm">Not shown, the block is empty.</p>
+    </KlyDashboardCard>
+    <KlyDashboardCard Title="Content" Source="_ready" Span="1" Freshness="true">
+        <p class="m-0 text-sm">@_ready.Data orders this week.</p>
+    </KlyDashboardCard>
+</KlyDashboardGrid>
+
+@code {
+    // A resource without a loader is a plain holder, and one with a loader that was never run stays Idle.
+    private readonly DashboardResource<int> _idle = new("idle");
+    private readonly DashboardResource<int> _failed = new("failed", _ => Task.FromResult(5));
+    private readonly DashboardResource<int> _ready = new("ready");
+
+    protected override void OnInitialized()
+    {
+        _failed.SetError("The orders service is not reachable.");
+        _ready.SetData(12);
+        // A card outside a page does not subscribe to its source: re-render when it changes.
+        _failed.Changed += OnChanged;
+    }
+
+    private void OnChanged() => InvokeAsync(StateHasChanged);
+
+    public void Dispose() => _failed.Changed -= OnChanged;
+}

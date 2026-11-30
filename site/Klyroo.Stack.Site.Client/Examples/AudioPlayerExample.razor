@@ -1,0 +1,6 @@
+<div class="flex w-full flex-col gap-4">
+    <KlyAudioPlayer Src="@DisplayDemo.AudioSrc" Title="Full extract" Duration="50" />
+    <KlyAudioPlayer Src="@DisplayDemo.AudioSrc" Title="Compact, with a download link" Duration="50" Compact Download DownloadFileName="extract.mp3" />
+    <KlyAudioPlayer Src="@DisplayDemo.AudioSrc" Title="Without volume and time" Duration="50"
+                    Hide="@([MediaPlayerControl.Volume, MediaPlayerControl.Time])" />
+</div>

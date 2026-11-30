@@ -1,0 +1,16 @@
+<KlyDashboardGrid>
+    <KlyDashboardDetails Title="Order 1042" Subtitle="Shipped to Northwind" Span="12" Items="_items" />
+</KlyDashboardGrid>
+
+@code {
+    private static readonly IReadOnlyList<DashboardDetailsItem> _items =
+    [
+        new("id", "Order id", "ord_9f3a21c7", Mono: true, Copy: true),
+        new("customer", "Customer", "Northwind", Hint: "Since March 2024"),
+        new("email", "Contact", "billing@example.com", Href: "mailto:billing@example.com"),
+        new("total", "Total", "1,284.50"),
+        new("note", "Delivery note", "Leave at the loading dock before 5 pm.", FullSpan: true),
+        new("internal", "Internal reference", "not shown", Hidden: true),
+        new("coupon", "Coupon", null),
+    ];
+}

@@ -1,0 +1,32 @@
+<KlySpreadsheetImport Importer="_importer" Title="Import prices" />
+
+@code {
+    public enum Currency { Eur, Usd }
+
+    public sealed class PriceRow
+    {
+        public string? Sku { get; set; }
+        public decimal Price { get; set; }
+        public Currency Currency { get; set; }
+    }
+
+    private const string Csv = "SKU;Unit price;Currency\nA-1;12,50;€\nA-2;-3;USD\nA-3;7,25;USD";
+
+    private SpreadsheetImporter<PriceRow> _importer = default!;
+
+    protected override void OnInitialized()
+    {
+        _importer = new SpreadsheetImporter<PriceRow>(SpreadsheetSchema.For<PriceRow>(s =>
+        {
+            s.Column(r => r.Sku, c => c.Label("SKU").Required());
+            s.Column(r => r.Price, c => c.Label("Unit price").DecimalSeparator(',').Rule(SpreadsheetRule.Min(0m)));
+            s.Column(r => r.Currency, c => c.Options(
+            [
+                new SpreadsheetOption<Currency>(Currency.Eur, "Euro", ["€"]),
+                new SpreadsheetOption<Currency>(Currency.Usd, "US dollar", ["$"]),
+            ]));
+            s.OnSubmit = _ => Task.FromResult<IReadOnlyList<SpreadsheetRejectedRow>?>(null);
+        }));
+        _importer.LoadText(Csv, "prices.csv");
+    }
+}

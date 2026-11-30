@@ -27,7 +27,12 @@ public class ToolsPackageTests
     [Fact]
     public void Components_of_Klyroo_UI_have_no_package()
     {
-        Assert.All(TestSupport.Bundle.Components.Where(c => !c.Slug.StartsWith("data-list", StringComparison.Ordinal)), c => Assert.Null(c.Package));
+        // The data list (Klyroo.Table) and the families of the other libraries come from their own packages.
+        string[] libraryGroups = ["Form engine", "Dashboard engine", "Display", "Import"];
+        Assert.All(
+            TestSupport.Bundle.Components.Where(c => !c.Slug.StartsWith("data-list", StringComparison.Ordinal) && !libraryGroups.Contains(c.Group)),
+            c => Assert.Null(c.Package));
+        Assert.All(TestSupport.Bundle.Components.Where(c => libraryGroups.Contains(c.Group)), c => Assert.NotNull(c.Package));
     }
 
     [Fact]

@@ -1,0 +1,41 @@
+<div class="flex w-full flex-col gap-3">
+    <KlySpreadsheetImport Importer="_importer" Title="Import products" PageSize="5" />
+    <p class="m-0 text-sm text-(--klyroo-text-muted)">
+        Header found on line @_importer.HeaderRowNumber. Rows received by OnSubmit: @(_submitted?.ToString() ?? "none yet").
+    </p>
+</div>
+
+@code {
+    public sealed class ProductRow
+    {
+        public string? Sku { get; set; }
+        public string? Name { get; set; }
+        public decimal Price { get; set; }
+        public int? Stock { get; set; }
+    }
+
+    private const string Csv = "Supplier export;;;\nRéférence;Désignation;Prix HT;Stock\nAB-100;Keyboard;49,90;120\nab-101;Mouse;24,5;300\nAB-102;Headset;-5;12\n;No reference;12;1";
+
+    private SpreadsheetImporter<ProductRow> _importer = default!;
+    private int? _submitted;
+
+    protected override void OnInitialized()
+    {
+        _importer = new SpreadsheetImporter<ProductRow>(SpreadsheetSchema.For<ProductRow>(s =>
+        {
+            s.Column(r => r.Sku, c => c.Label("SKU").Headers("Référence", "Reference").Required()
+                .Rule(SpreadsheetRule.Pattern("^[A-Z]{2}-[0-9]{3}$", "Use the form AB-123")));
+            s.Column(r => r.Name, c => c.Label("Name").Headers("Désignation", "Designation").Required());
+            s.Column(r => r.Price, c => c.Label("Unit price").Headers("Prix HT").DecimalSeparator(',')
+                .Rule(SpreadsheetRule.Min(0m, "The price cannot be negative")));
+            s.Column(r => r.Stock, c => c.Label("Stock"));
+            s.OnSubmit = rows =>
+            {
+                _submitted = rows.Count;
+                InvokeAsync(StateHasChanged);
+                return Task.FromResult<IReadOnlyList<SpreadsheetRejectedRow>?>(null);
+            };
+        }));
+        _importer.LoadText(Csv, "products.csv");
+    }
+}

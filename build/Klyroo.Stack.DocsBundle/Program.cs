@@ -7,8 +7,8 @@ using Klyroo.Stack.Mcp.Model;
 //
 //   --out              writes the docs bundle (the build of src/Klyroo.Stack.Mcp.Core does this and embeds the result).
 //   --skill-reference  rewrites skills/klyroo-ui/references/components.md, the generated part of the agent skill.
-//   --component-pages  rewrites docs/components.md, docs/components/*.md and the generated part of the nav in docs/site.yml of klyroo-ui and klyroo-table,
-//                      the component pages of https://ui.klyroo.xyz/ and https://table.klyroo.xyz/.
+//   --component-pages  rewrites docs/components.md, docs/components/*.md and the generated part of the nav in docs/site.yml of klyroo-ui and of the libraries that have components in the bundle (table, form, dashboard, display, spreadsheet),
+//                      the component pages of their documentation sites.
 var repo = Arg("--repo") ?? FindRepoRoot();
 var output = Arg("--out");
 var skill = args.Contains("--skill-reference");
@@ -38,7 +38,11 @@ if (skill)
 if (pages)
 {
     // The libraries that have components in the docs bundle: the repository next to this one and the package its components come from (null: Klyroo.UI itself).
-    foreach (var (repository, package) in new (string, string?)[] { ("klyroo-ui", null), ("klyroo-table", "Klyroo.Table") })
+    foreach (var (repository, package) in new (string, string?)[]
+    {
+        ("klyroo-ui", null), ("klyroo-table", "Klyroo.Table"), ("klyroo-form", "Klyroo.Form"), ("klyroo-dashboard", "Klyroo.Dashboard"),
+        ("klyroo-display", "Klyroo.Display"), ("klyroo-spreadsheet", "Klyroo.Spreadsheet"),
+    })
     {
         var root = Path.GetFullPath(Path.Combine(repo, "..", repository));
         if (!Directory.Exists(root)) throw new DirectoryNotFoundException($"{root} not found: --component-pages writes into the repositories next to this one.");

@@ -1,0 +1,38 @@
+@using Klyroo.Form.Dynamic
+@implements IDisposable
+
+@* The form component is not used: this page owns the controller, places each field by its key and re-renders when the controller changes. *@
+<div class="flex w-full max-w-2xl flex-col gap-4">
+    <div class="grid gap-4 sm:grid-cols-2">
+        <KlyDynamicFieldView Form="_form" Key="name" />
+        <KlyDynamicFieldView Form="_form" Key="email" />
+    </div>
+    <KlyDynamicFieldView Form="_form" Key="message" />
+    <div class="flex items-center gap-3">
+        <KlyButton Label="Send" OnClick="SendAsync" />
+        <span class="text-sm text-(--klyroo-text-muted)">@_status</span>
+    </div>
+</div>
+
+@code {
+    private readonly DynamicFormController _form = new(new DynamicFormSchema
+    {
+        FormKey = "message",
+        Fields =
+        [
+            new DynamicFieldSchema { Key = "name", Label = "Name", Required = true },
+            new DynamicFieldSchema { Key = "email", Label = "Email", Required = true },
+            new DynamicFieldSchema { Key = "message", Label = "Message", Kind = FormFieldKind.Textarea, Required = true },
+        ],
+    });
+
+    private string _status = "";
+
+    protected override void OnInitialized() => _form.Changed += OnChanged;
+
+    private void OnChanged() => InvokeAsync(StateHasChanged);
+
+    private async Task SendAsync() => _status = await _form.SubmitAsync() ? "Sent" : "Fix the errors above";
+
+    public void Dispose() => _form.Changed -= OnChanged;
+}

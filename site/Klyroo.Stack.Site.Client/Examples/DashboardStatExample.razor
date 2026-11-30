@@ -1,0 +1,13 @@
+<KlyDashboardGrid>
+    <KlyDashboardStat Label="Revenue" Span="6" Value="48500" Compare="42000" Format="DashboardFormatPreset.Compact" />
+    <KlyDashboardStat Label="Churn" Span="6" Value="0.032" Compare="0.030" Format="DashboardFormatPreset.Ratio"
+                      CompareMode="DashboardCompareMode.Difference" InvertDelta="true" Caption="vs 3.0% last month" />
+    <KlyDashboardStat Label="Orders" Span="6" Value="870" Goal="1200" Format="DashboardFormatPreset.Integer"
+                      Trend="_orders" Status="@(new("On track", "success"))" />
+    <KlyDashboardStat Label="API status" Span="6" TextValue="Operational" Caption="Checked a minute ago"
+                      Status="@(new("Degraded in APAC", "warning"))" />
+</KlyDashboardGrid>
+
+@code {
+    private static readonly IReadOnlyList<double> _orders = [610, 640, 590, 700, 760, 820, 870];
+}

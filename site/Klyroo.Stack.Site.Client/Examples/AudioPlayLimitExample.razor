@@ -1,0 +1,15 @@
+<div class="flex w-full flex-col gap-3">
+    <KlyAudioPlayer Src="@DisplayDemo.AudioSrc" Title="Listening extract 1" Duration="50"
+                    Start="15" End="45" MaxPlays="2" Seekable="false"
+                    @bind-Plays="_plays" OnLimitReached="OnLimitReached" />
+    <p class="m-0 text-sm text-(--klyroo-text-muted)">
+        Plays used: @_plays of 2. @(_exhausted ? "Both plays are used." : "")
+    </p>
+</div>
+
+@code {
+    private int _plays;
+    private bool _exhausted;
+
+    private void OnLimitReached() => _exhausted = true;
+}

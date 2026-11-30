@@ -1,0 +1,14 @@
+<KlyDashboardGrid>
+    <KlyDashboardStats Title="This month" Subtitle="Plain: metrics side by side with no frame" Items="_items" />
+    <KlyDashboardStats Title="This month" Subtitle="Tiles: each metric in a bordered tile" Items="_items" Variant="DashboardStatsVariant.Tiles" />
+</KlyDashboardGrid>
+
+@code {
+    private static readonly IReadOnlyList<DashboardStatsItem> _items =
+    [
+        new("revenue", "Revenue", 48_500, DashboardFormatPreset.Compact, Delta: 15.5, Caption: "vs last month"),
+        new("orders", "Orders", 870, DashboardFormatPreset.Integer, Progress: 72, Caption: "Goal 1,200"),
+        new("churn", "Churn", 3.2, DashboardFormatPreset.Percent, Delta: 0.4, InvertDelta: true),
+        new("sla", "SLA", 99.2, DashboardFormatPreset.Percent, Status: new DashboardStatus("At risk", "warning")),
+    ];
+}

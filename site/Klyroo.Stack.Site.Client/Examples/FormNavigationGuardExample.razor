@@ -1,0 +1,30 @@
+<div class="flex w-full max-w-lg flex-col gap-4">
+    <KlyFormNavigationGuard Form="_form" />
+    <KlyFormEngine TModel="Note" Form="_form" Model="_note" SubmitLabel="Save" OnSave="SaveAsync" />
+    <p class="m-0 text-sm text-(--klyroo-text-muted)">
+        Edit the title, then follow <a href="/docs" class="underline">this link</a>: the guard asks before leaving, and stops asking once the form is saved.
+    </p>
+</div>
+
+@code {
+    private readonly Note _note = new() { Title = "Meeting notes" };
+    private FormController<Note> _form = default!;
+
+    private static readonly FormSchema<Note> Schema = FormSchema.For<Note>(s =>
+    {
+        s.FormKey = "note";
+        s.Field(m => m.Title, f => f.Required());
+        s.Field(m => m.Body, f => f.AsTextarea());
+    });
+
+    protected override void OnInitialized() => _form = new FormController<Note>(Schema, _note);
+
+    // Returning true retakes the baseline: the form is clean again and the guard lets the page go.
+    private Task<bool> SaveAsync(Note note, CancellationToken cancellationToken) => Task.FromResult(true);
+
+    public sealed class Note
+    {
+        public string Title { get; set; } = "";
+        public string Body { get; set; } = "";
+    }
+}

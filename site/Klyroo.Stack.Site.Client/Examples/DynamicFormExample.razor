@@ -1,0 +1,42 @@
+@using Klyroo.Form.Dynamic
+
+<div class="flex w-full max-w-lg flex-col gap-4">
+    <KlyDynamicFormEngine Schema="Schema" SubmitLabel="Send" OnSubmit="Send" />
+    @if (_sent is not null)
+    {
+        <p class="m-0 text-sm text-(--klyroo-text-muted)">Thanks, we will write to @_sent.</p>
+    }
+</div>
+
+@code {
+    private string? _sent;
+
+    // The form is plain data and its values are keyed by field name. Keep the schema in a static field: a new instance starts a new controller.
+    private static readonly DynamicFormSchema Schema = new()
+    {
+        FormKey = "contact",
+        Title = "Contact us",
+        Fields =
+        [
+            new DynamicFieldSchema { Key = "name", Label = "Name", Required = true },
+            new DynamicFieldSchema
+            {
+                Key = "email", Label = "Email", Required = true,
+                Validators = [new DynamicValidatorRule("email", "Enter a valid email address", (value, _) => value?.ToString()?.Contains('@') == true)],
+            },
+            new DynamicFieldSchema
+            {
+                Key = "topic", Label = "Topic", Kind = FormFieldKind.Select,
+                Options = [new("sales", "Sales"), new("support", "Support")],
+            },
+            new DynamicFieldSchema { Key = "message", Label = "Message", Kind = FormFieldKind.Textarea, Required = true },
+        ],
+    };
+
+    // The output holds the fields in effect, by key.
+    private Task Send(IReadOnlyDictionary<string, object?> data)
+    {
+        _sent = (string?)data["email"];
+        return Task.CompletedTask;
+    }
+}
