@@ -259,6 +259,10 @@ public class BundleTests
     [Theory]
     [InlineData("klyroo-ui", null)]
     [InlineData("klyroo-table", "Klyroo.Table")]
+    [InlineData("klyroo-form", "Klyroo.Form")]
+    [InlineData("klyroo-dashboard", "Klyroo.Dashboard")]
+    [InlineData("klyroo-display", "Klyroo.Display")]
+    [InlineData("klyroo-spreadsheet", "Klyroo.Spreadsheet")]
     public void The_component_pages_of_the_docs_site_are_up_to_date(string repository, string? package)
     {
         var docs = Path.GetFullPath(Path.Combine(TestSupport.RepoRoot, "..", repository, "docs"));

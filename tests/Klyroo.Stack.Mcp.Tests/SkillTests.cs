@@ -12,10 +12,14 @@ public partial class SkillTests
 {
     private static readonly string SkillDirectory = Path.Combine(TestSupport.UiRepoRoot, "skills", "klyroo-ui");
 
-    // Klyroo.UI and the sister package whose components the generated reference lists.
-    private static readonly Dictionary<string, Type> LibraryTypes = new[] { typeof(KlyButton).Assembly, typeof(Klyroo.Table.KlyDataListEmpty).Assembly }
+    // Klyroo.UI and the sister packages whose components the generated reference lists.
+    private static readonly Dictionary<string, Type> LibraryTypes = new[]
+        {
+            typeof(KlyButton).Assembly, typeof(Klyroo.Table.KlyDataListEmpty).Assembly, typeof(Klyroo.Form.KlyFormProvider).Assembly, typeof(Klyroo.Dashboard.KlyDashboardPage).Assembly,
+            typeof(Klyroo.Display.KlyCodeBlock).Assembly, typeof(Klyroo.Spreadsheet.KlySpreadsheetImport).Assembly,
+        }
         .SelectMany(a => a.GetTypes())
-        .Where(t => t.IsPublic && t.Namespace is "Klyroo.UI" or "Klyroo.UI.Theming" or "Klyroo.Table")
+        .Where(t => t.IsPublic && t.Namespace is "Klyroo.UI" or "Klyroo.UI.Theming" or "Klyroo.Table" or "Klyroo.Form" or "Klyroo.Form.Dynamic" or "Klyroo.Dashboard" or "Klyroo.Display" or "Klyroo.Spreadsheet")
         .GroupBy(t => t.Name.Split('`')[0])
         .ToDictionary(g => g.Key, g => g.First());
 
