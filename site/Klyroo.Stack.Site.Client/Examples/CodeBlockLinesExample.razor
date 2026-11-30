@@ -1,0 +1,16 @@
+<div class="flex w-full flex-col gap-4">
+    <KlyCodeBlock Code="@_query" Language="CodeLanguage.Sql" Label="Orders.sql" LineNumbers />
+    <KlyCodeBlock Code="@_query" Language="CodeLanguage.Sql" Label="Orders.sql, lines 2, 4 and 5 emphasized" LineNumbers
+                  HighlightLines="@([2, new CodeLineRange(4, 5)])" />
+    <KlyCodeBlock Code="@_query" Language="CodeLanguage.Sql" Label="Emphasis without numbers" HighlightLines="@([3])" />
+</div>
+
+@code {
+    private const string _query = """
+        SELECT id, total
+        FROM orders
+        WHERE status = 'paid'
+          AND total > 100
+          AND shipped_at IS NULL;
+        """;
+}

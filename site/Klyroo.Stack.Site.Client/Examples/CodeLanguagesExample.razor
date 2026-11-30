@@ -1,0 +1,18 @@
+<div class="flex w-full flex-col gap-4">
+    <p class="m-0 text-sm text-(--klyroo-text-muted)">
+        Supported: @string.Join(", ", CodeHighlighter.Languages.Select(CodeHighlighter.Name)).
+    </p>
+    @foreach (var (name, source) in _files)
+    {
+        <KlyCodeBlock Code="@source" Language="CodeHighlighter.ResolveFileName(name)" Label="@name" />
+    }
+</div>
+
+@code {
+    private static readonly (string Name, string Code)[] _files =
+    [
+        ("build.yml", "name: build\non: [push]\njobs:\n  test:\n    runs-on: ubuntu-latest\n    steps:\n      - run: dotnet test"),
+        ("total.js", "const total = orders\n  .filter((order) => order.status === \"paid\")\n  .reduce((sum, order) => sum + order.total, 0);"),
+        ("README.unknown", "A name that is not supported resolves to null: plain text."),
+    ];
+}

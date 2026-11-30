@@ -1,0 +1,25 @@
+<div class="flex w-full flex-col gap-3">
+    <KlyTextarea @bind-Value="_pasted" Rows="4" Placeholder="Paste rows copied from Excel or Sheets" />
+    <div><KlyButton Label="Load the rows" OnClick="Load" /></div>
+    <KlySpreadsheetImport Importer="_importer" Wizard="false" />
+</div>
+
+@code {
+    public sealed class Person
+    {
+        public string? Email { get; set; }
+        public int Age { get; set; }
+    }
+
+    private SpreadsheetImporter<Person> _importer = default!;
+    private string? _pasted = "Email\tAge\nada@example.com\t31\nalan@example.com\t45";
+
+    protected override void OnInitialized() =>
+        _importer = new SpreadsheetImporter<Person>(SpreadsheetSchema.For<Person>(s =>
+        {
+            s.Column(r => r.Email, c => c.Required().Rule(SpreadsheetRule.Email()));
+            s.Column(r => r.Age, c => c.Rule(SpreadsheetRule.Between(0, 120)));
+        }));
+
+    private void Load() => _importer.Paste(_pasted ?? "");
+}

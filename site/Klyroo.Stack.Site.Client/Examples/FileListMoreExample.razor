@@ -1,0 +1,13 @@
+<KlyFileList Title="Documents, 3 shown, 2 more per click" Files="_files" Max="3" Step="2" />
+
+@code {
+    private readonly IReadOnlyList<FileListItem> _files =
+    [
+        .. Enumerable.Range(1, 8).Select(n => (FileListItem)new FilePreviewFile
+        {
+            Src = $"/files/document-{n}.pdf",
+            Name = $"document-{n}.pdf",
+            Size = n * 41_000,
+        }),
+    ];
+}

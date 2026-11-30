@@ -1,0 +1,18 @@
+<KlyFileList Title="Attachments" Files="_files" />
+
+@code {
+    private const string Notes = "# Release notes\n\nVersion **0.2** highlights code in thirteen languages.\n\n- Line numbers\n- Emphasized lines\n";
+    private const string Metrics = "Region,Revenue,Orders\nEurope,148900,1204\nUS,192400,1788\nAsia,98750,901\n";
+
+    private readonly IReadOnlyList<FileListItem> _files =
+    [
+        new FileListItem(new FilePreviewFile { Src = "/files/notes.md", Name = "notes.md", Size = 2_480, Content = Notes },
+            Description: "Release notes", Icon: "note", Tone: KlyColor.Info),
+        new FileListItem(new FilePreviewFile { Src = "/files/metrics.csv", Name = "metrics.csv", Size = 18_400, Content = Metrics },
+            Meta: "Updated today"),
+        new FileListItem(new FilePreviewFile { Src = DisplayDemo.ImageSrc, Name = "logo.svg", Mime = "image/svg+xml", Size = 3_200 },
+            Description: "Zoom and rotate", Tone: KlyColor.Secondary),
+        // A FilePreviewFile converts to an item on its own: the badge is the extension, the name the last segment of Src.
+        new FilePreviewFile { Src = "/files/report.pdf", Size = 183_204 },
+    ];
+}

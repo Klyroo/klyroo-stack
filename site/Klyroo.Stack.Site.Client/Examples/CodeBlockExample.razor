@@ -1,0 +1,28 @@
+<div class="flex w-full flex-col gap-4">
+    <KlyCodeBlock Code="@_csharp" Language="CodeLanguage.CSharp" Label="Order.cs" />
+    <KlyCodeBlock Code="@_json" Language="CodeLanguage.Json" Copy="false" />
+    <KlyCodeBlock Code="@_csharp" Language="CodeLanguage.CSharp" Label="Order.cs, without colors" Highlight="false" />
+    <KlyCodeBlock Code="@_plain" Label="notes.txt" />
+</div>
+
+@code {
+    private const string _csharp = """
+        public record Order(int Id, decimal Total)
+        {
+            public string Label => $"Order {Id}";
+
+            public bool IsLarge(decimal threshold = 100m) => Total > threshold;
+        }
+        """;
+
+    private const string _json = """
+        {
+          "name": "orders",
+          "private": true,
+          "retries": 3,
+          "tags": ["billing", null]
+        }
+        """;
+
+    private const string _plain = "Without a Language the code is plain text,\nand <b>markup</b> in it stays text.";
+}
