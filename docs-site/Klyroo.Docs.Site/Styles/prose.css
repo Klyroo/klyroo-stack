@@ -151,21 +151,89 @@
 }
 :root.dark .code-block { outline: 1px solid var(--sc-panel-line); }
 
-/* A live example: the component drawn on a light well above its source, joined to the code block that follows it. */
+/* A live example: the component on a raised well, with a black "Preview" tab in its corner, joined to the code block that follows it so the rendering and its source read as one piece. */
 .demo-preview {
+  position: relative;
   margin: 1.5rem 0 0;
-  padding: 1.5rem 1.5rem 1.5rem calc(1.5rem + 7px);
+  padding: 3rem 1.5rem 1.5rem calc(1.5rem + 7px);
   overflow-x: auto;
-  border: 1px solid var(--klyroo-border, #d4d4d8);
+  border: 3px solid var(--sc-rule);
   border-bottom: 0;
   border-radius: 0.75rem 0.75rem 0 0;
-  background: var(--klyroo-bg, #fff);
-  color: var(--klyroo-text, inherit);
+  background-color: var(--sc-raised);
+  background-image: radial-gradient(color-mix(in oklab, var(--sc-strong) 14%, transparent) 1px, transparent 1px);
+  background-size: 16px 16px;
+  color: var(--sc-text);
+  font-family: var(--sc-read);
   font-size: 1rem;
   line-height: 1.5;
+  scrollbar-width: thin;
+}
+:root.dark .demo-preview { border-width: 2px; border-bottom: 0; }
+.demo-preview::before {
+  content: "Preview";
+  position: absolute;
+  inset: 0 auto auto 0;
+  padding: 0.3rem 0.75rem 0.3rem calc(0.75rem + 7px);
+  border-radius: 0 0 0.5rem 0;
+  background: var(--sc-panel);
+  color: var(--sc-panel-text);
+  font: 800 0.6875rem/1.2 var(--sc-font);
+  font-variation-settings: "wdth" 112;
+  letter-spacing: 0.08em;
+  text-transform: uppercase;
 }
 .demo-preview + .code-block { margin-top: 0; border-radius: 0 0 0.75rem 0.75rem; }
-.demo-error { margin: 0; font-size: 0.875rem; color: var(--klyroo-text-muted, inherit); }
+/* The Markdown styles are for prose and this sheet is not in a layer, so it beats the utilities of the components: inside a sample, the elements go back to what the
+   layers below give them (the base of Tailwind and the classes of the component), without a reading measure, link underline or heading size. */
+.markdown-body .demo-preview :is(h1, h2, h3, h4, h5, h6, p, ul, ol, li, dl, dt, dd, a, blockquote, hr, table, thead, tbody, tr, th, td, code, kbd, pre, strong, em, img, figure, figcaption, details, summary) { all: revert-layer; }
+.demo-preview img[data-broken] { visibility: hidden; background: var(--sc-sunken); }
+.demo-error { margin: 0; font-size: 0.875rem; color: var(--sc-muted); }
+
+/* The component pages of a library. The paragraph that holds only the link to the full page of the example on the hub site, drawn as a small button. */
+[data-page^="components/"] .doc-body > p > a:only-child[href^="https://klyroo.xyz/components/"] {
+  display: inline-flex;
+  align-items: center;
+  gap: 0.4rem;
+  padding: 0.35rem 0.8rem;
+  border: 2px solid var(--sc-rule);
+  border-radius: 999px;
+  background: var(--sc-raised);
+  font: 700 0.8125rem/1.3 var(--sc-font);
+  text-decoration: none;
+}
+[data-page^="components/"] .doc-body > p > a:only-child[href^="https://klyroo.xyz/components/"]::after { content: "\2197"; }
+[data-page^="components/"] .doc-body > p > a:only-child[href^="https://klyroo.xyz/components/"]:hover { background: var(--sc-sys); color: var(--sc-ink); }
+
+/* The index of the components: each family is a grid of cards, the name over its one-line description, the whole card a link. */
+[data-page="components"] .doc-body h2 + ul {
+  display: grid;
+  grid-template-columns: repeat(auto-fill, minmax(15rem, 1fr));
+  gap: 0.75rem;
+  max-width: none;
+  margin: 1rem 0 0;
+  padding: 0;
+  list-style: none;
+}
+[data-page="components"] .doc-body h2 + ul > li {
+  position: relative;
+  margin: 0;
+  padding: 0.85rem 1rem;
+  border: 2px solid var(--sc-rule);
+  border-radius: 0.6rem;
+  background: var(--sc-raised);
+  color: var(--sc-muted);
+  font-size: 0.875rem;
+  line-height: 1.45;
+  transition: background-color 0.15s var(--sc-ease), transform 0.15s var(--sc-ease);
+}
+[data-page="components"] .doc-body h2 + ul > li:hover { background: color-mix(in oklab, var(--sc-sys) 40%, var(--sc-raised)); transform: translateY(-1px); }
+[data-page="components"] .doc-body h2 + ul > li:has(a:focus-visible) { outline: 3px solid var(--sc-focus); outline-offset: 2px; }
+[data-page="components"] .doc-body h2 + ul > li > a { display: block; color: var(--sc-strong); font: 800 1rem/1.3 var(--sc-font); font-variation-settings: "wdth" 108; text-decoration: none; }
+[data-page="components"] .doc-body h2 + ul > li > a::after { content: ""; position: absolute; inset: 0; }
+[data-page="components"] .doc-body h2 + ul > li > a:hover { background: none; }
+[data-page="components"] .doc-body h2 + ul > li > br { display: none; }
+@media (prefers-reduced-motion: reduce) { [data-page="components"] .doc-body h2 + ul > li { transition: none; } [data-page="components"] .doc-body h2 + ul > li:hover { transform: none; } }
 /* The gutter: the color of the line down the left edge, over the bar and the code. */
 .code-block::before { content: ""; position: absolute; inset: 0 auto 0 0; width: 7px; background: var(--rail, var(--accent)); z-index: 1; }
 

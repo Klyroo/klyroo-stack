@@ -157,4 +157,14 @@
   }
 
   document.querySelectorAll("[data-board]").forEach(initBoard);
+  // The links of a live example are samples of markup (a link to a page of some app), so a click on one keeps the reader on the page; an image that does not load
+  // (a sample path) leaves its box, marked, so the example keeps its layout.
+  document.addEventListener("click", (event) => {
+    if (event.target instanceof Element && event.target.closest(".demo-preview a[href]")) event.preventDefault();
+  });
+  for (const image of document.querySelectorAll(".demo-preview img")) {
+    const mark = () => image.setAttribute("data-broken", "");
+    if (image.complete && image.naturalWidth === 0) mark();
+    else image.addEventListener("error", mark, { once: true });
+  }
 })();
