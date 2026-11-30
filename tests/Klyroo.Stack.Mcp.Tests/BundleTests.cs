@@ -255,4 +255,19 @@ public class BundleTests
             committed == SkillReference.Components(TestSupport.Bundle),
             $"{SkillReference.RelativePath} is stale. Run: dotnet run --project build/Klyroo.Stack.DocsBundle -- --skill-reference");
     }
+
+    [Fact]
+    public void The_component_pages_of_the_docs_site_are_up_to_date()
+    {
+        var docs = Path.Combine(TestSupport.UiRepoRoot, "docs");
+        var pages = ComponentPages.Render(TestSupport.Bundle);
+
+        var stale = pages.Where(p => !File.Exists(Path.Combine(docs, p.Key)) || File.ReadAllText(Path.Combine(docs, p.Key)).Replace("\r\n", "\n") != p.Value).Select(p => p.Key).ToList();
+        var extra = Directory.EnumerateFiles(Path.Combine(docs, ComponentPages.Folder), "*.md").Select(f => $"{ComponentPages.Folder}/{Path.GetFileName(f)}").Where(f => !pages.ContainsKey(f)).ToList();
+        var navigation = ComponentPages.Navigation(TestSupport.Bundle);
+
+        Assert.True(
+            stale.Count == 0 && extra.Count == 0 && File.ReadAllText(Path.Combine(docs, "site.yml")).Replace("\r\n", "\n").Contains(ComponentPages.NavBegin + "\n" + navigation + ComponentPages.NavEnd),
+            $"The component pages of klyroo-ui/docs are stale ({string.Join(", ", stale.Concat(extra).Take(5))}). Run: dotnet run --project build/Klyroo.Stack.DocsBundle -- --component-pages");
+    }
 }
