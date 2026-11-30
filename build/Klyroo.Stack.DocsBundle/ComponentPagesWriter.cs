@@ -6,12 +6,12 @@ namespace Klyroo.Stack.BundleGenerator;
 /// <summary>Writes the component pages into the <c>docs/</c> folder of klyroo-ui and keeps the generated part of its <c>site.yml</c> in step.</summary>
 public static class ComponentPagesWriter
 {
-    public static void Write(DocsBundle bundle, string docs)
+    public static void Write(DocsBundle bundle, string? package, string docs)
     {
         var folder = Path.Combine(docs, ComponentPages.Folder);
         Directory.CreateDirectory(folder);
 
-        var pages = ComponentPages.Render(bundle);
+        var pages = ComponentPages.Render(bundle, package);
         foreach (var (relative, text) in pages)
         {
             File.WriteAllText(Path.Combine(docs, relative.Replace('/', Path.DirectorySeparatorChar)), text);
@@ -24,7 +24,7 @@ public static class ComponentPagesWriter
         }
 
         var siteYml = Path.Combine(docs, "site.yml");
-        File.WriteAllText(siteYml, WithNavigation(File.ReadAllText(siteYml), ComponentPages.Navigation(bundle)));
+        File.WriteAllText(siteYml, WithNavigation(File.ReadAllText(siteYml), ComponentPages.Navigation(bundle, package)));
         Console.WriteLine($"component pages: {pages.Count - 1} components and the index -> {docs}");
     }
 
