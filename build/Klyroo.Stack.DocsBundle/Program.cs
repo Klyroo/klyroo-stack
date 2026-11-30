@@ -3,16 +3,19 @@ using Klyroo.Stack.BundleGenerator;
 using Klyroo.Stack.Mcp.Markdown;
 using Klyroo.Stack.Mcp.Model;
 
-// dotnet run --project build/Klyroo.Stack.DocsBundle -- [--repo <dir>] [--out <docs-bundle.json>] [--skill-reference]
+// dotnet run --project build/Klyroo.Stack.DocsBundle -- [--repo <dir>] [--out <docs-bundle.json>] [--skill-reference] [--component-pages]
 //
 //   --out              writes the docs bundle (the build of src/Klyroo.Stack.Mcp.Core does this and embeds the result).
 //   --skill-reference  rewrites skills/klyroo-ui/references/components.md, the generated part of the agent skill.
+//   --component-pages  rewrites docs/components.md, docs/components/*.md and the generated part of the nav in docs/site.yml of klyroo-ui,
+//                      the component pages of https://ui.klyroo.xyz/.
 var repo = Arg("--repo") ?? FindRepoRoot();
 var output = Arg("--out");
 var skill = args.Contains("--skill-reference");
-if (output is null && !skill)
+var pages = args.Contains("--component-pages");
+if (output is null && !skill && !pages)
 {
-    Console.Error.WriteLine("Nothing to do: pass --out <file> and/or --skill-reference.");
+    Console.Error.WriteLine("Nothing to do: pass --out <file>, --skill-reference and/or --component-pages.");
     return 2;
 }
 
@@ -31,6 +34,12 @@ if (skill)
     Directory.CreateDirectory(Path.GetDirectoryName(path)!);
     File.WriteAllText(path, SkillReference.Components(bundle));
     Console.WriteLine($"skill reference -> {path}");
+}
+if (pages)
+{
+    var uiRoot = Path.GetFullPath(Path.Combine(repo, "..", "klyroo-ui"));
+    if (!Directory.Exists(uiRoot)) throw new DirectoryNotFoundException($"{uiRoot} not found: --component-pages writes into the klyroo-ui repository next to this one.");
+    ComponentPagesWriter.Write(bundle, Path.Combine(uiRoot, "docs"));
 }
 return 0;
 
