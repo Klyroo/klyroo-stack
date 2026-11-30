@@ -371,7 +371,7 @@ public sealed partial class MarkdownRenderer
 
     private static void MarkProseColumns(MarkdownDocument document)
     {
-        foreach (var table in document.Descendants<Table>())
+        foreach (var table in document.Descendants<Markdig.Extensions.Tables.Table>())
         {
             var rows = table.OfType<TableRow>().ToList();
             var longest = new Dictionary<int, int>();
@@ -561,6 +561,8 @@ public sealed partial class MarkdownRenderer
             var language = fence?.Info is { Length: > 0 } text ? text.Split([' ', '\t', '{'], 2, StringSplitOptions.RemoveEmptyEntries).FirstOrDefault() : null;
             // Markdig splits the info string at the first space: the rest (title="Program.cs") is the arguments.
             var info = fence is null ? null : $"{fence.Info} {fence.Arguments}";
+            // demo="ButtonExample" in the info string puts the marker of a live example before the block: the page (Article.razor) renders the component there.
+            if (info is not null && Demos.Marker(info) is { } marker) renderer.Write(marker);
             renderer.Write(CodeBlockHtml.Render(code, language, info));
         }
     }

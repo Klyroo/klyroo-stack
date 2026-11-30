@@ -59,6 +59,13 @@ jobs:
         with:
           repository: klyroo/klyroo-display
           path: klyroo-display
+      # The site project refers to the examples of the component pages (klyroo-stack/site), which reference every library by relative path, and so does the playground:
+      # all of them have to be side by side before the build.
+      - name: Check out the other libraries (for the examples and the playground)
+        run: |
+          for r in klyroo-query klyroo-table klyroo-form klyroo-dashboard klyroo-spreadsheet klyroo-agent klyroo-hotkey; do
+            [ -d "$r" ] || git clone --depth 1 "https://github.com/klyroo/$r.git" "$r"
+          done
       - uses: actions/setup-dotnet@v6
         with:
           dotnet-version: 11.0.x
@@ -76,13 +83,6 @@ jobs:
         run: |
           dotnet run -c Release --project klyroo-stack/docs-site/Klyroo.Docs.Site -- \
             export --repo "$GITHUB_WORKSPACE/$REPO" --name "$REPO" --out "$GITHUB_WORKSPACE/_site"
-      # The playground references every library by relative path, so it needs all of them side by side.
-      - name: Check out the other libraries (for the playground)
-        if: inputs.playground
-        run: |
-          for r in klyroo-query klyroo-table klyroo-form klyroo-dashboard klyroo-spreadsheet klyroo-agent klyroo-hotkey; do
-            [ -d "$r" ] || git clone --depth 1 "https://github.com/klyroo/$r.git" "$r"
-          done
       - name: Publish the playground below /playground/
         if: inputs.playground
         run: klyroo-stack/build/publish-playground.sh "$GITHUB_WORKSPACE/_site/playground" "/playground/" "$GITHUB_WORKSPACE/_site/404.html"

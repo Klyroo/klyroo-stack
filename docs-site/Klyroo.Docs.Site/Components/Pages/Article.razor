@@ -65,7 +65,23 @@
                 </details>
             }
 
-            <div class="markdown-body doc-body">@((MarkupString)_page.Html)</div>
+            <div class="markdown-body doc-body">
+                @foreach (var (html, demo) in _parts)
+                {
+                    @((MarkupString)html)
+                    @if (demo is not null)
+                    {
+                        <div class="demo-preview" data-demo="@demo">
+                            @((MarkupString)"<!--kly-demo-->")
+                            <ErrorBoundary>
+                                <ChildContent><DynamicComponent Type="Demos.Find(demo)!" /></ChildContent>
+                                <ErrorContent><p class="demo-error">This example needs an interactive page. Run it on <a href="@("https://klyroo.xyz/components/" + _componentSlug)">klyroo.xyz</a>.</p></ErrorContent>
+                            </ErrorBoundary>
+                            @((MarkupString)"<!--/kly-demo-->")
+                        </div>
+                    }
+                }
+            </div>
 
             <div class="doc-foot">
                 <a href="@_editUrl" target="_blank" rel="noopener noreferrer" class="edit-link">
@@ -112,6 +128,8 @@
     private string _editUrl = "";
     private string? _groupHref;
     private int _index;
+    private IReadOnlyList<(string Html, string? Demo)> _parts = [];
+    private string _componentSlug = "";
 
     [Parameter] public string? Slug { get; set; }
 
@@ -124,6 +142,8 @@
             Navigation.NotFound();
             return;
         }
+        _parts = Demos.Split(_page.Html);
+        _componentSlug = _page.Slug.Split('/')[^1];
         (_previous, _next) = Site.Surround(_page);
         _editUrl = $"{Site.Settings.GithubUrl}/edit/{Uri.EscapeDataString(Site.Settings.Branch)}/{_page.SourcePath}";
         _index = Math.Max(0, Site.Pages.ToList().FindIndex(p => p.Slug == _page.Slug));
