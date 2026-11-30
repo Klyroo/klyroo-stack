@@ -1,0 +1,64 @@
+@implements IDisposable
+
+<KlyDashboardPage Dashboard="_dashboard" Title="Orders" Description="Revenue and orders for the selected channels" Sticky="false">
+    <KlyDashboardGrid>
+        <KlyDashboardStat Source="_summary" Label="Revenue" Span="4" Value="_summary.Data?.Revenue"
+                          Compare="_summary.Data?.PreviousRevenue" Format="DashboardFormatPreset.Compact" />
+        <KlyDashboardStat Source="_summary" Label="Orders" Span="4" Value="_summary.Data?.Orders"
+                          Format="DashboardFormatPreset.Integer" />
+        <KlyDashboardBars Source="_regions" Title="Revenue by region" Span="4" Items="_regions.Data"
+                          Format="DashboardFormatPreset.Compact" />
+    </KlyDashboardGrid>
+</KlyDashboardPage>
+
+@code {
+    private sealed record Sale(string Region, string Channel, double Revenue, double Previous, int Orders);
+    private sealed record Summary(double Revenue, double PreviousRevenue, double Orders);
+
+    private static readonly Sale[] Sales =
+    [
+        new("EMEA", "Web", 21_300, 18_600, 140), new("EMEA", "Retail", 12_800, 13_100, 85), new("EMEA", "Partner", 8_200, 7_000, 52),
+        new("Americas", "Web", 18_900, 17_200, 120), new("Americas", "Retail", 11_400, 10_900, 74), new("Americas", "Partner", 6_100, 6_400, 41),
+        new("APAC", "Web", 9_600, 7_100, 66), new("APAC", "Retail", 5_300, 4_800, 35), new("APAC", "Partner", 4_700, 3_900, 30),
+    ];
+
+    private readonly DashboardController _dashboard = new("orders");
+    private DashboardFilterControl _channel = default!;
+    private DashboardResource<Summary> _summary = default!;
+    private DashboardResource<IReadOnlyList<DashboardBarItem>> _regions = default!;
+
+    protected override async Task OnInitializedAsync()
+    {
+        _channel = _dashboard.AddFilter(new DashboardFilterControl(
+            "channel", "Channel",
+            items: [new("Web", "Web"), new("Retail", "Retail"), new("Partner", "Partner")],
+            multiple: true, placeholder: "All channels"));
+
+        // Essential resources load first; the Background one starts when they are done.
+        _summary = _dashboard.RegisterResource(new DashboardResource<Summary>("summary", _ =>
+        {
+            var rows = Selected().ToList();
+            return Task.FromResult(new Summary(rows.Sum(s => s.Revenue), rows.Sum(s => s.Previous), rows.Sum(s => s.Orders)));
+        }));
+        _regions = _dashboard.RegisterResource(new DashboardResource<IReadOnlyList<DashboardBarItem>>("regions", _ =>
+            Task.FromResult<IReadOnlyList<DashboardBarItem>>([.. Selected()
+                .GroupBy(s => s.Region)
+                .Select(g => new DashboardBarItem(g.Key, g.Sum(s => s.Revenue)))]),
+            DashboardQueryStage.Background));
+
+        _channel.ChangedEvent += Reload;
+        await _dashboard.RefreshAsync();
+    }
+
+    // A filter does not reload anything by itself: the loaders read it, and this handler asks for the reload.
+    private void Reload() => _ = _dashboard.RefreshAsync();
+
+    private IEnumerable<Sale> Selected() =>
+        _channel.Values.Count == 0 ? Sales : Sales.Where(s => _channel.Values.Contains(s.Channel));
+
+    public void Dispose()
+    {
+        _channel.ChangedEvent -= Reload;
+        _dashboard.Dispose();
+    }
+}

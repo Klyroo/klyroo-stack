@@ -1,0 +1,19 @@
+<KlyDashboardGrid>
+    <KlyDashboardFeed Title="Activity" Subtitle="Grouped by day" Span="6" Items="_items" Now="_now" />
+    <KlyDashboardFeed Title="Latest three" Subtitle="No day headings" Span="6" Items="_items" Now="_now" GroupByDay="false" Limit="3" />
+</KlyDashboardGrid>
+
+@code {
+    // Now is the reference of the day headings and of the relative times: fixed once so both feeds agree.
+    private readonly DateTimeOffset _now = DateTimeOffset.UtcNow;
+    private IReadOnlyList<DashboardFeedItem> _items = [];
+
+    // Events are shown in the order given: they are not sorted.
+    protected override void OnInitialized() => _items =
+    [
+        new("Order 1042 shipped", _now.AddMinutes(-12), "To Northwind, EMEA", "SK"),
+        new("Invoice 8812 paid", _now.AddHours(-3), AvatarText: "LM"),
+        new("Order 1041 refunded", _now.AddDays(-1).AddHours(-1), "Damaged in transit", "AB"),
+        new("Customer Hooli created", _now.AddDays(-3)),
+    ];
+}

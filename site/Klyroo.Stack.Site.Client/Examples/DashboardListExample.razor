@@ -1,0 +1,22 @@
+<div class="flex w-full flex-col gap-3">
+    <KlyDashboardGrid>
+        <KlyDashboardList Title="Top products" Subtitle="Pick a row" Span="12" Items="Items()" Format="DashboardFormatPreset.Compact" OnRowClick="Pick" />
+    </KlyDashboardGrid>
+    <p class="m-0 text-sm text-(--klyroo-text-muted)">Picked: @(_picked ?? "nothing")</p>
+</div>
+
+@code {
+    private static readonly IReadOnlyList<DashboardListItem> _items =
+    [
+        new("Desk lamp", "Lighting", Value: 18_400, Percent: 34, Delta: 12.5, LeadingText: "1"),
+        new("Standing desk", "Furniture", Value: 15_900, Percent: 29, Delta: -3.2, LeadingText: "2"),
+        new("Monitor arm", "Accessories", Value: 9_300, Percent: 17, Delta: 0, LeadingText: "3"),
+        new("Cable tray", "Accessories", Value: 4_100, Percent: 8, LeadingText: "4"),
+    ];
+
+    private string? _picked;
+
+    private IReadOnlyList<DashboardListItem> Items() => [.. _items.Select(i => i with { Selected = i.Label == _picked })];
+
+    private void Pick(DashboardListItem item) => _picked = item.Label;
+}

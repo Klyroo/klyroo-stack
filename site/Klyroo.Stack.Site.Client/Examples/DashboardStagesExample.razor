@@ -1,0 +1,42 @@
+@implements IDisposable
+
+<KlyDashboardPage Dashboard="_dashboard" Title="Loading stages" Sticky="false" Description="@($"Controller state: {_dashboard.State}")">
+    <KlyDashboardGrid>
+        <KlyDashboardStat Source="_visitors" Label="Visitors" Span="4" Value="_visitors.Data" Format="DashboardFormatPreset.Integer" />
+        <KlyDashboardChart Source="_trend" Title="Visitors by month (Background, 500 ms)" Span="8" Height="140"
+                           Categories="_months" Series="_trend.Data" Format="DashboardFormatPreset.Integer" />
+        <KlyDashboardBars Source="_sources" Title="Visits by source (fails once)" Span="12" Items="_sources.Data" Format="DashboardFormatPreset.Integer" />
+    </KlyDashboardGrid>
+</KlyDashboardPage>
+
+@code {
+    private readonly DashboardController _dashboard = new("stages");
+    private DashboardResource<double> _visitors = default!;
+    private DashboardResource<IReadOnlyList<DashboardChartSeries>> _trend = default!;
+    private DashboardResource<IReadOnlyList<DashboardBarItem>> _sources = default!;
+    private int _attempts;
+    private static readonly IReadOnlyList<string> _months = ["Jan", "Feb", "Mar", "Apr"];
+
+    protected override async Task OnInitializedAsync()
+    {
+        _visitors = _dashboard.RegisterResource(new DashboardResource<double>("visitors",
+            _ => Task.FromResult(48_200d)));
+
+        _trend = _dashboard.RegisterResource(new DashboardResource<IReadOnlyList<DashboardChartSeries>>("trend", async ct =>
+        {
+            await Task.Delay(500, ct);
+            return [new DashboardChartSeries("visitors", "Visitors", [9_800, 11_200, 12_700, 14_500])];
+        }, DashboardQueryStage.Background));
+
+        // The first load throws: only this block shows the message and a Retry button, the others keep working.
+        _sources = _dashboard.RegisterResource(new DashboardResource<IReadOnlyList<DashboardBarItem>>("sources", _ =>
+        {
+            if (_attempts++ == 0) throw new InvalidOperationException("The analytics service is not reachable.");
+            return Task.FromResult<IReadOnlyList<DashboardBarItem>>([new("Search", 21_000), new("Direct", 14_300), new("Social", 12_900)]);
+        }, DashboardQueryStage.Background));
+
+        await _dashboard.RefreshAsync();
+    }
+
+    public void Dispose() => _dashboard.Dispose();
+}

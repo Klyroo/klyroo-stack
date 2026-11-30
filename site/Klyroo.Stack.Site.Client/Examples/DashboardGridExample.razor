@@ -1,0 +1,21 @@
+<div class="flex w-full flex-col gap-8">
+    <KlyDashboardGrid Variant="DashboardGridVariant.Panels" Menu="true">
+        <KlyDashboardStat Label="Visitors" Span="4" Value="48200" Format="DashboardFormatPreset.Compact" />
+        <KlyDashboardStat Label="Signups" Span="4" Value="1320" Format="DashboardFormatPreset.Integer" />
+        <KlyDashboardStat Label="Conversion" Span="4" Value="0.0274" Format="DashboardFormatPreset.Ratio" Menu="false" />
+        <KlyDashboardBars Title="Visits by source" Span="12" Items="_sources" Format="DashboardFormatPreset.Integer" />
+    </KlyDashboardGrid>
+
+    <KlyDashboardGrid Columns="2">
+        <KlyDashboardStat Label="Open" Span="1" Value="12" Format="DashboardFormatPreset.Integer" />
+        <KlyDashboardStat Label="Closed" Span="1" Value="187" Format="DashboardFormatPreset.Integer" />
+        <KlyDashboardStat Label="Oldest open ticket" Span="2" TextValue="3 days" />
+    </KlyDashboardGrid>
+</div>
+
+@code {
+    private static readonly IReadOnlyList<DashboardBarItem> _sources =
+    [
+        new("Search", 21_000), new("Direct", 14_300), new("Social", 12_900),
+    ];
+}
