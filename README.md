@@ -17,7 +17,7 @@ Klyroo is a family of independent .NET libraries, each in its own repository wit
 - **Project templates**: `Klyroo.Templates` adds four `dotnet new` templates: `klyroo-saas` and `klyroo-admin`, two Blazor Web App starters with a shell, a dashboard, a data list, forms and read-only blocks that run in Interactive Server, WebAssembly or Auto, `klyroo-headless` and `klyroo-maui`.
 - **Precompiled stylesheet**: `Klyroo.Stack` ships `klyroo-stack.css`, so an app needs neither Node nor Tailwind to style the components.
 - **Agent skill**: `skills/klyroo-stack/SKILL.md` routes a coding agent to the skill of each library.
-- **Documentation site source**: `site/` holds the Blazor app that documents the ecosystem. It is not deployed yet and runs locally.
+- **Documentation sites**: [klyroo.xyz](https://klyroo.xyz/) is published from this README and `docs/` by `docs-site/`, with the [playground](https://klyroo.xyz/playground/) beside it. `site/` holds a separate Blazor showcase app of the ecosystem, which is not deployed and runs locally.
 
 ## Packages
 
@@ -118,7 +118,7 @@ The server covers the components of Klyroo.UI and the Klyroo.Table components th
 ### Project templates
 
 ```bash
-dotnet new install Klyroo.Templates::0.1.0-preview.1
+dotnet new install Klyroo.Templates --prerelease
 ```
 
 | Short name | Creates |
