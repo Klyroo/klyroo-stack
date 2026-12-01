@@ -24,9 +24,6 @@ public static class ComponentPages
     /// <summary>The line in <c>docs/site.yml</c> where the generated navigation ends.</summary>
     public const string NavEnd = "# END generated components navigation";
 
-    /// <summary>The address of the live example page of a component on the hub site, where the examples run.</summary>
-    public const string LiveBase = "https://klyroo.xyz/components/";
-
     /// <summary>The components of one library: the ones of the package <paramref name="package"/> (null for Klyroo.UI itself), since each library has a site of its own.</summary>
     public static IReadOnlyList<BundleComponent> Documented(DocsBundle bundle, string? package) => [.. bundle.Components.Where(c => c.Package == package)];
 
@@ -65,7 +62,7 @@ public static class ComponentPages
         var sb = new StringBuilder();
         sb.Append("# Components\n\n");
         sb.Append($"{count} pages{(families.Count > 1 ? $" in {families.Count} families" : "")}, each with the live examples above their code, then the parameters, events and slots of its components. ");
-        sb.Append($"The same examples run in full, with their state, on [klyroo.xyz]({LiveBase.TrimEnd('/')}); the [API reference](api-reference.md) lists every public type.\n");
+        sb.Append("The [API reference](api-reference.md) lists every public type.\n");
         foreach (var (title, components) in families)
         {
             sb.Append($"\n## {title}\n\n");
@@ -86,8 +83,7 @@ public static class ComponentPages
     {
         var sb = new StringBuilder();
         sb.Append($"# {component.Name}\n\n");
-        sb.Append($"{Plain(component.Description)}\n\n");
-        sb.Append($"[Open the interactive page on klyroo.xyz]({LiveBase}{component.Slug})\n");
+        sb.Append($"{Plain(component.Description)}\n");
 
         if (component.Examples.Count > 0)
         {

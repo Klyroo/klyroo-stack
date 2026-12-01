@@ -75,7 +75,7 @@
                             @((MarkupString)"<!--kly-demo-->")
                             <ErrorBoundary>
                                 <ChildContent><DynamicComponent Type="Demos.Find(argument!)!" /></ChildContent>
-                                <ErrorContent><p class="demo-error">This example needs an interactive page. Run it on <a href="@("https://klyroo.xyz/components/" + _componentSlug)">klyroo.xyz</a>.</p></ErrorContent>
+                                <ErrorContent><p class="demo-error">This example needs an interactive page and cannot run here; its code is below.</p></ErrorContent>
                             </ErrorBoundary>
                             @((MarkupString)"<!--/kly-demo-->")
                         </div>
@@ -133,7 +133,6 @@
     private string? _groupHref;
     private int _index;
     private IReadOnlyList<(string Html, string? Kind, string? Argument)> _parts = [];
-    private string _componentSlug = "";
 
     [Parameter] public string? Slug { get; set; }
 
@@ -147,7 +146,6 @@
             return;
         }
         _parts = Demos.Split(_page.Html);
-        _componentSlug = _page.Slug.Split('/')[^1];
         (_previous, _next) = Site.Surround(_page);
         _editUrl = $"{Site.Settings.GithubUrl}/edit/{Uri.EscapeDataString(Site.Settings.Branch)}/{_page.SourcePath}";
         _index = Math.Max(0, Site.Pages.ToList().FindIndex(p => p.Slug == _page.Slug));
