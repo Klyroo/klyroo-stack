@@ -276,4 +276,14 @@ public class BundleTests
             stale.Count == 0 && extra.Count == 0 && File.ReadAllText(Path.Combine(docs, "site.yml")).Replace("\r\n", "\n").Contains(ComponentPages.NavBegin + "\n" + navigation + ComponentPages.NavEnd),
             $"The component pages of {repository}/docs are stale ({string.Join(", ", stale.Concat(extra).Take(5))}). Run: dotnet run --project build/Klyroo.Stack.DocsBundle -- --component-pages");
     }
+
+    [Fact]
+    public void The_components_page_of_the_hub_site_is_up_to_date()
+    {
+        var path = Path.Combine(TestSupport.RepoRoot, "docs", ComponentPages.IndexFile);
+        var expected = ComponentPages.HubIndex(TestSupport.Bundle);
+
+        Assert.True(File.Exists(path) && File.ReadAllText(path).Replace("\r\n", "\n") == expected,
+            "docs/components.md is stale. Run: dotnet run --project build/Klyroo.Stack.DocsBundle -- --component-pages");
+    }
 }
