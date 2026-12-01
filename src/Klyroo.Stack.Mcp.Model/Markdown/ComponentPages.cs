@@ -24,6 +24,35 @@ public static class ComponentPages
     /// <summary>The line in <c>docs/site.yml</c> where the generated navigation ends.</summary>
     public const string NavEnd = "# END generated components navigation";
 
+    /// <summary>The libraries that have component pages: the subdomain of their documentation site, the package their components come from (null: Klyroo.UI itself) and their name.</summary>
+    public static readonly IReadOnlyList<(string Site, string? Package, string Name)> Libraries =
+    [
+        ("ui", null, "Klyroo.UI"), ("table", "Klyroo.Table", "Klyroo.Table"), ("form", "Klyroo.Form", "Klyroo.Form"),
+        ("dashboard", "Klyroo.Dashboard", "Klyroo.Dashboard"), ("display", "Klyroo.Display", "Klyroo.Display"), ("spreadsheet", "Klyroo.Spreadsheet", "Klyroo.Spreadsheet"),
+    ];
+
+    /// <summary>
+    /// The page <c>docs/components.md</c> of the hub site (klyroo-stack): every component of every library as a card that opens its page on the site of its library,
+    /// so <c>klyroo.xyz/components/</c> exists and the examples are one click away. Each family is a section, named after its library when the library has several.
+    /// </summary>
+    public static string HubIndex(DocsBundle bundle)
+    {
+        var sb = new StringBuilder();
+        var total = Libraries.Sum(l => Documented(bundle, l.Package).Count);
+        sb.Append($"# Components\n\n{total} components in {Libraries.Count} libraries. A card opens the page of the component on the site of its library, with the live examples above their code, then its parameters, events and slots. ");
+        sb.Append($"Each library also has its own index: {string.Join(", ", Libraries.Select(l => $"[{l.Name}](https://{l.Site}.klyroo.xyz/components/)"))}.\n");
+        foreach (var (site, package, name) in Libraries)
+        {
+            var families = Families(bundle, package);
+            foreach (var (title, components) in families)
+            {
+                sb.Append($"\n## {(families.Count > 1 ? $"{name}: {title}" : name)}\n\n");
+                foreach (var component in components) sb.Append($"- [{component.Name}](https://{site}.klyroo.xyz/{Folder}/{component.Slug}/)\\\n  {Summary(component.Description)}\n");
+            }
+        }
+        return sb.ToString();
+    }
+
     /// <summary>The components of one library: the ones of the package <paramref name="package"/> (null for Klyroo.UI itself), since each library has a site of its own.</summary>
     public static IReadOnlyList<BundleComponent> Documented(DocsBundle bundle, string? package) => [.. bundle.Components.Where(c => c.Package == package)];
 

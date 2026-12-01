@@ -8,7 +8,7 @@ using Klyroo.Stack.Mcp.Model;
 //   --out              writes the docs bundle (the build of src/Klyroo.Stack.Mcp.Core does this and embeds the result).
 //   --skill-reference  rewrites skills/klyroo-ui/references/components.md, the generated part of the agent skill.
 //   --component-pages  rewrites docs/components.md, docs/components/*.md and the generated part of the nav in docs/site.yml of klyroo-ui and of the libraries that have components in the bundle (table, form, dashboard, display, spreadsheet),
-//                      the component pages of their documentation sites.
+//                      the component pages of their documentation sites, and docs/components.md of this repository, the index of the hub site.
 var repo = Arg("--repo") ?? FindRepoRoot();
 var output = Arg("--out");
 var skill = args.Contains("--skill-reference");
@@ -48,6 +48,10 @@ if (pages)
         if (!Directory.Exists(root)) throw new DirectoryNotFoundException($"{root} not found: --component-pages writes into the repositories next to this one.");
         ComponentPagesWriter.Write(bundle, package, Path.Combine(root, "docs"));
     }
+
+    // The hub site, in this repository, lists them all: klyroo.xyz/components/.
+    File.WriteAllText(Path.Combine(repo, "docs", ComponentPages.IndexFile), ComponentPages.HubIndex(bundle));
+    Console.WriteLine("component pages: the hub index -> docs/components.md");
 }
 return 0;
 
