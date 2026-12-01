@@ -10,7 +10,7 @@ Build the package from the sibling [`klyroo-hotkey` repository](https://github.c
 
 ```bash
 dotnet pack ../klyroo-hotkey/src/Klyroo.Hotkey -c Release -o ./artifacts/hotkey
-dotnet add /path/to/Server.csproj package Klyroo.Hotkey --version 0.1.0-preview.1 --no-restore
+dotnet add /path/to/Server.csproj package Klyroo.Hotkey --version 0.1.0-preview.2 --no-restore
 dotnet restore /path/to/Server.csproj --source "$PWD/artifacts/hotkey" --source https://api.nuget.org/v3/index.json
 ```
 

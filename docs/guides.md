@@ -124,7 +124,7 @@ Create a test project with the Razor SDK so bUnit can render components. These a
   <ItemGroup>
     <PackageReference Include="xunit.v3" Version="4.0.3" />
     <PackageReference Include="bunit" Version="2.15.2" />
-    <PackageReference Include="Klyroo.Stack" Version="0.1.0-preview.1" />
+    <PackageReference Include="Klyroo.Stack" Version="0.1.0-preview.2" />
   </ItemGroup>
 </Project>
 ```
@@ -241,7 +241,7 @@ The server has component pages for Klyroo.UI and Klyroo.Table, and the documenta
 Goal: get a runnable app with the meta-package, the stylesheets, a shell and a few pages that use the libraries the way they are meant to be used.
 
 ```bash
-dotnet new install Klyroo.Templates::0.1.0-preview.1
+dotnet new install Klyroo.Templates --prerelease
 dotnet new klyroo-saas -n MyShop
 cd MyShop
 dotnet run
