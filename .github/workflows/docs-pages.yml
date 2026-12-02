@@ -72,7 +72,7 @@ jobs:
       # The build downloads the Tailwind CLI, the fonts and the icons once and keeps them in ~/.klyroo: reuse them
       # between runs, so a slow or failing download from GitHub releases does not fail the publication.
       - name: Cache the Klyroo build tools
-        uses: actions/cache@v4
+        uses: actions/cache@v6
         with:
           path: ~/.klyroo
           key: klyroo-tools-${{ runner.os }}-${{ hashFiles('klyroo-ui/src/Klyroo.UI/buildTransitive/*.targets', 'klyroo-stack/docs-site/Klyroo.Docs.Site/Klyroo.Docs.Site.csproj') }}
