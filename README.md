@@ -4,9 +4,39 @@ The hub of the Klyroo ecosystem: one meta-package that registers every Klyroo li
 
 [![CI](https://github.com/klyroo/klyroo-stack/actions/workflows/ci.yml/badge.svg)](https://github.com/klyroo/klyroo-stack/actions/workflows/ci.yml)
 [![NuGet](https://img.shields.io/nuget/vpre/Klyroo.Stack.svg)](https://www.nuget.org/packages/Klyroo.Stack)
-[![License: MIT](https://img.shields.io/badge/license-MIT-blue.svg)](https://github.com/klyroo/klyroo-stack/blob/main/LICENSE)
+[![License: MIT](https://img.shields.io/badge/license-MIT-blue.svg)](https://github.com/klyroo/klyroo-stack/blob/main/LICENSE) [![Docs](https://img.shields.io/badge/docs-klyroo.xyz-10b981)](https://klyroo.xyz/) [![Good first issues](https://img.shields.io/github/issues/Klyroo/klyroo-stack/good%20first%20issue?label=good%20first%20issues&color=7057ff)](https://github.com/Klyroo/klyroo-stack/issues?q=is%3Aopen+label%3A%22good+first+issue%22)
+
+[![The Klyroo playground index: one section per library with what its playground lets you change, an Open the playground button and a live sample drawn by the real component](https://raw.githubusercontent.com/Klyroo/klyroo-stack/main/.github/assets/playground-light.png)](https://klyroo.xyz/playground/)
+
+**[Documentation](https://klyroo.xyz/)** · **[Open the playground](https://klyroo.xyz/playground/)** · [Getting started](docs/getting-started.md) · [Guides](docs/guides.md) · [Contributing](CONTRIBUTING.md)
 
 Klyroo is a family of independent .NET libraries, each in its own repository with its own versions. This repository ties them together: `Klyroo.Stack` references the Blazor package of all eight libraries and registers them with one call, `Klyroo.Stack.Core` does the same for their headless engines, and the templates and the MCP server start a project or an AI session with the right packages and documentation. You can use the hub, or ignore it and install one library on its own.
+
+## Why Klyroo
+
+Klyroo gives a Blazor or .NET MAUI app the pieces that every business screen needs, as libraries that work on their own and fit together when you use several:
+
+- **Independent libraries that compose.** Each library has its own repository, tests and releases, and brings only what it depends on: `Klyroo.Table` comes with Klyroo.UI and Klyroo.Query, `Klyroo.Query` has no UI dependency at all, so an app that needs one list page does not carry the whole family.
+- **Headless engines beside the components.** Query, Table, Form, Dashboard, Display, Spreadsheet and Agent each split into a `.Core` package with no Razor or ASP.NET Core reference and a Blazor package that calls it, so the same query, form, import and dashboard rules run in an API, a worker or a unit test, and the NativeAOT and trimming analyzers check every `.Core` project.
+- **Blazor and .NET MAUI from the same rules.** The Blazor packages run in a Blazor Web App (static server rendering, Interactive Server, WebAssembly, Auto) and in a .NET MAUI Blazor Hybrid app, and six repositories add native .NET MAUI views over the same `.Core` engines, so the rules of a form or a list live in one place for the browser and for the native app.
+- **One registration call.** `AddKlyrooStack()` registers the eight bundled libraries in one call, taking the option callbacks of Klyroo.UI and Klyroo.Table, and the precompiled `klyroo-stack.css` styles their components, so the app needs neither Node nor a Tailwind build.
+- **A project that runs before you write a line.** `klyroo-saas` and `klyroo-admin` generate a Blazor Web App with a shell, a dashboard, a filterable list, forms and read-only blocks in the interactivity mode you choose, and on every pull request a CI job generates, builds and runs them against freshly packed packages, so a change that breaks a generated app fails the build.
+- **A coding agent that looks things up.** The `klyroo-stack-mcp` server answers over stdio, offline, with the components, parameters, slots and examples of Klyroo.UI and the documentation pages of every library, so Claude Code, Cursor or VS Code can read a parameter instead of inventing one.
+
+The [playground](https://klyroo.xyz/playground/) runs each library in your browser, Klyroo.Hotkey included: the result is drawn by the real components and engines in WebAssembly on sample data, the knobs are real parameters, the C# and Razor beside the result follow them and can be copied, and the address keeps the knobs, so a link restores the view you built.
+
+## What you can build
+
+| You want | Start with |
+| :--- | :--- |
+| A new Blazor app with a shell, a dashboard, a list and forms already wired | [Start a project from a template](docs/guides.md#start-a-project-from-a-template) (`klyroo-saas` or `klyroo-admin`) |
+| A list page with search, filters and paging over a database | [Klyroo.Table: Query a database with EF Core](https://github.com/klyroo/klyroo-table/blob/main/docs/guides.md#query-a-database-with-ef-core) |
+| A form declared from a C# model, with its validation | [Klyroo.Form: Declare a form from a C# model](https://github.com/klyroo/klyroo-form/blob/main/docs/guides.md#declare-a-form-from-a-c-model) |
+| A dashboard whose blocks reload when a filter changes | [Klyroo.Dashboard: Reload when a filter changes](https://github.com/klyroo/klyroo-dashboard/blob/main/docs/guides.md#reload-when-a-filter-changes) |
+| A CSV or pasted-data import with typed, validated columns | [Klyroo.Spreadsheet: Parse typed columns and validate them](https://github.com/klyroo/klyroo-spreadsheet/blob/main/docs/guides.md#parse-typed-columns-and-validate-them) |
+| Query, import and form rules in a worker or a NativeAOT binary | [Publish the headless template with NativeAOT](docs/guides.md#publish-the-headless-template-with-nativeaot) |
+| An AI agent that fills your forms by field label | [Let an agent fill a form](docs/guides.md#let-an-agent-fill-a-form) |
+| A coding agent that knows the Klyroo.UI API | [Connect a coding agent to the Klyroo.UI documentation](docs/guides.md#connect-a-coding-agent-to-the-klyrooui-documentation) |
 
 ## Features
 
@@ -56,7 +86,7 @@ To use the library in an app:
 - **For the MCP server**: the .NET 10 runtime or newer, to run the `Klyroo.Stack.Mcp` .NET tool, and an MCP client (Claude Code, VS Code, Cursor...).
 - **For the project templates**: `dotnet new install Klyroo.Templates`; the `klyroo-maui` template also needs the .NET MAUI workload (`dotnet workload install maui`) and the SDKs of the platforms you target.
 
-To build this repository you need the .NET 11 SDK (a newer SDK works too, see `global.json`) and clones of `klyroo-agent`, `klyroo-dashboard`, `klyroo-display`, `klyroo-form`, `klyroo-query`, `klyroo-spreadsheet`, `klyroo-table` and `klyroo-ui` in the same parent folder: some projects reference them by relative path (`../klyroo-agent/...`). See [Contributing](https://github.com/klyroo/klyroo-stack/blob/main/CONTRIBUTING.md).
+To build this repository you need the .NET 11 SDK (a newer SDK works too, see `global.json`) and clones of `klyroo-agent`, `klyroo-dashboard`, `klyroo-display`, `klyroo-form`, `klyroo-hotkey`, `klyroo-query`, `klyroo-spreadsheet`, `klyroo-table` and `klyroo-ui` in the same parent folder: some projects reference them by relative path (`../klyroo-agent/...`). See [Contributing](https://github.com/klyroo/klyroo-stack/blob/main/CONTRIBUTING.md).
 
 ## Installation
 
@@ -136,13 +166,13 @@ dotnet run
 
 Both web templates take `--interactivity Server|WebAssembly|Auto` (Server by default). `Server` is one project; `WebAssembly` and `Auto` add a `.Client` project that holds the pages, the layout and the sample data, and a solution file. The pages show a product name written from the project name (`MyShop` becomes "My Shop"); `--product-name "Acme Cloud"` sets another. The app loads the three precompiled stylesheets, so it needs neither Node nor a Tailwind build, and its own layout classes live in `wwwroot/app.css`: see [Style a generated app](https://github.com/klyroo/klyroo-stack/blob/main/docs/guides.md#style-a-generated-app) for what that means for the classes you write. [Start a project from a template](https://github.com/klyroo/klyroo-stack/blob/main/docs/guides.md#start-a-project-from-a-template) describes each page.
 
-The templates reference the Klyroo packages at the version of the `Klyroo.Templates` package that you installed: the version is written into each template when the package is built, so a new release changes it in one place. The CI job `templates-from-local-feed` packs the nine repositories into a local feed, installs the templates from it, generates the templates, builds them against that feed alone, runs the web apps and publishes the headless one with NativeAOT; [Verify the templates against local packages](https://github.com/klyroo/klyroo-stack/blob/main/docs/guides.md#verify-the-templates-against-local-packages) shows the two commands that reproduce it.
+The templates reference the Klyroo packages at the version of the `Klyroo.Templates` package that you installed: the version is written into each template when the package is built, so a new release changes it in one place. The CI job `templates-from-local-feed` packs the ten repositories into a local feed, installs the templates from it, generates the templates, builds them against that feed alone, runs the web apps and publishes the headless one with NativeAOT; [Verify the templates against local packages](https://github.com/klyroo/klyroo-stack/blob/main/docs/guides.md#verify-the-templates-against-local-packages) shows the two commands that reproduce it.
 
 The `klyroo-saas` and `klyroo-admin` templates were generated in all three interactivity modes, built against locally packed packages, run, and loaded in headless Chrome without console errors.
 
 ### Run the documentation site locally
 
-The site in `site/` is a Blazor Web App (Interactive Server and WebAssembly). It references the sibling repositories by relative path, so clone `klyroo-ui`, `klyroo-query`, `klyroo-table`, `klyroo-form`, `klyroo-dashboard`, `klyroo-display`, `klyroo-spreadsheet` and `klyroo-agent` next to this repository, then:
+The site in `site/` is a Blazor Web App (Interactive Server and WebAssembly). It references the sibling repositories by relative path, so clone `klyroo-ui`, `klyroo-query`, `klyroo-table`, `klyroo-form`, `klyroo-dashboard`, `klyroo-display`, `klyroo-spreadsheet`, `klyroo-agent` and `klyroo-hotkey` next to this repository, then:
 
 ```bash
 dotnet run --project site/Klyroo.Stack.Site
@@ -152,14 +182,14 @@ The site also hosts live demos of templates as child processes. Set `Klyroo__Tem
 
 ### The playground
 
-`playground/Klyroo.Playground` is a standalone Blazor WebAssembly app with one interactive page per library (`/ui/`, `/query/`, `/table/`, `/form/`, `/dashboard/`, `/display/`, `/spreadsheet/`, `/agent/`) and an index. The result is drawn by the real components and engines running in the browser on sample data, the knobs are real parameters of the library, the code beside the result follows the knobs and can be copied, and the knobs and the state of the lists are kept in the address, so a link restores a view. It needs no server. Publish it for GitHub Pages with:
+`playground/Klyroo.Playground` is a standalone Blazor WebAssembly app with one interactive page per library (`/ui/`, `/query/`, `/table/`, `/form/`, `/dashboard/`, `/display/`, `/spreadsheet/`, `/agent/`, `/hotkey/`) and an index. The result is drawn by the real components and engines running in the browser on sample data, the knobs are real parameters of the library, the code beside the result follows the knobs and can be copied, and the knobs and the state of the lists are kept in the address, so a link restores a view. It needs no server. Publish it for GitHub Pages with:
 
 ```bash
-build/publish-playground.sh <out-dir> [base-path]   # base-path defaults to /klyroo-stack/playground/
+build/publish-playground.sh <out-dir> [base-path]   # base-path defaults to /playground/
 python3 -m http.server 8000 --directory <parent-of-out-dir>
 ```
 
-The script writes the app, a `404.html` that restores the route on GitHub Pages (a deep link such as `/klyroo-stack/playground/table/?q=ada` lands on it, since Pages has no server routes) and `.nojekyll`. The documentation sites link to it from their header and from the home page of each library (`playground` in `docs-site/Klyroo.Docs.Site/libraries.yml`).
+The script writes the app, a `404.html` that restores the route on GitHub Pages (a deep link such as `/playground/table/?q=ada` lands on it, since Pages has no server routes) and `.nojekyll`. The documentation sites link to it from their header and from the home page of each library (`playground` in `docs-site/Klyroo.Docs.Site/libraries.yml`).
 
 ## Quick start
 
@@ -235,7 +265,7 @@ The page needs `<KlyFormProvider />` inside `<KlyApp>` to show the drawer, as in
 
 ## Compatibility
 
-- .NET 11 SDK. `global.json` pins SDK 10.0.100 and rolls forward to a newer major.
+- .NET 10 and .NET 11: `Klyroo.Stack` and `Klyroo.Stack.Core` target `net10.0` and `net11.0`, and `Klyroo.Stack.Mcp` targets `net10.0`. Building this repository needs the .NET 11 SDK: `global.json` pins 11.0.100 and rolls forward to a newer major.
 - Blazor render modes: Klyroo.UI documents Static SSR, Interactive Server, WebAssembly and Auto. The hub site runs Interactive Server and WebAssembly.
 - .NET MAUI Blazor Hybrid: `Klyroo.Stack` declares `browser`, `ios`, `android`, `maccatalyst` and `windows` as supported platforms. According to the Klyroo.UI documentation only Android has been run on an emulator so far.
 - NativeAOT and trimming: `Klyroo.Stack.Core` is `IsAotCompatible` and `IsTrimmable`. `Klyroo.Stack` is `IsTrimmable` but not declared AOT compatible.
@@ -260,8 +290,18 @@ Klyroo is a family of independent .NET libraries that compose. Each one has its 
 
 ## Contributing
 
-Contributions are welcome. Read [CONTRIBUTING.md](https://github.com/klyroo/klyroo-stack/blob/main/CONTRIBUTING.md) before opening a pull request, and follow the
-[code of conduct](https://github.com/klyroo/klyroo-stack/blob/main/CODE_OF_CONDUCT.md). Report security issues privately as described in [SECURITY.md](https://github.com/klyroo/klyroo-stack/blob/main/SECURITY.md).
+Klyroo is built in the open, and a contribution of any size helps, in this repository or in any library of the family, from a typo in a guide to a new template page. A few places to start:
+
+- **Pick a good first issue.** [This search](https://github.com/search?q=org%3AKlyroo+label%3A%22good+first+issue%22+state%3Aopen&type=issues) lists the open ones in every Klyroo repository, and the [hub's own](https://github.com/Klyroo/klyroo-stack/issues?q=is%3Aopen+label%3A%22good+first+issue%22) are about the templates, the playground, the MCP server and the documentation sites. Each one names the files to touch and how to check the result.
+- **Run a template on a platform nobody has tried.** `klyroo-maui` declares Android, iOS, Mac Catalyst and Windows, and only Android has been run on an emulator so far. Generating it on another platform and reporting what happens, working or not, is useful on its own.
+- **Improve the documentation.** Every page of [klyroo.xyz](https://klyroo.xyz/) and of each library site has an "Edit this page" link to its Markdown file in `docs/`.
+- **Ask or answer in [Discussions](https://github.com/Klyroo/klyroo-stack/discussions).** A question shows us where the docs fall short, and an answer you already know saves someone an afternoon.
+
+[CONTRIBUTING.md](https://github.com/klyroo/klyroo-stack/blob/main/CONTRIBUTING.md) walks you from a fresh clone to an open pull request, with a map of the family and of this repository. Please follow the [code of conduct](https://github.com/klyroo/klyroo-stack/blob/main/CODE_OF_CONDUCT.md), and report security issues privately as described in [SECURITY.md](https://github.com/klyroo/klyroo-stack/blob/main/SECURITY.md).
+
+The [contributor graph](https://github.com/Klyroo/klyroo-stack/graphs/contributors) lists everyone who has helped build Klyroo.Stack, and new names appear below once a first pull request is merged:
+
+[![Contributors to Klyroo.Stack](https://contrib.rocks/image?repo=Klyroo/klyroo-stack)](https://github.com/Klyroo/klyroo-stack/graphs/contributors)
 
 ## License
 
