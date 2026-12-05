@@ -11,12 +11,12 @@ You do not need to write C# to make a difference, a contribution to any reposito
 | Fix a small, well-scoped problem | [Good first issues across the family](https://github.com/search?q=org%3AKlyroo+label%3A%22good+first+issue%22+state%3Aopen&type=issues), or [the ones of this repository](https://github.com/Klyroo/klyroo-stack/issues?q=is%3Aopen+label%3A%22good+first+issue%22) | Each one names the files involved and how to check the result. Comment on it to say you are taking it. |
 | Change a component or an engine | The repository of that library: [klyroo-ui](https://github.com/klyroo/klyroo-ui), [klyroo-query](https://github.com/klyroo/klyroo-query), [klyroo-table](https://github.com/klyroo/klyroo-table), [klyroo-form](https://github.com/klyroo/klyroo-form), [klyroo-dashboard](https://github.com/klyroo/klyroo-dashboard), [klyroo-display](https://github.com/klyroo/klyroo-display), [klyroo-spreadsheet](https://github.com/klyroo/klyroo-spreadsheet), [klyroo-agent](https://github.com/klyroo/klyroo-agent), [klyroo-hotkey](https://github.com/klyroo/klyroo-hotkey) | The hub only references the libraries. A bug in `KlyDataList` is fixed in klyroo-table, and each library has its own contributing guide. |
 | Improve the docs | `README.md` and `docs/` of any repository | Every page of [klyroo.xyz](https://klyroo.xyz/) and of each `<short>.klyroo.xyz` site links to its source with "Edit this page". A clearer sentence, a missing step or a fixed example all count. |
-| Try a template on a platform | `templates/Klyroo.Templates/content/klyroo-maui` | The template declares Android, iOS, Mac Catalyst and Windows, and only Android has been run on an emulator so far. A report of what happens on another platform is useful even without a fix. |
+| Try a template on a platform | `templates/Klyroo.Templates/content/klyroo-maui` | The template declares Android, iOS, Mac Catalyst and Windows; the generated app has been built for Android but never run on a device or an emulator, and the other targets have not been built. A report of what happens on another platform is useful even without a fix. |
 | Improve a playground page | `playground/Klyroo.Playground/Pages` | One page per library. A real parameter of the library that has no knob yet, or generated code that differs from what the page renders, is a good issue to open, then fix. |
 | Add a test | `tests/` | A test that pins down a behavior the docs promise (an MCP tool answer, a catalog entry, a link the docs site resolves) but no test checks is always welcome. |
-| Help someone else | [Discussions](https://github.com/Klyroo/klyroo-stack/discussions) and open issues | Reproducing a reported bug, or answering a question you know the answer to, saves a maintainer an hour. |
+| Help someone else | [Discussions](https://github.com/Klyroo/klyroo-stack/discussions) and open issues | Reproducing a reported bug, or answering a question you know the answer to, saves a maintainer time. |
 
-For anything larger than a bug fix (a new template, a new MCP tool, a change of behavior), open an issue or a discussion first so the design is agreed before you write code. That conversation is short, and it avoids a pull request that cannot be merged as written.
+For anything larger than a bug fix (a new template, a new MCP tool, a change of behavior), open an issue or a discussion first so the design is agreed before you write code. That conversation avoids a pull request that cannot be merged as written.
 
 ## Your first pull request
 
@@ -47,7 +47,7 @@ For anything larger than a bug fix (a new template, a new MCP tool, a change of 
 
 ## How the code is organised
 
-The hub sits on top of the family. An arrow points from a project to a project it references; the diagram leaves out the tests, the MSBuild tasks of Klyroo.UI and the add-on packages (`Klyroo.Query.EntityFrameworkCore`, `Klyroo.Form.DataAnnotations`, `Klyroo.UI.Server`, `Klyroo.UI.Images`, `Klyroo.Agent.AI`):
+The hub sits on top of the family. An arrow points from a project to a project it references; the diagram leaves out the tests, the MSBuild tasks of Klyroo.UI and the add-on packages (`Klyroo.Query.EntityFrameworkCore`, `Klyroo.Form.DataAnnotations`, `Klyroo.UI.Server`, `Klyroo.UI.Images`, `Klyroo.Agent.AI`), the NuGet dependencies, and the internal projects of the MCP server (`Klyroo.Stack.Mcp.Model` and the `build/Klyroo.Stack.DocsBundle` generator):
 
 ```mermaid
 flowchart TB
@@ -132,7 +132,7 @@ dotnet test Klyroo.Stack.slnx -c Release --no-build -- --filter-not-namespace Kl
 dotnet format Klyroo.Stack.slnx --include src/ tests/ site/ build/ benchmarks/   # fix formatting of the files you touched
 ```
 
-CI runs the same `dotnet format` with `--verify-no-changes` on those five folders, so a formatting difference fails the build.
+CI runs the same `dotnet format` with `--verify-no-changes` on those five folders and reports the differences, but does not fail on them yet.
 
 The build treats warnings as errors and nullable reference types are enabled everywhere: fix a warning instead of suppressing it, and justify any `#pragma` or `[SuppressMessage]` in the code.
 
@@ -173,7 +173,7 @@ A few rules keep a README and its site in agreement, in this repository and in e
 - The site does not render raw HTML, so write plain Markdown.
 - The home page reads the `Features` list, the `Packages` table and the `Klyroo ecosystem` table of the README: keep their headings and their shape. The showcase home page of klyroo.xyz also checks each station of its map against a `Features` bullet of the README of its library, so do not rename or remove one without updating `Components/Showcase/NetworkData.cs`.
 - A line made only of linked images (the badges, the screenshot, the contributors) is shown on GitHub and left out of the site, which has its own header and demonstration.
-- Images in a README use absolute `https://raw.githubusercontent.com/...` addresses: the site does not serve files from the repository.
+- Images use absolute `https://` addresses, and an image stored in a repository is linked through `https://raw.githubusercontent.com/...`: the site does not serve files from the repository.
 
 Preview a library from a folder that holds this repository, `klyroo-ui` and the library:
 
@@ -235,7 +235,7 @@ It runs the Tailwind 4.3.5 binary that Klyroo.UI's `KlyrooTailwind` build downlo
 - **Public API.** Every public type and member has XML documentation. A change to a public API is called out in the pull request; a breaking one needs a `BREAKING CHANGE:` footer and an entry in `CHANGELOG.md`.
 - **Documentation.** Update `README.md` and `docs/` when behavior or usage changes. Examples must compile against the real API: never document an API that does not exist.
 - **Changelog.** Add a line under `## [Unreleased]` in `CHANGELOG.md` for any user-visible change.
-- **CI is green**: restore, build, tests, NativeAOT/trimming analyzers where they apply, formatting, the templates and packaging.
+- **CI is green**: restore, build, tests, NativeAOT/trimming analyzers where they apply, the templates and packaging.
 
 ## Review
 
@@ -255,6 +255,6 @@ Klyroo.Stack follows [Semantic Versioning](https://semver.org/). While the versi
 
 ## Recognition
 
-Every contributor appears in the contributors section of the README and in the [contributor graph](https://github.com/Klyroo/klyroo-stack/graphs/contributors) of the repository once their first pull request is merged.
+Once your first pull request is merged, your name appears in the [contributor graph](https://github.com/Klyroo/klyroo-stack/graphs/contributors) of the repository, and in the contributors image of the README the next time contrib.rocks refreshes it.
 
 By contributing you agree that your contribution is licensed under the [MIT License](./LICENSE) and that you follow the [Code of Conduct](./CODE_OF_CONDUCT.md).

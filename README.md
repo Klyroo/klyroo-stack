@@ -16,7 +16,7 @@ Klyroo is a family of independent .NET libraries, each in its own repository wit
 
 Klyroo gives a Blazor or .NET MAUI app the pieces that every business screen needs, as libraries that work on their own and fit together when you use several:
 
-- **Independent libraries that compose.** Each library has its own repository, tests and releases, and brings only what it depends on: `Klyroo.Table` comes with Klyroo.UI and Klyroo.Query, `Klyroo.Query` has no UI dependency at all, so an app that needs one list page does not carry the whole family.
+- **Independent libraries that compose.** Each library has its own repository, tests and releases, and brings only what it depends on: `Klyroo.Table` comes with Klyroo.UI and Klyroo.Query, `Klyroo.Query` does not depend on Klyroo.UI, so an app that needs one list page does not carry the whole family.
 - **Headless engines beside the components.** Query, Table, Form, Dashboard, Display, Spreadsheet and Agent each split into a `.Core` package with no Razor or ASP.NET Core reference and a Blazor package that calls it, so the same query, form, import and dashboard rules run in an API, a worker or a unit test, and the NativeAOT and trimming analyzers check every `.Core` project.
 - **Blazor and .NET MAUI from the same rules.** The Blazor packages run in a Blazor Web App (static server rendering, Interactive Server, WebAssembly, Auto) and in a .NET MAUI Blazor Hybrid app, and six repositories add native .NET MAUI views over the same `.Core` engines, so the rules of a form or a list live in one place for the browser and for the native app.
 - **One registration call.** `AddKlyrooStack()` registers the eight bundled libraries in one call, taking the option callbacks of Klyroo.UI and Klyroo.Table, and the precompiled `klyroo-stack.css` styles their components, so the app needs neither Node nor a Tailwind build.
@@ -293,13 +293,13 @@ Klyroo is a family of independent .NET libraries that compose. Each one has its 
 Klyroo is built in the open, and a contribution of any size helps, in this repository or in any library of the family, from a typo in a guide to a new template page. A few places to start:
 
 - **Pick a good first issue.** [This search](https://github.com/search?q=org%3AKlyroo+label%3A%22good+first+issue%22+state%3Aopen&type=issues) lists the open ones in every Klyroo repository, and the [hub's own](https://github.com/Klyroo/klyroo-stack/issues?q=is%3Aopen+label%3A%22good+first+issue%22) are about the templates, the playground, the MCP server and the documentation sites. Each one names the files to touch and how to check the result.
-- **Run a template on a platform nobody has tried.** `klyroo-maui` declares Android, iOS, Mac Catalyst and Windows, and only Android has been run on an emulator so far. Generating it on another platform and reporting what happens, working or not, is useful on its own.
+- **Run a template on a platform nobody has tried.** `klyroo-maui` declares Android, iOS, Mac Catalyst and Windows; the generated app has been built for Android but never run on a device or an emulator, and the other targets have not been built. Generating it on another platform and reporting what happens, working or not, is useful on its own.
 - **Improve the documentation.** Every page of [klyroo.xyz](https://klyroo.xyz/) and of each library site has an "Edit this page" link to its Markdown file in `docs/`.
 - **Ask or answer in [Discussions](https://github.com/Klyroo/klyroo-stack/discussions).** A question shows us where the docs fall short, and an answer you already know saves someone an afternoon.
 
 [CONTRIBUTING.md](https://github.com/klyroo/klyroo-stack/blob/main/CONTRIBUTING.md) walks you from a fresh clone to an open pull request, with a map of the family and of this repository. Please follow the [code of conduct](https://github.com/klyroo/klyroo-stack/blob/main/CODE_OF_CONDUCT.md), and report security issues privately as described in [SECURITY.md](https://github.com/klyroo/klyroo-stack/blob/main/SECURITY.md).
 
-The [contributor graph](https://github.com/Klyroo/klyroo-stack/graphs/contributors) lists everyone who has helped build Klyroo.Stack, and new names appear below once a first pull request is merged:
+The [contributor graph](https://github.com/Klyroo/klyroo-stack/graphs/contributors) lists everyone who has helped build Klyroo.Stack.
 
 [![Contributors to Klyroo.Stack](https://contrib.rocks/image?repo=Klyroo/klyroo-stack)](https://github.com/Klyroo/klyroo-stack/graphs/contributors)
 
