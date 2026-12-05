@@ -255,6 +255,9 @@
 .code-copy[data-copied] .code-copy-icon { display: none; }
 .code-copy[data-copied] .code-check-icon { display: block; }
 
+/* The copy button of a KlyCodeBlock (the showcase signs and the boards), copied through the same script: the icon turns to the signal color for two seconds. */
+[data-slot="code-copy"][data-copied] { color: var(--sc-sys); }
+
 .code-copy-status { position: absolute; width: 1px; height: 1px; overflow: hidden; clip-path: inset(50%); white-space: nowrap; }
 
 .code-block pre {

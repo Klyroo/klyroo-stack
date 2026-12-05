@@ -1,7 +1,7 @@
-@* A block of code of the page: a KlyCodeBlock (Klyroo.Display) with the syntax highlighting of the library. It keeps the semantic colors of Klyroo.UI, which the showcase re-tokens for its dark signs. The copy button of the block needs an
-   interactive render mode, which this static page does not have, so it is switched off and the page does not offer a button that does nothing. *@
+@* A block of code of the page: a KlyCodeBlock (Klyroo.Display) with the syntax highlighting of the library. It keeps the semantic colors of Klyroo.UI, which the showcase re-tokens for its dark signs. Its copy button runs on the
+   page's copy script (Content/CodeCopy.cs), since the component's own handler needs an interactive render mode this static page does not have. *@
 <div class="sc-code">
-    <KlyCodeBlock Code="@Value" Language="@HighlightedCode.Resolve(Language)" Label="@Title" Copy="false" />
+    <KlyCodeBlock Code="@Value" Language="@HighlightedCode.Resolve(Language)" Label="@Title" />
 </div>
 
 @code {
