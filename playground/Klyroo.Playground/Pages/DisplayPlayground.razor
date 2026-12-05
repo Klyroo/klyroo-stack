@@ -6,7 +6,7 @@
 <PgShell Library="_lib" DocsPage="guides/" OnReset="LoadKnobs"
          Lead="Code with syntax colors, line numbers and emphasized lines, a masked secret, a list of files that opens in the preview, and audio and video players with clip and play-limit rules. Pick a component and turn its knobs: the component and the code that builds it update as you go.">
     <Knobs>
-        <PgGroup Title="Component">
+        <PgGroup Title="Show">
             <PgSelect Key="component" Label="Component" T="string" Options="_components" @bind-Value="_component" OnChange="ComponentChanged" Hint="@ComponentHint" />
         </PgGroup>
         @switch (_component)

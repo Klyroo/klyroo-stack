@@ -316,11 +316,11 @@
             "<KlyDataListFieldColumn TItem=\"Employee\" Field=\"department\" Title=\"Department\" />",
             "<KlyDataListFieldColumn TItem=\"Employee\" Field=\"title\" Title=\"Title\" />",
             "<KlyDataListFieldColumn TItem=\"Employee\" Field=\"country\" Title=\"Country\" />",
-            "<KlyDataListTemplateColumn TItem=\"Employee\" Key=\"status\" Title=\"Status\"><Template Context=\"e\">@Humanize(e.Status)</Template></KlyDataListTemplateColumn>",
+            "<KlyDataListTemplateColumn TItem=\"Employee\" Key=\"status\" Title=\"Status\">\n    <Template Context=\"e\">@Humanize(e.Status)</Template>\n</KlyDataListTemplateColumn>",
             "<KlyDataListFieldColumn TItem=\"Employee\" Field=\"salary\" Title=\"Salary\" Format=\"C0\" Align=\"DataListAlign.End\"" + (_totals && !_tree ? " Summary=\"DataListSummaryKind.Sum\"" : "") + " />",
             "<KlyDataListFieldColumn TItem=\"Employee\" Field=\"hired\" Title=\"Hired\" Format=\"yyyy-MM-dd\" />",
         ];
-        foreach (var c in cols) sb.Append(pad).Append("        ").Append(c).Append('\n');
+        foreach (var line in cols.SelectMany(c => c.Split('\n'))) sb.Append(pad).Append("        ").Append(line).Append('\n');
         sb.Append(pad).Append("    </KlyDataListTable>\n");
         if (side) sb.Append("    </div>\n");
         if (EffectivePaging == DataListPagingMode.Offset) sb.Append("    <KlyDataListPagination TItem=\"Employee\" ShowPageSize=\"true\" ShowFirstLast=\"true\" />\n");

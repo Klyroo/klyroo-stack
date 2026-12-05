@@ -656,7 +656,7 @@
                 var root = doc.RootElement;
                 var ext = root.TryGetProperty("external_id", out var e) ? e.GetString() : null;
                 var name = root.TryGetProperty("name", out var n) ? n.GetString() ?? "Browser" : "Browser";
-                var tz = root.TryGetProperty("timezone", out var t) ? t.GetString() : "UTC";
+                var tz = root.TryGetProperty("time_zone", out var t) ? t.GetString() : "UTC";
                 var lang = root.TryGetProperty("languages", out var l) && l.ValueKind == JsonValueKind.Array && l.GetArrayLength() > 0
                     ? l[0].GetString() ?? "en-US"
                     : "en-US";
@@ -772,7 +772,7 @@
         }
 
         private static string BrowserJson(BrowserState b) =>
-            $$"""{"id":"{{b.Id}}","name":"{{JsonEncodedText.Encode(b.Name)}}","external_id":"{{JsonEncodedText.Encode(b.ExternalId ?? "")}}","state":"{{b.State}}","agent":"ready","waiting_asks":0,"timezone":"{{JsonEncodedText.Encode(b.TimeZone ?? "UTC")}}","languages":["{{JsonEncodedText.Encode(b.Language)}}"]}""";
+            $$"""{"id":"{{b.Id}}","name":"{{JsonEncodedText.Encode(b.Name)}}","external_id":"{{JsonEncodedText.Encode(b.ExternalId ?? "")}}","state":"{{b.State}}","agent":"ready","waiting_asks":0,"time_zone":"{{JsonEncodedText.Encode(b.TimeZone ?? "UTC")}}","languages":["{{JsonEncodedText.Encode(b.Language)}}"]}""";
 
         private static string AskJson(AskState a) =>
             $$$"""{"id":"{{{a.Id}}}","browser":{"id":"{{{a.BrowserId}}}","external_id":"{{{JsonEncodedText.Encode(a.ExternalId ?? "")}}}"},"status":"{{{a.Status}}}","reason":"{{{JsonEncodedText.Encode(a.Reason)}}}","tab":1,"link":"https://handoff.hotkey.so/{{{a.Id}}}?v={{{a.LinkVersion}}}","save_sign_in":{{{(a.SaveSignIn ? "true" : "false")}}}}""";

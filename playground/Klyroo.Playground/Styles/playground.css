@@ -185,20 +185,23 @@ h1[tabindex="-1"]:focus-visible { outline: none; }
   *, *::before, *::after { transition-duration: 0.01ms !important; animation-duration: 0.01ms !important; }
 }
 
-/* The code beside the result from 1280px, sticky, with its own scroll; below that it follows the result. */
-@media (min-width: 1280px) {
-  .pg-stage { grid-template-columns: minmax(0, 1.3fr) minmax(0, 1fr); align-items: start; }
+/*
+  The code beside the result from 1536px, sticky, with its own scroll; below that it follows the result at the full width of the stage, so its lines
+  are not cut. From 1536px the page is wider too, which gives the code column room for a line of the samples.
+*/
+@media (min-width: 1536px) {
+  :root { --page-w: 100rem; }
+  .pg-stage { grid-template-columns: minmax(0, 1.15fr) minmax(0, 1fr); align-items: start; }
   .pg-stage > * { grid-column: 1; }
   .pg-stage > .pg-wide { grid-column: 1 / -1; }
   .pg-stage > .pg-code { grid-column: 2; grid-row: 1 / span 12; position: sticky; top: calc(var(--header-h) + 1rem); }
   .pg-code .code-scroll { max-height: calc(100vh - var(--header-h) - 9rem); }
 }
 
-/* The library nav: dot, muted label, the current one in accent ink on accent-soft. Single-row horizontal scroll on phones without widening the page. */
-.pg-libnav { position: relative; width: 100%; max-width: 100%; min-width: 0; overflow: hidden; }
+/* The library nav: dot, muted label, the current one in accent ink on accent-soft. It wraps on phones (three rows at 390px), so every library and the current one stay in view. */
+.pg-libnav { position: relative; width: 100%; max-width: 100%; min-width: 0; }
 .pg-libnav > .page-wrap { min-width: 0; max-width: min(100%, var(--page-w)); }
-.pg-libnav-list { width: 100%; max-width: 100%; min-width: 0; overflow-x: auto; scrollbar-width: none; -webkit-overflow-scrolling: touch; }
-.pg-libnav-list::-webkit-scrollbar { display: none; }
+.pg-libnav-list { width: 100%; max-width: 100%; min-width: 0; }
 .pg-libnav a { display: inline-flex; align-items: center; gap: 0.5rem; height: 2.25rem; padding: 0 0.75rem; border-radius: var(--r-sm); font-size: 0.875rem; font-weight: 500; white-space: nowrap; text-decoration: none; }
 .pg-libnav a:hover { background: var(--accent-soft); }
 .pg-libnav .dot { width: 0.5rem; height: 0.5rem; border-radius: 50%; background: var(--dot, var(--dim)); flex: none; }

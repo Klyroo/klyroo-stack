@@ -6,6 +6,7 @@
 # base-path is where the files will be served (default /playground/, which is https://klyroo.xyz/playground/).
 # Use / for a server that serves the playground at its root. The script writes:
 #   - the app (index.html, _framework/, app.css, the self-hosted fonts, the sample files) with <base href> set to base-path;
+#   - <route>/index.html for every page of the app, a copy of index.html, so Pages serves a deep link with a 200;
 #   - 404.html, the GitHub Pages fallback: Pages has no server routes, so an address such as <base-path>table/ lands on 404.html, which sends the
 #     route to index.html as ?/table/ and index.html puts the address back before Blazor starts (a reload or a deep link then works);
 #   - .nojekyll, so Pages serves the _framework and _klyroo folders as they are.
@@ -52,6 +53,14 @@ touch "$out/.nojekyll"
 # The base path is written in two places: <base href> of index.html and the route restore of 404.html.
 for file in index.html 404.html; do
   sed -i "s#${default_base}#${base}#g" "$out/$file"
+done
+
+# One copy of index.html per page route (<base-path>table/index.html, ...): Pages serves it with a 200, so a deep link or a shared address is a
+# real page for crawlers, link checkers and link previews instead of a 404 that the fallback above turns into the app. Addresses that are not a
+# page (a typo, a removed page) still land on 404.html.
+for route in $(sed -n 's#^@page "/\([a-z0-9-]\{1,\}\)"$#\1#p' "$here"/playground/Klyroo.Playground/Pages/*.razor); do
+  mkdir -p "$out/$route"
+  cp "$out/index.html" "$out/$route/index.html"
 done
 
 # The site's own 404 page forwards the playground's addresses (Pages ignores <out-dir>/404.html when the playground sits below a site).

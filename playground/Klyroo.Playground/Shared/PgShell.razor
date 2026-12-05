@@ -5,7 +5,7 @@
         <h1 class="pg-title">@Library.Name <span class="accent">playground</span></h1>
         <p class="pg-lead">@Lead</p>
         <div class="flex flex-wrap items-center gap-2">
-            <KlyButton Href="@Library.DocsUrl" Label="@($"{Library.Name} documentation")" Variant="ButtonVariant.Outline" Color="KlyColor.Neutral" Size="KlySize.Sm" Class="max-sm:min-h-9" Target="KlyLinkTarget.Blank" />
+            <KlyButton Href="@Library.DocsUrl" Label="Documentation" Variant="ButtonVariant.Outline" Color="KlyColor.Neutral" Size="KlySize.Sm" Class="max-sm:min-h-9" Target="KlyLinkTarget.Blank" />
             @if (DocsPage is not null)
             {
                 <KlyButton Href="@(Library.DocsUrl + DocsPage)" Label="@DocsLabel" Variant="ButtonVariant.Outline" Color="KlyColor.Neutral" Size="KlySize.Sm" Class="max-sm:min-h-9" Target="KlyLinkTarget.Blank" />
