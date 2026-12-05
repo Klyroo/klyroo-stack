@@ -1,6 +1,7 @@
 @* The demonstration board: the code panel with its chips on the left, the result panels on the right, and the leader lines between them, which the script
    draws (wwwroot/site.js). The code is a KlyCodeBlock (Klyroo.Display) with line numbers: the page is static, so a chip cannot change HighlightLines, and the script
-   sets data-highlighted on the lines of the chosen feature instead (data-code-lines lists them), the attribute the component writes on an emphasized line.
+   sets data-highlighted on the lines of the chosen feature instead (data-code-lines lists them), the attribute the component writes on an emphasized line. Its copy button sits
+   at the end of the panel head and runs on the page's copy script (Content/CodeCopy.cs).
    Without the script every panel is there and nothing is lit. A board is authored in a component of Components/Boards. *@
 <div class="board @Class" data-board aria-label="@Label" role="group">
     <div class="board-grid">
@@ -9,7 +10,7 @@
                 <span class="panel-file">@File</span>
                 <span class="panel-note">@Lines.Count lines</span>
             </header>
-            <KlyCodeBlock Code="@Code" Language="@CodeLanguage" LineNumbers Copy="false" Label="@File" Ui="BoardCodeUi.Block" />
+            <KlyCodeBlock Code="@Code" Language="@CodeLanguage" LineNumbers Label="@File" Ui="BoardCodeUi.Block" />
             @if (Chips.Count > 0)
             {
                 <div class="board-chips">

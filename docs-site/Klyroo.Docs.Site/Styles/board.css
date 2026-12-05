@@ -57,7 +57,10 @@
 
 /* The code: a KlyCodeBlock (Klyroo.Display) with line numbers, restyled to the panel it sits in. Its own header is the panel head above it, and its border, radius and background are the panel's. */
 .board-code [data-slot="code-block"] { gap: 0; padding: 0; border: 0; border-radius: 0; background: transparent; box-shadow: none; }
-.board-code [data-slot="code-header"] { display: none; }
+/* Of the block's own header only the copy button stays, at the end of the panel head (the head names the file already). */
+.board-code [data-slot="code-header"] { position: absolute; top: 0; right: 0; z-index: 2; display: flex; align-items: center; height: 2.25rem; padding-inline-end: 0.5rem; }
+.board-code [data-slot="code-label"] { display: none; }
+.board-code .panel-head { padding-inline-end: 3rem; }
 .board-code [data-slot="code-value"] {
   margin: 0;
   padding: 0.5rem 0;
