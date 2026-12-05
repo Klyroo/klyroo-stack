@@ -43,16 +43,17 @@
         for (var i = 0; i < Tabs.Count; i++)
         {
             var tab = Tabs[i];
-            if (_texts.TryGetValue(tab.Name, out var before) && before != tab.Text)
+            var text = Shown(tab);
+            if (_texts.TryGetValue(tab.Name, out var before) && before != text)
             {
-                var ranges = CodeDiff.ChangedLines(before, tab.Text);
+                var ranges = CodeDiff.ChangedLines(before, text);
                 _marks[tab.Name] = ranges;
                 if (ranges.Count > 0)
                 {
                     changedTabs.Add(i);
                 }
             }
-            _texts[tab.Name] = tab.Text;
+            _texts[tab.Name] = text;
         }
 
         // The knob changed the file of another tab: show that one, or the change would go unseen.
@@ -95,13 +96,16 @@
         }
     }
 
+    /// <summary>The text the panel shows, copies and compares: a Razor file with its long tags broken between the attributes (<see cref="RazorWrap"/>).</summary>
+    private static string Shown(CodeTab tab) => tab.Language == "html" ? RazorWrap.Wrap(tab.Text) : tab.Text;
+
     private static string LanguageName(string language) => language switch
     {
         "html" => "Razor", "csharp" => "C#", "json" => "JSON", "css" => "CSS", _ => language,
     };
 
     private RenderFragment Block(CodeTab tab) => @<div class="code-scroll min-w-0 p-4" @ref="_box" data-testid="code-scroll">
-        <PgCode Label="@(Tabs.Count > 1 ? LanguageName(tab.Language) : tab.Name)" Code="@tab.Text" Language="@CodeHighlighter.ResolveLanguage(tab.Language)" LineNumbers="true"
+        <PgCode Label="@(Tabs.Count > 1 ? LanguageName(tab.Language) : tab.Name)" Code="@Shown(tab)" Language="@CodeHighlighter.ResolveLanguage(tab.Language)" LineNumbers="true"
                 HighlightLines="@(_marks.TryGetValue(tab.Name, out var ranges) ? ranges : null)" />
     </div>;
 }

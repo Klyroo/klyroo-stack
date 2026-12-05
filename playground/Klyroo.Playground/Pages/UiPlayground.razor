@@ -6,7 +6,7 @@
 <PgShell Library="_lib" DocsPage="getting-started/" DocsLabel="Getting started" OnReset="LoadKnobs"
          Lead="Pick a component and turn its knobs: variant, size, color, states, icons. The read-only blocks (stat, meter, facts, breakdown, diff, list, timeline) are typed components with their own knobs. The color mode and the accent of the theme are switches too, so you see each component in light and dark with the accent of any Klyroo library.">
     <Knobs>
-        <PgGroup Title="Component">
+        <PgGroup Title="Show">
             <PgSelect Key="component" Label="Component" T="string" Options="_components" @bind-Value="_component" OnChange="ComponentChanged" />
         </PgGroup>
         <PgGroup Title="Look">
