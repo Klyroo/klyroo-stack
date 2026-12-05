@@ -115,7 +115,7 @@ public static class NetworkData
         new("klyroo-ui", [new(Heading.SE, 130), new(Heading.S, 200)], LabelSide.Right,
             "Accessible Blazor components styled with Tailwind CSS v4", "Klyroo.UI",
             [
-                new("Components", "143 components", "Elements, form controls, overlays, navigation, data, layout, page sections, dashboards, chat and a rich text editor."),
+                new("Components", "155 components", "Elements, form controls, overlays, navigation, data, read-only blocks, layout, page sections, dashboards, chat and a rich text editor."),
                 new("Render modes", "Every render mode", "The same markup in static server rendering, Interactive Server, WebAssembly and Auto, because UI state lives in custom elements in the browser."),
                 new("Theme", "Design tokens and palettes", "Map the semantic colors to any Tailwind palette in C#, with the contrast rules checked, or override --klyroo-* CSS variables."),
                 new("Icons", "Build-time icons and fonts", "Any Iconify icon works by name and fonts are self-hosted, with no request to a third party when the page runs."),
