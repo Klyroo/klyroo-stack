@@ -92,6 +92,7 @@ generate SaasServer klyroo-saas
 generate SaasWasm klyroo-saas --interactivity WebAssembly
 generate SaasAuto klyroo-saas --interactivity Auto
 generate AdminServer klyroo-admin
+generate AdminWasm klyroo-admin --interactivity WebAssembly
 generate AdminAuto klyroo-admin --interactivity Auto --product-name "Back Office"
 generate Worker klyroo-headless
 # Not named MauiApp: the namespace would hide the MauiApp type of MAUI.
@@ -101,6 +102,7 @@ build SaasServer SaasServer.csproj
 build SaasWasm SaasWasm.slnx
 build SaasAuto SaasAuto.slnx
 build AdminServer AdminServer.csproj
+build AdminWasm AdminWasm.slnx
 build AdminAuto AdminAuto.slnx
 build Worker Worker.csproj
 
@@ -138,6 +140,7 @@ smoke SaasServer . "" accounts usage
 smoke SaasWasm SaasWasm "" accounts usage
 smoke SaasAuto SaasAuto "" accounts usage
 smoke AdminServer . "" customers import
+smoke AdminWasm AdminWasm "" customers import
 smoke AdminAuto AdminAuto "" customers import
 
 echo "::group::publish Worker with NativeAOT"
@@ -149,4 +152,4 @@ echo "$output"
 grep -q "Klyroo NativeAOT OK" <<<"$output" || { echo "::error::the native binary did not print the expected line"; exit 1; }
 echo "::endgroup::"
 
-echo "Templates verified: the saas, admin and headless apps (six projects) generated, built against $feed, the five web apps run and the headless one published with NativeAOT; the klyroo-maui template generated and its Razor pages compiled against the feed (the whole app built for Android only when the MAUI workload is installed)."
+echo "Templates verified: the saas, admin and headless apps (seven projects) generated, built against $feed, the six web apps run and the headless one published with NativeAOT; the klyroo-maui template generated and its Razor pages compiled against the feed (the whole app built for Android only when the MAUI workload is installed)."
