@@ -113,7 +113,7 @@ public sealed class StackIntegrationTests : BunitContext
         var snap = agent.Snapshot();
         Assert.Equal(4, snap.Count);
 
-        var act = await agent.ActAsync([new AgentActStep("Organization", "setValue", ["Acme"])]);
+        var act = await agent.ActAsync([new AgentActStep("Organization", "setValue", ["Acme"])], allow: null, Xunit.TestContext.Current.CancellationToken);
         Assert.True(act.Ok);
         Assert.Equal("Acme", form.Get(organization));
     }
