@@ -81,4 +81,15 @@ public class InputLimitTests
 
         Assert.All(errors, error => Assert.True(error.Message.Length < 20_000, $"{error.Message.Length} characters"));
     }
+
+    [Fact]
+    public void The_implement_prompt_quotes_only_the_start_of_a_huge_component_name()
+    {
+        var prompts = new DocsPrompts(TestSupport.Service);
+
+        var error = Assert.Throws<McpException>(() => prompts.ImplementComponentWithProps(Huge, "a primary button"));
+
+        Assert.True(error.Message.Length < 20_000, $"{error.Message.Length} characters");
+        Assert.StartsWith("No component named 'theming w0 w1", error.Message);
+    }
 }

@@ -377,7 +377,7 @@ public sealed class DocsTools(DocsService docs)
     }
 
     /// <summary>The start of a text the client sent, to quote it in an answer: a huge argument does not come back whole.</summary>
-    private static string Quote(string? text) =>
+    internal static string Quote(string? text) =>
         text is null ? "" : text.Length <= DocsService.MaxQueryLength ? text : string.Concat(text.AsSpan(0, DocsService.MaxQueryLength), "...");
 
     private static string Known() =>

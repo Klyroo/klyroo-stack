@@ -45,7 +45,7 @@ public sealed class DocsPrompts(DocsService docs)
         [Description("What the component must do or show: labels, variants, bindings, handlers.")] string requirements)
     {
         var found = docs.FindComponent(component)
-            ?? throw new McpException($"No component named '{component}'. Did you mean: {string.Join(", ", docs.CloseComponents(component).Select(c => c.Name))}?");
+            ?? throw new McpException($"No component named '{DocsTools.Quote(component)}'. Did you mean: {string.Join(", ", docs.CloseComponents(component).Select(c => c.Name))}?");
         var sb = new StringBuilder();
         sb.Append($"Write the Razor markup for {found.Name} that satisfies: {requirements}\n\n");
         sb.Append("Its API, as JSON (compact: Name: type = default):\n\n");
