@@ -28,7 +28,11 @@ public static class MarkdownSections
         return sections;
     }
 
-    /// <summary>The introduction and the sections whose heading contains one of <paramref name="headings"/> (case-insensitive), or null for none.</summary>
+    /// <summary>
+    /// The sections whose heading contains one of <paramref name="headings"/> (case-insensitive), each with its <c>##</c> heading, or
+    /// null when none matches. The introduction (the text before the first heading) is left out: <c>get-documentation-page</c> puts the
+    /// title of the page in front instead.
+    /// </summary>
     public static string? Filter(string markdown, IReadOnlyCollection<string> headings)
     {
         var picked = Split(markdown)

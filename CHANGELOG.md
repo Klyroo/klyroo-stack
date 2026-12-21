@@ -52,6 +52,7 @@ The format is based on [Keep a Changelog](https://keepachangelog.com/en/1.1.0/),
 
 ### Fixed
 
+- The XML documentation of `MarkdownSections.Filter` said it kept the introduction of a guide; it leaves it out (`get-documentation-page` puts the title in front). The comment says so, and tests pin the behavior.
 - The `implement-component-with-props` prompt of the MCP server quoted an unknown component name whole in its error, so a name of a few megabytes came back as large; it quotes the first 200 characters, like the tools.
 - `get-component` and `get-documentation-page` of the MCP server returned a page whole, however long, into the context of the model. They now return at most 60,000 characters by default (`DocsTools.DefaultMaxChars`), cut at the end of a line, and end a longer page with `[Truncated: characters 0 to N of M. Call again with offset=N for the rest.]`. The new optional arguments `maxChars` and `offset` set the size and read the next pages; reading every page gives the page back exactly.
 - The site showed `Klyroo.UI.Build.Tasks` as the Core package of Klyroo.UI, with a `dotnet add package` button, on the home cards, the component table and the `/stack/ui` page. That package is not published (the build tasks ship inside `Klyroo.UI`). `KlyrooProductInfo.CorePackage` is nullable, Klyroo.UI has none, and the pages leave out the Core row, the button and the headless sentence when a library has no headless package.
