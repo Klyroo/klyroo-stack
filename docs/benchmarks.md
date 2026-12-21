@@ -1,6 +1,6 @@
 # Benchmarks
 
-Measurements of the headless engines, produced by the program in `benchmarks/Klyroo.Stack.Benchmarks`. They are single-process timings on one machine, meant to show orders of magnitude and to catch regressions, not to compare libraries. Run them yourself before relying on any number.
+Measurements of the headless engines and of the searches of the MCP documentation server, produced by the [BenchmarkDotNet](https://benchmarkdotnet.org) project in `benchmarks/Klyroo.Stack.Benchmarks`. They are timings on one machine, meant to show orders of magnitude and to catch regressions, not to compare libraries. Run them yourself before relying on any number.
 
 ## Reproduce
 
@@ -8,14 +8,27 @@ The benchmark project is not part of the solution. It references the sibling rep
 
 ```bash
 dotnet build benchmarks/Klyroo.Stack.Benchmarks -c Release
-dotnet benchmarks/Klyroo.Stack.Benchmarks/bin/Release/net11.0/Klyroo.Stack.Benchmarks.dll
+# every benchmark, with the default BenchmarkDotNet job (a few minutes)
+dotnet benchmarks/Klyroo.Stack.Benchmarks/bin/Release/net11.0/Klyroo.Stack.Benchmarks.dll --filter '*'
+# one class, with a short job in the same process: a quick check, not a measurement
+dotnet benchmarks/Klyroo.Stack.Benchmarks/bin/Release/net11.0/Klyroo.Stack.Benchmarks.dll --filter '*McpSearch*' --job short --inProcess
+# the sizes of the .Core assemblies (the table at the end of this page)
+dotnet benchmarks/Klyroo.Stack.Benchmarks/bin/Release/net11.0/Klyroo.Stack.Benchmarks.dll --sizes
 ```
 
-The program prints a Markdown report to standard output. Each scenario runs once as a warm-up, then a fixed number of times (5 to 25, depending on the scenario), and the report shows the median time and the bytes allocated by the last run.
+`--list flat` lists the benchmarks. Every class has the memory diagnoser, so the reports give the bytes allocated per operation next to the mean time and its error. BenchmarkDotNet writes its reports (Markdown, HTML and CSV) to `BenchmarkDotNet.Artifacts` in the current folder, or to the folder given with `--artifacts`.
+
+| Class | What it measures |
+| :--- | :--- |
+| `QueryBenchmarks` | Klyroo.Query in memory: 100,000 rows, a filter, a sort and the facets of one field. |
+| `SqliteBenchmarks` | Klyroo.Query on EF Core SQLite, 50,000 rows: offset paging at page 999 (the baseline) against a keyset cursor from row 49,900. |
+| `SpreadsheetBenchmarks` | Klyroo.Spreadsheet: 10,000 CSV rows, parse, header normalization, rules and duplicate check. |
+| `TableAndDisplayBenchmarks` | Klyroo.Table `BuildTree` on 2,020 nodes, and Klyroo.Display `FilePreviewService.ParseCsv` on 10,000 rows capped at 1,000. |
+| `McpSearchBenchmarks` | `DocsService.SearchComponents` and `SearchDocumentation` over the embedded documentation bundle, for three queries, and `SearchDocumentation` with a 1.4 MB query, which the server clips to 200 characters and must answer about as fast as a short one. |
 
 ## Results
 
-Measured on 2026-11-29 with .NET 11.0.0 (X64, Release) on Linux. Each scenario runs once as a warm-up, then 5 to 25 times, reporting median time and allocations. Other hardware and other runs give different numbers; the sub-millisecond rows vary by a factor of two between runs, so read the spreadsheet row against the comparison below rather than against another machine.
+These numbers come from the program that preceded the BenchmarkDotNet project, a Stopwatch loop over the same scenarios and the same data. Measured on 2026-11-29 with .NET 11.0.0 (X64, Release) on Linux. Each scenario runs once as a warm-up, then 5 to 25 times, reporting median time and allocations. Other hardware and other runs give different numbers; the sub-millisecond rows vary by a factor of two between runs, so read the spreadsheet row against the comparison below rather than against another machine.
 
 | Scenario | Median time | Allocated |
 | :--- | ---: | ---: |

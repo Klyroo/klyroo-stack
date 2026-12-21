@@ -9,6 +9,8 @@ The format is based on [Keep a Changelog](https://keepachangelog.com/en/1.1.0/),
 
 ### Changed
 
+- The benchmarks (`benchmarks/Klyroo.Stack.Benchmarks`) run on BenchmarkDotNet instead of a Stopwatch loop: the same scenarios, with the mean time, its error and the allocations of each, filters and jobs from the command line, and `--sizes` for the assembly sizes. They gain the searches of the MCP documentation server, `SearchComponents` and `SearchDocumentation`, including a 1.4 MB query.
+
 - The MCP searches split the words of every documentation passage and component once, when first needed, instead of on every call: a component search is about ten times faster.
 
 - Every documentation site is now one line of the Klyroo network, in the world of the showcase: black signage nav band with the wordmark and the plate of the line, the network menu, the library home as a black sign beside its own line diagram with the demonstration board restyled as signage, doc pages with the line diagram of the library as navigation, platform-sign breadcrumb, black code panels with a line-color gutter and previous and next stop signs, in light and station-night modes. The reading column is set in Public Sans (self-hosted, OFL) with a measure of about 70 characters; Archivo stays for titles, signs and navigation. The Klyroo.Display line on the stack map ends with "Players" (the block kinds moved to Klyroo.UI). The ground textures and the `texture` setting of `docs/site.yml` are gone (the key is still accepted and ignored).

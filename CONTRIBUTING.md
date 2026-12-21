@@ -118,7 +118,7 @@ flowchart TB
 | `docs-site/Klyroo.Docs.Site` | The site that renders the README and `docs/` of every library (see [Documentation sites](#documentation-sites)): `Library` reads a repository, `Content` renders Markdown, `Export` writes the static site, `Components/Showcase` is the home page of klyroo.xyz. |
 | `playground/Klyroo.Playground` | The playground (see [The playground](#the-playground)): `Pages` has one page per library, `Shared/Pg*.razor` the knobs, `Shell/Knobs.cs` keeps them in the address. |
 | `site/` | The hub site, a Blazor Web App that runs locally (`Klyroo.Stack.Site`, `.Client` with the examples, and `DemoWatchdog`, a startup hook for the template demos it hosts). The browser tests drive it. |
-| `benchmarks/Klyroo.Stack.Benchmarks` | The benchmarks that [docs/benchmarks.md](docs/benchmarks.md) reports. |
+| `benchmarks/Klyroo.Stack.Benchmarks` | The BenchmarkDotNet benchmarks that [docs/benchmarks.md](docs/benchmarks.md) reports, and how to run them. |
 | `build/` | The scripts: `pack-feed.sh`, `verify-templates.sh`, `publish-playground.sh`, `build-stack-css.sh`, `tag-release.sh`, `verify-a11y.mjs`, and `Version.props`. |
 | `skills/klyroo-stack/SKILL.md` | The agent skill that routes a coding agent to the skill of each library. |
 | `tests/` | `Klyroo.Stack.Tests` (meta-packages, catalog, template content), `Klyroo.Stack.Mcp.Tests`, `Klyroo.Docs.Site.Tests`, `Klyroo.Stack.Site.Tests` and the browser tests in `Klyroo.Stack.E2E`. |
