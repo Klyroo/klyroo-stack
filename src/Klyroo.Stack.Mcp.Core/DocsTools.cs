@@ -298,18 +298,29 @@ public sealed class DocsTools(DocsService docs)
         }
 
         var slug = module.RepositoryPath.StartsWith("klyroo-", StringComparison.Ordinal) ? module.RepositoryPath["klyroo-".Length..] : module.RepositoryPath;
+        var inStack = MetaPackageModules.Contains(module.Id);
         var text = new StringBuilder($"# {module.Name} (`{module.Id}`)\n\n");
         text.Append($"Matched because {how}.\n\n{module.Summary}\n\n");
         text.Append("## Packages\n\n");
-        text.Append($"- Blazor: `{module.UiPackage}`: `dotnet add package {module.UiPackage} --prerelease`\n");
-        text.Append(module.CorePackage is { } core
-            ? $"- Headless: `{core}`: `dotnet add package {core} --prerelease`\n"
-            : "- Headless: none\n");
+        if (string.Equals(module.CorePackage, module.UiPackage, StringComparison.Ordinal))
+        {
+            // One package that is neither a Blazor package nor a headless one besides (Klyroo.Hotkey, a server-side client).
+            text.Append($"- Package: `{module.UiPackage}`: `dotnet add package {module.UiPackage} --prerelease`\n");
+        }
+        else
+        {
+            text.Append($"- Blazor: `{module.UiPackage}`: `dotnet add package {module.UiPackage} --prerelease`\n");
+            text.Append(module.CorePackage is { } core
+                ? $"- Headless: `{core}`: `dotnet add package {core} --prerelease`\n"
+                : "- Headless: none\n");
+        }
         if (module.AddOnPackages is { Count: > 0 } addOns)
         {
             foreach (var addOn in addOns) text.Append($"- Add-on, not in `Klyroo.Stack`: `{addOn}`: `dotnet add package {addOn} --prerelease`\n");
         }
-        text.Append("- Everything at once: `Klyroo.Stack` with `services.AddKlyrooStack()`; headless, `Klyroo.Stack.Core`.\n\n");
+        text.Append(inStack
+            ? "- Everything at once: `Klyroo.Stack` with `services.AddKlyrooStack()`; headless, `Klyroo.Stack.Core`.\n\n"
+            : $"- {module.Name} is not part of `Klyroo.Stack` or `Klyroo.Stack.Core`: add its package on its own.\n\n");
         text.Append("## Where to start\n\n");
         text.Append($"- Template that shows it: `{module.TemplateShortName}` (`dotnet new {module.TemplateShortName} -n MyApp`).\n");
         text.Append($"- Main types: {string.Join(", ", module.KeyComponents.Select(c => $"`{c}`"))}.\n");
@@ -321,6 +332,15 @@ public sealed class DocsTools(DocsService docs)
         if (module.LandingPagePath.Length > 0) text.Append($"- Page of the docs site: `{module.LandingPagePath}`.\n");
         return text.ToString();
     }
+
+    /// <summary>
+    /// The libraries the <c>Klyroo.Stack</c> meta-package references (and <c>AddKlyrooStack</c> registers), by catalog id. A test keeps
+    /// it equal to the project references of <c>Klyroo.Stack.csproj</c>.
+    /// </summary>
+    internal static readonly IReadOnlySet<string> MetaPackageModules = new HashSet<string>(StringComparer.Ordinal)
+    {
+        "klyroo-ui", "klyroo-query", "klyroo-table", "klyroo-form", "klyroo-dashboard", "klyroo-display", "klyroo-spreadsheet", "klyroo-agent",
+    };
 
     private static string Known() =>
         "Libraries: " + string.Join(", ", KlyrooStackCatalog.Modules.Select(m => $"{m.Name} ({m.Id})")) + ". Templates: " +

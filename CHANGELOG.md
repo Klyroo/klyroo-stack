@@ -51,6 +51,7 @@ The format is based on [Keep a Changelog](https://keepachangelog.com/en/1.1.0/),
 ### Fixed
 
 - The `klyroo-saas`, `klyroo-admin` and `klyroo-maui` templates pinned the Microsoft packages of a generated app to 10.0.15 (`--Framework net10.0`, the default) and 11.0.0. 10.0.15 brings Microsoft.Extensions.Validation 10.0.15 through Components.Forms, which has a high severity advisory (GHSA-rqwp-67g9-2w53, fixed in 10.0.16), so a new WebAssembly or Auto app restored with an NU1903 warning. They now pin 10.0.16 and 11.0.1, the versions the libraries are built and tested with, and a test keeps them equal to `Directory.Packages.props`.
+- `resolve-module` of the MCP server told to run `dotnet add package Klyroo.UI.Build.Tasks` for every Klyroo.UI component, a package that is not published (the build tasks ship inside `Klyroo.UI`), and offered `Klyroo.Stack` and `AddKlyrooStack()` for Klyroo.Hotkey, which the meta-package does not include. The catalog has no headless package for Klyroo.UI any more, a library with one package is listed once, and a library outside the meta-package says so.
 
 - Playground code and tables show a higher-contrast horizontal scroll cue in dark mode. Query cursor tokens wrap inside their panel, Spreadsheet import steps use the full card width, and the Table showcase heading is shorter on phones.
 

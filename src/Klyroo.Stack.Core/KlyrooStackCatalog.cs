@@ -46,7 +46,8 @@ public static class KlyrooStackCatalog
             Name: "Klyroo.UI",
             RepositoryPath: "klyroo-ui",
             SolutionFile: "klyroo-ui/Klyroo.UI.slnx",
-            CorePackage: "Klyroo.UI.Build.Tasks",
+            // The build tasks ship inside the Klyroo.UI package; they are not a package of their own.
+            CorePackage: null,
             UiPackage: "Klyroo.UI",
             TemplateShortName: "klyroo-saas",
             SkillPath: "klyroo-ui/skills/klyroo-ui/SKILL.md",
