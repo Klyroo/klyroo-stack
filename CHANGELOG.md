@@ -52,6 +52,7 @@ The format is based on [Keep a Changelog](https://keepachangelog.com/en/1.1.0/),
 
 ### Fixed
 
+- The time bounds of `InputLimitTests` (500 ms for a single run) failed at random on a loaded machine. The class runs alone in a non-parallel collection, each side is the fastest of five runs, and the long input is compared with a short one (at most ten times slower, 500 ms floor), so the tests measure the code instead of the machine.
 - The XML documentation of `MarkdownSections.Filter` said it kept the introduction of a guide; it leaves it out (`get-documentation-page` puts the title in front). The comment says so, and tests pin the behavior.
 - The `implement-component-with-props` prompt of the MCP server quoted an unknown component name whole in its error, so a name of a few megabytes came back as large; it quotes the first 200 characters, like the tools.
 - `get-component` and `get-documentation-page` of the MCP server returned a page whole, however long, into the context of the model. They now return at most 60,000 characters by default (`DocsTools.DefaultMaxChars`), cut at the end of a line, and end a longer page with `[Truncated: characters 0 to N of M. Call again with offset=N for the rest.]`. The new optional arguments `maxChars` and `offset` set the size and read the next pages; reading every page gives the page back exactly.
