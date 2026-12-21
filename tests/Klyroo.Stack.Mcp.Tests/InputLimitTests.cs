@@ -45,4 +45,40 @@ public class InputLimitTests
         watch.Stop();
         Assert.True(watch.ElapsedMilliseconds < 500, $"took {watch.ElapsedMilliseconds} ms");
     }
+
+    // The HTTP endpoint is public: a request of a few megabytes must not be split and lowercased whole, nor come back whole.
+    // No time bound here: on a loaded machine it measures the machine, and the size of the answers is what the fix guarantees.
+    private static readonly string Huge = "theming " + string.Join(' ', Enumerable.Range(0, 200_000).Select(i => "w" + i));
+
+    [Fact]
+    public void Every_search_tool_clips_a_huge_query_and_does_not_echo_it_whole()
+    {
+        string[] answers =
+        [
+            TestSupport.Tools.SearchDocumentation(Huge),
+            TestSupport.Tools.SearchIcons(Huge),
+            TestSupport.Tools.ListExamples(query: Huge),
+            TestSupport.Tools.SearchComponents(Huge),
+        ];
+
+        Assert.All(answers, answer => Assert.True(answer.Length < 20_000, $"answered {answer.Length} characters"));
+        // The words that fit in the clipped query still count.
+        Assert.Contains("theming", answers[0], StringComparison.OrdinalIgnoreCase);
+    }
+
+    [Fact]
+    public void An_error_about_a_huge_name_quotes_only_its_start()
+    {
+        McpException[] errors =
+        [
+            Assert.Throws<McpException>(() => TestSupport.Tools.GetComponent(Huge)),
+            Assert.Throws<McpException>(() => TestSupport.Tools.GetExample(Huge)),
+            Assert.Throws<McpException>(() => TestSupport.Tools.GetDocumentationPage(Huge)),
+            Assert.Throws<McpException>(() => TestSupport.Tools.GetDocumentationPage("/docs/theming", Huge)),
+            Assert.Throws<McpException>(() => TestSupport.Tools.ResolveModule(Huge)),
+            Assert.Throws<McpException>(() => TestSupport.Tools.SearchComponents("button", Huge)),
+        ];
+
+        Assert.All(errors, error => Assert.True(error.Message.Length < 20_000, $"{error.Message.Length} characters"));
+    }
 }

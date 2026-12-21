@@ -35,7 +35,7 @@ public sealed class DocsTools(DocsService docs)
     {
         if (!string.IsNullOrWhiteSpace(group) && !docs.Bundle.Groups.Contains(group.Trim(), StringComparer.OrdinalIgnoreCase))
         {
-            throw new McpException($"Unknown family '{group}'. Use one of: {string.Join(", ", docs.Bundle.Groups)}.");
+            throw new McpException($"Unknown family '{Quote(group)}'. Use one of: {string.Join(", ", docs.Bundle.Groups)}.");
         }
 
         var sb = new StringBuilder();
@@ -56,10 +56,10 @@ public sealed class DocsTools(DocsService docs)
         var hits = docs.SearchComponents(query, group, limit);
         if (hits.Count == 0)
         {
-            sb.Append($"No component matches \"{query}\". Try another word, or list them all by calling this tool without a query.\n");
+            sb.Append($"No component matches \"{Quote(query)}\". Try another word, or list them all by calling this tool without a query.\n");
             return sb.ToString();
         }
-        sb.Append($"{hits.Count} component(s) for \"{query}\", best first:\n\n");
+        sb.Append($"{hits.Count} component(s) for \"{Quote(query)}\", best first:\n\n");
         foreach (var hit in hits) sb.Append(Line(hit.Item));
         return sb.ToString();
     }
@@ -111,7 +111,7 @@ public sealed class DocsTools(DocsService docs)
         }
         if (!string.IsNullOrWhiteSpace(query))
         {
-            var words = query.ToLowerInvariant().Split([' ', '-', '_'], StringSplitOptions.RemoveEmptyEntries);
+            var words = Quote(query).ToLowerInvariant().Split([' ', '-', '_'], StringSplitOptions.RemoveEmptyEntries).Take(DocsService.MaxQueryTokens).ToArray();
             items = [.. items.Where(i =>
             {
                 var haystack = $"{i.Example.Id} {i.Example.Title} {i.Example.Description} {i.Component.Name}".ToLowerInvariant();
@@ -145,7 +145,7 @@ public sealed class DocsTools(DocsService docs)
         if (found is null)
         {
             var close = docs.CloseExamples(name);
-            throw new McpException($"No example named '{name}'." + (close.Count == 0
+            throw new McpException($"No example named '{Quote(name)}'." + (close.Count == 0
                 ? " Call `list-examples` to see them all."
                 : $" Did you mean: {string.Join(", ", close.Select(c => c.Example.Id))}?"));
         }
@@ -171,16 +171,16 @@ public sealed class DocsTools(DocsService docs)
     {
         if (!string.IsNullOrWhiteSpace(section) && !new[] { "all", "guides", "guide", "components", "component" }.Contains(section.Trim(), StringComparer.OrdinalIgnoreCase))
         {
-            throw new McpException($"Unknown section '{section}'. Use guides, components or all.");
+            throw new McpException($"Unknown section '{Quote(section)}'. Use guides, components or all.");
         }
         var hits = docs.SearchDocumentation(query, section, limit);
-        if (hits.Count == 0) return $"Nothing found for \"{query}\". Pages: {string.Join(", ", docs.Bundle.Guides.Select(g => g.Path))}, and /components/{{slug}}.\n";
+        if (hits.Count == 0) return $"Nothing found for \"{Quote(query)}\". Pages: {string.Join(", ", docs.Bundle.Guides.Select(g => g.Path))}, and /components/{{slug}}.\n";
 
-        var sb = new StringBuilder($"{hits.Count} result(s) for \"{query}\":\n\n");
+        var sb = new StringBuilder($"{hits.Count} result(s) for \"{Quote(query)}\":\n\n");
         foreach (var hit in hits)
         {
             var passage = hit.Item;
-            sb.Append($"- `{passage.Path}`: {passage.Title}{(passage.Heading is null ? "" : $" > {passage.Heading}")} ({passage.Kind}). {DocsService.Snippet(passage.Text, query)}\n");
+            sb.Append($"- `{passage.Path}`: {passage.Title}{(passage.Heading is null ? "" : $" > {passage.Heading}")} ({passage.Kind}). {DocsService.Snippet(passage.Text, Quote(query))}\n");
         }
         return sb.ToString();
     }
@@ -206,7 +206,7 @@ public sealed class DocsTools(DocsService docs)
         var guide = docs.FindGuide(trimmed);
         if (guide is null)
         {
-            throw new McpException($"No page at '{path}'. Guides: {string.Join(", ", docs.Bundle.Guides.Select(g => g.Path))}. Library pages: {string.Join(", ", docs.Bundle.LibraryDocs.Select(g => g.Path))}. Component pages: /components/{{slug}} (see `search-components`).");
+            throw new McpException($"No page at '{Quote(path)}'. Guides: {string.Join(", ", docs.Bundle.Guides.Select(g => g.Path))}. Library pages: {string.Join(", ", docs.Bundle.LibraryDocs.Select(g => g.Path))}. Component pages: /components/{{slug}} (see `search-components`).");
         }
 
         var markdown = guide.Markdown;
@@ -216,7 +216,7 @@ public sealed class DocsTools(DocsService docs)
             var filtered = MarkdownSections.Filter(markdown, wanted);
             if (filtered is null)
             {
-                throw new McpException($"No heading of {guide.Path} matches '{headings}'. Headings: {string.Join("; ", MarkdownSections.Headings(markdown))}.");
+                throw new McpException($"No heading of {guide.Path} matches '{Quote(headings)}'. Headings: {string.Join("; ", MarkdownSections.Headings(markdown))}.");
             }
             markdown = $"# {guide.Title}\n\n{filtered}";
         }
@@ -234,7 +234,7 @@ public sealed class DocsTools(DocsService docs)
         [Description("Maximum number of results (default 30).")] int limit = 30)
     {
         var icons = docs.SearchIcons(query, Math.Max(1, limit));
-        if (icons.Count == 0) return $"No built-in icon matches \"{query}\". {docs.Bundle.Icons.Count} Lucide icons are built in (call this tool without a query to list them), and any icon of the other Iconify collections works by name (`ph:house`, `i-mdi-home`): search them at https://icones.js.org and write the name as a literal, the build bundles it (Icons guide).\n";
+        if (icons.Count == 0) return $"No built-in icon matches \"{Quote(query)}\". {docs.Bundle.Icons.Count} Lucide icons are built in (call this tool without a query to list them), and any icon of the other Iconify collections works by name (`ph:house`, `i-mdi-home`): search them at https://icones.js.org and write the name as a literal, the build bundles it (Icons guide).\n";
         return $"{icons.Count} of {docs.Bundle.Icons.Count} built-in Lucide icons. Use `<KlyIcon Name=\"name\" />`. Any other Iconify icon works by name as `prefix:name` or `i-prefix-name` (`ph:house`, `simple-icons:github`), bundled at build time when written as a literal; custom SVGs come from a `KlyrooIconCollection` folder or `KlyrooOptions.Icons.Register`.\n\n"
             + string.Join('\n', icons.Select(i => $"- {i}")) + "\n";
     }
@@ -294,7 +294,7 @@ public sealed class DocsTools(DocsService docs)
 
         if (module is null)
         {
-            throw new McpException($"No library of the Klyroo ecosystem lists '{name}'. {Known()} For a Klyroo.UI component use `search-components`; for any other word use `search-documentation`.");
+            throw new McpException($"No library of the Klyroo ecosystem lists '{Quote(name)}'. {Known()} For a Klyroo.UI component use `search-components`; for any other word use `search-documentation`.");
         }
 
         var slug = module.RepositoryPath.StartsWith("klyroo-", StringComparison.Ordinal) ? module.RepositoryPath["klyroo-".Length..] : module.RepositoryPath;
@@ -342,6 +342,10 @@ public sealed class DocsTools(DocsService docs)
         "klyroo-ui", "klyroo-query", "klyroo-table", "klyroo-form", "klyroo-dashboard", "klyroo-display", "klyroo-spreadsheet", "klyroo-agent",
     };
 
+    /// <summary>The start of a text the client sent, to quote it in an answer: a huge argument does not come back whole.</summary>
+    private static string Quote(string? text) =>
+        text is null ? "" : text.Length <= DocsService.MaxQueryLength ? text : string.Concat(text.AsSpan(0, DocsService.MaxQueryLength), "...");
+
     private static string Known() =>
         "Libraries: " + string.Join(", ", KlyrooStackCatalog.Modules.Select(m => $"{m.Name} ({m.Id})")) + ". Templates: " +
         string.Join(", ", KlyrooStackCatalog.Modules.Select(m => m.TemplateShortName).Distinct()) + ".";
@@ -351,7 +355,7 @@ public sealed class DocsTools(DocsService docs)
         var component = docs.FindComponent(name);
         if (component is not null) return component;
         var close = docs.CloseComponents(name ?? "");
-        throw new McpException($"No component named '{name}'." + (close.Count == 0
+        throw new McpException($"No component named '{Quote(name)}'." + (close.Count == 0
             ? " Call `search-components` to see them all."
             : $" Did you mean: {string.Join(", ", close.Select(c => c.Name))}? (`search-components` finds components by intent.)"));
     }

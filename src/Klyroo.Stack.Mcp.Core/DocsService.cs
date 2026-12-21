@@ -326,6 +326,7 @@ public sealed partial class DocsService
     public IReadOnlyList<string> SearchIcons(string? query, int limit)
     {
         if (string.IsNullOrWhiteSpace(query)) return [.. Bundle.Icons.Take(limit)];
+        query = Clip(query);
         var whole = query.Trim().ToLowerInvariant().Replace(' ', '-');
         var tokens = Tokens(query);
         return [.. Bundle.Icons
@@ -399,6 +400,7 @@ public sealed partial class DocsService
     /// <summary>Searches the guides and the component pages. <paramref name="section"/> is <c>guides</c>, <c>components</c> or empty for both.</summary>
     public IReadOnlyList<SearchHit<DocPassage>> SearchDocumentation(string query, string? section = null, int limit = 8)
     {
+        query = Clip(query);
         var tokens = Tokens(query);
         if (tokens.Count == 0) return [];
         var phrase = query.Trim().ToLowerInvariant();
