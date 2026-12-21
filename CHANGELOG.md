@@ -50,6 +50,8 @@ The format is based on [Keep a Changelog](https://keepachangelog.com/en/1.1.0/),
 
 ### Fixed
 
+- The `klyroo-saas`, `klyroo-admin` and `klyroo-maui` templates pinned the Microsoft packages of a generated app to 10.0.15 (`--Framework net10.0`, the default) and 11.0.0. 10.0.15 brings Microsoft.Extensions.Validation 10.0.15 through Components.Forms, which has a high severity advisory (GHSA-rqwp-67g9-2w53, fixed in 10.0.16), so a new WebAssembly or Auto app restored with an NU1903 warning. They now pin 10.0.16 and 11.0.1, the versions the libraries are built and tested with, and a test keeps them equal to `Directory.Packages.props`.
+
 - Playground code and tables show a higher-contrast horizontal scroll cue in dark mode. Query cursor tokens wrap inside their panel, Spreadsheet import steps use the full card width, and the Table showcase heading is shorter on phones.
 
 - The wordmark of a long library name (klyroo/spreadsheet) is set a little smaller on phones, so it stays on one line from 390 pixels up.
