@@ -69,15 +69,19 @@ public sealed class DocsTools(DocsService docs)
     /// <param name="sections">Comma-separated sections (usage, examples, api, theme).</param>
     /// <returns>A Markdown page.</returns>
     /// <exception cref="McpException">The component or a section is unknown.</exception>
+    /// <param name="maxChars">The most characters to return; <see cref="DefaultMaxChars"/> when null.</param>
+    /// <param name="offset">Where to start in the page, from the note of a truncated answer.</param>
     [McpServerTool(Name = "get-component", Title = "Get a component", ReadOnly = true, Idempotent = true, OpenWorld = false)]
-    [Description("The documentation of one component as Markdown, by section: usage (description and a minimal example), examples (every example with its source), api (parameters, events, slots, Ui slots), theme (slots, variants and defaults to restyle it).")]
+    [Description("The documentation of one component as Markdown, by section: usage (description and a minimal example), examples (every example with its source), api (parameters, events, slots, Ui slots), theme (slots, variants and defaults to restyle it). A long page ends with a note that says the offset to continue from.")]
     public string GetComponent(
         [Description("A component name or slug: Button, KlyButton, dropdown-menu.")] string name,
-        [Description("Comma-separated sections: usage, examples, api, theme. Default: usage,examples,api.")] string? sections = null)
+        [Description("Comma-separated sections: usage, examples, api, theme. Default: usage,examples,api.")] string? sections = null,
+        [Description("The most characters to return (default 60000). A longer page ends with a note that gives the offset of the rest.")] int? maxChars = null,
+        [Description("Where to start, from the note of a truncated answer. Default 0.")] int offset = 0)
     {
         var component = Resolve(name);
         var wanted = ParseSections(sections);
-        return ComponentMarkdown.Page(component, wanted, docs.SiteUrl);
+        return Paginate(ComponentMarkdown.Page(component, wanted, docs.SiteUrl), maxChars, offset);
     }
 
     /// <summary>Tool <c>get-component-metadata</c>: parameters, events and slots of a component as JSON.</summary>
@@ -190,11 +194,18 @@ public sealed class DocsTools(DocsService docs)
     /// <param name="headings">Comma-separated headings to keep (guides only).</param>
     /// <returns>The Markdown page.</returns>
     /// <exception cref="McpException">The page, component or headings do not exist.</exception>
+    /// <param name="maxChars">The most characters to return; <see cref="DefaultMaxChars"/> when null.</param>
+    /// <param name="offset">Where to start in the page, from the note of a truncated answer.</param>
     [McpServerTool(Name = "get-documentation-page", Title = "Get a documentation page", ReadOnly = true, Idempotent = true, OpenWorld = false)]
-    [Description("A page of the docs site as Markdown: a guide (/docs/installation, /docs/theming, /docs/render-modes, /docs/mcp...) or a component page (/components/button). Pass headings to get only some sections of a guide.")]
+    [Description("A page of the docs site as Markdown: a guide (/docs/installation, /docs/theming, /docs/render-modes, /docs/mcp...) or a component page (/components/button). Pass headings to get only some sections of a guide. A long page ends with a note that says the offset to continue from.")]
     public string GetDocumentationPage(
         [Description("The path of the page: /docs/theming, theming, /components/button, or a library page such as /form/docs/guides.")] string path,
-        [Description("Comma-separated headings to keep (guides only), matched by substring.")] string? headings = null)
+        [Description("Comma-separated headings to keep (guides only), matched by substring.")] string? headings = null,
+        [Description("The most characters to return (default 60000). A longer page ends with a note that gives the offset of the rest.")] int? maxChars = null,
+        [Description("Where to start, from the note of a truncated answer. Default 0.")] int offset = 0) =>
+        Paginate(DocumentationPage(path, headings), maxChars, offset);
+
+    private string DocumentationPage(string path, string? headings)
     {
         var trimmed = (path ?? "").Trim();
         if (trimmed.TrimStart('/').StartsWith("components/", StringComparison.OrdinalIgnoreCase))
@@ -341,6 +352,29 @@ public sealed class DocsTools(DocsService docs)
     {
         "klyroo-ui", "klyroo-query", "klyroo-table", "klyroo-form", "klyroo-dashboard", "klyroo-display", "klyroo-spreadsheet", "klyroo-agent",
     };
+
+    /// <summary>The most characters <c>get-component</c> and <c>get-documentation-page</c> return when the client does not say: about 15,000 tokens.</summary>
+    public const int DefaultMaxChars = 60_000;
+
+    /// <summary>
+    /// One page of a long answer: at most <paramref name="maxChars"/> characters from <paramref name="offset"/>, cut at the end of a
+    /// line when one is in the second half of the page, followed by a note with the offset of the rest.
+    /// </summary>
+    internal static string Paginate(string text, int? maxChars, int offset)
+    {
+        var max = maxChars ?? DefaultMaxChars;
+        if (max < 1) throw new McpException($"maxChars must be at least 1; it was {max}.");
+        if (offset < 0 || (offset > 0 && offset >= text.Length))
+        {
+            throw new McpException($"offset must be between 0 and {Math.Max(0, text.Length - 1)}: the page has {text.Length} characters; it was {offset}.");
+        }
+        if (text.Length - offset <= max) return offset == 0 ? text : text[offset..];
+
+        var end = offset + max;
+        var newline = text.LastIndexOf('\n', end - 1, max / 2);
+        if (newline >= 0) end = newline + 1;
+        return $"{text[offset..end]}\n\n[Truncated: characters {offset} to {end} of {text.Length}. Call again with offset={end} for the rest.]";
+    }
 
     /// <summary>The start of a text the client sent, to quote it in an answer: a huge argument does not come back whole.</summary>
     private static string Quote(string? text) =>
