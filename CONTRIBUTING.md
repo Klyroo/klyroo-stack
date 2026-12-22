@@ -113,6 +113,7 @@ flowchart TB
 | `src/Klyroo.Stack` | `KlyrooStackServiceCollectionExtensions` (`AddKlyrooStack()`) and `wwwroot/klyroo-stack.css`, the precompiled stylesheet (see [Rebuild klyroo-stack.css](#rebuild-klyroo-stackcss)). |
 | `src/Klyroo.Stack.Core/KlyrooStackCatalog.cs` | The catalog of the family: one `KlyrooStackModule` per library with its packages, template, agent skill and key components. |
 | `src/Klyroo.Stack.Mcp`, `src/Klyroo.Stack.Mcp.Core`, `src/Klyroo.Stack.Mcp.Model` | The `klyroo-stack-mcp` tool, its tools, prompts and resources (`DocsTools`, `DocsPrompts`, `DocsResources`), and the model of the documentation bundle it reads. |
+| `build/Klyroo.Stack.ApiReference` | Writes `docs/api-reference.md` of every repository of the family from the compiled assemblies and their XML documentation (see [API reference](#api-reference)). |
 | `build/Klyroo.Stack.DocsBundle` | Writes the documentation bundle of the MCP server from Klyroo.UI and the `docs/` of every library, and the component pages of the Klyroo.UI docs. |
 | `templates/Klyroo.Templates/content` | One folder per template: `klyroo-saas`, `klyroo-admin`, `klyroo-headless`, `klyroo-maui`. The template pack is not in `Klyroo.Stack.slnx`. |
 | `docs-site/Klyroo.Docs.Site` | The site that renders the README and `docs/` of every library (see [Documentation sites](#documentation-sites)): `Library` reads a repository, `Content` renders Markdown, `Export` writes the static site, `Components/Showcase` is the home page of klyroo.xyz. |
@@ -122,7 +123,7 @@ flowchart TB
 | `build/` | The scripts: `pack-feed.sh`, `verify-templates.sh`, `publish-playground.sh`, `build-stack-css.sh`, `tag-release.sh`, `verify-a11y.mjs`, and `Version.props`. |
 | `skills/klyroo-stack/SKILL.md` | The agent skill that routes a coding agent to the skill of each library. |
 | `tests/` | `Klyroo.Stack.Tests` (meta-packages, catalog, template content), `Klyroo.Stack.Mcp.Tests`, `Klyroo.Docs.Site.Tests`, `Klyroo.Stack.Site.Tests` and the browser tests in `Klyroo.Stack.E2E`. |
-| `docs/` | The pages of [klyroo.xyz](https://klyroo.xyz/). `docs/api-reference.md` is generated: do not edit it by hand. |
+| `docs/` | The pages of [klyroo.xyz](https://klyroo.xyz/). `docs/api-reference.md` is generated (see [API reference](#api-reference)): do not edit it by hand. |
 
 ## Build, test, format
 
@@ -135,6 +136,19 @@ dotnet format Klyroo.Stack.slnx --include src/ tests/ site/ build/ benchmarks/  
 CI runs the same `dotnet format` with `--verify-no-changes` on those five folders and reports the differences, but does not fail on them yet.
 
 The build treats warnings as errors and nullable reference types are enabled everywhere: fix a warning instead of suppressing it, and justify any `#pragma` or `[SuppressMessage]` in the code.
+
+### API reference
+
+`docs/api-reference.md` of every repository of the family, this one included, is generated from the Release `net11.0` assemblies of its packable projects and their XML documentation. After a change to a public type, member or doc comment, build, then regenerate from klyroo-stack:
+
+```bash
+dotnet build Klyroo.Stack.slnx -c Release          # builds the assemblies of every repository
+dotnet run --project build/Klyroo.Stack.ApiReference -c Release                       # every repository
+dotnet run --project build/Klyroo.Stack.ApiReference -c Release -- --repo klyroo-table # one repository
+dotnet run --project build/Klyroo.Stack.ApiReference -c Release -- --check             # exit code 1 if a page is stale
+```
+
+`--out <dir>` writes the pages to `<dir>/<repo>/docs/api-reference.md` instead of the repositories, `--root <dir>` reads the repositories from another folder. `ApiReferenceTests` in `Klyroo.Stack.Tests` fails when a page differs from what the generator writes, and when a packable project of a repository is missing from `build/Klyroo.Stack.ApiReference/ApiReferenceRepository.cs` (the native `.Maui` packages are left out: they build only with the MAUI workload).
 
 ### Browser tests
 

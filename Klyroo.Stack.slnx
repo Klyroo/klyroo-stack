@@ -18,6 +18,7 @@
     <Project Path="docs-site/Klyroo.Docs.Site/Klyroo.Docs.Site.csproj" />
   </Folder>
   <Folder Name="/build/">
+    <Project Path="build/Klyroo.Stack.ApiReference/Klyroo.Stack.ApiReference.csproj" />
     <Project Path="build/Klyroo.Stack.DocsBundle/Klyroo.Stack.DocsBundle.csproj" />
     <!-- The site runs the Klyroo.UI build tasks from source: listing the project here builds it in the solution configuration. -->
     <Project Path="../klyroo-ui/src/Klyroo.UI.Build.Tasks/Klyroo.UI.Build.Tasks.csproj" />
