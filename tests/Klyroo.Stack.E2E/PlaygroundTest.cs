@@ -267,6 +267,17 @@ public abstract class PlaygroundTest(PlaygroundServer server) : IAsyncLifetime
     protected Task WaitForQueryContaining(string part, float timeout = 15_000) =>
         Page.WaitForFunctionAsync("part => decodeURIComponent(location.search).includes(part)", part, new() { Timeout = timeout });
 
+    /// <summary>
+    /// How long a page of <paramref name="mode"/> may take to become interactive. WebAssembly first downloads and starts the .NET
+    /// runtime, which on a machine running many browsers at once takes well over the 30 s a circuit needs: wasm gets 90 s.
+    /// KLYROO_E2E_TIME_SCALE (2 on a slow runner, for example) multiplies both. A page that never becomes interactive still fails.
+    /// </summary>
+    internal static float InteractiveTimeout(string mode) => (mode == "wasm" ? 90_000f : 30_000f) * TimeScale;
+
+    private static float TimeScale =>
+        float.TryParse(Environment.GetEnvironmentVariable("KLYROO_E2E_TIME_SCALE"), System.Globalization.NumberStyles.Float,
+            System.Globalization.CultureInfo.InvariantCulture, out var scale) && scale > 0 ? scale : 1f;
+
     /// <summary>Opens a page and waits until it can be used in its mode.</summary>
     protected Task Open(string mode, string component, string query = "") => Open(Page, mode, component, query);
 
@@ -277,7 +288,7 @@ public abstract class PlaygroundTest(PlaygroundServer server) : IAsyncLifetime
         await page.WaitForFunctionAsync("() => !!customElements.get('kly-popover')");
         if (mode != "ssr")
         {
-            await Assertions.Expect(page.GetByTestId("renderer")).ToHaveAttributeAsync("data-interactive", "true", new() { Timeout = 30_000 });
+            await Assertions.Expect(page.GetByTestId("renderer")).ToHaveAttributeAsync("data-interactive", "true", new() { Timeout = InteractiveTimeout(mode) });
             // The router's FocusOnNavigate moves the focus to the h1 with a JavaScript call that follows the first interactive render
             // (the app's own, a few tens of milliseconds later, or much later on a loaded server). A field focused before it loses the
             // focus, and the keys typed next go to the heading. The page is settled once the h1 has the focus.

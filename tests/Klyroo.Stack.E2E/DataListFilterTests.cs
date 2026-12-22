@@ -15,7 +15,7 @@ public class DataListFilterTests(PlaygroundServer server) : PlaygroundTest(serve
         await Page.WaitForFunctionAsync("() => !!customElements.get('kly-popover')");
         if (mode != "ssr")
         {
-            await Assertions.Expect(Page.GetByTestId("renderer")).ToHaveAttributeAsync("data-interactive", "true", new() { Timeout = 30_000 });
+            await Assertions.Expect(Page.GetByTestId("renderer")).ToHaveAttributeAsync("data-interactive", "true", new() { Timeout = InteractiveTimeout(mode) });
         }
         await Assertions.Expect(Page.Locator("[data-slot=skeleton-row]")).ToHaveCountAsync(0, new() { Timeout = 15_000 });
     }
@@ -507,7 +507,7 @@ public class DataListFilterTests(PlaygroundServer server) : PlaygroundTest(serve
     {
         var page = await NewPage("fr", "fr");
         await page.GotoAsync($"/{mode}/components/data-list-filters?flt.f.reviewed=true&flt.f.status.isNot=Paid");
-        await Assertions.Expect(page.GetByTestId("renderer")).ToHaveAttributeAsync("data-interactive", "true", new() { Timeout = 30_000 });
+        await Assertions.Expect(page.GetByTestId("renderer")).ToHaveAttributeAsync("data-interactive", "true", new() { Timeout = InteractiveTimeout(mode) });
         var list = page.GetByTestId("list-filters");
 
         await Assertions.Expect(list.GetByRole(AriaRole.List, new() { Name = "Filtres, 2 actif(s)" })).ToBeVisibleAsync();

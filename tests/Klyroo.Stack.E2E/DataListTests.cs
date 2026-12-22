@@ -15,7 +15,7 @@ public class DataListTests(PlaygroundServer server) : PlaygroundTest(server)
         await Page.WaitForFunctionAsync("() => !!customElements.get('kly-popover')");
         if (mode != "ssr")
         {
-            await Assertions.Expect(Page.GetByTestId("renderer")).ToHaveAttributeAsync("data-interactive", "true", new() { Timeout = 30_000 });
+            await Assertions.Expect(Page.GetByTestId("renderer")).ToHaveAttributeAsync("data-interactive", "true", new() { Timeout = InteractiveTimeout(mode) });
         }
         // The provider list waits 600 ms before it shows rows: the page is ready when no list shows placeholders.
         await Assertions.Expect(Page.Locator("[data-slot=skeleton-row]")).ToHaveCountAsync(0, new() { Timeout = 15_000 });
@@ -275,7 +275,7 @@ public class DataListTests(PlaygroundServer server) : PlaygroundTest(server)
     {
         // The router renders statically and only this page has a render mode: the component that registers the persisted result sees no mode from a parent.
         await Page.GotoAsync($"/perpage/{mode}");
-        await Assertions.Expect(Page.GetByTestId("renderer")).ToHaveAttributeAsync("data-interactive", "true", new() { Timeout = 30_000 });
+        await Assertions.Expect(Page.GetByTestId("renderer")).ToHaveAttributeAsync("data-interactive", "true", new() { Timeout = InteractiveTimeout(mode) });
 
         await Assertions.Expect(Rows(Url)).ToHaveCountAsync(10);
         await Assertions.Expect(Calls).ToHaveTextAsync("0");
@@ -733,7 +733,7 @@ public class DataListTests(PlaygroundServer server) : PlaygroundTest(server)
     {
         var page = await NewPage("fr", "fr");
         await page.GotoAsync($"/{mode}/components/data-list");
-        await Assertions.Expect(page.GetByTestId("renderer")).ToHaveAttributeAsync("data-interactive", "true", new() { Timeout = 30_000 });
+        await Assertions.Expect(page.GetByTestId("renderer")).ToHaveAttributeAsync("data-interactive", "true", new() { Timeout = InteractiveTimeout(mode) });
         var list = page.GetByTestId("list-url");
 
         await Assertions.Expect(list.GetByRole(AriaRole.Button, new() { Name = "Trier par Customer, croissant" })).ToBeVisibleAsync();

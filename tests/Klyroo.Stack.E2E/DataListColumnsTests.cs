@@ -24,7 +24,7 @@ public class DataListColumnsTests(PlaygroundServer server) : PlaygroundTest(serv
         await Page.WaitForFunctionAsync("() => !!customElements.get('kly-popover')");
         if (mode != "ssr")
         {
-            await Assertions.Expect(Page.GetByTestId("renderer")).ToHaveAttributeAsync("data-interactive", "true", new() { Timeout = 30_000 });
+            await Assertions.Expect(Page.GetByTestId("renderer")).ToHaveAttributeAsync("data-interactive", "true", new() { Timeout = InteractiveTimeout(mode) });
         }
         await Assertions.Expect(List.Locator("[data-slot=skeleton-row]")).ToHaveCountAsync(0, new() { Timeout = 15_000 });
         await Assertions.Expect(Fixed.Locator("[data-slot=skeleton-row]")).ToHaveCountAsync(0, new() { Timeout = 15_000 });
@@ -393,7 +393,7 @@ public class DataListColumnsTests(PlaygroundServer server) : PlaygroundTest(serv
         var page = await context.NewPageAsync();
         await page.GotoAsync($"/{mode}/components/data-list-columns");
         await page.WaitForFunctionAsync("() => !!customElements.get('kly-popover')");
-        await Assertions.Expect(page.GetByTestId("renderer")).ToHaveAttributeAsync("data-interactive", "true", new() { Timeout = 30_000 });
+        await Assertions.Expect(page.GetByTestId("renderer")).ToHaveAttributeAsync("data-interactive", "true", new() { Timeout = InteractiveTimeout(mode) });
         var list = page.GetByTestId("list-columns");
         await Assertions.Expect(list.Locator("[data-slot=skeleton-row]")).ToHaveCountAsync(0, new() { Timeout = 15_000 });
 
@@ -406,7 +406,7 @@ public class DataListColumnsTests(PlaygroundServer server) : PlaygroundTest(serv
 
         // No server reads a cookie in a web view: the list asks the browser, and shows the columns of the user once it did.
         await page.ReloadAsync();
-        await Assertions.Expect(page.GetByTestId("renderer")).ToHaveAttributeAsync("data-interactive", "true", new() { Timeout = 30_000 });
+        await Assertions.Expect(page.GetByTestId("renderer")).ToHaveAttributeAsync("data-interactive", "true", new() { Timeout = InteractiveTimeout(mode) });
         await Assertions.Expect(page.GetByTestId("list-columns").Locator("thead th[data-key=status]")).ToHaveCountAsync(0, new() { Timeout = 15_000 });
         await Assertions.Expect(page.GetByTestId("list-columns").Locator("thead th[data-key=amount]")).ToHaveCountAsync(1);
     }
@@ -420,7 +420,7 @@ public class DataListColumnsTests(PlaygroundServer server) : PlaygroundTest(serv
         await Page.Context.AddCookiesAsync([new() { Name = Cookie, Value = $"{DemoKey}.v1!hissued!estatus", Url = BaseUrl }]);
         await Page.GotoAsync($"/{mode}/components/button");
         await Page.WaitForFunctionAsync("() => !!customElements.get('kly-popover')");
-        if (mode != "ssr") await Assertions.Expect(Page.GetByTestId("renderer")).ToHaveAttributeAsync("data-interactive", "true", new() { Timeout = 30_000 });
+        if (mode != "ssr") await Assertions.Expect(Page.GetByTestId("renderer")).ToHaveAttributeAsync("data-interactive", "true", new() { Timeout = InteractiveTimeout(mode) });
         await Page.EvaluateAsync("() => { window.__enhanced = new Promise((r) => { Blazor.addEventListener('enhancedload', () => setTimeout(r, 50), { once: true }); setTimeout(r, 8000); }); }");
         await Page.EvaluateAsync("address => Blazor.navigateTo(address)", $"/{mode}/components/data-list-columns");
         await Page.EvaluateAsync("() => window.__enhanced");
