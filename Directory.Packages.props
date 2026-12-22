@@ -18,7 +18,7 @@
     <PackageVersion Include="Yarp.ReverseProxy" Version="2.3.0" />
     <!-- Markdown and YAML for the documentation sites (docs-site/Klyroo.Docs.Site), whose Content folder derives from the Markdown code of the Klyroo.UI content templates. -->
     <PackageVersion Include="Markdig" Version="1.6.0" />
-    <PackageVersion Include="YamlDotNet" Version="18.1.0" />
+    <PackageVersion Include="YamlDotNet" Version="18.1.2" />
   </ItemGroup>
   <ItemGroup Condition="'$(TargetFramework)' == 'net10.0'">
     <PackageVersion Include="Microsoft.AspNetCore.Components.Web" Version="10.0.16" />
