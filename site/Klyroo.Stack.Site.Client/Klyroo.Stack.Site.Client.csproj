@@ -9,6 +9,10 @@
     <StaticWebAssetProjectMode>Default</StaticWebAssetProjectMode>
     <BlazorDisableThrowNavigationException>true</BlazorDisableThrowNavigationException>
     <BlazorWebAssemblyLoadAllGlobalizationData>true</BlazorWebAssemblyLoadAllGlobalizationData>
+    <!-- A build has the WebAssembly debugger on whatever the configuration (debugLevel -1: the .pdb files are downloaded and the runtime
+         starts in debugging mode), a publish has it off. Release builds run like the publish: a page becomes interactive about 40% sooner,
+         which is most of the time the browser tests spend on a WebAssembly page. Debug keeps the debugger. -->
+    <WasmDebugLevel Condition="'$(Configuration)' == 'Release'">0</WasmDebugLevel>
   </PropertyGroup>
 
   <ItemGroup>
