@@ -376,6 +376,7 @@ public class ToolsTests
     [InlineData("klyroo.ui.server", "Klyroo.UI")]
     [InlineData("Klyroo.Query.EntityFrameworkCore", "Klyroo.Query")]
     [InlineData("Klyroo.Agent.AI", "Klyroo.Agent")]
+    [InlineData("Klyroo.Agent.Chat", "Klyroo.Agent")]
     public void Resolve_module_resolves_an_add_on_package_to_its_library_and_lists_it_to_install(string package, string library)
     {
         var answer = Tools.ResolveModule(package);

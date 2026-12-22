@@ -40,6 +40,7 @@ The format is based on [Keep a Changelog](https://keepachangelog.com/en/1.1.0/),
 - The templates reference the Klyroo packages at the version of the `Klyroo.Templates` package: each `template.json` has a constant `KlyrooVersion` symbol, and a pre-pack target writes it from `$(Version)`. Nothing in a template carries a version of its own, and a test checks it.
 - Tests of the template sources: each `template.json` names itself and takes its version from the placeholder, no template file has a hard-coded version, and the markup of the saas, admin and MAUI templates only uses classes that a stylesheet it loads defines.
 - The MCP server carries the documentation pages of Klyroo.Query, Table, Form, Dashboard, Display, Spreadsheet and Agent (`/<library>/docs/<page>`), searchable with `search-documentation` and readable with `get-documentation-page`.
+- The component pages of the hub site have an Agent group with `KlyAgentChat` of the new `Klyroo.Agent.Chat` package (`/components/agent-chat`), run on a simulated streaming `IChatClient` (`AgentChatDemo`): streaming, Stop and Escape, safe Markdown, a tool that waits for Approve or Deny, and a rate limit with Retry. `Klyroo.Agent.Chat` is an add-on that `Klyroo.Stack` does not include: `KlyrooStackModule.AddOnPackages` of Klyroo.Agent lists it. The browser tests `AgentChatTests` cover every interactive render mode.
 
 ### Changed
 

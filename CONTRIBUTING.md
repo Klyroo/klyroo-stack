@@ -47,7 +47,7 @@ For anything larger than a bug fix (a new template, a new MCP tool, a change of 
 
 ## How the code is organised
 
-The hub sits on top of the family. An arrow points from a project to a project it references; the diagram leaves out the tests, the MSBuild tasks of Klyroo.UI and the add-on packages (`Klyroo.Query.EntityFrameworkCore`, `Klyroo.Form.DataAnnotations`, `Klyroo.UI.Server`, `Klyroo.UI.Images`, `Klyroo.Agent.AI`), the NuGet dependencies, and the internal projects of the MCP server (`Klyroo.Stack.Mcp.Model` and the `build/Klyroo.Stack.DocsBundle` generator):
+The hub sits on top of the family. An arrow points from a project to a project it references; the diagram leaves out the tests, the MSBuild tasks of Klyroo.UI and the add-on packages (`Klyroo.Query.EntityFrameworkCore`, `Klyroo.Form.DataAnnotations`, `Klyroo.UI.Server`, `Klyroo.UI.Images`, `Klyroo.Agent.AI`, `Klyroo.Agent.Chat`), the NuGet dependencies, and the internal projects of the MCP server (`Klyroo.Stack.Mcp.Model` and the `build/Klyroo.Stack.DocsBundle` generator):
 
 ```mermaid
 flowchart TB

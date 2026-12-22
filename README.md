@@ -71,6 +71,7 @@ Install the hub when you want every library with one registration call, or when 
 | Server-only helpers or the image pipeline of Klyroo.UI | `Klyroo.UI.Server` and `Klyroo.UI.Images`, which `Klyroo.Stack` does not include |
 | Forms that read `[Required]`, `[StringLength]`, `[Range]` and the other attributes of your models | `Klyroo.Form.DataAnnotations`, which `Klyroo.Stack` does not include |
 | The agent bridge as `Microsoft.Extensions.AI` functions for an `IChatClient` | `Klyroo.Agent.AI`, which `Klyroo.Stack` does not include |
+| A streaming chat for any `IChatClient`, with approvals of the agent bridge | `Klyroo.Agent.Chat`, which `Klyroo.Stack` does not include |
 | Cloud browsers, human handoffs and signed webhooks from a .NET backend | [`Klyroo.Hotkey`](https://github.com/klyroo/klyroo-hotkey) (optional server-side library; see the [Hotkey integration guide](docs/hotkey.md)) |
 | Your coding agent to know the Klyroo.UI API | `Klyroo.Stack.Mcp` |
 

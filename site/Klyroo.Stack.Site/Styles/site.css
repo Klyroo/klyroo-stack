@@ -14,6 +14,7 @@
 @source '../../../../klyroo-display/src/Klyroo.Display';
 @source '../../../../klyroo-spreadsheet/src/Klyroo.Spreadsheet';
 @source '../../../../klyroo-agent/src/Klyroo.Agent';
+@source '../../../../klyroo-agent/src/Klyroo.Agent.Chat';
 
 @theme {
   /* font-sans and font-mono come from the Klyroo tokens (--klyroo-font-sans and --klyroo-font-mono, written by KlyrooFont items). */

@@ -20,5 +20,6 @@
     <ProjectReference Include="..\..\..\klyroo-query\src\Klyroo.Query.EntityFrameworkCore\Klyroo.Query.EntityFrameworkCore.csproj" ReferenceOutputAssembly="false" />
     <ProjectReference Include="..\..\..\klyroo-form\src\Klyroo.Form.DataAnnotations\Klyroo.Form.DataAnnotations.csproj" ReferenceOutputAssembly="false" />
     <ProjectReference Include="..\..\..\klyroo-agent\src\Klyroo.Agent.AI\Klyroo.Agent.AI.csproj" ReferenceOutputAssembly="false" />
+    <ProjectReference Include="..\..\..\klyroo-agent\src\Klyroo.Agent.Chat\Klyroo.Agent.Chat.csproj" ReferenceOutputAssembly="false" />
   </ItemGroup>
 </Project>

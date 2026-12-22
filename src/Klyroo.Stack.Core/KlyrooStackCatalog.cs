@@ -154,7 +154,7 @@ public static class KlyrooStackCatalog
             SkillPath: "klyroo-agent/skills/klyroo-agent/SKILL.md",
             Summary: "Agent bridge that lets AI agents read and act on Klyroo forms, dashboards and imports (snapshot, query, act, observe with secret redaction, UndoStack), plus browser behaviors and WebMCP tools in JavaScript.",
             KeyComponents: ["AgentBridgeService", "UndoStack", "ObservedChange", "AgentComponentSnapshot", "AgentActStep", "AgentArgument", "AgentValue", "AgentToolResult"],
-            AddOnPackages: ["Klyroo.Agent.AI"],
+            AddOnPackages: ["Klyroo.Agent.AI", "Klyroo.Agent.Chat"],
             AccentHex: "#6366f1",
             LandingPagePath: "/agent"),
 
