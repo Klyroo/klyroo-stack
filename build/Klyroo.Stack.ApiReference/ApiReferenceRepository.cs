@@ -25,7 +25,7 @@ public sealed record ApiReferenceRepository(string Name, string Title, IReadOnly
         new("klyroo-dashboard", "Klyroo.Dashboard", ["Klyroo.Dashboard.Core", "Klyroo.Dashboard"]),
         new("klyroo-display", "Klyroo.Display", ["Klyroo.Display.Core", "Klyroo.Display"]),
         new("klyroo-spreadsheet", "Klyroo.Spreadsheet", ["Klyroo.Spreadsheet.Core", "Klyroo.Spreadsheet"]),
-        new("klyroo-agent", "Klyroo.Agent", ["Klyroo.Agent.Core", "Klyroo.Agent", "Klyroo.Agent.AI"]),
+        new("klyroo-agent", "Klyroo.Agent", ["Klyroo.Agent.Core", "Klyroo.Agent", "Klyroo.Agent.AI", "Klyroo.Agent.Chat"]),
         new("klyroo-stack", "Klyroo.Stack", ["Klyroo.Stack.Core", "Klyroo.Stack"]),
     ];
 
