@@ -99,7 +99,8 @@
 
 <KlyToaster />
 <KlyFormProvider />
-<KlyFilePreviewProvider />
+@* Markdig keeps the raw HTML of a file; MarkdownHtmlSanitizer cleans it, as for files users upload (the file-list page shows one). *@
+<KlyFilePreviewProvider MarkdownRenderer="Examples.DisplayDemo.RenderMarkdown" SanitizeMarkdownHtml="MarkdownHtmlSanitizer.Sanitize" />
 
 <div id="blazor-error-ui" data-nosnippet role="alert" class="fixed inset-x-0 bottom-0 z-50 hidden border-t border-(--klyroo-border) bg-(--klyroo-bg-inverted) px-4 py-3 text-sm text-(--klyroo-text-inverted)">
     <div class="mx-auto flex max-w-(--breakpoint-2xl) items-center justify-between gap-4">
