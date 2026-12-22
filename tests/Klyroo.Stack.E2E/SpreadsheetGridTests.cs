@@ -99,7 +99,7 @@ public class SpreadsheetGridTests(PlaygroundServer server) : PlaygroundTest(serv
         Assert.Equal((0, 0), ((await Active()).Row, (await Active()).Col));
     }
 
-    [Theory(Skip = "Bug in Klyroo.Spreadsheet: the \"(nothing to do)\" note of a skipped step (KlySpreadsheetImport.razor:49, text-[11px] opacity-80) has a contrast of 4.33:1 on its enabled step button, under the 4.5:1 of WCAG AA.")]
+    [Theory]
     [MemberData(nameof(InteractiveModes))]
     public async Task Review_grid_has_no_accessibility_violations(string mode)
     {
@@ -141,10 +141,6 @@ public class SpreadsheetGridTests(PlaygroundServer server) : PlaygroundTest(serv
     [MemberData(nameof(InteractiveModes))]
     public async Task Typing_edits_the_cell_Enter_commits_and_moves_down_Escape_cancels_and_F2_edits_the_value(string mode)
     {
-        Assert.SkipWhen(mode == "wasm",
-            "Bug in Klyroo.Spreadsheet on WebAssembly: Enter in the cell editor commits, moves down and opens the editor of the cell below. The commit renders "
-            + "and the focus moves to the trigger below while the keydown is dispatched (gridEditorKey in klyroo-spreadsheet.js does not preventDefault Enter, "
-            + "unlike Tab), so the activation of the same Enter clicks that trigger.");
         await OpenGrid(mode);
         await FocusTheGrid();
         await Page.Keyboard.PressAsync("ArrowDown");

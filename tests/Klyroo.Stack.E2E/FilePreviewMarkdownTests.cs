@@ -40,7 +40,7 @@ public class FilePreviewMarkdownTests(PlaygroundServer server) : PlaygroundTest(
         Assert.Empty(dialogs);
     }
 
-    [Theory(Skip = "Bug in Klyroo.Display: the header of the preview overlay is a <header> element (KlyFilePreviewProvider.razor:38, data-slot=file-preview-header) outside any sectioning element, so it is a second banner landmark next to the one of the page (axe landmark-no-duplicate-banner and landmark-unique). With role=none on it the open preview has no violation.")]
+    [Theory]
     [MemberData(nameof(InteractiveModes))]
     public async Task Open_Markdown_preview_has_no_accessibility_violations(string mode)
     {
