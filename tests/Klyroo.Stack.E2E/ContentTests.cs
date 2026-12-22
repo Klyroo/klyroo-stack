@@ -361,7 +361,8 @@ public class ContentTests(PlaygroundServer server) : PlaygroundTest(server)
         await Assertions.Expect(SiteSearch.GetByRole(AriaRole.Option, new() { Name = "ContentSurround" })).ToBeVisibleAsync();
         await input.FillAsync("");
         await input.PressSequentiallyAsync("chart");
-        await Assertions.Expect(SiteSearch.GetByRole(AriaRole.Option, new() { Name = "Chart" })).ToBeVisibleAsync();
+        // Anchored: the name of an option also holds its description, and "Chart" alone matches DashboardCharts too.
+        await Assertions.Expect(SiteSearch.GetByRole(AriaRole.Option, new() { NameRegex = new Regex(@"^Chart\b") })).ToBeVisibleAsync();
     }
 
     [Theory]
