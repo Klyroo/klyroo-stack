@@ -1,0 +1,32 @@
+@* The CPU of a server, read every 30 minutes, placed at its time (IndexScale Time): the readings missing between 11:00 and 12:30 leave a gap of their own width, and
+   TimeGap breaks the line there. The ticks fall on whole hours, labeled in the culture of the chart. References draws the alert threshold as a dashed line and
+   the normal range as a band, IndexReferences the deployment at 10:00; the chart names them for a screen reader after its description. *@
+<div class="w-full" data-testid="chart-time">
+    <KlyChart TItem="Reading" TIndex="DateTime" Data="_readings" Index="@(r => r.At)" Categories="_categories" Points
+              IndexScale="KlyChartIndexScale.Time" TimeGap="TimeSpan.FromHours(1)" Format="@(v => $"{v:0}%")"
+              References="_references" IndexReferences="_deployments" XLabel="Time" YLabel="CPU" Height="280" />
+</div>
+
+@code {
+    private sealed record Reading(DateTime At, double Cpu);
+
+    private static readonly DateTime Morning = new(2026, 3, 2, 8, 0, 0);
+
+    // Every 30 minutes from 8:00 to 15:00, except 11:30 to 12:00: the agent was down.
+    private static readonly Reading[] _readings =
+    [
+        .. Enumerable.Range(0, 15)
+            .Where(i => i is not (7 or 8))
+            .Select(i => new Reading(Morning.AddMinutes(30 * i), 35 + 20 * Math.Sin(i / 2.0) + (i == 4 ? 30 : 0))),
+    ];
+
+    private static readonly KlyChartCategory<Reading>[] _categories = [new("cpu", r => Math.Round(r.Cpu)) { Label = "CPU" }];
+
+    private static readonly KlyChartReference[] _references =
+    [
+        new(80, "Alert") { Color = KlyColor.Error },
+        new(20, 60, "Normal") { Color = KlyColor.Success },
+    ];
+
+    private static readonly KlyChartIndexReference<DateTime>[] _deployments = [new(Morning.AddHours(2), "Deploy")];
+}
