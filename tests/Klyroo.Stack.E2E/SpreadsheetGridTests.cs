@@ -5,7 +5,8 @@ namespace Klyroo.Stack.E2E;
 /// <summary>
 /// The review table of KlySpreadsheetImport with <c>KeyboardNavigation="SpreadsheetKeyboardNavigation.Grid"</c> on <c>/components/spreadsheet-import</c>:
 /// 40 rows (the 7th invalid), 25 per page. One Tab stop, the arrows, Home, End and Ctrl+End, the editor (typing, Enter, Escape, F2), PageDown across pages
-/// with <c>aria-rowindex</c>, Space on the check box of a row, and the filter of the rows with errors. The keys are handled in the browser, but the grid
+/// with <c>aria-rowindex</c>, Space on the check box of a row, the filter of the rows with errors, and the keys of an input method composition (synthetic
+/// events: Playwright cannot drive a real input method editor) and of a dead key. The keys are handled in the browser, but the grid
 /// exists only once the page is interactive: a static page has a plain table.
 /// </summary>
 public class SpreadsheetGridTests(PlaygroundServer server) : PlaygroundTest(server)
@@ -237,5 +238,130 @@ public class SpreadsheetGridTests(PlaygroundServer server) : PlaygroundTest(serv
         // The keys still work inside the filtered grid.
         await Page.Keyboard.PressAsync("Control+End");
         await ExpectFocus(f => (f.Row, f.Col) == (1, 4) && f.Text.Contains("six", StringComparison.Ordinal), "Ctrl+End in the filtered grid");
+    }
+
+    /// <summary>
+    /// Dispatches a keydown to the focused element, as an input method editor sends it: <paramref name="composing"/> is <c>isComposing</c> (Chrome and Firefox
+    /// while a conversion is open), and <paramref name="keyCode"/> 229 is what Safari sends for the Enter that confirms a conversion it already ended.
+    /// </summary>
+    private Task DispatchKey(string key, bool composing = false, int keyCode = 0) => Page.EvaluateAsync(
+        """
+        ([key, composing, keyCode]) => {
+          const event = new KeyboardEvent('keydown', { key, isComposing: composing, bubbles: true, cancelable: true, composed: true });
+          if (keyCode) Object.defineProperty(event, 'keyCode', { get: () => keyCode });
+          document.activeElement.dispatchEvent(event);
+        }
+        """,
+        new object[] { key, composing, keyCode });
+
+    /// <summary>Checks that the focus keeps satisfying <paramref name="expected"/> for a while: long enough for a commit to come back from the server and render.</summary>
+    private async Task Holds(Func<Focus, bool> expected, string what)
+    {
+        for (var deadline = DateTime.UtcNow.AddMilliseconds(1000); DateTime.UtcNow < deadline; await Task.Delay(100, TestContext.Current.CancellationToken))
+        {
+            var focus = await Active();
+            Assert.True(expected(focus), $"{what}: the focus is on {focus}");
+        }
+    }
+
+    private async Task FocusAgeOfFirstRow()
+    {
+        await FocusTheGrid();
+        await Page.Keyboard.PressAsync("ArrowDown");
+        await Page.Keyboard.PressAsync("End");
+        await ExpectFocus(f => (f.Row, f.Col) == (1, 4) && f.Slot == "spreadsheet-cell-trigger", "the age of the first row");
+    }
+
+    [Theory]
+    [MemberData(nameof(InteractiveModes))]
+    public async Task Enter_and_Escape_of_a_composition_in_the_editor_neither_commit_nor_cancel_the_cell(string mode)
+    {
+        await OpenGrid(mode);
+        await FocusAgeOfFirstRow();
+        await Page.Keyboard.TypeAsync("42");
+        await ExpectFocus(f => f.Slot == "spreadsheet-cell-editor" && f.Text == "42", "typing opens the editor");
+
+        // The Enter that confirms a conversion, then the Escape that cancels one: the input method's, not the cell's.
+        await DispatchKey("Enter", composing: true);
+        await Holds(f => f.Slot == "spreadsheet-cell-editor" && f.Text == "42", "a composing Enter leaves the editor open");
+        await DispatchKey("Escape", composing: true);
+        await Holds(f => f.Slot == "spreadsheet-cell-editor" && f.Text == "42", "a composing Escape keeps the typed text");
+        await Assertions.Expect(Page.GetByTestId("spreadsheet-grid-ages")).ToContainTextAsync("rows: 0, 1, 2");
+
+        // The keys of the cell still work once the composition is over.
+        await Page.Keyboard.TypeAsync("7");
+        await Page.Keyboard.PressAsync("Enter");
+        await ExpectFocus(f => (f.Row, f.Col) == (2, 4) && f.Slot == "spreadsheet-cell-trigger", "Enter commits and moves down once");
+        await Assertions.Expect(Page.GetByTestId("spreadsheet-grid-ages")).ToContainTextAsync("rows: 427, 1, 2");
+    }
+
+    [Theory]
+    [MemberData(nameof(InteractiveModes))]
+    public async Task Enter_with_keyCode_229_in_the_editor_does_not_commit_the_cell(string mode)
+    {
+        await OpenGrid(mode);
+        await FocusAgeOfFirstRow();
+        await Page.Keyboard.PressAsync("F2");
+        await ExpectFocus(f => f.Slot == "spreadsheet-cell-editor" && f.Text == "0", "F2 edits with the value");
+        await Page.Keyboard.TypeAsync("5");
+
+        // Safari ends the composition before the keydown of the Enter that confirms it: isComposing is false, the keyCode 229 tells it apart.
+        await DispatchKey("Enter", keyCode: 229);
+
+        await Holds(f => f.Slot == "spreadsheet-cell-editor" && f.Text == "05", "an Enter with keyCode 229 leaves the editor open");
+        await Page.Keyboard.PressAsync("Escape");
+        await ExpectFocus(f => (f.Row, f.Col) == (1, 4) && f.Slot == "spreadsheet-cell-trigger", "Escape cancels and stays");
+        await Assertions.Expect(Page.GetByTestId("spreadsheet-grid-ages")).ToContainTextAsync("rows: 0, 1, 2");
+        await Assertions.Expect(Grid.Locator("tbody tr").First.Locator("[data-slot=spreadsheet-cell][data-field=age]")).Not.ToHaveAttributeAsync("data-edited", "true");
+    }
+
+    [Theory]
+    [MemberData(nameof(InteractiveModes))]
+    public async Task Keys_of_a_composition_on_a_cell_neither_move_nor_open_the_editor(string mode)
+    {
+        await OpenGrid(mode);
+        await FocusAgeOfFirstRow();
+        await Page.Keyboard.PressAsync("ArrowLeft");
+        await ExpectFocus(f => (f.Row, f.Col) == (1, 3) && f.Slot == "spreadsheet-cell-trigger", "the name of the first row");
+        bool OnTheName(Focus f) => (f.Row, f.Col) == (1, 3) && f.Slot == "spreadsheet-cell-trigger";
+
+        await DispatchKey("ArrowDown", composing: true);
+        await Holds(OnTheName, "a composing ArrowDown does not move");
+        await DispatchKey("Enter", keyCode: 229);
+        await Holds(OnTheName, "an Enter with keyCode 229 does not open the editor");
+        await DispatchKey("Process", keyCode: 229);
+        await Holds(OnTheName, "a key the input method took does not type");
+        await DispatchKey("a", composing: true);
+        await Holds(OnTheName, "a composing letter does not type");
+
+        await Page.Keyboard.PressAsync("ArrowDown");
+        await ExpectFocus(f => (f.Row, f.Col) == (2, 3), "the arrows still move once the composition is over");
+    }
+
+    [Theory]
+    [MemberData(nameof(InteractiveModes))]
+    public async Task Dead_key_types_nothing_and_the_accented_letter_it_makes_starts_editing(string mode)
+    {
+        await OpenGrid(mode);
+        await FocusAgeOfFirstRow();
+        await Page.Keyboard.PressAsync("ArrowLeft");
+        await ExpectFocus(f => (f.Row, f.Col) == (1, 3) && f.Slot == "spreadsheet-cell-trigger", "the name of the first row");
+
+        // ^ on a French keyboard: a dead key alone types nothing.
+        await DispatchKey("Dead");
+        await Holds(f => (f.Row, f.Col) == (1, 3) && f.Slot == "spreadsheet-cell-trigger", "a dead key does not open the editor");
+
+        // The next key makes the accented letter, which starts editing with it (Playwright has no key for it on its layout: its keydown is synthetic).
+        await DispatchKey("ê");
+        await ExpectFocus(f => f.Slot == "spreadsheet-cell-editor" && f.Text == "ê", "the accented letter opens the editor with it");
+
+        // In the editor, a dead key is a composition: the browser inserts the letter it makes without a keydown of its own.
+        await DispatchKey("Dead", composing: true);
+        await Page.Keyboard.InsertTextAsync("è");
+        await ExpectFocus(f => f.Slot == "spreadsheet-cell-editor" && f.Text == "êè", "the letter of the dead key is inserted");
+        await Page.Keyboard.PressAsync("Enter");
+
+        await ExpectFocus(f => (f.Row, f.Col) == (2, 3) && f.Slot == "spreadsheet-cell-trigger", "Enter commits and moves down");
+        await Assertions.Expect(Grid.Locator("tbody tr").First.Locator("[data-slot=spreadsheet-cell][data-field=name]")).ToContainTextAsync("êè");
     }
 }
