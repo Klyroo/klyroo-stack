@@ -76,7 +76,7 @@ public class DataListExportTests(PlaygroundServer server) : PlaygroundTest(serve
     {
         await Open(mode, Slug);
 
-        var bytes = await Download("Excel", "All 12 results", "orders.xlsx");
+        var bytes = await Download("Excel", "All results (12)", "orders.xlsx");
 
         // A zip (PK) with the parts Excel needs.
         Assert.Equal((byte)'P', bytes[0]);
@@ -141,7 +141,7 @@ public class DataListExportTests(PlaygroundServer server) : PlaygroundTest(serve
             Assert.Equal(12, Part(zip, "xl/worksheets/sheet1.xml").Descendants(Sheet + "row").Count());
         }
 
-        var csv = System.Text.Encoding.UTF8.GetString(await Download("CSV", "All 12 results", "orders.csv")).TrimStart('\uFEFF');
+        var csv = System.Text.Encoding.UTF8.GetString(await Download("CSV", "All results (12)", "orders.csv")).TrimStart('\uFEFF');
         var lines = csv.Split('\n', StringSplitOptions.RemoveEmptyEntries | StringSplitOptions.TrimEntries);
         Assert.Equal(13, lines.Length);
         Assert.Equal("No.,Customer,Net,VAT,Placed,Paid", lines[0]);
@@ -165,7 +165,7 @@ public class DataListExportTests(PlaygroundServer server) : PlaygroundTest(serve
         var trigger = Export.GetByRole(AriaRole.Button, new() { Name = "Excel" });
         await trigger.ClickAsync();
         await Assertions.Expect(trigger).ToHaveAttributeAsync("aria-expanded", "true");
-        await Assertions.Expect(Page.GetByRole(AriaRole.Menuitem, new() { Name = "All 12 results" })).ToBeVisibleAsync();
+        await Assertions.Expect(Page.GetByRole(AriaRole.Menuitem, new() { Name = "All results (12)" })).ToBeVisibleAsync();
 
         await AssertNoAccessibilityViolations();
     }
