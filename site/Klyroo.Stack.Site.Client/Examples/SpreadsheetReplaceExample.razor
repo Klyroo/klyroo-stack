@@ -1,0 +1,38 @@
+<div class="flex w-full flex-col gap-3" data-testid="spreadsheet-replace-example">
+    <KlySpreadsheetImport Importer="_importer" Title="Import contacts" FindAndReplace="true" />
+    <p class="m-0 text-sm text-(--klyroo-text-muted)" data-testid="spreadsheet-replace-countries">Countries: @string.Join(", ", _importer.AllRows.Select(r => r.Cells.TryGetValue("country", out var cell) ? cell.Text : ""))</p>
+</div>
+
+@code {
+    public sealed class Contact
+    {
+        public string? Name { get; set; }
+        public string? Country { get; set; }
+        public string? Code { get; set; }
+    }
+
+    // Two rows spell the country out ("France", "france") where the column wants a two-letter code, so the review starts with two invalid rows.
+    private const string Csv = "Name;Country;Code\nAda;FR;A-1\nGrace;France;A-2\nLinus;FI;A-3\nMargaret;france;A-4\nAlan;GB;A-5\nEdsger;NL;A-6";
+
+    private SpreadsheetImporter<Contact> _importer = default!;
+
+    protected override void OnInitialized()
+    {
+        _importer = new SpreadsheetImporter<Contact>(SpreadsheetSchema.For<Contact>(s =>
+        {
+            s.Column(r => r.Name, c => c.Key("name").Label("Name").Required());
+            s.Column(r => r.Country, c => c.Key("country").Label("Country").Required()
+                .Rule(SpreadsheetRule.Pattern("^[A-Z]{2}$", "Use a two-letter code such as FR")));
+            // A column the user may not edit is not offered by Find and replace.
+            s.Column(r => r.Code, c => c.Key("code").Label("Code").Editable(false));
+            s.OnSubmit = _ => Task.FromResult<IReadOnlyList<SpreadsheetRejectedRow>?>(null);
+        }));
+        _importer.LoadText(Csv, "contacts.csv");
+        // Straight to the review: the file has no column or value to resolve.
+        while (_importer.CurrentStepKey != "review" && _importer.NextStep())
+        {
+        }
+        // The text under the wizard follows the replacements.
+        _importer.Changed += () => _ = InvokeAsync(StateHasChanged);
+    }
+}

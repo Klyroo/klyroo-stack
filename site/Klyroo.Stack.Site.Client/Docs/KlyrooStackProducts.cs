@@ -20,7 +20,8 @@ public sealed record KlyrooProductInfo(
     KlyColor BadgeColor,
     string RepoName,
     string RepoPath,
-    string CorePackage,
+    // The headless package, or null when the library has none (Klyroo.UI: its build tasks ship inside the Klyroo.UI package).
+    string? CorePackage,
     string UiPackage,
     string DocsHref,
     IReadOnlyList<string> Platforms,
@@ -47,7 +48,7 @@ public static class KlyrooStackProducts
             BadgeColor: KlyColor.Success,
             RepoName: "klyroo-ui",
             RepoPath: "klyroo-ui",
-            CorePackage: "Klyroo.UI.Build.Tasks",
+            CorePackage: null,
             UiPackage: "Klyroo.UI",
             DocsHref: "/ui/docs",
             Platforms: ["Blazor Server", "Blazor WASM", "Blazor Auto / SSR", ".NET MAUI Hybrid (iOS, Android, Mac, Win)", "Android TV (D-Pad)"],

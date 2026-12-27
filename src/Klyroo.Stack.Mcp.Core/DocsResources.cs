@@ -39,7 +39,7 @@ public sealed class DocsResources(DocsService docs)
     public string Component([Description("The slug of the component, such as button or dropdown-menu.")] string slug)
     {
         var component = docs.FindComponent(slug)
-            ?? throw new McpException($"No component '{slug}'. Read resource://klyroo-ui/components for the list.");
+            ?? throw new McpException($"No component '{(slug.Length <= DocsService.MaxQueryLength ? slug : slug[..DocsService.MaxQueryLength] + "...")}'. Read resource://klyroo-ui/components for the list.");
         return ComponentMarkdown.Page(component, ["usage", "examples", "api"], docs.SiteUrl);
     }
 }

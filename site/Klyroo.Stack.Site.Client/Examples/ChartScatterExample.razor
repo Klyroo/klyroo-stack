@@ -1,0 +1,28 @@
+@* One mark per car (Type Scatter): across at its weight, the index of its row, up at its consumption. Each category is a series with a shape of its own as well as
+   a color, and a row leaves the other series empty (a null value). Size turns the marks into bubbles whose area grows with the horsepower. Hover a mark or focus the
+   chart and use the arrow keys: the tooltip names the axis and the size, and the data table has a Size of column. *@
+<div class="w-full" data-testid="chart-scatter">
+    <KlyChart TItem="Car" TIndex="double" Type="KlyChartType.Scatter" Data="_cars" Index="@(c => c.Weight)" Categories="_categories"
+              XLabel="Weight (t)" YLabel="Miles per gallon" Height="300" />
+</div>
+
+@code {
+    private sealed record Car(string Model, string Body, double Weight, double Mpg, double Horsepower);
+
+    private static readonly Car[] _cars =
+    [
+        new("City hatchback", "Sedan", 1.1, 44, 90),
+        new("Compact sedan", "Sedan", 1.3, 38, 120),
+        new("Family sedan", "Sedan", 1.5, 33, 160),
+        new("Executive sedan", "Sedan", 1.8, 27, 250),
+        new("Compact SUV", "SUV", 1.6, 30, 150),
+        new("Mid-size SUV", "SUV", 2.0, 24, 220),
+        new("Large SUV", "SUV", 2.5, 18, 340),
+    ];
+
+    private static readonly KlyChartCategory<Car>[] _categories =
+    [
+        new("sedan", c => c.Body == "Sedan" ? c.Mpg : null) { Label = "Sedans", Size = c => c.Horsepower },
+        new("suv", c => c.Body == "SUV" ? c.Mpg : null) { Label = "SUVs", Size = c => c.Horsepower },
+    ];
+}

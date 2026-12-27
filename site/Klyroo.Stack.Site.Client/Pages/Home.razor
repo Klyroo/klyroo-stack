@@ -105,10 +105,13 @@
                     <p class="mt-2.5 flex-1 text-sm leading-relaxed text-(--klyroo-text-muted)">@product.Description</p>
 
                     <dl class="mt-5 space-y-1.5 border-t border-(--klyroo-border) pt-4 font-mono text-xs">
-                        <div class="flex items-center justify-between gap-2">
-                            <dt class="text-(--klyroo-text-muted)">Core</dt>
-                            <dd class="truncate text-(--klyroo-text-highlighted)">@product.CorePackage</dd>
-                        </div>
+                        @if (product.CorePackage is { } core)
+                        {
+                            <div class="flex items-center justify-between gap-2">
+                                <dt class="text-(--klyroo-text-muted)">Core</dt>
+                                <dd class="truncate text-(--klyroo-text-highlighted)">@core</dd>
+                            </div>
+                        }
                         <div class="flex items-center justify-between gap-2">
                             <dt class="text-(--klyroo-text-muted)">UI</dt>
                             <dd class="truncate text-(--klyroo-text-highlighted)">@product.UiPackage</dd>
@@ -235,7 +238,7 @@
                                         </a>
                                     </td>
                                     <td class="px-4 py-3 font-mono text-xs text-(--klyroo-text)">
-                                        @(comp.Layer == "Core" ? product.CorePackage : product.UiPackage)
+                                        @(comp.Layer == "Core" ? product.CorePackage ?? product.UiPackage : product.UiPackage)
                                     </td>
                                     <td class="px-4 py-3 text-xs font-medium">
                                         <a href="@product.DocsHref" class="inline-flex items-center gap-1 text-(--klyroo-primary-text) hover:underline">
@@ -272,7 +275,7 @@
               || c.Name.Contains(_filter, StringComparison.OrdinalIgnoreCase)
               || c.Description.Contains(_filter, StringComparison.OrdinalIgnoreCase)
               || p.Name.Contains(_filter, StringComparison.OrdinalIgnoreCase)
-              || p.CorePackage.Contains(_filter, StringComparison.OrdinalIgnoreCase)
+              || (p.CorePackage?.Contains(_filter, StringComparison.OrdinalIgnoreCase) ?? false)
               || p.UiPackage.Contains(_filter, StringComparison.OrdinalIgnoreCase)
         select (p, c);
 }

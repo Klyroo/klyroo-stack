@@ -1,0 +1,29 @@
+@* One dot per coffee (Type Scatter): its price across (XValues), the bags sold up, and its stock as the size of a bubble (Sizes on the series). The dots are named by
+   Categories in the tooltip, the table view and OnSelect; the table view and the CSV add an x column and a Size of column. Above MaxPoints a scatter chart draws an
+   even sample plus the extremes of each measure. *@
+<div class="w-full" data-testid="dashboard-chart-scatter">
+    <KlyDashboardGrid>
+        <KlyDashboardChart Title="Price and sales" Subtitle="Bubble size: bags in stock" Span="12" Type="DashboardChartType.Scatter"
+                           Categories="_names" XValues="_prices" XLabel="Price per bag" YLabel="Bags sold" Series="_series" MaxPoints="1000" Menu="true" />
+    </KlyDashboardGrid>
+</div>
+
+@code {
+    private sealed record Coffee(string Name, double Price, double Sold, double Stock);
+
+    private static readonly Coffee[] Coffees =
+    [
+        new("Ethiopia Yirgacheffe", 12.5, 410, 140),
+        new("Colombia Huila", 10.9, 520, 86),
+        new("Kenya Nyeri", 14.2, 190, 30),
+        new("Brazil Cerrado", 8.4, 760, 220),
+        new("Guatemala Antigua", 11.8, 330, 12),
+        new("Sumatra Mandheling", 11.4, 280, 64),
+        new("Costa Rica Tarrazú", 13.1, 240, 48),
+    ];
+
+    private static readonly IReadOnlyList<string> _names = [.. Coffees.Select(c => c.Name)];
+    private static readonly IReadOnlyList<double> _prices = [.. Coffees.Select(c => c.Price)];
+    private static readonly IReadOnlyList<DashboardChartSeries> _series =
+        [new("sold", "Bags sold", [.. Coffees.Select(c => c.Sold)]) { Sizes = [.. Coffees.Select(c => c.Stock)] }];
+}

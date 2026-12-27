@@ -10,6 +10,8 @@
 
   <ItemGroup>
     <PackageReference Include="xunit.v3" />
+    <!-- Renders pages of the site client to check what they tell visitors to install. -->
+    <PackageReference Include="bunit" />
   </ItemGroup>
 
   <ItemGroup>

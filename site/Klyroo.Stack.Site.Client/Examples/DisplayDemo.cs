@@ -11,4 +11,10 @@ public static class DisplayDemo
 
     /// <summary>A 50 second audio file in the wwwroot folder of the site.</summary>
     public const string AudioSrc = "/media/sample.mp3";
+
+    /// <summary>
+    /// The Markdown renderer of the file preview of this site: Markdig with its default pipeline, which keeps the raw HTML of the file. The layout pairs it with
+    /// <c>SanitizeMarkdownHtml="MarkdownHtmlSanitizer.Sanitize"</c>, so an uploaded file cannot run script in the page.
+    /// </summary>
+    public static string RenderMarkdown(string markdown) => Markdig.Markdown.ToHtml(markdown);
 }

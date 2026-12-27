@@ -55,7 +55,7 @@ public sealed class StackIntegrationTests : BunitContext
         Assert.Equal(["Klyroo.Form.DataAnnotations"], form.AddOnPackages);
         Assert.Contains("Klyroo.UI.Server", KlyrooStackCatalog.Modules.Single(m => m.Id == "klyroo-ui").AddOnPackages!);
         Assert.Contains("Klyroo.Query.EntityFrameworkCore", KlyrooStackCatalog.Modules.Single(m => m.Id == "klyroo-query").AddOnPackages!);
-        Assert.Equal(["Klyroo.Agent.AI"], KlyrooStackCatalog.Modules.Single(m => m.Id == "klyroo-agent").AddOnPackages);
+        Assert.Equal(["Klyroo.Agent.AI", "Klyroo.Agent.Chat"], KlyrooStackCatalog.Modules.Single(m => m.Id == "klyroo-agent").AddOnPackages);
     }
 
     [Fact]
@@ -65,6 +65,7 @@ public sealed class StackIntegrationTests : BunitContext
         Assert.Equal("klyroo-ui", KlyrooStackCatalog.GetModule("klyroo.ui.server")?.Id);
         Assert.Equal("klyroo-ui", KlyrooStackCatalog.GetModule("Klyroo.UI.Images.Local")?.Id);
         Assert.Equal("klyroo-agent", KlyrooStackCatalog.GetModule("Klyroo.Agent.AI")?.Id);
+        Assert.Equal("klyroo-agent", KlyrooStackCatalog.GetModule("Klyroo.Agent.Chat")?.Id);
         foreach (var module in KlyrooStackCatalog.Modules)
         {
             foreach (var package in module.AddOnPackages ?? []) Assert.Equal(module.Id, KlyrooStackCatalog.GetModule(package)?.Id);
@@ -113,7 +114,7 @@ public sealed class StackIntegrationTests : BunitContext
         var snap = agent.Snapshot();
         Assert.Equal(4, snap.Count);
 
-        var act = await agent.ActAsync([new AgentActStep("Organization", "setValue", ["Acme"])]);
+        var act = await agent.ActAsync([new AgentActStep("Organization", "setValue", ["Acme"])], allow: null, Xunit.TestContext.Current.CancellationToken);
         Assert.True(act.Ok);
         Assert.Equal("Acme", form.Get(organization));
     }

@@ -47,8 +47,10 @@
     </AssemblyAttribute>
   </ItemGroup>
 
-  <!-- One browser page per test class at a time: by default xUnit uses one thread per core, and that many pages
-       booting WebAssembly at once time out (Firefox first). -->
+  <!-- Six tests at a time, from any class: the tests of one class run in parallel too ("parallelMode": "all"), or the run lasts as long as its
+       longest class (AccessibilityTests alone is 124 pages one after the other). Every test has its own browser context and the classes keep
+       no state between their tests. Not one thread per core, the xUnit default: that many pages booting WebAssembly at once time out
+       (Firefox first). -->
   <ItemGroup>
     <Content Include="xunit.runner.json" CopyToOutputDirectory="PreserveNewest" />
   </ItemGroup>

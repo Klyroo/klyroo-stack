@@ -14,7 +14,7 @@ public class DataListCursorTests(PlaygroundServer server) : PlaygroundTest(serve
         await Page.WaitForFunctionAsync("() => !!customElements.get('kly-infinite-scroll')");
         if (mode != "ssr")
         {
-            await Assertions.Expect(Page.GetByTestId("renderer")).ToHaveAttributeAsync("data-interactive", "true", new() { Timeout = 30_000 });
+            await Assertions.Expect(Page.GetByTestId("renderer")).ToHaveAttributeAsync("data-interactive", "true", new() { Timeout = InteractiveTimeout(mode) });
         }
         await Assertions.Expect(ManualList.Locator("[data-slot=skeleton-row]")).ToHaveCountAsync(0, new() { Timeout = 15_000 });
     }

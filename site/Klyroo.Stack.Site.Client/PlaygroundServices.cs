@@ -1,6 +1,7 @@
 using Klyroo.UI;
 using Klyroo.UI.Images;
 using Klyroo.Stack;
+using Klyroo.Agent.Chat;
 
 namespace Klyroo.Stack.Site.Client;
 
@@ -16,6 +17,8 @@ public static class PlaygroundServices
         {
             o.Images.AddLocal(ImageEndpoint, makeDefault: true);
         });
+        // The streaming chat of the agent-chat page (an add-on: Klyroo.Stack does not register it). Its model is given by the example itself.
+        services.AddKlyrooAgentChat();
         // A test hook of the data list examples: how many times the provider of a render was called.
         services.AddScoped<Examples.ProviderCallLog>();
         return services;

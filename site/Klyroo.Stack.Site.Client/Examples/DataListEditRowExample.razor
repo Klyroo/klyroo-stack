@@ -1,0 +1,46 @@
+@* A team roster whose rows edit as a whole: Enter, F2 or a double click on a cell opens every editable cell of its row, with Save and Cancel after the last one.
+   Enter saves the row and Escape cancels it. OnRowCommit receives the old and the new values before they are written. *@
+<div class="flex w-full flex-col gap-3" data-testid="list-edit-row">
+    <KlyDataList TItem="Person" Items="_people" Label="Team" UrlKey="rows">
+        <KlyDataListTable TItem="Person" Caption="Team, edit a whole row" EditMode="DataListEditMode.Row" OnRowCommit="SaveAsync">
+            <KlyDataListColumn Property="@(p => p.Name)" Title="Name" Editable="true"
+                               ValidateEdit="@((p, name) => string.IsNullOrWhiteSpace(name) ? "A person needs a name" : null)" />
+            <KlyDataListColumn Property="@(p => p.Role)" Title="Role" Editable="true" />
+            <KlyDataListColumn Property="@(p => p.Hours)" Title="Hours a week" Align="DataListAlign.End" Editable="true"
+                               ValidateEdit="@((p, hours) => hours is < 1 or > 48 ? "Between 1 and 48 hours" : null)" />
+            <KlyDataListColumn Property="@(p => p.Remote)" Title="Remote" Editable="true" />
+            <KlyDataListColumn Property="@(p => p.Started)" Title="Started" Format="d" />
+        </KlyDataListTable>
+    </KlyDataList>
+    <p class="m-0 text-sm text-(--klyroo-text-muted)" data-testid="list-edit-row-saved">@(_saved ?? "No row saved yet.")</p>
+</div>
+
+@code {
+    public enum TeamRole { Designer, Engineer, ProductManager, Support }
+
+    public sealed class Person
+    {
+        public required string Name { get; set; }
+        public TeamRole Role { get; set; }
+        public int Hours { get; set; }
+        public bool Remote { get; set; }
+        public DateOnly Started { get; init; }
+    }
+
+    private readonly List<Person> _people =
+    [
+        new() { Name = "Amara Okafor", Role = TeamRole.Engineer, Hours = 40, Remote = true, Started = new(2023, 4, 3) },
+        new() { Name = "Lucas Martin", Role = TeamRole.Designer, Hours = 32, Remote = false, Started = new(2024, 9, 16) },
+        new() { Name = "Mei Tanaka", Role = TeamRole.ProductManager, Hours = 40, Remote = false, Started = new(2022, 1, 10) },
+        new() { Name = "Jonas Berg", Role = TeamRole.Support, Hours = 24, Remote = true, Started = new(2025, 6, 2) },
+    ];
+
+    private string? _saved;
+
+    private Task SaveAsync(DataListRowCommitArgs<Person> change)
+    {
+        // Save the row here: the values are written to it after the handler, unless it sets Error or Cancel.
+        _saved = $"Saved the row of {change.Item.Name}, changed: {string.Join(", ", change.ChangedKeys)}";
+        return Task.CompletedTask;
+    }
+}
