@@ -484,6 +484,22 @@ public class DataListTests(PlaygroundServer server) : PlaygroundTest(server)
         await Assertions.Expect(UrlSearch).ToBeFocusedAsync();
     }
 
+    [Fact]
+    public async Task Text_reported_while_a_changed_search_is_on_its_way_to_the_browser_does_not_replace_the_search()
+    {
+        // The search has changed on the server and the browser has not drawn it yet when the pause of the typing ends.
+        await DelayRenderBatches(Page, 600);
+        await OpenList("server", "?q=acme");
+        await Assertions.Expect(UrlSearch).ToHaveValueAsync("acme");
+
+        await TypeInOneTask(UrlSearch, "zz", thenNavigateTo: "?q=globex");
+
+        await Assertions.Expect(UrlSearch).ToHaveValueAsync("globex", new() { Timeout = 15_000 });
+        await Task.Delay(1_500, TestContext.Current.CancellationToken);
+        await Assertions.Expect(UrlSearch).ToHaveValueAsync("globex");
+        Assert.Equal("?q=globex", new Uri(Page.Url).Query);
+    }
+
     [Theory]
     [MemberData(nameof(InteractiveModes))]
     public async Task A_pause_between_words_is_one_call_each_and_the_page_goes_back_to_the_first(string mode)

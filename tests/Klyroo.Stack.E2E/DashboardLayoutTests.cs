@@ -137,17 +137,20 @@ public class DashboardLayoutTests(PlaygroundServer server) : PlaygroundTest(serv
         await Assertions.Expect(Live).ToHaveTextAsync("Churn dropped at column 1, row 3.");
         await Assertions.Expect(Saves).ToHaveTextAsync("Layouts saved: 1");
         // The blocks are in the DOM in the reading order of the layout: by row, then column.
-        await Assertions.Expect(Block("revenue")).ToHaveAttributeAsync("data-y", "4");
-        Assert.Equal(["status", "churn", "orders", "products", "revenue", "trend"], await Order());
+        // Churn crossed Orders on its way, which stays where it was: only Revenue, in the place Churn was dropped on, moves, to the place Churn left.
+        await ExpectPlace("orders", 4, 2, 4, 2);
+        await ExpectPlace("revenue", 8, 2, 4, 2);
+        Assert.Equal(["status", "churn", "orders", "revenue", "trend", "products"], await Order());
 
-        // So the Tab order follows the layout: from Churn to Orders, then Top products.
+        // So the Tab order follows the layout: from Churn to Orders, then Revenue.
         await handle.FocusAsync();
         await Page.Keyboard.PressAsync("Tab");
         await Assertions.Expect(Handle("Orders")).ToBeFocusedAsync();
         await Page.Keyboard.PressAsync("Tab");
-        await Assertions.Expect(Handle("Top products")).ToBeFocusedAsync();
-        await Page.Keyboard.PressAsync("Tab");
         await Assertions.Expect(Handle("Revenue")).ToBeFocusedAsync();
+        await Page.Keyboard.PressAsync("Tab");
+        // The chart of the next block takes the focus itself, before the handle of its block.
+        await Assertions.Expect(Block("trend").Locator(":focus")).ToHaveCountAsync(1);
     }
 
     [Fact]

@@ -16,21 +16,23 @@ public abstract class PlaygroundTest(PlaygroundServer server) : IAsyncLifetime
     ];
 
     /// <summary>Types a text into a field character by character, each with the input event of a keystroke, all in one task of the page: no pause between them. Keys sent one by one from the test process
-    /// can be held apart past a debounce when the machine is busy (the test process is starved, not the page), and the field then rightly reports twice.</summary>
-    protected static async Task TypeInOneTask(ILocator field, string text)
+    /// can be held apart past a debounce when the machine is busy (the test process is starved, not the page), and the field then rightly reports twice.
+    /// With <paramref name="thenNavigateTo"/>, the same task then sends the router to that query, so the text is still in its pause when the address changes.</summary>
+    protected static async Task TypeInOneTask(ILocator field, string text, string? thenNavigateTo = null)
     {
         await field.FocusAsync();
         await field.EvaluateAsync(
             """
-            (input, text) => {
+            (input, [text, query]) => {
               const set = Object.getOwnPropertyDescriptor(HTMLInputElement.prototype, 'value').set;
               for (const character of text) {
                 set.call(input, input.value + character);
                 input.dispatchEvent(new InputEvent('input', { bubbles: true, data: character, inputType: 'insertText' }));
               }
+              if (query) Blazor.navigateTo(location.pathname + query);
             }
             """,
-            text);
+            new[] { text, thenNavigateTo });
     }
 
     /// <summary>

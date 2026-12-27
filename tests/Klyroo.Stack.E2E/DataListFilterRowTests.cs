@@ -46,6 +46,22 @@ public class DataListFilterRowTests(PlaygroundServer server) : PlaygroundTest(se
         await Assertions.Expect(NameField).ToHaveValueAsync("");
     }
 
+    [Fact]
+    public async Task Text_reported_while_a_changed_rule_is_on_its_way_to_the_browser_does_not_replace_the_rule()
+    {
+        // The rule has changed on the server and the browser has not drawn it yet when the pause of the typing ends.
+        await DelayRenderBatches(Page, 600);
+        await Open("server", Slug);
+        await Assertions.Expect(Rows).ToHaveCountAsync(10);
+
+        await TypeInOneTask(NameField, "zz", thenNavigateTo: "?row.f.name=Grano");
+
+        await Assertions.Expect(NameField).ToHaveValueAsync("Grano", new() { Timeout = 15_000 });
+        await Task.Delay(1_500, TestContext.Current.CancellationToken);
+        await Assertions.Expect(NameField).ToHaveValueAsync("Grano");
+        Assert.Equal("?row.f.name=Grano", Uri.UnescapeDataString(new Uri(Page.Url).Query));
+    }
+
     [Theory]
     [MemberData(nameof(InteractiveModes))]
     public async Task Starts_with_and_ends_with_are_set_from_the_tag_and_shown_in_the_row(string mode)

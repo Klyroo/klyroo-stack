@@ -152,12 +152,28 @@ public class DataListFilterTests(PlaygroundServer server) : PlaygroundTest(serve
         var field = Editor("Edit filter Customer").GetByLabel("Value for Customer");
 
         // The typing is still inside its 300 ms pause when the address changes under it (what Back or a link does).
-        await TypeInOneTask(field, "zz");
-        await Page.EvaluateAsync("() => Blazor.navigateTo(location.pathname + '?flt.f.customer=globex')");
+        await TypeInOneTask(field, "zz", thenNavigateTo: "?flt.f.customer=globex");
 
         await WaitForQuery("?flt.f.customer=globex");
         await Assertions.Expect(field).ToHaveValueAsync("globex");
         await Task.Delay(800, TestContext.Current.CancellationToken);
+        await Assertions.Expect(field).ToHaveValueAsync("globex");
+        Assert.Equal("?flt.f.customer=globex", Uri.UnescapeDataString(new Uri(Page.Url).Query));
+    }
+
+    [Fact]
+    public async Task Text_reported_while_the_changed_rule_is_on_its_way_to_the_browser_does_not_replace_the_rule()
+    {
+        // The rule has changed on the server and the browser has not drawn it yet when the pause of the typing ends.
+        await DelayRenderBatches(Page, 600);
+        await OpenList("server", "?flt.f.customer=a");
+        await OpenTag("Customer contains a", "Edit filter Customer");
+        var field = Editor("Edit filter Customer").GetByLabel("Value for Customer");
+
+        await TypeInOneTask(field, "zz", thenNavigateTo: "?flt.f.customer=globex");
+
+        await Assertions.Expect(field).ToHaveValueAsync("globex", new() { Timeout = 15_000 });
+        await Task.Delay(1_500, TestContext.Current.CancellationToken);
         await Assertions.Expect(field).ToHaveValueAsync("globex");
         Assert.Equal("?flt.f.customer=globex", Uri.UnescapeDataString(new Uri(Page.Url).Query));
     }
