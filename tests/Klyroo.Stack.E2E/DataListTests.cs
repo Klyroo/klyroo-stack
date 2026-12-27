@@ -370,9 +370,13 @@ public class DataListTests(PlaygroundServer server) : PlaygroundTest(server)
         if (mode == "ssr")
         {
             // A link to the same address: the server asks the provider again, which still fails.
-            await alert.GetByRole(AriaRole.Link, new() { Name = "Try again" }).ClickAsync();
+            // Wait for its answer: the alert of the first page is still there, so seeing one proves nothing.
+            await Page.RunAndWaitForResponseAsync(
+                () => alert.GetByRole(AriaRole.Link, new() { Name = "Try again" }).ClickAsync(),
+                response => response.Url.EndsWith("?broken=1", StringComparison.Ordinal));
             await Assertions.Expect(alert).ToBeVisibleAsync();
             await Page.GetByTestId("err-repair").ClickAsync();
+            await WaitForQuery("");
         }
         else
         {
@@ -381,7 +385,8 @@ public class DataListTests(PlaygroundServer server) : PlaygroundTest(server)
             await alert.GetByRole(AriaRole.Button, new() { Name = "Try again" }).ClickAsync();
         }
 
-        await Assertions.Expect(alert).ToHaveCountAsync(0);
+        // A whole page rendered again: more than the default 5 seconds on a loaded machine.
+        await Assertions.Expect(alert).ToHaveCountAsync(0, new() { Timeout = 15_000 });
         await Assertions.Expect(Rows(list)).ToHaveCountAsync(10);
         await Assertions.Expect(Cell(list, 0, 0)).ToHaveTextAsync("1");
     }
