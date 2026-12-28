@@ -14,7 +14,7 @@ public class QueryStateTests(PlaygroundServer server) : PlaygroundTest(server)
         await Page.WaitForFunctionAsync("() => !!customElements.get('kly-popover') && document.title.length > 0");
         if (mode != "ssr")
         {
-            await Assertions.Expect(Page.GetByTestId("renderer")).ToHaveAttributeAsync("data-interactive", "true", new() { Timeout = 30_000 });
+            await Assertions.Expect(Page.GetByTestId("renderer")).ToHaveAttributeAsync("data-interactive", "true", new() { Timeout = InteractiveTimeout(mode) });
         }
     }
 
@@ -270,7 +270,7 @@ public class QueryStateTests(PlaygroundServer server) : PlaygroundTest(server)
             Assert.Equal("?page=99&utm_source=mail", Query);
             return;
         }
-        await Assertions.Expect(Page.GetByTestId("renderer")).ToHaveAttributeAsync("data-interactive", "true", new() { Timeout = 30_000 });
+        await Assertions.Expect(Page.GetByTestId("renderer")).ToHaveAttributeAsync("data-interactive", "true", new() { Timeout = InteractiveTimeout(mode) });
         var length = await HistoryLength();
         // Interactive, the same component replaces the entry.
         await WaitForQuery("?page=3&utm_source=mail");

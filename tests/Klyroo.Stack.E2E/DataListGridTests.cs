@@ -14,7 +14,7 @@ public class DataListGridTests(PlaygroundServer server) : PlaygroundTest(server)
         await Page.WaitForFunctionAsync("() => !!customElements.get('kly-popover')");
         if (mode != "ssr")
         {
-            await Assertions.Expect(Page.GetByTestId("renderer")).ToHaveAttributeAsync("data-interactive", "true", new() { Timeout = 30_000 });
+            await Assertions.Expect(Page.GetByTestId("renderer")).ToHaveAttributeAsync("data-interactive", "true", new() { Timeout = InteractiveTimeout(mode) });
         }
         await Assertions.Expect(SwitchList.Locator("[data-slot=skeleton-row], [data-slot=skeleton-card]")).ToHaveCountAsync(0, new() { Timeout = 15_000 });
         await Assertions.Expect(GridOnlyList.Locator("[data-slot=skeleton-card]")).ToHaveCountAsync(0, new() { Timeout = 15_000 });
@@ -180,7 +180,7 @@ public class DataListGridTests(PlaygroundServer server) : PlaygroundTest(server)
     {
         await Page.GotoAsync($"/{mode}/components/button");
         await Page.WaitForFunctionAsync("() => !!customElements.get('kly-popover')");
-        if (mode != "ssr") await Assertions.Expect(Page.GetByTestId("renderer")).ToHaveAttributeAsync("data-interactive", "true", new() { Timeout = 30_000 });
+        if (mode != "ssr") await Assertions.Expect(Page.GetByTestId("renderer")).ToHaveAttributeAsync("data-interactive", "true", new() { Timeout = InteractiveTimeout(mode) });
         await Page.EvaluateAsync("() => { window.__enhanced = new Promise((r) => { Blazor.addEventListener('enhancedload', () => setTimeout(r, 50), { once: true }); setTimeout(r, 8000); }); }");
         await Page.EvaluateAsync("address => Blazor.navigateTo(address)", $"/{mode}/components/data-list-grid?grid.l=grid&grid.s=customer");
         await Page.EvaluateAsync("() => window.__enhanced");

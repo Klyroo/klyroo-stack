@@ -27,8 +27,8 @@
         "evaluator": "C++",
         "datatype": "string",
         "cases": [
-          { "condition": "(Framework == \"net10.0\")", "value": "10.0.15" },
-          { "condition": "(Framework == \"net11.0\")", "value": "11.0.0" }
+          { "condition": "(Framework == \"net10.0\")", "value": "10.0.16" },
+          { "condition": "(Framework == \"net11.0\")", "value": "11.0.1" }
         ]
       },
       "replaces": "KLYROO_DOTNET_VERSION"

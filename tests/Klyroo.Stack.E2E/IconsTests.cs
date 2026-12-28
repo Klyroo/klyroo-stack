@@ -31,8 +31,9 @@ public class IconsTests(PlaygroundServer server) : PlaygroundTest(server)
         var shapes = await Page.EvaluateAsync<int[]>("() => [...document.querySelectorAll('[data-testid=icon-collections] svg')].map(s => s.querySelectorAll('path,circle,g').length)");
         Assert.All(shapes, count => Assert.True(count > 0));
         var boxes = await Page.EvaluateAsync<string[]>("() => [...document.querySelectorAll('[data-testid=icon-collections] svg')].map(s => s.getAttribute('viewBox'))");
-        // Phosphor is drawn on 256 units, Material Design and Lucide on 24, and the custom file keeps its own.
-        Assert.Equal(["0 0 256 256", "0 0 24 24", "0 0 24 24", "0 0 24 24", "0 0 24 24", "0 0 24 24", "0 0 24 24"], boxes);
+        // Phosphor is drawn on 256 units, Material Design, Simple Icons and Lucide on 24, and the custom file keeps its own
+        // (Assets/icons/klyroo.svg, the brand mark, is drawn on 256).
+        Assert.Equal(["0 0 256 256", "0 0 24 24", "0 0 24 24", "0 0 24 24", "0 0 24 24", "0 0 24 24", "0 0 256 256"], boxes);
         // They are really painted: a rendered icon has a size.
         var first = await icons.First.BoundingBoxAsync();
         Assert.True(first!.Width > 10 && first.Height > 10);

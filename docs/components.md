@@ -1,6 +1,6 @@
 # Components
 
-175 components in 6 libraries. A card opens the page of the component on the site of its library, with the live examples above their code, then its parameters, events and slots. Each library also has its own index: [Klyroo.UI](https://ui.klyroo.xyz/components/), [Klyroo.Table](https://table.klyroo.xyz/components/), [Klyroo.Form](https://form.klyroo.xyz/components/), [Klyroo.Dashboard](https://dashboard.klyroo.xyz/components/), [Klyroo.Display](https://display.klyroo.xyz/components/), [Klyroo.Spreadsheet](https://spreadsheet.klyroo.xyz/components/).
+178 components in 6 libraries. A card opens the page of the component on the site of its library, with the live examples above their code, then its parameters, events and slots. Each library also has its own index: [Klyroo.UI](https://ui.klyroo.xyz/components/), [Klyroo.Table](https://table.klyroo.xyz/components/), [Klyroo.Form](https://form.klyroo.xyz/components/), [Klyroo.Dashboard](https://dashboard.klyroo.xyz/components/), [Klyroo.Display](https://display.klyroo.xyz/components/), [Klyroo.Spreadsheet](https://spreadsheet.klyroo.xyz/components/).
 
 ## Klyroo.UI: Elements
 
@@ -171,7 +171,7 @@
 - [Carousel](https://ui.klyroo.xyz/components/carousel/)\
   Slides in a scroll-snap viewport with previous and next buttons, a slide picker and optional autoplay that can be paused.
 - [Chart](https://ui.klyroo.xyz/components/chart/)\
-  A line, area, bar or donut chart drawn as SVG by the server, with a tooltip, a legend and a data table.
+  A line, area, bar, scatter or donut chart drawn as SVG by the server, with a tooltip, a legend and a data table, on a category, time or number axis, with reference lines and bands.
 
 ## Klyroo.UI: Blocks
 
@@ -349,6 +349,10 @@
   Keyset cursor paging with an infinite loader (automatic scroll sentinel or manual Load more, inline retry on error, link fallback in static SSR) and opt-in row virtualization.
 - [DataListColumns](https://table.klyroo.xyz/components/data-list-columns/)\
   The column panel of a data list: show or hide columns, show or hide them all, reorder by dragging or with buttons, pin to either edge, resize by pointer or keyboard, and remember it all in a cookie that the server reads at the first paint.
+- [DataListEditing](https://table.klyroo.xyz/components/data-list-editing/)\
+  A table that works like a spreadsheet: cells or whole rows edited in place (EditMode on KlyDataListTable, Editable on a typed column) with checks and a commit handler, and a row of filter fields under the header (FilterRow).
+- [DataListExport](https://table.klyroo.xyz/components/data-list-export/)\
+  Columns grouped under a shared header (KlyDataListColumnGroup), and the export of a list to a CSV file or an Excel workbook (KlyDataListExport) that keeps those groups as merged header rows.
 - [DataListGrid](https://table.klyroo.xyz/components/data-list-grid/)\
   Grid layout of cards (KlyDataListGrid), layout switch between Table and Grid views (KlyDataListLayoutSwitch, synced with l=table|grid in the URL), compact phone summary rows (DataListRowSummary) with KlyDataListViewToggle, visual row grouping (DataListGroupBy and KlyDataListGroupHeader), hierarchical tree rows (DataListTree), footer totals and column aggregations (DataListSummaries), and a toolbar sort menu (KlyDataListSortMenu).
 - [DataListEmpty](https://table.klyroo.xyz/components/data-list-empty/)\
@@ -375,6 +379,8 @@
 
 - [DashboardPage](https://dashboard.klyroo.xyz/components/dashboard-engine-page/)\
   The page and the grid of an analytical dashboard.
+- [DashboardLayout](https://dashboard.klyroo.xyz/components/dashboard-engine-layout/)\
+  A layout the user arranges: KlyDashboardGrid with a Layout, LayoutChanged and Editable places each block, wrapped in a KlyDashboardGridItem, on cells of the grid, and lets the user move and resize it with a pointer, the keyboard or step buttons.
 - [DashboardCard](https://dashboard.klyroo.xyz/components/dashboard-engine-card/)\
   The base of every block (KlyDashboardCard): a card with a title, an optional menu (View as table, Download CSV, Expand), a footer and a phase drawn from the state of its Source.
 - [DashboardStats](https://dashboard.klyroo.xyz/components/dashboard-engine-stats/)\

@@ -1,0 +1,26 @@
+@using Klyroo.Agent.Chat
+@implements IDisposable
+
+<div class="flex w-full flex-col gap-3">
+    @* The model is AgentChatDemo, a simulated IChatClient: with a real provider, leave Client out and register its IChatClient in the services. *@
+    <KlyAgentChat Client="_model" Tools="_model.Tools" SystemPrompt="You help the user with their orders. Ask before you place one."
+                  Label="Order assistant" Class="h-[28rem] w-full" data-testid="agent-chat">
+        <EmptyContent>
+            <p class="m-auto max-w-sm text-center text-sm text-(--klyroo-text-muted)">
+                Try “Order 3 mugs”, “Write a long answer”, “Show me unsafe Markdown” or “fail”.
+            </p>
+        </EmptyContent>
+    </KlyAgentChat>
+    <p class="m-0 text-sm text-(--klyroo-text-muted)" data-testid="agent-chat-orders">Orders placed: @_model.OrdersPlaced</p>
+</div>
+
+@code {
+    private readonly AgentChatDemo _model = new();
+
+    // The tool runs inside the request of the chat: the count outside it renders when it changes.
+    protected override void OnInitialized() => _model.OrderPlaced += Redraw;
+
+    private void Redraw() => _ = InvokeAsync(StateHasChanged);
+
+    public void Dispose() => _model.OrderPlaced -= Redraw;
+}

@@ -1,0 +1,57 @@
+@* The products of a coffee roaster, edited in place as in a spreadsheet. The name is required and a price must be above zero (ValidateEdit), the handler
+   of OnCellCommit refuses a stock the warehouse cannot hold, and a discontinued product keeps its status (CanEdit). Editing needs an interactive render mode. *@
+<div class="flex w-full flex-col gap-3" data-testid="list-edit-cells">
+    <KlyDataList TItem="Product" Items="_products" Label="Products" UrlKey="cells">
+        <KlyDataListTable TItem="Product" Caption="Products, edit a cell in place" EditMode="DataListEditMode.Cell" OnCellCommit="SaveAsync">
+            <KlyDataListColumn Property="@(p => p.Sku)" Title="SKU" />
+            <KlyDataListColumn Property="@(p => p.Name)" Title="Name" Editable="true"
+                               ValidateEdit="@((p, name) => string.IsNullOrWhiteSpace(name) ? "A product needs a name" : null)" />
+            <KlyDataListColumn Property="@(p => p.Price)" Title="Price" Format="C2" Align="DataListAlign.End" Editable="true"
+                               ValidateEdit="@((p, price) => price <= 0 ? "The price must be above zero" : null)" />
+            <KlyDataListColumn Property="@(p => p.Stock)" Title="Stock (bags)" Align="DataListAlign.End" Editable="true" />
+            <KlyDataListColumn Property="@(p => p.Status)" Title="Status" Editable="true" CanEdit="@(p => p.Status != ProductStatus.Discontinued)" />
+        </KlyDataListTable>
+    </KlyDataList>
+    <p class="m-0 text-sm text-(--klyroo-text-muted)" data-testid="list-edit-cells-saved">@(_saved ?? "No change saved yet.")</p>
+</div>
+
+@code {
+    public enum ProductStatus { Draft, OnSale, SoldOut, Discontinued }
+
+    // A class with setters: a committed value is written to the row. A record or init-only members are not, and OnCellCommit replaces the row instead.
+    public sealed class Product
+    {
+        public required string Sku { get; init; }
+        public required string Name { get; set; }
+        public decimal Price { get; set; }
+        public int Stock { get; set; }
+        public ProductStatus Status { get; set; }
+    }
+
+    private const int WarehouseBags = 500;
+
+    // One list per instance of the page: each visitor edits their own copy.
+    private readonly List<Product> _products =
+    [
+        new() { Sku = "ETH-250", Name = "Ethiopia Yirgacheffe", Price = 12.50m, Stock = 140, Status = ProductStatus.OnSale },
+        new() { Sku = "COL-250", Name = "Colombia Huila", Price = 10.90m, Stock = 86, Status = ProductStatus.OnSale },
+        new() { Sku = "KEN-250", Name = "Kenya Nyeri", Price = 14.20m, Stock = 0, Status = ProductStatus.SoldOut },
+        new() { Sku = "BRA-1000", Name = "Brazil Cerrado, 1 kg", Price = 32.00m, Stock = 45, Status = ProductStatus.OnSale },
+        new() { Sku = "GUA-250", Name = "Guatemala Antigua", Price = 11.80m, Stock = 12, Status = ProductStatus.Draft },
+        new() { Sku = "SUM-250", Name = "Sumatra Mandheling", Price = 11.40m, Stock = 0, Status = ProductStatus.Discontinued },
+    ];
+
+    private string? _saved;
+
+    private Task SaveAsync(DataListCellCommitArgs<Product> change)
+    {
+        // Save change.Item here. Error refuses the value and keeps the editor open with the message; Cancel drops the change.
+        if (change.ColumnKey == "stock" && change.NewValue is int bags && bags > WarehouseBags)
+        {
+            change.Error = $"The warehouse holds at most {WarehouseBags} bags";
+            return Task.CompletedTask;
+        }
+        _saved = $"Saved {change.Item.Sku}: {change.ColumnKey} {change.OldValue} → {change.NewValue}";
+        return Task.CompletedTask;
+    }
+}

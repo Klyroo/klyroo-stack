@@ -77,7 +77,7 @@ public sealed class EcosystemIntegrationTests
         dash.AddView("overview", "Overview");
         dash.AddView("eu", "EU Focus");
         agent.RegisterDashboard(dash);
-        var act = await agent.ActAsync([new AgentActStep("deals-dash", "setView", ["eu"])]);
+        var act = await agent.ActAsync([new AgentActStep("deals-dash", "setView", ["eu"])], allow: null, TestContext.Current.CancellationToken);
         Assert.True(act.Ok);
         Assert.Equal("eu", dash.CurrentView);
     }

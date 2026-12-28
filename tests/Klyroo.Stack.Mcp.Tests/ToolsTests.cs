@@ -320,7 +320,6 @@ public class ToolsTests
     [InlineData("FormService", "Klyroo.Form", "klyroo-saas")]
     [InlineData("KlySpreadsheetImport", "Klyroo.Spreadsheet", "klyroo-admin")]
     [InlineData("AgentBridgeService", "Klyroo.Agent", "klyroo-headless")]
-    [InlineData("HotkeyClient", "Klyroo.Hotkey", "klyroo-headless")]
     [InlineData("klyroo-query", "Klyroo.Query", "klyroo-headless")]
     [InlineData("Klyroo.Form.Core", "Klyroo.Form", "klyroo-saas")]
     [InlineData("klyroo.display", "Klyroo.Display", "klyroo-saas")]
@@ -335,11 +334,49 @@ public class ToolsTests
         Assert.Contains("AddKlyrooStack", answer);
     }
 
+    [Fact]
+    public void Resolve_module_does_not_offer_Klyroo_Stack_for_a_library_the_meta_package_leaves_out()
+    {
+        var answer = Tools.ResolveModule("HotkeyClient");
+
+        Assert.StartsWith("# Klyroo.Hotkey (", answer);
+        Assert.Contains("dotnet add package Klyroo.Hotkey --prerelease", answer);
+        Assert.Contains("not part of `Klyroo.Stack`", answer);
+        Assert.DoesNotContain("AddKlyrooStack", answer);
+        // One package, named once: it is not a Blazor package and a headless one besides.
+        Assert.Single(System.Text.RegularExpressions.Regex.Matches(answer, "dotnet add package Klyroo.Hotkey "));
+        Assert.DoesNotContain("Blazor:", answer);
+    }
+
+    [Fact]
+    public void Resolve_module_never_tells_to_install_a_package_that_is_not_published()
+    {
+        // The build tasks ship inside the Klyroo.UI package (IsPackable is false): there is no Klyroo.UI.Build.Tasks on NuGet.
+        var answer = Tools.ResolveModule("KlyButton");
+
+        Assert.StartsWith("# Klyroo.UI (", answer);
+        Assert.DoesNotContain("Build.Tasks", answer);
+        Assert.Contains("- Headless: none", answer);
+    }
+
+    [Fact]
+    public void The_libraries_said_to_be_in_Klyroo_Stack_are_the_ones_its_project_references()
+    {
+        var project = File.ReadAllText(Path.Combine(TestSupport.RepoRoot, "src", "Klyroo.Stack", "Klyroo.Stack.csproj"));
+        var referenced = System.Text.RegularExpressions.Regex.Matches(project, @"\\(klyroo-[a-z]+)\\src\\")
+            .Select(m => m.Groups[1].Value)
+            .ToHashSet();
+
+        Assert.Equal(referenced.Order(), DocsTools.MetaPackageModules.Order());
+        Assert.All(DocsTools.MetaPackageModules, id => Assert.NotNull(KlyrooStackCatalog.GetModule(id)));
+    }
+
     [Theory]
     [InlineData("Klyroo.Form.DataAnnotations", "Klyroo.Form")]
     [InlineData("klyroo.ui.server", "Klyroo.UI")]
     [InlineData("Klyroo.Query.EntityFrameworkCore", "Klyroo.Query")]
     [InlineData("Klyroo.Agent.AI", "Klyroo.Agent")]
+    [InlineData("Klyroo.Agent.Chat", "Klyroo.Agent")]
     public void Resolve_module_resolves_an_add_on_package_to_its_library_and_lists_it_to_install(string package, string library)
     {
         var answer = Tools.ResolveModule(package);

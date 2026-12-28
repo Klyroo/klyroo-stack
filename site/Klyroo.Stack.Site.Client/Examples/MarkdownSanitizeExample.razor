@@ -1,0 +1,17 @@
+@inject FilePreviewService Preview
+
+<div class="flex flex-wrap gap-2" data-testid="display-markdown-sanitize">
+    <KlyButton Label="Preview an uploaded file" OnClick="Open" data-testid="display-markdown-open" />
+</div>
+
+@code {
+    // Markdown a user uploaded, with raw HTML and a javascript: link: the renderer of this site keeps raw HTML, SanitizeMarkdownHtml cleans it.
+    private static readonly FilePreviewFile _upload = new()
+    {
+        Src = "/files/upload.md",
+        Name = "upload.md",
+        Content = "# Uploaded notes\n\nThe **budget** is approved.\n\n<img src=x onerror=alert('img')>\n\nRead [the details](javascript:alert('link')) or [the policy](https://example.com/policy).",
+    };
+
+    private void Open() => Preview.Open(_upload);
+}

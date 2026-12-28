@@ -21,7 +21,7 @@ public class DataListRangeFilterTests(PlaygroundServer server) : PlaygroundTest(
         await page.WaitForFunctionAsync("() => !!customElements.get('kly-popover')");
         if (mode != "ssr")
         {
-            await Assertions.Expect(page.GetByTestId("renderer")).ToHaveAttributeAsync("data-interactive", "true", new() { Timeout = 30_000 });
+            await Assertions.Expect(page.GetByTestId("renderer")).ToHaveAttributeAsync("data-interactive", "true", new() { Timeout = InteractiveTimeout(mode) });
         }
         await Assertions.Expect(page.Locator("[data-slot=skeleton-row]")).ToHaveCountAsync(0, new() { Timeout = 15_000 });
     }
@@ -69,7 +69,7 @@ public class DataListRangeFilterTests(PlaygroundServer server) : PlaygroundTest(
         await Page.GotoAsync($"/{mode}/components/button");
         await Page.WaitForFunctionAsync("() => !!customElements.get('kly-popover')");
         // A navigation before the circuit or the runtime is up would be lost.
-        if (mode != "ssr") await Assertions.Expect(Page.GetByTestId("renderer")).ToHaveAttributeAsync("data-interactive", "true", new() { Timeout = 30_000 });
+        if (mode != "ssr") await Assertions.Expect(Page.GetByTestId("renderer")).ToHaveAttributeAsync("data-interactive", "true", new() { Timeout = InteractiveTimeout(mode) });
         await Page.EvaluateAsync("() => { window.__enhanced = new Promise((r) => { Blazor.addEventListener('enhancedload', () => setTimeout(r, 50), { once: true }); setTimeout(r, 8000); }); }");
         await Page.EvaluateAsync("address => Blazor.navigateTo(address)", $"/{mode}/components/data-list-filters{query}");
         await Page.EvaluateAsync("() => window.__enhanced");

@@ -1,0 +1,28 @@
+<div class="flex w-full max-w-lg flex-col gap-4" data-testid="form-enhanced-post">
+    @* Enhance posts with the enhanced navigation of Blazor: the page is updated in place instead of loaded again. *@
+    <KlyFormEngine TModel="Subscription" Schema="Schema" Model="_subscription" FormName="enhanced-subscription" Enhance="true" SubmitLabel="Subscribe" OnSubmit="Subscribed" />
+    @if (_subscribed is not null)
+    {
+        <p class="m-0 text-sm text-(--klyroo-text-muted)" role="status" data-testid="form-enhanced-post-done">Subscribed @_subscribed.</p>
+    }
+</div>
+
+@code {
+    private readonly Subscription _subscription = new();
+    private string? _subscribed;
+
+    private static readonly FormSchema<Subscription> Schema = FormSchema.For<Subscription>(s =>
+    {
+        s.FormKey = "enhanced-subscription";
+        s.Title = "Newsletter";
+        s.Field(m => m.Email, f => f.Label("Email").Required().Rule(e => e.Contains('@'), "Enter a valid email address"));
+    });
+
+    // Without a redirect, the page renders again with the outcome, and the enhanced navigation merges it into the page.
+    private void Subscribed(Subscription subscription) => _subscribed = subscription.Email;
+
+    public sealed class Subscription
+    {
+        public string Email { get; set; } = "";
+    }
+}

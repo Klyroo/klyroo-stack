@@ -351,7 +351,7 @@ public class InputTests(PlaygroundServer server) : PlaygroundTest(server)
         // held back, a field focused as soon as the page reports itself interactive loses the focus when the call arrives.
         var settled = await DelayRenderBatches(Page, 400);
         await Page.GotoAsync($"/{mode}/components/input-menu");
-        await Assertions.Expect(Page.GetByTestId("renderer")).ToHaveAttributeAsync("data-interactive", "true", new() { Timeout = 30_000 });
+        await Assertions.Expect(Page.GetByTestId("renderer")).ToHaveAttributeAsync("data-interactive", "true", new() { Timeout = InteractiveTimeout(mode) });
         var field = Page.GetByRole(AriaRole.Combobox, new() { Name = "Assign to" });
         await field.FocusAsync();
         await settled();

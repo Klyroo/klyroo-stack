@@ -20,7 +20,7 @@ public class DataListFilterPanelTests(PlaygroundServer server) : PlaygroundTest(
         await page.WaitForFunctionAsync("() => !!customElements.get('kly-popover') && !!customElements.get('kly-collapsible')");
         if (mode != "ssr")
         {
-            await Assertions.Expect(page.GetByTestId("renderer")).ToHaveAttributeAsync("data-interactive", "true", new() { Timeout = 30_000 });
+            await Assertions.Expect(page.GetByTestId("renderer")).ToHaveAttributeAsync("data-interactive", "true", new() { Timeout = InteractiveTimeout(mode) });
         }
         await Assertions.Expect(page.Locator("[data-slot=skeleton-row]")).ToHaveCountAsync(0, new() { Timeout = 15_000 });
     }
@@ -72,7 +72,7 @@ public class DataListFilterPanelTests(PlaygroundServer server) : PlaygroundTest(
     {
         await Page.GotoAsync($"/{mode}/components/button");
         await Page.WaitForFunctionAsync("() => !!customElements.get('kly-popover')");
-        if (mode != "ssr") await Assertions.Expect(Page.GetByTestId("renderer")).ToHaveAttributeAsync("data-interactive", "true", new() { Timeout = 30_000 });
+        if (mode != "ssr") await Assertions.Expect(Page.GetByTestId("renderer")).ToHaveAttributeAsync("data-interactive", "true", new() { Timeout = InteractiveTimeout(mode) });
         await Page.EvaluateAsync("() => { window.__enhanced = new Promise((r) => { Blazor.addEventListener('enhancedload', () => setTimeout(r, 50), { once: true }); setTimeout(r, 8000); }); }");
         await Page.EvaluateAsync("address => Blazor.navigateTo(address)", $"/{mode}/components/data-list-filter-panel{query}");
         await Page.EvaluateAsync("() => window.__enhanced");
@@ -764,7 +764,7 @@ public class DataListFilterPanelTests(PlaygroundServer server) : PlaygroundTest(
     {
         var page = await NewPage("fr", "fr");
         await page.GotoAsync($"/{mode}/components/data-list-filter-panel?pnl.f.reviewed=true&pnl.f.status=Paid,Pending");
-        await Assertions.Expect(page.GetByTestId("renderer")).ToHaveAttributeAsync("data-interactive", "true", new() { Timeout = 30_000 });
+        await Assertions.Expect(page.GetByTestId("renderer")).ToHaveAttributeAsync("data-interactive", "true", new() { Timeout = InteractiveTimeout(mode) });
         var panel = page.GetByTestId("list-panel").Locator("[data-slot=filter-panel]");
 
         await Assertions.Expect(panel.Locator("[data-slot=filter-panel-title]")).ToContainTextAsync("Filtres");

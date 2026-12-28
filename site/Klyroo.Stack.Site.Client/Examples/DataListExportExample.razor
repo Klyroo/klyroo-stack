@@ -1,0 +1,56 @@
+@using Klyroo.Query
+
+@* Two buttons write the same rows: CSV (the default) and an Excel workbook (Format="DataListExportFormat.Xlsx"). Each offers this page or all results.
+   In the workbook the numbers, the dates and Paid stay typed, with the format of their column (C2, P0, d) in the culture of the page, the group Amounts is
+   a merged header row over its columns, and the header is bold, frozen and has filter buttons. The browser downloads the file; a static page draws no button. *@
+<div class="w-full" data-testid="list-export">
+    <KlyDataList TItem="Order" Schema="Schema" Items="Orders" Label="Orders to export" UrlKey="xls">
+        <div class="flex flex-wrap items-center justify-between gap-2">
+            <KlyDataListResultCount />
+            <div class="flex items-center gap-2">
+                <KlyDataListExport FileName="orders" Label="CSV" />
+                <KlyDataListExport FileName="orders" Label="Excel" Format="DataListExportFormat.Xlsx" XlsxOptions="@(new DataListXlsxOptions { SheetName = "Orders" })" />
+            </div>
+        </div>
+        <KlyDataListTable Caption="Orders to export">
+            <KlyDataListFieldColumn Field="id" Title="No." Align="DataListAlign.End" Width="80" />
+            <KlyDataListFieldColumn Field="customer" Title="Customer" Width="220" />
+            <KlyDataListColumnGroup Title="Amounts">
+                <KlyDataListFieldColumn Field="net" Title="Net" Format="C2" Align="DataListAlign.End" />
+                <KlyDataListFieldColumn Field="rate" Title="VAT" Format="P0" Align="DataListAlign.End" />
+            </KlyDataListColumnGroup>
+            <KlyDataListFieldColumn Field="placed" Title="Placed" Format="d" />
+            <KlyDataListFieldColumn Field="paid" Title="Paid" />
+        </KlyDataListTable>
+        <KlyDataListPagination />
+    </KlyDataList>
+</div>
+
+@code {
+    public sealed record Order(int Id, string Customer, decimal Net, decimal Rate, DateOnly Placed, bool Paid);
+
+    private static readonly DataListSchema<Order> Schema = DataListSchema.For<Order>(s => s
+        .RowKey(o => o.Id)
+        .Field(o => o.Id, f => f.Sortable())
+        .Field(o => o.Customer, f => f.Sortable())
+        .Field(o => o.Net, f => f.Sortable())
+        .Field(o => o.Rate)
+        .Field(o => o.Placed, f => f.Sortable())
+        .Field(o => o.Paid)
+        .DefaultSort(o => o.Id)
+        .DefaultPageSize(10));
+
+    private static readonly string[] Customers = ["Café Lumière", "Kaffeehaus Morgen", "Caffè Aurora", "Tostadores del Sur"];
+
+    // 12 orders: the first page has 10, all results 12.
+    private static readonly Order[] Orders =
+    [
+        .. Enumerable.Range(1, 12).Select(i => new Order(
+            1000 + i,
+            Customers[(i - 1) % Customers.Length],
+            Math.Round(250m + i * 87.5m, 2),
+            i % 2 == 0 ? 0.20m : 0.055m,
+            new DateOnly(2026, 11, 1).AddDays(i * 2),
+            i % 3 != 0)),
+    ];
+}

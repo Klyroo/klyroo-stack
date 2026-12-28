@@ -73,6 +73,6 @@ All 10 Klyroo repositories target `.NET 11` (`net11.0`) and C# 15 (`LangVersion=
 
 ## Limitations
 
-- The meta-package does not include `Klyroo.Query.EntityFrameworkCore`, `Klyroo.UI.Server`, `Klyroo.UI.Images`, `Klyroo.Form.DataAnnotations`, `Klyroo.Agent.AI` or the optional server-side [`Klyroo.Hotkey`](hotkey.md) library.
+- The meta-package does not include `Klyroo.Query.EntityFrameworkCore`, `Klyroo.UI.Server`, `Klyroo.UI.Images`, `Klyroo.Form.DataAnnotations`, `Klyroo.Agent.AI`, `Klyroo.Agent.Chat` or the optional server-side [`Klyroo.Hotkey`](hotkey.md) library.
 - The MCP server runs on the .NET runtime, not as a native binary.
 - The tool and the templates require the .NET 10 runtime or newer.

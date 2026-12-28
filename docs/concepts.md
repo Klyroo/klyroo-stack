@@ -31,9 +31,9 @@ Klyroo.Stack (Blazor, MAUI Blazor Hybrid)
  '-- Klyroo.Agent     --> Agent.Core, Form.Core, Dashboard.Core, Spreadsheet.Core
 ```
 
-Klyroo.UI has no `.Core` package. The catalog lists `Klyroo.UI.Build.Tasks` in that slot, which is the MSBuild task package of Klyroo.UI and not a headless engine, so `Klyroo.Stack.Core` does not reference it.
+Klyroo.UI has no `.Core` package, so its `CorePackage` in the catalog is null. Its MSBuild tasks ship inside the `Klyroo.UI` package; they are not a package of their own.
 
-A few packages are add-ons that the hub does not reference: `Klyroo.UI.Server`, `Klyroo.UI.Images`, `Klyroo.UI.Images.Local`, `Klyroo.Query.EntityFrameworkCore`, `Klyroo.Form.DataAnnotations`, `Klyroo.Agent.AI` and the optional server-side [`Klyroo.Hotkey`](hotkey.md) library. `KlyrooStackModule.AddOnPackages` lists the add-on packages per bundled library.
+A few packages are add-ons that the hub does not reference: `Klyroo.UI.Server`, `Klyroo.UI.Images`, `Klyroo.UI.Images.Local`, `Klyroo.Query.EntityFrameworkCore`, `Klyroo.Form.DataAnnotations`, `Klyroo.Agent.AI`, `Klyroo.Agent.Chat` and the optional server-side [`Klyroo.Hotkey`](hotkey.md) library. `KlyrooStackModule.AddOnPackages` lists the add-on packages per bundled library.
 
 ## What `AddKlyrooStack()` does
 

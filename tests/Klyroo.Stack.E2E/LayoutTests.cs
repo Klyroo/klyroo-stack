@@ -43,7 +43,7 @@ public class LayoutTests(PlaygroundServer server) : PlaygroundTest(server)
         await Page.WaitForFunctionAsync("() => !!customElements.get('kly-sidebar')");
         if (mode != "ssr")
         {
-            await Assertions.Expect(Page.GetByTestId("renderer")).ToHaveAttributeAsync("data-interactive", "true", new() { Timeout = 30_000 });
+            await Assertions.Expect(Page.GetByTestId("renderer")).ToHaveAttributeAsync("data-interactive", "true", new() { Timeout = InteractiveTimeout(mode) });
         }
     }
 
@@ -305,7 +305,7 @@ public class LayoutTests(PlaygroundServer server) : PlaygroundTest(server)
         await ContentDemo.ScrollIntoViewIfNeededAsync();
         // The panel is wired by the browser once the element is set up; the search is a component that needs the interactive modes to be ready.
         await Assertions.Expect(ContentDemo.Locator("[data-testid=sidebar-content]")).ToBeAttachedAsync();
-        if (mode != "ssr") await Assertions.Expect(Page.GetByTestId("renderer")).ToHaveAttributeAsync("data-interactive", "true", new() { Timeout = 30_000 });
+        if (mode != "ssr") await Assertions.Expect(Page.GetByTestId("renderer")).ToHaveAttributeAsync("data-interactive", "true", new() { Timeout = InteractiveTimeout(mode) });
     }
 
     private async Task<bool> IsPanelOpen() =>
@@ -623,7 +623,7 @@ public class LayoutTests(PlaygroundServer server) : PlaygroundTest(server)
         // The server reads the cookie, and the WebAssembly client reads it too (ApplyServerCultureAsync): every mode shows the new culture.
         if (mode != "ssr")
         {
-            await Assertions.Expect(Page.GetByTestId("renderer")).ToHaveAttributeAsync("data-interactive", "true", new() { Timeout = 30_000 });
+            await Assertions.Expect(Page.GetByTestId("renderer")).ToHaveAttributeAsync("data-interactive", "true", new() { Timeout = InteractiveTimeout(mode) });
         }
         await Assertions.Expect(Page.GetByTestId("locale-current")).ToHaveTextAsync("fr");
         await Assertions.Expect(Page.GetByTestId("locale-resolved")).ToHaveTextAsync("fr");

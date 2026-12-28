@@ -1,0 +1,51 @@
+@inject NavigationManager Navigation
+
+<div class="flex w-full max-w-lg flex-col gap-4" data-testid="form-static-post">
+    @if (_saved is not null)
+    {
+        <p class="m-0 rounded-lg border border-(--klyroo-border) bg-(--klyroo-bg-muted) px-3 py-2 text-sm" role="status" data-testid="form-static-post-saved">@_saved</p>
+    }
+    @* FormName makes the statically rendered form post to this page: method="post", an antiforgery token and inputs named after the fields. *@
+    <KlyFormEngine TModel="Order" Schema="Schema" Model="_order" FormName="static-order" SubmitLabel="Place order" OnSave="SaveAsync" OnSubmit="Placed" />
+</div>
+
+@code {
+    private readonly Order _order = new();
+    private string? _saved;
+
+    // A static field: a new schema instance makes the component start a new controller and drop what was typed.
+    private static readonly FormSchema<Order> Schema = FormSchema.For<Order>(s =>
+    {
+        s.FormKey = "static-order";
+        s.Title = "New order";
+        s.Field(o => o.Customer, f => f.Label("Customer").Required());
+        s.Field(o => o.Amount, f => f.Label("Amount").Required().Range(1, 1_000_000));
+    });
+
+    // After the redirect: the address says what was saved.
+    protected override void OnInitialized()
+    {
+        var query = new Uri(Navigation.Uri).Query.TrimStart('?').Split('&', StringSplitOptions.RemoveEmptyEntries)
+            .Select(p => p.Split('=', 2)).Where(p => p.Length == 2).ToDictionary(p => p[0], p => Uri.UnescapeDataString(p[1].Replace('+', ' ')));
+        if (query.TryGetValue("customer", out var customer) && query.TryGetValue("amount", out var amount))
+        {
+            _saved = $"Saved the order of {customer} for {amount}.";
+        }
+    }
+
+    // Runs on the server after the post validated. A real page writes the order to its database here.
+    private Task<bool> SaveAsync(Order order, CancellationToken cancellationToken) => Task.FromResult(true);
+
+    // Post, redirect, get: once saved, the page moves on, so a reload does not post the order again.
+    private void Placed(Order order)
+    {
+        var path = new Uri(Navigation.Uri).AbsolutePath;
+        Navigation.NavigateTo($"{path}?customer={Uri.EscapeDataString(order.Customer)}&amount={order.Amount?.ToString(System.Globalization.CultureInfo.InvariantCulture)}");
+    }
+
+    public sealed class Order
+    {
+        public string Customer { get; set; } = "";
+        public decimal? Amount { get; set; }
+    }
+}

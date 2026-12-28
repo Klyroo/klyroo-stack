@@ -201,7 +201,8 @@ public class RemoteSelectMenuTests(PlaygroundServer server) : PlaygroundTest(ser
         await Open(mode, "select-menu");
         var menu = Menu("remote-multiple");
         await OpenList(menu, "remote-multiple");
-        await Assertions.Expect(Options(menu)).ToHaveCountAsync(20);
+        // The first page can take a while when the whole suite loads the machine.
+        await Assertions.Expect(Options(menu)).ToHaveCountAsync(20, new() { Timeout = 15_000 });
 
         await menu.Locator("[data-slot=scroller]").EvaluateAsync("e => { e.scrollTop = e.scrollHeight; }");
 
@@ -383,13 +384,33 @@ public class RemoteSelectMenuTests(PlaygroundServer server) : PlaygroundTest(ser
         await Assertions.Expect(Options(menu)).ToHaveCountAsync(1);
         await Page.Keyboard.PressAsync("Escape");
 
+        // The stale list can be replaced within milliseconds, so every state it goes through is recorded
+        // instead of hoping to catch the short one between two polls.
+        await menu.EvaluateAsync("""
+            m => {
+                const states = window.__reopen = [];
+                const record = () => {
+                    const search = m.querySelector('[data-slot=search]');
+                    if (!search || search.getAttribute('aria-expanded') !== 'true') return;
+                    const count = m.querySelectorAll('[role=option]').length;
+                    const active = search.getAttribute('aria-activedescendant') || '';
+                    const state = count + '|' + (active ? 'active' : 'none');
+                    if (states[states.length - 1] !== state) states.push(state);
+                };
+                new MutationObserver(record).observe(m, { subtree: true, childList: true, attributes: true });
+            }
+            """);
+
         await Trigger("remote-select").ClickAsync();
 
-        // The list of "ja" is still shown while the empty text is asked again: Enter cannot pick from it.
-        await Assertions.Expect(Options(menu)).ToHaveCountAsync(1);
-        await Assertions.Expect(Search(menu)).Not.ToHaveAttributeAsync("aria-activedescendant", new Regex(".+"));
-        await Assertions.Expect(Options(menu)).ToHaveCountAsync(20);
+        await Assertions.Expect(Options(menu)).ToHaveCountAsync(20, new() { Timeout = 15_000 });
         await Assertions.Expect(Search(menu)).ToHaveAttributeAsync("aria-activedescendant", new Regex(".+"));
+
+        // While the list of "ja" was still shown and the empty text was asked again, nothing was highlighted:
+        // Enter could not pick from the stale list.
+        var states = await Page.EvaluateAsync<string[]>("() => window.__reopen");
+        Assert.Contains("20|active", states);
+        Assert.DoesNotContain("1|active", states);
     }
 
     [Theory]

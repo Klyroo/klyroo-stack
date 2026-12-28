@@ -46,7 +46,8 @@ public static class KlyrooStackCatalog
             Name: "Klyroo.UI",
             RepositoryPath: "klyroo-ui",
             SolutionFile: "klyroo-ui/Klyroo.UI.slnx",
-            CorePackage: "Klyroo.UI.Build.Tasks",
+            // The build tasks ship inside the Klyroo.UI package; they are not a package of their own.
+            CorePackage: null,
             UiPackage: "Klyroo.UI",
             TemplateShortName: "klyroo-saas",
             SkillPath: "klyroo-ui/skills/klyroo-ui/SKILL.md",
@@ -153,7 +154,7 @@ public static class KlyrooStackCatalog
             SkillPath: "klyroo-agent/skills/klyroo-agent/SKILL.md",
             Summary: "Agent bridge that lets AI agents read and act on Klyroo forms, dashboards and imports (snapshot, query, act, observe with secret redaction, UndoStack), plus browser behaviors and WebMCP tools in JavaScript.",
             KeyComponents: ["AgentBridgeService", "UndoStack", "ObservedChange", "AgentComponentSnapshot", "AgentActStep", "AgentArgument", "AgentValue", "AgentToolResult"],
-            AddOnPackages: ["Klyroo.Agent.AI"],
+            AddOnPackages: ["Klyroo.Agent.AI", "Klyroo.Agent.Chat"],
             AccentHex: "#6366f1",
             LandingPagePath: "/agent"),
 
