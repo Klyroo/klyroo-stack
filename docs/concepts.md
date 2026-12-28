@@ -45,7 +45,7 @@ Because `AddKlyrooUi` reuses the options object that an earlier call created, th
 
 ## The catalog
 
-`KlyrooStackCatalog.Modules` is a list of eight `KlyrooStackModule` records, one for each library bundled by `Klyroo.Stack`. Each one holds the repository id, the library name, the headless and Blazor package names, the template short name, the agent skill path, a summary and a list of key component names. The catalog exists so that tools do not hard-code the layout of the ecosystem: the home page of the documentation site uses it, and your own tooling can answer "which package do I add for `KlyFormEngine`" from one place.
+`KlyrooStackCatalog.Modules` is a list of nine `KlyrooStackModule` records covering the eight bundled libraries and the optional `Klyroo.Hotkey` library. Each one holds the repository id, the library name, the headless and Blazor package names, the template short name, the agent skill path, a summary and a list of key component names. The catalog exists so that tools do not hard-code the layout of the ecosystem: the home page of the documentation site uses it, and your own tooling can answer "which package do I add for `KlyFormEngine`" from one place.
 
 The catalog is data written by hand next to the code. Tests check that every module has an id, a name, a UI package and key components, that ids are unique, and that every `TemplateShortName` is a template of `Klyroo.Templates`. They cannot check that a package exists on NuGet, so treat `LandingPagePath` as a hint.
 
