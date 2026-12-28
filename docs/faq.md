@@ -52,7 +52,7 @@ Install `Klyroo.Stack` for an app that uses most of the libraries, and individua
 Yes. It references only the `.Core` projects, which have no package or framework references, so it works in a console app, a worker or a test project.
 
 **Which versions go together?**
-The hub and the libraries are versioned independently. This hub is at `0.1.0-preview.1` (`build/Version.props`) and the templates reference `Klyroo.Stack` at that version. While the version is `0.x`, minor versions may contain breaking changes, listed in the [changelog](../CHANGELOG.md).
+The hub and the libraries are released together with the same version, `0.1.0-preview.3` today (`build/Version.props`), and the templates reference the packages at that version. Use one version for every Klyroo package of an app. While the version is `0.x`, minor versions may contain breaking changes, listed in the [changelog](../CHANGELOG.md).
 
 **Where are the benchmarks?**
 In [Benchmarks](benchmarks.md), with the command that reproduces them.

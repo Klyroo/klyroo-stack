@@ -7,6 +7,8 @@ The format is based on [Keep a Changelog](https://keepachangelog.com/en/1.1.0/),
 
 ## [Unreleased]
 
+## [0.1.0-preview.3]
+
 ### Changed
 
 - The benchmarks (`benchmarks/Klyroo.Stack.Benchmarks`) run on BenchmarkDotNet instead of a Stopwatch loop: the same scenarios, with the mean time, its error and the allocations of each, filters and jobs from the command line, and `--sizes` for the assembly sizes. They gain the searches of the MCP documentation server, `SearchComponents` and `SearchDocumentation`, including a 1.4 MB query.
@@ -119,5 +121,7 @@ The format is based on [Keep a Changelog](https://keepachangelog.com/en/1.1.0/),
 - `klyroo-stack.css`, a precompiled stylesheet shipped with `Klyroo.Stack`, so apps need neither Node nor Tailwind.
 - The `klyroo-stack` agent skill, which routes a coding agent to the skill of each library.
 
-[Unreleased]: https://github.com/klyroo/klyroo-stack/compare/v0.1.0-preview.1...HEAD
+[Unreleased]: https://github.com/klyroo/klyroo-stack/compare/v0.1.0-preview.3...HEAD
+[0.1.0-preview.3]: https://github.com/klyroo/klyroo-stack/compare/v0.1.0-preview.2...v0.1.0-preview.3
+[0.1.0-preview.2]: https://github.com/klyroo/klyroo-stack/compare/v0.1.0-preview.1...v0.1.0-preview.2
 [0.1.0-preview.1]: https://github.com/klyroo/klyroo-stack/releases/tag/v0.1.0-preview.1
