@@ -70,11 +70,14 @@ else
                             <span class="truncate"><span class="text-(--klyroo-text-muted)">$</span> dotnet add package @Product.UiPackage <span class="hidden text-(--klyroo-text-muted) sm:inline"># Blazor + MAUI</span></span>
                             <span class="shrink-0 uppercase tracking-wider text-(--klyroo-text-muted) group-hover:text-(--klyroo-primary-text)" data-copy-label>Copy</span>
                         </button>
-                        <button type="button" data-copy-text="@($"dotnet add package {Product.CorePackage}")"
-                                class="group flex min-h-9 items-center justify-between gap-3 rounded-xl border border-(--klyroo-border) bg-(--klyroo-bg-muted)/50 px-4 py-2 font-mono text-xs text-(--klyroo-text) transition-colors hover:border-(--klyroo-border-accented)">
-                            <span class="truncate"><span class="text-(--klyroo-text-muted)">$</span> dotnet add package @Product.CorePackage <span class="hidden text-(--klyroo-text-muted) sm:inline"># NativeAOT Core</span></span>
-                            <span class="shrink-0 uppercase tracking-wider text-(--klyroo-text-muted)" data-copy-label>Copy</span>
-                        </button>
+                        @if (Product.CorePackage is { } core && core != Product.UiPackage)
+                        {
+                            <button type="button" data-copy-text="@($"dotnet add package {core}")"
+                                    class="group flex min-h-9 items-center justify-between gap-3 rounded-xl border border-(--klyroo-border) bg-(--klyroo-bg-muted)/50 px-4 py-2 font-mono text-xs text-(--klyroo-text) transition-colors hover:border-(--klyroo-border-accented)">
+                                <span class="truncate"><span class="text-(--klyroo-text-muted)">$</span> dotnet add package @core <span class="hidden text-(--klyroo-text-muted) sm:inline"># NativeAOT Core</span></span>
+                                <span class="shrink-0 uppercase tracking-wider text-(--klyroo-text-muted)" data-copy-label>Copy</span>
+                            </button>
+                        }
                     </div>
                 </div>
             </div>
@@ -153,8 +156,16 @@ else
                         <span class="lib-accent-word">Declarative Razor UI.</span>
                     </h2>
                     <p class="max-w-prose text-base text-(--klyroo-text-muted) lg:justify-self-end">
-                        Use <code class="font-mono text-sm text-(--klyroo-text-highlighted)">@Product.CorePackage</code> directly in C# ViewModels, Console workers or NativeAOT services, or pair it with
-                        <code class="font-mono text-sm text-(--klyroo-text-highlighted)">@Product.UiPackage</code> in Blazor Web and .NET MAUI Blazor Hybrid.
+                        @if (Product.CorePackage is { } headless)
+                        {
+                            <text>Use <code class="font-mono text-sm text-(--klyroo-text-highlighted)">@headless</code> directly in C# ViewModels, Console workers or NativeAOT services, or pair it with
+                            <code class="font-mono text-sm text-(--klyroo-text-highlighted)">@Product.UiPackage</code> in Blazor Web and .NET MAUI Blazor Hybrid.</text>
+                        }
+                        else
+                        {
+                            <text><code class="font-mono text-sm text-(--klyroo-text-highlighted)">@Product.UiPackage</code> is one package for Blazor Web and .NET MAUI Blazor Hybrid:
+                            the composable DOM behaviors and the build tasks ship inside it.</text>
+                        }
                     </p>
                 </div>
 
@@ -187,7 +198,7 @@ else
                                 <p class="mt-2 text-sm text-(--klyroo-text-muted)">@comp.Description</p>
                             </div>
                             <p class="mt-4 inline-flex items-center gap-1.5 font-mono text-xs text-(--klyroo-text-muted)">
-                                <span>Package: <span class="text-(--klyroo-text-highlighted)">@(comp.Layer == "Core" ? Product.CorePackage : Product.UiPackage)</span></span>
+                                <span>Package: <span class="text-(--klyroo-text-highlighted)">@(comp.Layer == "Core" ? Product.CorePackage ?? Product.UiPackage : Product.UiPackage)</span></span>
                                 <svg class="size-3.5 transition-transform group-hover:translate-x-0.5" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" aria-hidden="true"><path d="M5 12h14m-6-6 6 6-6 6" /></svg>
                             </p>
                         </a>

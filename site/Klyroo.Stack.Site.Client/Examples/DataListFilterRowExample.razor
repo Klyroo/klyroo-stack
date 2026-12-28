@@ -1,0 +1,57 @@
+@using Klyroo.Query
+
+@* The wholesale customers of a roaster, filtered from a row under the header: the name "contains" what is typed (after a pause, Enter or leaving the field),
+   the country and the active state pick one value, the orders "are" a number. The fields set the same filter rules as the tags above the table and the URL (row.f.*),
+   so the tag of a filter edits it too: the name filter also offers "starts with" and "ends with". The email column has no field (FilterRow="false").
+   The row needs an interactive render mode; a static page keeps the tags. *@
+<div class="flex w-full flex-col gap-3" data-testid="list-filter-row">
+    <KlyDataList TItem="Customer" Schema="Schema" Items="Customers" Label="Customers" UrlKey="row">
+        <div class="flex flex-wrap items-center justify-between gap-2">
+            <KlyDataListFilterTags ShowClear="true" />
+            <KlyDataListResultCount />
+        </div>
+        <KlyDataListTable Caption="Customers, filtered from the header" FilterRow="true">
+            <KlyDataListFieldColumn Field="name" Title="Name" />
+            <KlyDataListFieldColumn Field="email" Title="Email" FilterRow="false" />
+            <KlyDataListFieldColumn Field="country" Title="Country" />
+            <KlyDataListFieldColumn Field="orders" Title="Orders" Align="DataListAlign.End" />
+            <KlyDataListFieldColumn Field="active" Title="Active" />
+        </KlyDataListTable>
+        <KlyDataListPagination />
+    </KlyDataList>
+</div>
+
+@code {
+    public sealed record Customer(int Id, string Name, string Email, string Country, int Orders, bool Active);
+
+    private static readonly DataListSchema<Customer> Schema = DataListSchema.For<Customer>(s => s
+        .RowKey(c => c.Id)
+        .Field(c => c.Name, f => f.Sortable().Filter(DataListFilter.Text().WithLabel("Name")
+            .WithOperators(FilterOperator.Contains, FilterOperator.StartsWith, FilterOperator.EndsWith)))
+        .Field(c => c.Email)
+        .Field(c => c.Country, f => f.Sortable().Filter(DataListFilter.Option(
+            new DataListFilterOption("France", "France"), new DataListFilterOption("Germany", "Germany"),
+            new DataListFilterOption("Italy", "Italy"), new DataListFilterOption("Spain", "Spain")).WithLabel("Country")))
+        .Field(c => c.Orders, f => f.Sortable().Filter(DataListFilter.Number(min: 0).WithLabel("Orders")))
+        .Field(c => c.Active, f => f.Filter(DataListFilter.Boolean().WithLabel("Active")))
+        .DefaultSort(c => c.Name)
+        .DefaultPageSize(10));
+
+    private static readonly Customer[] Customers =
+    [
+        new(1, "Café Lumière", "orders@cafelumiere.fr", "France", 42, true),
+        new(2, "Kaffeehaus Morgen", "einkauf@morgen.de", "Germany", 17, true),
+        new(3, "Bar Centrale", "ordini@barcentrale.it", "Italy", 8, false),
+        new(4, "Tostadores del Sur", "pedidos@tostadores.es", "Spain", 23, true),
+        new(5, "Le Petit Torréfacteur", "contact@petittorre.fr", "France", 5, true),
+        new(6, "Rösterei am Hafen", "hallo@roesterei-hafen.de", "Germany", 31, true),
+        new(7, "Caffè Aurora", "info@caffeaurora.it", "Italy", 12, true),
+        new(8, "Café de la Gare", "gare@cafedelagare.fr", "France", 0, false),
+        new(9, "Grano Café", "hola@granocafe.es", "Spain", 9, true),
+        new(10, "Bäckerei Sonnenschein", "backstube@sonnenschein.de", "Germany", 14, false),
+        new(11, "Torrefazione Monti", "vendite@monti.it", "Italy", 27, true),
+        new(12, "Café des Arts", "arts@cafedesarts.fr", "France", 19, true),
+        new(13, "La Tostadora Café", "tienda@latostadora.es", "Spain", 3, false),
+        new(14, "Espresso Nord Café", "nord@espressonord.de", "Germany", 11, true),
+    ];
+}

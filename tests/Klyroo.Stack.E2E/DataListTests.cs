@@ -15,7 +15,7 @@ public class DataListTests(PlaygroundServer server) : PlaygroundTest(server)
         await Page.WaitForFunctionAsync("() => !!customElements.get('kly-popover')");
         if (mode != "ssr")
         {
-            await Assertions.Expect(Page.GetByTestId("renderer")).ToHaveAttributeAsync("data-interactive", "true", new() { Timeout = 30_000 });
+            await Assertions.Expect(Page.GetByTestId("renderer")).ToHaveAttributeAsync("data-interactive", "true", new() { Timeout = InteractiveTimeout(mode) });
         }
         // The provider list waits 600 ms before it shows rows: the page is ready when no list shows placeholders.
         await Assertions.Expect(Page.Locator("[data-slot=skeleton-row]")).ToHaveCountAsync(0, new() { Timeout = 15_000 });
@@ -275,7 +275,7 @@ public class DataListTests(PlaygroundServer server) : PlaygroundTest(server)
     {
         // The router renders statically and only this page has a render mode: the component that registers the persisted result sees no mode from a parent.
         await Page.GotoAsync($"/perpage/{mode}");
-        await Assertions.Expect(Page.GetByTestId("renderer")).ToHaveAttributeAsync("data-interactive", "true", new() { Timeout = 30_000 });
+        await Assertions.Expect(Page.GetByTestId("renderer")).ToHaveAttributeAsync("data-interactive", "true", new() { Timeout = InteractiveTimeout(mode) });
 
         await Assertions.Expect(Rows(Url)).ToHaveCountAsync(10);
         await Assertions.Expect(Calls).ToHaveTextAsync("0");
@@ -370,9 +370,13 @@ public class DataListTests(PlaygroundServer server) : PlaygroundTest(server)
         if (mode == "ssr")
         {
             // A link to the same address: the server asks the provider again, which still fails.
-            await alert.GetByRole(AriaRole.Link, new() { Name = "Try again" }).ClickAsync();
+            // Wait for its answer: the alert of the first page is still there, so seeing one proves nothing.
+            await Page.RunAndWaitForResponseAsync(
+                () => alert.GetByRole(AriaRole.Link, new() { Name = "Try again" }).ClickAsync(),
+                response => response.Url.EndsWith("?broken=1", StringComparison.Ordinal));
             await Assertions.Expect(alert).ToBeVisibleAsync();
             await Page.GetByTestId("err-repair").ClickAsync();
+            await WaitForQuery("");
         }
         else
         {
@@ -381,7 +385,8 @@ public class DataListTests(PlaygroundServer server) : PlaygroundTest(server)
             await alert.GetByRole(AriaRole.Button, new() { Name = "Try again" }).ClickAsync();
         }
 
-        await Assertions.Expect(alert).ToHaveCountAsync(0);
+        // A whole page rendered again: more than the default 5 seconds on a loaded machine.
+        await Assertions.Expect(alert).ToHaveCountAsync(0, new() { Timeout = 15_000 });
         await Assertions.Expect(Rows(list)).ToHaveCountAsync(10);
         await Assertions.Expect(Cell(list, 0, 0)).ToHaveTextAsync("1");
     }
@@ -482,6 +487,22 @@ public class DataListTests(PlaygroundServer server) : PlaygroundTest(server)
         // The page did not reload: the field kept what was typed and the focus.
         await Assertions.Expect(UrlSearch).ToHaveValueAsync("acme");
         await Assertions.Expect(UrlSearch).ToBeFocusedAsync();
+    }
+
+    [Fact]
+    public async Task Text_reported_while_a_changed_search_is_on_its_way_to_the_browser_does_not_replace_the_search()
+    {
+        // The search has changed on the server and the browser has not drawn it yet when the pause of the typing ends.
+        await DelayRenderBatches(Page, 600);
+        await OpenList("server", "?q=acme");
+        await Assertions.Expect(UrlSearch).ToHaveValueAsync("acme");
+
+        await TypeInOneTask(UrlSearch, "zz", thenNavigateTo: "?q=globex");
+
+        await Assertions.Expect(UrlSearch).ToHaveValueAsync("globex", new() { Timeout = 15_000 });
+        await Task.Delay(1_500, TestContext.Current.CancellationToken);
+        await Assertions.Expect(UrlSearch).ToHaveValueAsync("globex");
+        Assert.Equal("?q=globex", new Uri(Page.Url).Query);
     }
 
     [Theory]
@@ -733,7 +754,7 @@ public class DataListTests(PlaygroundServer server) : PlaygroundTest(server)
     {
         var page = await NewPage("fr", "fr");
         await page.GotoAsync($"/{mode}/components/data-list");
-        await Assertions.Expect(page.GetByTestId("renderer")).ToHaveAttributeAsync("data-interactive", "true", new() { Timeout = 30_000 });
+        await Assertions.Expect(page.GetByTestId("renderer")).ToHaveAttributeAsync("data-interactive", "true", new() { Timeout = InteractiveTimeout(mode) });
         var list = page.GetByTestId("list-url");
 
         await Assertions.Expect(list.GetByRole(AriaRole.Button, new() { Name = "Trier par Customer, croissant" })).ToBeVisibleAsync();

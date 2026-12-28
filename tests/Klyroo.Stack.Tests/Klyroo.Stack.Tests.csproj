@@ -9,5 +9,17 @@
     <PackageReference Include="bunit" />
     <ProjectReference Include="..\..\src\Klyroo.Stack.Core\Klyroo.Stack.Core.csproj" />
     <ProjectReference Include="..\..\src\Klyroo.Stack\Klyroo.Stack.csproj" />
+    <ProjectReference Include="..\..\build\Klyroo.Stack.ApiReference\Klyroo.Stack.ApiReference.csproj" />
+  </ItemGroup>
+  <!-- ApiReferenceTests reads the assemblies of every documented project (build/Klyroo.Stack.ApiReference/ApiReferenceRepository.cs),
+       built in this configuration for net11.0. Klyroo.Stack brings most of them; these are the others, built first and not referenced. -->
+  <ItemGroup>
+    <ProjectReference Include="..\..\..\klyroo-ui\src\Klyroo.UI.Server\Klyroo.UI.Server.csproj" ReferenceOutputAssembly="false" />
+    <ProjectReference Include="..\..\..\klyroo-ui\src\Klyroo.UI.Images.Local\Klyroo.UI.Images.Local.csproj" ReferenceOutputAssembly="false" />
+    <ProjectReference Include="..\..\..\klyroo-hotkey\src\Klyroo.Hotkey\Klyroo.Hotkey.csproj" ReferenceOutputAssembly="false" />
+    <ProjectReference Include="..\..\..\klyroo-query\src\Klyroo.Query.EntityFrameworkCore\Klyroo.Query.EntityFrameworkCore.csproj" ReferenceOutputAssembly="false" />
+    <ProjectReference Include="..\..\..\klyroo-form\src\Klyroo.Form.DataAnnotations\Klyroo.Form.DataAnnotations.csproj" ReferenceOutputAssembly="false" />
+    <ProjectReference Include="..\..\..\klyroo-agent\src\Klyroo.Agent.AI\Klyroo.Agent.AI.csproj" ReferenceOutputAssembly="false" />
+    <ProjectReference Include="..\..\..\klyroo-agent\src\Klyroo.Agent.Chat\Klyroo.Agent.Chat.csproj" ReferenceOutputAssembly="false" />
   </ItemGroup>
 </Project>

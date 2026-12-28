@@ -22,7 +22,7 @@
             }
             else
             {
-                <span class="hidden rounded-md border border-(--klyroo-border) px-1.5 py-0.5 font-mono text-[11px] text-(--klyroo-text-muted) sm:inline">v0.1.0-preview.2</span>
+                <span class="hidden rounded-md border border-(--klyroo-border) px-1.5 py-0.5 font-mono text-[11px] text-(--klyroo-text-muted) sm:inline">v0.1.0-preview.3</span>
             }
 
             <nav aria-label="Main" class="ms-6 hidden items-center gap-6 text-sm md:flex">
@@ -99,7 +99,8 @@
 
 <KlyToaster />
 <KlyFormProvider />
-<KlyFilePreviewProvider />
+@* Markdig keeps the raw HTML of a file; MarkdownHtmlSanitizer cleans it, as for files users upload (the file-list page shows one). *@
+<KlyFilePreviewProvider MarkdownRenderer="Examples.DisplayDemo.RenderMarkdown" SanitizeMarkdownHtml="MarkdownHtmlSanitizer.Sanitize" />
 
 <div id="blazor-error-ui" data-nosnippet role="alert" class="fixed inset-x-0 bottom-0 z-50 hidden border-t border-(--klyroo-border) bg-(--klyroo-bg-inverted) px-4 py-3 text-sm text-(--klyroo-text-inverted)">
     <div class="mx-auto flex max-w-(--breakpoint-2xl) items-center justify-between gap-4">

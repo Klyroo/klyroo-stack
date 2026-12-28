@@ -16,7 +16,8 @@ public class InfiniteScrollTests(PlaygroundServer server) : PlaygroundTest(serve
     [MemberData(nameof(InteractiveModes))]
     public async Task Reaching_the_sentinel_asks_once_until_the_load_is_over_and_the_end_is_announced(string mode)
     {
-        await Open(mode, "infinite-scroll");
+        // A load of 2 s: with the usual 600 ms, a busy machine came back to the sentinel after the load, which rightly asks for the next page.
+        await Open(mode, "infinite-scroll", "?delay=2000");
         await Assertions.Expect(Count).ToHaveTextAsync("Showing 20 of 60");
         await Assertions.Expect(Requests).ToHaveTextAsync("Load requests: 0");
 

@@ -47,7 +47,7 @@ public class PathBaseTests(PathBaseFixture fixture) : IClassFixture<PathBaseFixt
         await Page.WaitForFunctionAsync("() => !!customElements.get('kly-popover')");
         if (mode != "ssr")
         {
-            await Assertions.Expect(Page.GetByTestId("renderer")).ToHaveAttributeAsync("data-interactive", "true", new() { Timeout = 30_000 });
+            await Assertions.Expect(Page.GetByTestId("renderer")).ToHaveAttributeAsync("data-interactive", "true", new() { Timeout = PlaygroundTest.InteractiveTimeout(mode) });
         }
     }
 
@@ -249,7 +249,7 @@ public class PathBaseTests(PathBaseFixture fixture) : IClassFixture<PathBaseFixt
         Assert.Equal("/", cookie.Path);
         if (mode != "ssr")
         {
-            await Assertions.Expect(Page.GetByTestId("renderer")).ToHaveAttributeAsync("data-interactive", "true", new() { Timeout = 30_000 });
+            await Assertions.Expect(Page.GetByTestId("renderer")).ToHaveAttributeAsync("data-interactive", "true", new() { Timeout = PlaygroundTest.InteractiveTimeout(mode) });
         }
         await Assertions.Expect(Page.GetByTestId("locale-resolved")).ToHaveTextAsync("fr");
         AssertEverythingStaysBelowThePathBase();

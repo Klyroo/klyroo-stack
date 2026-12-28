@@ -1,5 +1,6 @@
 using System.Text.Json;
 using System.Text.RegularExpressions;
+using System.Xml.Linq;
 using Xunit;
 
 namespace Klyroo.Stack.Tests;
@@ -54,6 +55,28 @@ public sealed partial class TemplateContentTests
             Assert.DoesNotMatch(@"Klyroo\.[A-Za-z.]+"" Version=""\d", text);
             Assert.DoesNotContain("0.1.0-preview", text);
         }
+    }
+
+    [Theory]
+    [MemberData(nameof(Templates))]
+    public void The_Microsoft_packages_of_a_template_have_the_versions_the_libraries_are_built_and_tested_with(string template)
+    {
+        // A generated app pins these versions: an older patch than the one of Directory.Packages.props can carry an advisory that the
+        // repository already moved past (Microsoft.Extensions.Validation 10.0.15, GHSA-rqwp-67g9-2w53, through Components.Forms).
+        var props = XDocument.Load(Path.Combine(Root, "Directory.Packages.props"));
+        string Tested(bool net10) => props.Root!.Elements("ItemGroup")
+            .Where(g => ((string?)g.Attribute("Condition") ?? "").Contains(net10 ? "== 'net10.0'" : "!= 'net10.0'", StringComparison.Ordinal))
+            .Elements("PackageVersion")
+            .Single(p => (string?)p.Attribute("Include") == "Microsoft.AspNetCore.Components.WebAssembly")
+            .Attribute("Version")!.Value;
+
+        using var json = JsonDocument.Parse(File.ReadAllText(Path.Combine(ContentDirectory, template, ".template.config", "template.json")));
+        if (!json.RootElement.GetProperty("symbols").TryGetProperty("DotnetPackageVersion", out var symbol)) return;
+        var cases = symbol.GetProperty("parameters").GetProperty("cases").EnumerateArray()
+            .ToDictionary(c => c.GetProperty("condition").GetString()!, c => c.GetProperty("value").GetString());
+
+        Assert.Equal(Tested(net10: true), cases["(Framework == \"net10.0\")"]);
+        Assert.Equal(Tested(net10: false), cases["(Framework == \"net11.0\")"]);
     }
 
     [Theory]

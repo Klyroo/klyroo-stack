@@ -34,7 +34,7 @@ Append arguments with `"args": ["--tools", "search-components,get-component"]`. 
 
 ## What it exposes
 
-- **Tools**, all read-only: `search-components`, `get-component`, `get-component-metadata`, `list-examples`, `get-example`, `search-documentation`, `get-documentation-page`, `search-icons`, `get-installation-guide`, `resolve-module`.
+- **Tools**, all read-only: `search-components`, `get-component`, `get-component-metadata`, `list-examples`, `get-example`, `search-documentation`, `get-documentation-page`, `search-icons`, `get-installation-guide`, `resolve-module`. `get-component` and `get-documentation-page` return at most 60,000 characters by default (`maxChars` changes it); a longer page ends with `[Truncated: characters 0 to N of M. Call again with offset=N for the rest.]`.
 - **Prompts**: `find-component-for-usecase`, `implement-component-with-props`.
 - **Resources**: `resource://klyroo-ui/components`, `resource://klyroo-ui/examples`, `resource://klyroo-ui/documentation-pages` and the template `resource://klyroo-ui/components/{slug}`.
 

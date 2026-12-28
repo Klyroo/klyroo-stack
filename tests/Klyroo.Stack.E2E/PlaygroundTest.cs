@@ -16,21 +16,23 @@ public abstract class PlaygroundTest(PlaygroundServer server) : IAsyncLifetime
     ];
 
     /// <summary>Types a text into a field character by character, each with the input event of a keystroke, all in one task of the page: no pause between them. Keys sent one by one from the test process
-    /// can be held apart past a debounce when the machine is busy (the test process is starved, not the page), and the field then rightly reports twice.</summary>
-    protected static async Task TypeInOneTask(ILocator field, string text)
+    /// can be held apart past a debounce when the machine is busy (the test process is starved, not the page), and the field then rightly reports twice.
+    /// With <paramref name="thenNavigateTo"/>, the same task then sends the router to that query, so the text is still in its pause when the address changes.</summary>
+    protected static async Task TypeInOneTask(ILocator field, string text, string? thenNavigateTo = null)
     {
         await field.FocusAsync();
         await field.EvaluateAsync(
             """
-            (input, text) => {
+            (input, [text, query]) => {
               const set = Object.getOwnPropertyDescriptor(HTMLInputElement.prototype, 'value').set;
               for (const character of text) {
                 set.call(input, input.value + character);
                 input.dispatchEvent(new InputEvent('input', { bubbles: true, data: character, inputType: 'insertText' }));
               }
+              if (query) Blazor.navigateTo(location.pathname + query);
             }
             """,
-            text);
+            new[] { text, thenNavigateTo });
     }
 
     /// <summary>
@@ -267,6 +269,17 @@ public abstract class PlaygroundTest(PlaygroundServer server) : IAsyncLifetime
     protected Task WaitForQueryContaining(string part, float timeout = 15_000) =>
         Page.WaitForFunctionAsync("part => decodeURIComponent(location.search).includes(part)", part, new() { Timeout = timeout });
 
+    /// <summary>
+    /// How long a page of <paramref name="mode"/> may take to become interactive. WebAssembly first downloads and starts the .NET
+    /// runtime, which on a machine running many browsers at once takes well over the 30 s a circuit needs: wasm gets 90 s.
+    /// KLYROO_E2E_TIME_SCALE (2 on a slow runner, for example) multiplies both. A page that never becomes interactive still fails.
+    /// </summary>
+    internal static float InteractiveTimeout(string mode) => (mode == "wasm" ? 90_000f : 30_000f) * TimeScale;
+
+    private static float TimeScale =>
+        float.TryParse(Environment.GetEnvironmentVariable("KLYROO_E2E_TIME_SCALE"), System.Globalization.NumberStyles.Float,
+            System.Globalization.CultureInfo.InvariantCulture, out var scale) && scale > 0 ? scale : 1f;
+
     /// <summary>Opens a page and waits until it can be used in its mode.</summary>
     protected Task Open(string mode, string component, string query = "") => Open(Page, mode, component, query);
 
@@ -277,7 +290,7 @@ public abstract class PlaygroundTest(PlaygroundServer server) : IAsyncLifetime
         await page.WaitForFunctionAsync("() => !!customElements.get('kly-popover')");
         if (mode != "ssr")
         {
-            await Assertions.Expect(page.GetByTestId("renderer")).ToHaveAttributeAsync("data-interactive", "true", new() { Timeout = 30_000 });
+            await Assertions.Expect(page.GetByTestId("renderer")).ToHaveAttributeAsync("data-interactive", "true", new() { Timeout = InteractiveTimeout(mode) });
             // The router's FocusOnNavigate moves the focus to the h1 with a JavaScript call that follows the first interactive render
             // (the app's own, a few tens of milliseconds later, or much later on a loaded server). A field focused before it loses the
             // focus, and the keys typed next go to the heading. The page is settled once the h1 has the focus.

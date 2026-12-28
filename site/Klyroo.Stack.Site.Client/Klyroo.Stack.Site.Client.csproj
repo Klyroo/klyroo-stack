@@ -9,6 +9,10 @@
     <StaticWebAssetProjectMode>Default</StaticWebAssetProjectMode>
     <BlazorDisableThrowNavigationException>true</BlazorDisableThrowNavigationException>
     <BlazorWebAssemblyLoadAllGlobalizationData>true</BlazorWebAssemblyLoadAllGlobalizationData>
+    <!-- A build has the WebAssembly debugger on whatever the configuration (debugLevel -1: the .pdb files are downloaded and the runtime
+         starts in debugging mode), a publish has it off. Release builds run like the publish: a page becomes interactive about 40% sooner,
+         which is most of the time the browser tests spend on a WebAssembly page. Debug keeps the debugger. -->
+    <WasmDebugLevel Condition="'$(Configuration)' == 'Release'">0</WasmDebugLevel>
   </PropertyGroup>
 
   <ItemGroup>
@@ -41,9 +45,13 @@
 
   <ItemGroup>
     <PackageReference Include="Microsoft.AspNetCore.Components.WebAssembly" />
+    <!-- Renders the Markdown files of the file preview (Examples/DisplayDemo.cs). -->
+    <PackageReference Include="Markdig" />
     <!-- Unified Klyroo meta-package referencing klyroo-ui and all sibling klyroo-* repos directly -->
     <ProjectReference Include="..\..\src\Klyroo.Stack\Klyroo.Stack.csproj" />
     <ProjectReference Include="..\..\..\klyroo-hotkey\src\Klyroo.Hotkey\Klyroo.Hotkey.csproj" />
+    <!-- KlyAgentChat: an add-on of Klyroo.Agent that the meta-package does not include. -->
+    <ProjectReference Include="..\..\..\klyroo-agent\src\Klyroo.Agent.Chat\Klyroo.Agent.Chat.csproj" />
     <ProjectReference Include="..\..\..\klyroo-ui\src\Klyroo.UI.Images\Klyroo.UI.Images.csproj" />
   </ItemGroup>
 

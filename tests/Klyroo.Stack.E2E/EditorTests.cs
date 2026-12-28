@@ -719,6 +719,9 @@ public class EditorTests(PlaygroundServer server) : PlaygroundTest(server)
             await Assertions.Expect(address).ToHaveAttributeAsync("aria-invalid", "true");
             await Assertions.Expect(message).ToHaveTextAsync("Only https, mailto addresses are accepted.");
             await Assertions.Expect(Surface("limit-editor").Locator("a")).ToHaveCountAsync(0);
+            // The keyboard stays in the field, to correct the address. The engine takes the focus an animation frame late, so look after it.
+            await Page.EvaluateAsync("() => new Promise(done => requestAnimationFrame(() => requestAnimationFrame(() => done())))");
+            await Assertions.Expect(address).ToBeFocusedAsync(new() { Timeout = 1_000 });
         }
 
         await address.FillAsync("mailto:someone@example.com");

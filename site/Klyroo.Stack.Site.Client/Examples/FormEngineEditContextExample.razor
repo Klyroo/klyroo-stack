@@ -1,0 +1,24 @@
+<div class="flex w-full max-w-lg flex-col gap-4" data-testid="form-edit-context">
+    @* CascadeEditContext ties the form to a Blazor EditContext: ValidationMessage and ValidationSummary show the errors of the form. *@
+    <KlyFormEngine TModel="Shipment" Schema="Schema" Model="_shipment" FormName="edit-context-shipment" CascadeEditContext="true" SubmitLabel="Ship">
+        <div class="text-sm text-(--klyroo-error-text)" data-testid="form-edit-context-message">
+            <ValidationMessage For="() => _shipment.City" />
+        </div>
+    </KlyFormEngine>
+</div>
+
+@code {
+    private readonly Shipment _shipment = new();
+
+    private static readonly FormSchema<Shipment> Schema = FormSchema.For<Shipment>(s =>
+    {
+        s.FormKey = "edit-context-shipment";
+        s.Title = "Shipment";
+        s.Field(m => m.City, f => f.Label("City").Required());
+    });
+
+    public sealed class Shipment
+    {
+        public string City { get; set; } = "";
+    }
+}

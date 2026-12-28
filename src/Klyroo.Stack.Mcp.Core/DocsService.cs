@@ -78,6 +78,14 @@ public sealed partial class DocsService
     private readonly Dictionary<string, BundleComponent> _byKey = new(StringComparer.Ordinal);
     private readonly Lazy<IReadOnlyList<DocPassage>> _passages;
 
+    // The words of every passage, split once: a search used to run the regular expressions over the whole documentation on every call.
+    private readonly Lazy<IReadOnlyList<(DocPassage Passage, HashSet<string> Title, HashSet<string> Heading, HashSet<string> Body)>> _passageWords;
+
+    // The same for the components, which every component search scored by splitting each description and example again.
+    private readonly Lazy<Dictionary<BundleComponent, ComponentWords>> _componentWords;
+
+    private sealed record ComponentWords(HashSet<string> Name, HashSet<string> Description, HashSet<string> Examples, HashSet<string> Parameters);
+
     /// <param name="bundle">What to serve.</param>
     /// <param name="siteUrl">Base address of the docs site, put in front of the page paths in answers; null keeps them relative (<c>/components/button</c>).</param>
     public DocsService(DocsBundle bundle, string? siteUrl = null)
@@ -95,6 +103,15 @@ public sealed partial class DocsService
             foreach (var api in component.Api) _byKey.TryAdd(Normalize(TypeKey(api.Name)), component);
         }
         _passages = new(BuildPassages);
+        _passageWords = new(() => [.. Passages.Select(p => (p, Words(p.Title), p.Heading is null ? [] : Words(p.Heading), Words(p.Text)))]);
+        _componentWords = new(() => bundle.Components.Distinct<BundleComponent>(ReferenceEqualityComparer.Instance).ToDictionary<BundleComponent, BundleComponent, ComponentWords>(
+            c => c,
+            c => new ComponentWords(
+                Words(c.Name + " " + c.Slug.Replace('-', ' ')),
+                Words(c.Description),
+                Words(string.Join(' ', c.Examples.Select(e => e.Title + " " + e.Description))),
+                c.Api.SelectMany(a => a.Parameters.Concat(a.Events).Concat(a.Slots)).Select(p => Normalize(p.Name)).ToHashSet(StringComparer.Ordinal)),
+            ReferenceEqualityComparer.Instance));
     }
 
     /// <summary>The documentation this service answers from.</summary>
@@ -207,10 +224,7 @@ public sealed partial class DocsService
         if (whole.Length >= 3 && nameKey.Contains(whole, StringComparison.Ordinal)) score = Math.Max(score, 6_000 - (nameKey.Length - whole.Length));
 
         if (tokens.Count == 0) return score;
-        var words = Words(component.Name + " " + component.Slug.Replace('-', ' '));
-        var description = Words(component.Description);
-        var examples = Words(string.Join(' ', component.Examples.Select(e => e.Title + " " + e.Description)));
-        var parameters = component.Api.SelectMany(a => a.Parameters.Concat(a.Events).Concat(a.Slots)).Select(p => Normalize(p.Name)).ToHashSet(StringComparer.Ordinal);
+        var (words, description, examples, parameters) = _componentWords.Value[component];
         var tokenScore = 0;
         var matched = 0;
         foreach (var token in tokens)
@@ -326,6 +340,7 @@ public sealed partial class DocsService
     public IReadOnlyList<string> SearchIcons(string? query, int limit)
     {
         if (string.IsNullOrWhiteSpace(query)) return [.. Bundle.Icons.Take(limit)];
+        query = Clip(query);
         var whole = query.Trim().ToLowerInvariant().Replace(' ', '-');
         var tokens = Tokens(query);
         return [.. Bundle.Icons
@@ -399,16 +414,14 @@ public sealed partial class DocsService
     /// <summary>Searches the guides and the component pages. <paramref name="section"/> is <c>guides</c>, <c>components</c> or empty for both.</summary>
     public IReadOnlyList<SearchHit<DocPassage>> SearchDocumentation(string query, string? section = null, int limit = 8)
     {
+        query = Clip(query);
         var tokens = Tokens(query);
         if (tokens.Count == 0) return [];
         var phrase = query.Trim().ToLowerInvariant();
         var hits = new List<SearchHit<DocPassage>>();
-        foreach (var passage in Passages)
+        foreach (var (passage, title, heading, body) in _passageWords.Value)
         {
             if (!SectionMatches(passage, section)) continue;
-            var title = Words(passage.Title);
-            var heading = passage.Heading is null ? [] : Words(passage.Heading);
-            var body = Words(passage.Text);
             var score = 0;
             var matched = 0;
             foreach (var token in tokens)

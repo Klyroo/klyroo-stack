@@ -1,0 +1,48 @@
+@using Klyroo.Query
+
+@* Columns under a shared header: Delivery over City and Country, Amounts over Net and a nested Tax group. Each level of groups is one more header row, a group cell
+   spans its columns (colspan, scope="colgroup"), a column outside the groups spans the rows below (rowspan), and every cell names its headers, so a screen reader
+   reads "Amounts, Tax, Rate, 20%". The columns still sort one by one, and the arrow keys of KeyboardNavigation="Grid" walk the header by the columns on screen. *@
+<div class="w-full" data-testid="list-column-groups">
+    <KlyDataList TItem="Order" Schema="Schema" Items="Orders" Label="Orders by delivery" UrlKey="grp">
+        <KlyDataListTable Caption="Orders, with grouped columns" KeyboardNavigation="DataListKeyboardNavigation.Grid">
+            <KlyDataListFieldColumn Field="customer" Title="Customer" />
+            <KlyDataListColumnGroup Title="Delivery">
+                <KlyDataListFieldColumn Field="city" Title="City" />
+                <KlyDataListFieldColumn Field="country" Title="Country" />
+            </KlyDataListColumnGroup>
+            <KlyDataListColumnGroup Title="Amounts">
+                <KlyDataListFieldColumn Field="net" Title="Net" Format="C0" Align="DataListAlign.End" />
+                <KlyDataListColumnGroup Title="Tax">
+                    <KlyDataListFieldColumn Field="rate" Title="Rate" Format="P0" Align="DataListAlign.End" />
+                    <KlyDataListFieldColumn Field="tax" Title="Amount" Format="C0" Align="DataListAlign.End" />
+                </KlyDataListColumnGroup>
+            </KlyDataListColumnGroup>
+        </KlyDataListTable>
+    </KlyDataList>
+</div>
+
+@code {
+    public sealed record Order(int Id, string Customer, string City, string Country, decimal Net, decimal Rate)
+    {
+        public decimal Tax => Math.Round(Net * Rate, 2);
+    }
+
+    private static readonly DataListSchema<Order> Schema = DataListSchema.For<Order>(s => s
+        .RowKey(o => o.Id)
+        .Field(o => o.Customer, f => f.Sortable())
+        .Field(o => o.City, f => f.Sortable())
+        .Field(o => o.Country, f => f.Sortable())
+        .Field(o => o.Net, f => f.Sortable())
+        .Field(o => o.Rate)
+        .Field(o => o.Tax)
+        .DefaultSort(o => o.Customer));
+
+    private static readonly Order[] Orders =
+    [
+        new(1, "Café Lumière", "Lyon", "France", 1200m, 0.20m),
+        new(2, "Kaffeehaus Morgen", "Hamburg", "Germany", 800m, 0.19m),
+        new(3, "Caffè Aurora", "Turin", "Italy", 450m, 0.22m),
+        new(4, "Tostadores del Sur", "Seville", "Spain", 975m, 0.21m),
+    ];
+}
