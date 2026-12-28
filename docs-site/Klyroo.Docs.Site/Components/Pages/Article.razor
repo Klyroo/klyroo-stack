@@ -8,8 +8,13 @@
 {
     <PageTitle>@_page.Title - @Site.Settings.Title</PageTitle>
     <HeadContent>
-        <meta name="description" content="@_page.MetaDescription" />
-        <link rel="canonical" href="@(Libraries.SiteUrl(Site.Settings.RepoName) + _page.Slug + "/")" />
+        <SocialMeta
+            Title="@($"{_page.Title} - {Site.Settings.Title}")"
+            Description="@_page.MetaDescription"
+            CanonicalUrl="@(Libraries.SiteUrl(Site.Settings.RepoName) + _page.Slug + "/")"
+            ImageUrl="@Libraries.SocialImageUrl(Site.Settings.RepoName, Site.Settings.Branch)"
+            Type="article"
+            SiteName="@Site.Settings.Title" />
     </HeadContent>
 
     @* Below lg the line diagram of the navigation is a compact strip under the nav band: the stations of the line as dots with the current one lit, where you are, and the menu behind it. *@

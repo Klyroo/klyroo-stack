@@ -12,8 +12,12 @@ else
     <PageTitle>@Site.Settings.Title documentation</PageTitle>
 
     <HeadContent>
-        <meta name="description" content="@Site.Settings.Description" />
-        <link rel="canonical" href="@Libraries.SiteUrl(Site.Settings.RepoName)" />
+        <SocialMeta
+            Title="@($"{Site.Settings.Title} — {Site.Settings.Tagline ?? "documentation"}")"
+            Description="@Site.Settings.Description"
+            CanonicalUrl="@Libraries.SiteUrl(Site.Settings.RepoName)"
+            ImageUrl="@Libraries.SocialImageUrl(Site.Settings.RepoName, Site.Settings.Branch)"
+            SiteName="@Site.Settings.Title" />
     </HeadContent>
 
     @* The first viewport: the black sign of the library (headline, lead, the way in, the platform with the install command) beside its line, then the demonstration board. *@

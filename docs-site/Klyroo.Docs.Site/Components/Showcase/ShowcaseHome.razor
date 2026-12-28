@@ -1,11 +1,14 @@
 @inject DocsSite Site
 @inject Libraries Libraries
 
-<PageTitle>@Site.Settings.Title: choose your line</PageTitle>
+<PageTitle>Klyroo — Modular Headless &amp; UI Libraries for .NET, Blazor, MAUI &amp; AI</PageTitle>
 
 <HeadContent>
-    <meta name="description" content="@Site.Settings.Description" />
-    <link rel="canonical" href="@Libraries.SiteUrl(Site.Settings.RepoName)" />
+    <SocialMeta
+        Title="Klyroo — Modular Headless & UI Libraries for .NET, Blazor, MAUI & AI"
+        Description="@Site.Settings.Description"
+        CanonicalUrl="@Libraries.SiteUrl(Site.Settings.RepoName)"
+        ImageUrl="@Libraries.SocialImageUrl(Site.Settings.RepoName, Site.Settings.Branch)" />
     <style>@((MarkupString)_layout.JourneyCss())</style>
 </HeadContent>
 

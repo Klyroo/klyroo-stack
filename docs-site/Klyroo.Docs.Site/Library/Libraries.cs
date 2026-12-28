@@ -52,6 +52,10 @@ public sealed class Libraries
 
     public string GithubUrl(string repo) => $"https://github.com/{Organization}/{repo}";
 
+    /// <summary>The social preview image of a library, hosted in its repository's <c>.github/assets/playground-light.png</c>.</summary>
+    public string SocialImageUrl(string repo, string branch = "main") =>
+        $"https://raw.githubusercontent.com/{Organization}/{repo}/{branch}/.github/assets/playground-light.png";
+
     public static Libraries Load(string path)
     {
         if (!File.Exists(path))
