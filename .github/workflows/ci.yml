@@ -343,7 +343,7 @@ jobs:
           cat site.log; exit 1
       - name: WCAG 2.1 AA / axe-core audit of the showcase and docs
         run: |
-          npm install --no-save playwright@1.65.1 @axe-core/playwright@4.14.1
+          npm install --no-save playwright@1.66.1 @axe-core/playwright@4.14.1
           npx playwright install --with-deps chromium
           node build/verify-a11y.mjs
 
