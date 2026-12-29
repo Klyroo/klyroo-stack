@@ -207,11 +207,13 @@ public class TemplatesTests(PlaygroundServer server) : PlaygroundTest(server)
         await Page.GetByTestId("locale-select").GetByRole(AriaRole.Combobox, new() { Name = "Language" }).ClickAsync();
         await Page.GetByRole(AriaRole.Option, new() { Name = "Français" }).ClickAsync();
         await Page.WaitForFunctionAsync("() => window.__beforeReload === undefined");
-        await Assertions.Expect(Page.Locator("html")).ToHaveAttributeAsync("lang", "fr");
 
-        // One culture cookie for the origin, at the root: the proxy hands it to the demo, which reads it.
+        // One culture cookie for the origin, at the root: the proxy hands it to the demo, which reads it. Checked before the language of
+        // the page, so that a failure tells a choice that was not saved from a page that was not rendered with it.
         var cookie = (await Page.Context.CookiesAsync()).Single(c => c.Name == ".AspNetCore.Culture");
         Assert.Equal("/", cookie.Path);
+        Assert.Equal("c=fr|uic=fr", Uri.UnescapeDataString(cookie.Value));
+        await Assertions.Expect(Page.Locator("html")).ToHaveAttributeAsync("lang", "fr");
         await Page.GotoAsync("templates/starter/demo/");
         await Assertions.Expect(Page.Locator("html")).ToHaveAttributeAsync("lang", "fr");
         await Assertions.Expect(Page.GetByTestId("renderer")).ToHaveTextAsync(new Regex("Running on (Server|WebAssembly)"), new() { Timeout = 30_000 });
