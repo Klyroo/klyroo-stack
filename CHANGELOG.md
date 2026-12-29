@@ -13,6 +13,7 @@ The format is based on [Keep a Changelog](https://keepachangelog.com/en/1.1.0/),
 
 ### Changed
 
+- The README no longer names `klyroo-table.css` as a stylesheet to load: Klyroo.Table on its own needs Tailwind compiled by the build, and `klyroo-stack.css` covers it.
 
 ## [0.1.0-preview.3]
 

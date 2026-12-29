@@ -26,7 +26,7 @@ The server and the client registered different options. Call `AddKlyrooStack()` 
 The options freeze once components start resolving themes and texts, because each locale's result is cached. Move the change into the `configureUi` or `configureTable` callback of `AddKlyrooStack()`, before the app renders.
 
 **A form drawer or file preview never appears.**
-The overlays render through `KlyFormProvider` and `KlyFilePreviewProvider`. Put both inside `<KlyApp>`, in the layout or in `Routes.razor`, as the templates and the tutorial do.
+The overlays render through `KlyFormProvider` and `KlyFilePreviewProvider`. Put both inside `<KlyApp>`, in the layout or in `Routes.razor`, as the templates and the tutorial do. If only some pages of your app are interactive, give both the render mode of these pages (`<KlyFormProvider @rendermode="InteractiveServer" />`): without it they have their own services and never see what the page opens. In Development, the log of the app says so.
 
 **The MCP server exits immediately with exit code 2.**
 You passed an option it does not know, or a name in `--tools` that is not a tool. Run `klyroo-stack-mcp --list-tools` for the valid names. The message on stderr says which argument was rejected.

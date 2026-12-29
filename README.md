@@ -135,7 +135,7 @@ builder.Services.AddKlyrooTable();
 builder.Services.AddKlyrooForm();
 ```
 
-Each Blazor package ships its own stylesheet next to the Klyroo.UI one when it has components (for example `_content/Klyroo.Table/klyroo-table.css`). The headless engines install the same way: `dotnet add package Klyroo.Stack.Core --prerelease`.
+Form, Dashboard, Display and Spreadsheet each ship a stylesheet to load after the Klyroo.UI ones (for example `_content/Klyroo.Form/klyroo-form.css`). Klyroo.Table on its own needs [Tailwind compiled by the build](https://github.com/klyroo/klyroo-table/blob/main/docs/getting-started.md#4-style-the-list), without Node; with `Klyroo.Stack`, `klyroo-stack.css` covers it. The headless engines install the same way: `dotnet add package Klyroo.Stack.Core --prerelease`.
 
 ### The MCP server
 
