@@ -7,6 +7,8 @@ The format is based on [Keep a Changelog](https://keepachangelog.com/en/1.1.0/),
 
 ## [Unreleased]
 
+## [0.1.0-preview.4]
+
 ### Added
 
 - Benchmarks of the paths a page runs most: the shapes of an in-memory query (`QueryShapeBenchmarks`), the list state in the URL, exports, code highlighting, dashboards and form keystrokes, and the rendering of components to HTML (buttons, `KlyTable`, `KlyDataList`, `KlyCodeBlock`, `KlyDashboardChart`).
@@ -129,7 +131,8 @@ The format is based on [Keep a Changelog](https://keepachangelog.com/en/1.1.0/),
 - `klyroo-stack.css`, a precompiled stylesheet shipped with `Klyroo.Stack`, so apps need neither Node nor Tailwind.
 - The `klyroo-stack` agent skill, which routes a coding agent to the skill of each library.
 
-[Unreleased]: https://github.com/klyroo/klyroo-stack/compare/v0.1.0-preview.3...HEAD
+[Unreleased]: https://github.com/klyroo/klyroo-stack/compare/v0.1.0-preview.4...HEAD
+[0.1.0-preview.4]: https://github.com/klyroo/klyroo-stack/compare/v0.1.0-preview.3...v0.1.0-preview.4
 [0.1.0-preview.3]: https://github.com/klyroo/klyroo-stack/compare/v0.1.0-preview.2...v0.1.0-preview.3
 [0.1.0-preview.2]: https://github.com/klyroo/klyroo-stack/compare/v0.1.0-preview.1...v0.1.0-preview.2
 [0.1.0-preview.1]: https://github.com/klyroo/klyroo-stack/releases/tag/v0.1.0-preview.1
