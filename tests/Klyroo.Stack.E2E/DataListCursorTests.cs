@@ -173,6 +173,11 @@ public class DataListCursorTests(PlaygroundServer server) : PlaygroundTest(serve
         await Assertions.Expect(count).ToHaveTextAsync("1–40 of 600", new() { Timeout = 15_000 });
         await Assertions.Expect(table).ToHaveAttributeAsync("aria-rowcount", "41");
 
+        // The loader looks at the box in the frame that follows the rows and undoes a move to the new bottom, which it takes for the one Virtualize makes
+        // by itself: a script that goes there within that frame is put back. Two frames later, the load is over.
+        await Assertions.Expect(root.Locator("kly-infinite-scroll")).ToHaveAttributeAsync("data-loads", "1");
+        await Page.EvaluateAsync("() => new Promise(done => requestAnimationFrame(() => requestAnimationFrame(done)))");
+
         // Scroll further into page 2 so row 1 (aria-rowindex=2) is outside the virtualized overscan window (which also reaches the sentinel and loads page 3).
         await root.EvaluateAsync("el => el.scrollTop = el.scrollHeight");
         await Assertions.Expect(VirtualCursorList.Locator("tbody tr[data-slot=row][aria-rowindex='2']")).ToHaveCountAsync(0, new() { Timeout = 15_000 });
