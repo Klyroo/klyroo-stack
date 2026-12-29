@@ -7,6 +7,14 @@ The format is based on [Keep a Changelog](https://keepachangelog.com/en/1.1.0/),
 
 ## [Unreleased]
 
+### Added
+
+- Benchmarks of the paths a page runs most: the shapes of an in-memory query (`QueryShapeBenchmarks`), the list state in the URL, exports, code highlighting, dashboards and form keystrokes, and the rendering of components to HTML (buttons, `KlyTable`, `KlyDataList`, `KlyCodeBlock`, `KlyDashboardChart`).
+
+### Changed
+
+- The README no longer names `klyroo-table.css` as a stylesheet to load: Klyroo.Table on its own needs Tailwind compiled by the build, and `klyroo-stack.css` covers it.
+
 ## [0.1.0-preview.3]
 
 ### Changed

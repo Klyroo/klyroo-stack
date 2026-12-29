@@ -199,6 +199,30 @@ internal static class Data
         .DefaultSort(d => d.Id)
         .MaxPageSize(100));
 
+    /// <summary>The fields of <see cref="DealSchema"/> and a sortable name, for the benchmarks that measure one cost at a time.</summary>
+    public static readonly DataListSchema<Deal> ShapeSchema = DataListSchema.For<Deal>(s => s
+        .RowKey(d => d.Id)
+        .RowLabel(d => d.Name)
+        .Search(d => d.Name, d => d.Region)
+        .Field(d => d.Name, f => f.Key("name").Sortable())
+        .Field(d => d.Region, f => f.Key("region").Sortable().Filter(DataListFilter.Option().WithFacets()))
+        .Field(d => d.Amount, f => f.Key("amount").Sortable().Filter(DataListFilter.Number(min: 0)))
+        .Field(d => d.Active, f => f.Key("active").Filter(DataListFilter.Boolean()))
+        .DefaultSort(d => d.Id)
+        .MaxPageSize(100));
+
+    /// <summary>The same fields with a page of 100 rows, for the rendering of a list.</summary>
+    public static readonly DataListSchema<Deal> ListSchema = DataListSchema.For<Deal>(s => s
+        .RowKey(d => d.Id)
+        .RowLabel(d => d.Name)
+        .Search(d => d.Name)
+        .Field(d => d.Name, f => f.Key("name").Sortable())
+        .Field(d => d.Region, f => f.Key("region").Sortable())
+        .Field(d => d.Amount, f => f.Key("amount").Sortable())
+        .Field(d => d.Active, f => f.Key("active"))
+        .DefaultPageSize(100)
+        .MaxPageSize(100));
+
     public static Deal[] Deals(int count) =>
         [.. Enumerable.Range(1, count).Select(i => new Deal(i, $"Account-{i:D6}", Regions[i % Regions.Length], (i * 37 % 250_000) + 1_000m, i % 5 != 0))];
 
