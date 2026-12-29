@@ -8,6 +8,35 @@ public class InputTests(PlaygroundServer server) : PlaygroundTest(server)
     private ILocator State => Page.GetByTestId("debounced-state");
     private ILocator Reports => Page.GetByTestId("debounced-count");
 
+    /// <summary>
+    /// Writes down in the page each value the field reports and how long after the last change of its text. Timed from the test process, a busy machine
+    /// takes longer than the pause itself.
+    /// </summary>
+    private Task RecordReports() => Debounced.EvaluateAsync(
+        """
+        field => {
+          const reports = window.__reports = [];
+          let typed = 0;
+          addEventListener('input', event => { if (event.target === field) typed = performance.now(); }, true);
+          field.addEventListener('kly-change', event => reports.push({ value: event.detail.value, afterInput: performance.now() - typed }));
+        }
+        """);
+
+    private Task<Report[]> RecordedReports() => Page.EvaluateAsync<Report[]>("() => window.__reports");
+
+    // 400 ms in the example; a timer may end a fraction of a millisecond early.
+    private const double Pause = 399;
+
+    // The key that reports changes or follows the text in the same task: far less than the pause, however slow the machine.
+    private static void AssertReportedAtOnce(Report report) =>
+        Assert.True(report.AfterInput < Pause, $"\"{report.Value}\" was reported by the pause, {report.AfterInput} ms after the last change");
+
+    private sealed class Report
+    {
+        public string Value { get; set; } = "";
+        public double AfterInput { get; set; }
+    }
+
     [Theory]
     [MemberData(nameof(InteractiveModes))]
     public async Task Typing_a_word_reports_one_value_after_the_pause(string mode)
@@ -30,9 +59,9 @@ public class InputTests(PlaygroundServer server) : PlaygroundTest(server)
     public async Task Nothing_is_reported_before_the_pause_and_each_pause_reports_once(string mode)
     {
         await Open(mode, "input");
+        await RecordReports();
 
         await TypeInOneTask(Debounced, "ab");
-        await Assertions.Expect(Reports).ToHaveTextAsync("Reports: 0");
         await Assertions.Expect(State).ToHaveTextAsync("Value: ab");
         await TypeInOneTask(Debounced, "cd");
 
@@ -40,6 +69,9 @@ public class InputTests(PlaygroundServer server) : PlaygroundTest(server)
         await Assertions.Expect(Reports).ToHaveTextAsync("Reports: 2");
         await Page.WaitForTimeoutAsync(800);
         await Assertions.Expect(Reports).ToHaveTextAsync("Reports: 2");
+        var reports = await RecordedReports();
+        Assert.Equal(["ab", "abcd"], reports.Select(r => r.Value));
+        Assert.All(reports, r => Assert.True(r.AfterInput >= Pause, $"\"{r.Value}\" was reported {r.AfterInput} ms after the last keystroke"));
     }
 
     [Theory]
@@ -47,15 +79,14 @@ public class InputTests(PlaygroundServer server) : PlaygroundTest(server)
     public async Task Enter_reports_at_once_and_cancels_the_pending_report(string mode)
     {
         await Open(mode, "input");
-        await Debounced.FocusAsync();
-        await Page.Keyboard.TypeAsync("quick");
+        await RecordReports();
+        // In the task of the last keystroke, so that the pause cannot end first.
+        await TypeInOneTask(Debounced, "quick", thenPress: "Enter");
 
-        await Page.Keyboard.PressAsync("Enter");
-
-        // Well before the 400 ms pause could have ended.
-        await Assertions.Expect(State).ToHaveTextAsync("Value: quick", new() { Timeout = 300 });
+        await Assertions.Expect(State).ToHaveTextAsync("Value: quick");
         await Page.WaitForTimeoutAsync(800);
         await Assertions.Expect(Reports).ToHaveTextAsync("Reports: 1");
+        AssertReportedAtOnce(Assert.Single(await RecordedReports()));
     }
 
     [Theory]
@@ -65,11 +96,13 @@ public class InputTests(PlaygroundServer server) : PlaygroundTest(server)
         await Open(mode, "input");
         await TypeInOneTask(Debounced, "gone");
         await Assertions.Expect(State).ToHaveTextAsync("Value: gone");
+        await RecordReports();
 
         await Page.Keyboard.PressAsync("Escape");
 
         await Assertions.Expect(Debounced).ToHaveValueAsync("");
-        await Assertions.Expect(State).ToHaveTextAsync("Value:", new() { Timeout = 300 });
+        await Assertions.Expect(State).ToHaveTextAsync("Value:");
+        AssertReportedAtOnce(Assert.Single(await RecordedReports()));
         await Assertions.Expect(State).Not.ToContainTextAsync("gone");
         await Assertions.Expect(Reports).ToHaveTextAsync("Reports: 2");
         await Debounced.PressSequentiallyAsync("x", new() { Delay = 40 });

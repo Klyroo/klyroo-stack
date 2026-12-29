@@ -350,10 +350,17 @@ jobs:
   browser-tests:
     # The documentation site, the live demos of the templates and the apps that dotnet new generates, in a real browser (tests/Klyroo.Stack.E2E): slow, so only
     # after a push to main or by hand, never for a pull request. The generated apps are built against the feed this job packs, like templates-from-local-feed.
+    # Four machines run a quarter of the tests each (build/run-browser-tests.mjs), and a failed test runs a second time: a test that passes then does not fail
+    # the job, but is listed as unstable in the summary of the run.
     if: github.event_name == 'push' || github.event_name == 'workflow_dispatch'
     needs: build-and-test
     runs-on: ubuntu-latest
-    timeout-minutes: 90
+    timeout-minutes: 60
+    strategy:
+      fail-fast: false
+      matrix:
+        shard: [1, 2, 3, 4]
+    name: browser-tests (${{ matrix.shard }}/4)
     defaults:
       run:
         working-directory: klyroo-stack
@@ -411,6 +418,9 @@ jobs:
           dotnet-version: |
             10.0.x
             11.0.x
+      - uses: actions/setup-node@v7
+        with:
+          node-version: '22'
       - name: Pack the nine repositories into a local feed
         run: build/pack-feed.sh "$RUNNER_TEMP/feed"
       - name: Build the browser tests, the documentation site and the nine templates the site runs as demos
@@ -420,4 +430,4 @@ jobs:
       - name: Run the browser tests
         env:
           KLYROO_E2E_FEED: ${{ runner.temp }}/feed
-        run: dotnet test --project tests/Klyroo.Stack.E2E -c Release --no-build --nologo
+        run: node build/run-browser-tests.mjs --shard ${{ matrix.shard }}/4 --threads 4

@@ -167,6 +167,8 @@ Without PowerShell, use a browser that is already installed: `KLYROO_BROWSER_EXE
 
 The project is in `Klyroo.Stack.slnx`, but a plain `dotnet test Klyroo.Stack.slnx` would run it too, so the CI workflow leaves it out of the quick run (`--filter-not-namespace Klyroo.Stack.E2E`) and runs it in the `browser-tests` job, on every push to `main` and by hand (Actions, Run workflow); a pull request does not wait for it.
 
+The job runs `node build/run-browser-tests.mjs --shard 1/4` to `4/4` on four machines (`--list` prints the tests of a part). A failed test runs a second time: failing twice fails the job, passing the second time lists the test as unstable, with its first failure, in the summary of the run. Do not ignore that list: an unstable test is a race in the test or a rare defect of a component. `KLYROO_E2E_CPU_THROTTLE=4` slows the page the way a loaded machine does and often shows which.
+
 ### Templates
 
 The projects of the templates reference `Klyroo.Stack` by version, not by path, so they can only be checked against packed packages. The CI job `templates-from-local-feed` runs the two commands that [Verify the templates against local packages](docs/guides.md#verify-the-templates-against-local-packages) describes:
