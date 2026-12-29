@@ -11,7 +11,10 @@
   </PropertyGroup>
 
   <ItemGroup>
+    <!-- HtmlRenderer and the services the components ask for. -->
+    <FrameworkReference Include="Microsoft.AspNetCore.App" />
     <PackageReference Include="BenchmarkDotNet" />
+    <ProjectReference Include="..\..\src\Klyroo.Stack\Klyroo.Stack.csproj" />
     <ProjectReference Include="..\..\src\Klyroo.Stack.Core\Klyroo.Stack.Core.csproj" />
     <ProjectReference Include="..\..\src\Klyroo.Stack.Mcp.Core\Klyroo.Stack.Mcp.Core.csproj" />
     <ProjectReference Include="..\..\..\klyroo-query\src\Klyroo.Query.EntityFrameworkCore\Klyroo.Query.EntityFrameworkCore.csproj" />
