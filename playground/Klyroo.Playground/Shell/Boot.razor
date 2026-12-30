@@ -1,0 +1,8 @@
+@* Shown over the prerendered page until the app takes its place: the page can be read, its controls do not answer yet. It is only ever rendered by
+   build/Klyroo.Playground.Prerender, inside #app, so the first render of the app removes it. The percentage is the one Blazor writes while it downloads. *@
+<div class="boot">
+    <KlyProgress Size="KlySize.Xs" AriaLabel="Loading the live components" Class="boot-bar" />
+    <div class="boot-note" role="status">
+        Loading the live components<span class="boot-percent" aria-hidden="true"></span>
+    </div>
+</div>

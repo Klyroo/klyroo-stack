@@ -96,6 +96,11 @@ jobs:
         # The browser tests (tests/Klyroo.Stack.E2E) are in the solution but have a job of their own: they need a browser and a feed of packed repositories, and take minutes.
         # Exit code 8 is "no test ran", which is what that project reports with its tests filtered out.
         run: dotnet test Klyroo.Stack.slnx -c Release --no-build --nologo --ignore-exit-code 8 -- --filter-not-namespace Klyroo.Stack.E2E
+      # The Docs workflow writes these pages when it publishes, after a merge: a page that cannot render without a browser has to fail here.
+      - name: Draw the pages of the playground
+        run: |
+          cp -r playground/Klyroo.Playground/wwwroot "$RUNNER_TEMP/pages"
+          dotnet run --project build/Klyroo.Playground.Prerender -c Release --no-build -- "$RUNNER_TEMP/pages"
       - name: NativeAOT and trimming analyzers on the .Core libraries
         run: |
           # Only the libraries that declare NativeAOT compatibility: the global properties would otherwise also flow into
