@@ -11,7 +11,7 @@ What runs where. Every statement here comes from the project files and code of t
 | `Klyroo.Stack.Mcp` | `dotnet` tool, `net10.0` | `RollForward` is `Major`, so a newer installed runtime runs it |
 | `Klyroo.Templates` | Template pack | Not a library |
 
-The libraries that the meta-packages reference declare their own settings. Every `.Core` project of the eight headless libraries sets `IsAotCompatible` and `IsTrimmable` and has no package or framework reference. Their Blazor packages set `IsTrimmable` and list the same five supported platforms, except `Klyroo.UI`, which lists `browser` only in its project file. That difference does not stop Klyroo.UI from running in a MAUI `BlazorWebView`, which hosts web content, but it is why the status table below comes from its documentation and not from the declaration.
+The libraries that the meta-packages reference declare their own settings. Every `.Core` project of the nine headless libraries sets `IsAotCompatible` and `IsTrimmable` and has no package or framework reference. Their Blazor packages set `IsTrimmable` and list the same five supported platforms, except `Klyroo.UI`, which lists `browser` only in its project file. That difference does not stop Klyroo.UI from running in a MAUI `BlazorWebView`, which hosts web content, but it is why the status table below comes from its documentation and not from the declaration.
 
 ## Render modes
 
@@ -65,7 +65,7 @@ The `klyroo-maui` template is a complete MAUI Blazor Hybrid app built on the .NE
 
 ## .NET 11 & C# 15 highlights
 
-All 12 Klyroo repositories target `.NET 11` (`net11.0`) and C# 15 (`LangVersion=latest`):
+All 13 Klyroo repositories target `.NET 11` (`net11.0`) and C# 15 (`LangVersion=latest`):
 
 - **C# 15 closed hierarchies** on `DataListFilterNode`, `FilterValue`, `DataListPaging` (`Klyroo.Query.Core`) and `AgentValue`, `AgentRecord`, `AgentToolResult` (`Klyroo.Agent.Core`) for compile-time exhaustive `switch` expressions across assembly boundaries.
 - **Blazor 11 compliance**: every Razor component and template builds cleanly with `TreatWarningsAsErrors` against Blazor 11 analyzers (`BL0012`–`BL0016`), async `EditContext.ValidateAsync()`, and `<BasePath />` in the web templates generated with `--Framework net11.0` (`net10.0` gets `<base href="/" />`).

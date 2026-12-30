@@ -63,7 +63,7 @@ jobs:
       # all of them have to be side by side before the build.
       - name: Check out the other libraries (for the examples and the playground)
         run: |
-          for r in klyroo-query klyroo-db klyroo-table klyroo-form klyroo-charts klyroo-dashboard klyroo-spreadsheet klyroo-agent klyroo-hotkey; do
+          for r in klyroo-query klyroo-db klyroo-table klyroo-form klyroo-charts klyroo-dashboard klyroo-spreadsheet klyroo-guides klyroo-agent klyroo-hotkey; do
             [ -d "$r" ] || git clone --depth 1 "https://github.com/klyroo/$r.git" "$r"
           done
       - uses: actions/setup-dotnet@v6

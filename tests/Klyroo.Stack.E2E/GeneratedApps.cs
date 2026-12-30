@@ -8,7 +8,7 @@ namespace Klyroo.Stack.E2E;
 
 /// <summary>
 /// The apps a user gets from <c>dotnet new klyroo-saas</c> and <c>dotnet new klyroo-admin</c>, as the tests of the typed forms need them: generated from
-/// <c>Klyroo.Templates</c> and built against a local feed that holds the twelve repositories packed (<c>build/pack-feed.sh &lt;feed&gt;</c>), then started with
+/// <c>Klyroo.Templates</c> and built against a local feed that holds the thirteen repositories packed (<c>build/pack-feed.sh &lt;feed&gt;</c>), then started with
 /// <c>dotnet run</c> on a free port. Nothing is generated until a test asks for an app, and everything (the generated folders, the copy of the NuGet packages
 /// of this run, the template hive) is deleted when the run ends.
 /// <para>
@@ -32,7 +32,7 @@ public sealed class GeneratedApps : IAsyncLifetime
     {
         if (Feed is not null) return;
         Assert.False(Environment.GetEnvironmentVariable("CI") is { Length: > 0 }, "KLYROO_E2E_FEED is not set: the generated apps need the packed repositories (build/pack-feed.sh).");
-        Assert.SkipWhen(true, "KLYROO_E2E_FEED is not set: build/pack-feed.sh <folder> packs the twelve repositories, then set KLYROO_E2E_FEED to that folder.");
+        Assert.SkipWhen(true, "KLYROO_E2E_FEED is not set: build/pack-feed.sh <folder> packs the thirteen repositories, then set KLYROO_E2E_FEED to that folder.");
     }
 
     public ValueTask InitializeAsync() => ValueTask.CompletedTask;
@@ -127,7 +127,7 @@ public sealed class GeneratedApps : IAsyncLifetime
                 </configuration>
                 """);
             var pack = Directory.EnumerateFiles(feed, "Klyroo.Templates.*.nupkg").FirstOrDefault()
-                ?? throw new FileNotFoundException($"No Klyroo.Templates package in {feed}: run build/pack-feed.sh on the twelve repositories.");
+                ?? throw new FileNotFoundException($"No Klyroo.Templates package in {feed}: run build/pack-feed.sh on the thirteen repositories.");
             _work = work;
             await Run("dotnet", ["new", "install", pack, "--debug:custom-hive", Path.Combine(work, "hive")], work, ToolEnvironment(work));
             return work;

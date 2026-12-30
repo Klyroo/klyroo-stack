@@ -5,7 +5,7 @@ Symptoms, causes and fixes that follow from the code of this repository, then kn
 ## Troubleshooting
 
 **The solution does not restore or build: a project reference cannot be found.**
-The projects reference the sibling repositories by relative path (`..\..\..\klyroo-ui\...`). Clone `klyroo-ui`, `klyroo-query`, `klyroo-table`, `klyroo-form`, `klyroo-charts`, `klyroo-dashboard`, `klyroo-display`, `klyroo-spreadsheet` and `klyroo-agent` in the same parent folder as `klyroo-stack`, then build again. [CONTRIBUTING.md](../CONTRIBUTING.md) shows the layout.
+The projects reference the sibling repositories by relative path (`..\..\..\klyroo-ui\...`). Clone `klyroo-ui`, `klyroo-query`, `klyroo-table`, `klyroo-form`, `klyroo-charts`, `klyroo-dashboard`, `klyroo-display`, `klyroo-spreadsheet`, `klyroo-guides`, `klyroo-agent` and `klyroo-hotkey` in the same parent folder as `klyroo-stack`, then build again. [CONTRIBUTING.md](../CONTRIBUTING.md) shows the layout.
 
 **The page renders without styles, or the components look unstyled.**
 The stylesheets are not loaded. Add `klyroo.preflight.css` and `klyroo.css` from `_content/Klyroo.UI/` and `klyroo-stack.css` from `_content/Klyroo.Stack/` to the `<head>` of `App.razor`, as in [Getting started](getting-started.md#load-the-stylesheets). If the stylesheets load but spacing or colors are wrong, check for Bootstrap or another stylesheet that sits outside CSS layers: it overrides the layered CSS of Tailwind v4. Remove it or import it into a layer (`@import url(bootstrap.css) layer(bootstrap);`).

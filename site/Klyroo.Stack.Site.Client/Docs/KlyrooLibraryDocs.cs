@@ -47,6 +47,7 @@ public static partial class KlyrooLibraryDocs
         BuildDashboard(),
         BuildDisplay(),
         BuildSpreadsheet(),
+        BuildGuides(),
         BuildAgent(),
         BuildHotkey(),
     ];

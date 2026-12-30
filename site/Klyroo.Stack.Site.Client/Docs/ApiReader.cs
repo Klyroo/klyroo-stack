@@ -97,6 +97,7 @@ public static class ApiReader
         "Klyroo.Dashboard.Core.xml", "Klyroo.Dashboard.xml",
         "Klyroo.Display.Core.xml", "Klyroo.Display.xml",
         "Klyroo.Spreadsheet.Core.xml", "Klyroo.Spreadsheet.xml",
+        "Klyroo.Guides.Core.xml", "Klyroo.Guides.xml",
         "Klyroo.Agent.Core.xml", "Klyroo.Agent.xml",
     ];
 

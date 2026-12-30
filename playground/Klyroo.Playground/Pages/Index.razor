@@ -10,7 +10,7 @@
     <div class="pg-head">
         <h1 class="pg-title">Try each Klyroo library <span class="accent">in the browser</span></h1>
         <p class="pg-lead">
-            Ten playgrounds, one per library, and @Libraries.All.Sum(l => l.Features.Count) features to try. Choose one below: it opens with its knobs set, says what it is for and what to look at, and
+            Eleven playgrounds, one per library, and @Libraries.All.Sum(l => l.Features.Count) features to try. Choose one below: it opens with its knobs set, says what it is for and what to look at, and
             shows the C# and Razor that produce it. Everything is the real library running in your browser on sample data.
         </p>
     </div>
@@ -59,6 +59,7 @@
     /// <summary>A row of the query miniature, formatted as it is shown.</summary>
     private sealed record MiniRow(string Name, string Department, string Salary);
     private IReadOnlyList<KlyFact> _sheetFacts = [];
+    private IReadOnlyList<KlyFact> _guideFacts = [];
     private IReadOnlyList<KlyFact> _hotkeyFacts = [];
     private string _agentJson = "";
     private const string _miniQuery = "SELECT id, total\nFROM orders\nWHERE status = 'paid'\n  AND total > 100;\n";
@@ -83,6 +84,19 @@
             new KlyFact("Importable") { Value = Words.Plural(importer.ImportableRows.Count, "row") },
             new KlyFact("Blocked") { Value = Words.Plural(importer.InvalidRows.Count, "row"), Color = KlyColor.Error },
             new KlyFact("First issue") { Value = importer.InvalidRows[0].Issues[0].Message },
+        ];
+
+        // The guides miniature moves a real guide to its second step, with the progress in memory.
+        var catalog = new GuideCatalog();
+        catalog.Add(SampleGuides.All[0]);
+        var guides = new GuideService(catalog, new InMemoryGuideProgressStore());
+        _ = guides.StartAsync(SampleGuides.CreateProject);
+        _ = guides.NextAsync();
+        _guideFacts =
+        [
+            new KlyFact("Guide") { Value = guides.Current?.Title.Value },
+            new KlyFact("Step") { Value = $"{guides.Position} of {guides.Count}: {guides.Step?.Title.Value}" },
+            new KlyFact("Points at") { Value = $"data-guide=\"{guides.Step?.Target}\"", Mono = true },
         ];
 
         // The agent miniature is the snapshot a bridge returns for a one-field form.
@@ -128,6 +142,7 @@
         "dashboard" => @<KlyDashboardGrid Columns="1"><KlyDashboardStat Label="Revenue" Value="148900" Compare="130400" Trend="@(new double[] { 102, 98, 115, 110, 132, 128, 149 })" Format="DashboardFormatPreset.Compact" /></KlyDashboardGrid>,
         "display" => @<KlyCodeBlock Label="Orders.sql" Code="@_miniQuery" Language="CodeLanguage.Sql" LineNumbers HighlightLines="@([new CodeLineRange(3, 4)])" Copy="false" />,
         "spreadsheet" => @<KlyFacts Items="_sheetFacts" Surface="KlySurface.Plain" />,
+        "guides" => @<KlyFacts Items="_guideFacts" Surface="KlySurface.Plain" />,
         "hotkey" => @<KlyFacts Items="_hotkeyFacts" Surface="KlySurface.Plain" />,
         "agent" => @<PgCode Code="@_agentJson" Language="CodeLanguage.Json" />,
         "charts" => @<KlyPlot Definition="_miniChart" Height="180" AriaLabel="Revenue by region" />,

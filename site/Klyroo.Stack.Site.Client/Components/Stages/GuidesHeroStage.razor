@@ -1,0 +1,105 @@
+@namespace Klyroo.Stack.Site.Client.Components.Stages
+@using Klyroo.Guides
+@implements IDisposable
+@inject GuideService Guides
+
+@* A sample page with a real guide: the steps point at the elements below, and the panel on the left shows what GuideService holds while it runs. *@
+<div class="overflow-hidden rounded-2xl border border-(--klyroo-border) bg-(--klyroo-bg)">
+    <div class="grid divide-y divide-(--klyroo-border) xl:grid-cols-[minmax(0,1.05fr)_minmax(0,1.15fr)] xl:divide-x xl:divide-y-0">
+        <div class="flex min-w-0 flex-col justify-between gap-6 bg-(--pg-code-bg) p-6 text-[#e5e7eb]">
+            <div>
+                <p class="m-0 font-mono text-xs font-semibold text-white">GuideService</p>
+                <p class="mt-3 max-w-md text-xs leading-relaxed text-[#9ca3af]">
+                    Start the guide and do what it says. The second step waits for your click, and the third one for the page to save the invoice.
+                </p>
+                <button type="button"
+                        class="mt-5 inline-flex min-h-8 items-center rounded-lg px-3 py-1.5 font-mono text-xs font-semibold text-white transition-colors"
+                        style="background:var(--lib-pill-bg)"
+                        @onclick="StartAsync">
+                    Start the guide
+                </button>
+            </div>
+            <dl class="m-0 grid gap-2 rounded-xl border border-white/10 bg-black/30 p-3.5 font-mono text-[11px]">
+                <div class="flex justify-between gap-2"><dt class="text-[#9ca3af]">StatusOf(guide)</dt><dd class="m-0 text-[#bfdbfe]">@Guides.StatusOf(_guide)</dd></div>
+                <div class="flex justify-between gap-2"><dt class="text-[#9ca3af]">Step</dt><dd class="m-0 text-[#bfdbfe]">@(IsRunning ? $"{Guides.Step?.Id}, {Guides.Position} of {Guides.Count}" : "null")</dd></div>
+                <div class="flex justify-between gap-2"><dt class="text-[#9ca3af]">Last event</dt><dd class="m-0 text-[#bfdbfe]">@(_last ?? "none")</dd></div>
+            </dl>
+        </div>
+
+        <div class="grid min-w-0 content-start gap-4 p-6">
+            <div class="flex flex-wrap items-center justify-between gap-2">
+                <p class="m-0 text-base font-semibold text-(--klyroo-text-highlighted)">Invoices</p>
+                <KlyButton Label="New invoice" Size="KlySize.Sm" data-guide="stage-new" OnClick="@(() => _editing = true)" />
+            </div>
+            @if (_editing)
+            {
+                <form class="flex flex-wrap items-end gap-2" data-guide="stage-form" @onsubmit="SaveAsync">
+                    <div class="min-w-0 flex-1"><KlyInput @bind-Value="_customer" Placeholder="Customer" aria-label="Customer of the invoice" /></div>
+                    <KlyButton Type="ButtonType.Submit" Label="Save" Size="KlySize.Sm" />
+                </form>
+            }
+            <ul class="m-0 grid list-none divide-y divide-(--klyroo-border) rounded-xl border border-(--klyroo-border) p-0 text-sm" data-guide="stage-list" aria-label="Invoices">
+                @foreach (var invoice in _invoices)
+                {
+                    <li class="px-3.5 py-2 text-(--klyroo-text)">@invoice</li>
+                }
+            </ul>
+        </div>
+    </div>
+</div>
+
+@code {
+    private const string GuideId = "stage-first-invoice";
+
+    private static readonly Guide _guide = new(GuideId)
+    {
+        Title = "Send your first invoice",
+        Steps =
+        [
+            new("welcome") { Title = "Three steps, one minute", Text = "You will create an invoice on this page." },
+            new("create") { Title = "Click New invoice", Target = "stage-new", Advance = GuideAdvance.TargetClick },
+            new("fill") { Title = "Name the customer and save", Target = "stage-form", Advance = GuideAdvance.App },
+            new("list") { Title = "Here it is", Text = "The newest invoice comes first.", Target = "stage-list", Placement = GuidePlacement.Top },
+        ],
+    };
+
+    private readonly List<string> _invoices = ["Helios Cloud", "Northwind Robotics"];
+    private bool _editing;
+    private string _customer = "";
+    private string? _last;
+
+    private bool IsRunning => Guides.Current?.Id == GuideId;
+
+    protected override void OnInitialized()
+    {
+        Guides.Changed += OnChanged;
+        Guides.Occurred += OnOccurred;
+    }
+
+    private Task StartAsync()
+    {
+        _editing = false;
+        return Guides.StartAsync(_guide);
+    }
+
+    private async Task SaveAsync()
+    {
+        if (string.IsNullOrWhiteSpace(_customer)) return;
+        _invoices.Insert(0, _customer.Trim());
+        (_customer, _editing) = ("", false);
+        await Guides.CompleteStepAsync(GuideId, "fill");
+    }
+
+    private void OnChanged() => InvokeAsync(StateHasChanged);
+
+    private void OnOccurred(GuideEvent happened)
+    {
+        if (happened.Guide.Id == GuideId) _last = happened.Kind.ToString();
+    }
+
+    public void Dispose()
+    {
+        Guides.Changed -= OnChanged;
+        Guides.Occurred -= OnOccurred;
+    }
+}

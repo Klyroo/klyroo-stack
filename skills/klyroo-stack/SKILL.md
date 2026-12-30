@@ -1,6 +1,6 @@
 ---
 name: klyroo-stack
-description: Master router skill for the 9-library Klyroo ecosystem (UI, Query, Table, Form, Dashboard, Display, Spreadsheet, Agent, Hotkey).
+description: Master router skill for the 11-library Klyroo ecosystem (UI, Query, Table, Form, Charts, Dashboard, Display, Spreadsheet, Guides, Agent, Hotkey).
 ---
 
 # Klyroo Master Skill
@@ -15,5 +15,6 @@ Use this hub to jump directly to the specialized repository and skill for your t
 6. **Analytical Dashboard & KPI Blocks (`klyroo-dashboard`)**: [SKILL.md](https://github.com/klyroo/klyroo-dashboard/blob/main/skills/klyroo-dashboard/SKILL.md)
 7. **Code Highlighting, Secrets, File Lists, Media Rules & File Preview (`klyroo-display`)**: [SKILL.md](https://github.com/klyroo/klyroo-display/blob/main/skills/klyroo-display/SKILL.md)
 8. **Spreadsheet Import Engine & Wizard (`klyroo-spreadsheet`)**: [SKILL.md](https://github.com/klyroo/klyroo-spreadsheet/blob/main/skills/klyroo-spreadsheet/SKILL.md)
-9. **Composable Behaviors & Semantic Agent Bridge (`klyroo-agent`)**: [SKILL.md](https://github.com/klyroo/klyroo-agent/blob/main/skills/klyroo-agent/SKILL.md)
-10. **Cloud Browsers, Human Handoffs & Webhooks (`klyroo-hotkey`)**: [SKILL.md](https://github.com/klyroo/klyroo-hotkey/blob/main/skills/klyroo-hotkey/SKILL.md)
+9. **Product Tours & Getting Started Checklists (`klyroo-guides`)**: [SKILL.md](https://github.com/klyroo/klyroo-guides/blob/main/skills/klyroo-guides/SKILL.md)
+10. **Composable Behaviors & Semantic Agent Bridge (`klyroo-agent`)**: [SKILL.md](https://github.com/klyroo/klyroo-agent/blob/main/skills/klyroo-agent/SKILL.md)
+11. **Cloud Browsers, Human Handoffs & Webhooks (`klyroo-hotkey`)**: [SKILL.md](https://github.com/klyroo/klyroo-hotkey/blob/main/skills/klyroo-hotkey/SKILL.md)

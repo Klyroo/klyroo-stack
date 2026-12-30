@@ -507,6 +507,65 @@ public static class KlyrooStackProducts
             ]),
 
         new(
+            Slug: "guides",
+            Name: "Klyroo.Guides",
+            ShortName: "Guides",
+            Tagline: "Product tours and getting started checklists for Blazor",
+            HeroHeadline: "Show them how,",
+            HeroAccent: "right in the app.",
+            Description: "Write a guide as a list of steps in C# and name the elements it is about with data-guide. The page goes dark around the element, a card explains it, and the guide waits for a click or for your code, crosses pages and remembers where each user stopped.",
+            AccentHex: "#84cc16",
+            BadgeColor: KlyColor.Info,
+            RepoName: "klyroo-guides",
+            RepoPath: "klyroo-guides",
+            CorePackage: "Klyroo.Guides.Core",
+            UiPackage: "Klyroo.Guides",
+            DocsHref: "/guides/docs",
+            Platforms: ["Headless C# / NativeAOT", "Blazor Server / WASM / Auto", ".NET MAUI Blazor Hybrid"],
+            Features:
+            [
+                ("Tours on the Real Page", "KlyGuideProvider scrolls to the target of a step, keeps it lit when the page moves, and places the card on the side that has room.", "Spotlight"),
+                ("Learning by Doing", "A step goes on with the Next button, a click on its target, or a call to CompleteStepAsync once the work is done.", "Real Actions"),
+                ("Across Pages", "A step can be on another page. The guide goes there, waits for the target, and pauses when the user goes elsewhere.", "Routes"),
+                ("Checklist and Progress", "KlyGuideChecklist lists the guides with what is done. The progress is in the browser, or in your database with IGuideProgressStore.", "Progress")
+            ],
+            CoreCodeTitle: "Klyroo.Guides.Core · A guide in C#",
+            CoreCode: """
+
+                builder.Services.AddKlyrooGuides(g => g.Add(new Guide("first-invoice")
+                {
+                    Title = "Send your first invoice",
+                    AutoStart = true,
+                    Steps =
+                    [
+                        new("welcome") { Title = "Two steps, one minute", Route = "invoices" },
+                        new("create")
+                        {
+                            Title = "Create it here",
+                            Target = "new-invoice",
+                            Advance = GuideAdvance.TargetClick,
+                        },
+                    ],
+                }));
+                """,
+            UiCodeTitle: "Klyroo.Guides · Provider, targets and checklist",
+            UiCode: """
+                @* Once, in the layout *@
+                <KlyGuideProvider />
+
+                <KlyButton Label="New invoice" data-guide="new-invoice" />
+
+                <KlyGuideChecklist Title="Set up your workspace" HideWhenCompleted />
+                """,
+            Components:
+            [
+                new("GuideService", "Starts guides, moves from step to step, and raises an event for each thing that happens.", "/guides/docs", "Core"),
+                new("Guide", "The steps, the version, the automatic start and who can see it.", "/guides/docs/steps", "Core"),
+                new("KlyGuideProvider", "Draws the current step: the dark page, the lit target and the card.", "/guides/docs", "UI"),
+                new("KlyGuideChecklist", "The guides of the app with a progress bar and a button for each one.", "/guides/docs/checklist", "UI")
+            ]),
+
+        new(
             Slug: "agent",
             Name: "Klyroo.Agent",
             ShortName: "Agent",

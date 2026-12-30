@@ -1,0 +1,27 @@
+@inject GuideService Guides
+
+@* The layout of this site mounts one KlyGuideProvider, which draws the steps. *@
+<div class="grid w-full max-w-md gap-4">
+    <div class="flex flex-wrap items-center justify-between gap-2">
+        <h3 class="m-0 text-base font-semibold" data-guide="tour-title">Invoices</h3>
+        <KlyButton Label="New invoice" data-guide="tour-new" />
+    </div>
+    <ul class="m-0 grid list-none gap-1 p-0 text-sm" data-guide="tour-list">
+        <li>2026-041, paid</li>
+        <li>2026-042, sent</li>
+    </ul>
+    <KlyButton Label="Show me around" Variant="ButtonVariant.Outline" OnClick="@(() => Guides.StartAsync(_tour))" />
+</div>
+
+@code {
+    private static readonly Guide _tour = new("invoices-tour")
+    {
+        Title = "Your invoices",
+        Steps =
+        [
+            new("welcome") { Title = "Welcome", Text = "A step without a target is shown in the middle of the page." },
+            new("new") { Title = "Create an invoice", Text = "Everything starts with this button.", Target = "tour-new" },
+            new("list") { Title = "Follow them here", Text = "The state changes when the customer pays.", Target = "tour-list", Placement = GuidePlacement.Top },
+        ],
+    };
+}

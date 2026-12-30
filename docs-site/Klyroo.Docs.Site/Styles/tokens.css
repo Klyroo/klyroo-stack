@@ -1,7 +1,7 @@
 /*
   The design tokens of every page of every Klyroo site, the world of the network: signage-white ground (station night in dark mode), black sign panels in both modes,
   the system yellow for the network itself and for lit states, Archivo with its width axis for signs and titles, JetBrains Mono for what a developer types.
-  The color of a library is its line: the page writes --accent (and, for the stack, the eight lines side by side as --rail) after this file, and it is used for
+  The color of a library is its line: the page writes --accent (and, for the stack, the lines of the network side by side as --rail) after this file, and it is used for
   lines, plates, lit stations and strips only, never for text on the ground.
   Everything is defined on .world, which every page carries, so the showcase home page and the documentation pages are one system.
 */

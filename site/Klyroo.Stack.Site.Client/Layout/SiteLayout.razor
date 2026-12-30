@@ -92,13 +92,14 @@
 
 <footer class="border-t border-(--klyroo-border)">
     <div class="mx-auto flex max-w-(--breakpoint-2xl) flex-col gap-2 px-4 py-8 text-sm text-(--klyroo-text-muted) sm:flex-row sm:items-center sm:justify-between sm:px-6 lg:px-8">
-        <p class="font-mono text-xs tracking-wide">@(_activeProduct is null ? "Klyroo · 8 Headless & UI Libraries · MIT" : $"{_activeProduct.Name} · Klyroo · MIT")</p>
+        <p class="font-mono text-xs tracking-wide">@(_activeProduct is null ? "Klyroo · 10 Headless & UI Libraries · MIT" : $"{_activeProduct.Name} · Klyroo · MIT")</p>
         <p>Built for .NET 11, Blazor Web, .NET MAUI Blazor Hybrid &amp; NativeAOT.</p>
     </div>
 </footer>
 
 <KlyToaster />
 <KlyFormProvider />
+<KlyGuideProvider />
 @* Markdig keeps the raw HTML of a file; MarkdownHtmlSanitizer cleans it, as for files users upload (the file-list page shows one). *@
 <KlyFilePreviewProvider MarkdownRenderer="Examples.DisplayDemo.RenderMarkdown" SanitizeMarkdownHtml="MarkdownHtmlSanitizer.Sanitize" />
 

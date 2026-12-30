@@ -1,0 +1,62 @@
+@* The board of Klyroo.Guides: a guide of three steps, the card of the second one as the user sees it, the call that finishes the third and the progress that is stored. The values are
+   sample data; the card has the texts and the counter that the component writes. *@
+<DemoBoard File="Program.cs" Lines="_lines" Chips="_chips" Class="is-dense" Label="A guide and what the user sees">
+    <Results>
+        <ResultPanel Title="Invoices" Note="the second step, sample page">
+            <div class="form-stack is-compact">
+                <div class="field" data-target="target click">
+                    <span class="field-label">data-guide="new-invoice"</span>
+                    <div class="control">New invoice</div>
+                </div>
+                <div class="field wide" data-target="step">
+                    <span class="field-label">Step 2 of 3</span>
+                    <div class="control">Create it here</div>
+                </div>
+            </div>
+            <p class="annot-line">
+                <span class="annot" data-annot-for="auto">opens once per user, on the page of its first step</span>
+                <span class="annot" data-annot-for="target">the rest of the page is dark, the button is not</span>
+                <span class="annot" data-annot-for="click">no Next button: the click moves the guide on</span>
+            </p>
+        </ResultPanel>
+        <ResultPanel Title="Your page" Note="when the invoice is saved" Class="model-panel">
+            <pre class="model"><code><span class="model-line">@BoardMarkup.Code("await Invoices.AddAsync(invoice);", "csharp")</span><span class="model-line" data-target="app">@BoardMarkup.Code("await Guides.CompleteStepAsync(", "csharp")</span><span class="model-line" data-target="app">@BoardMarkup.Code("    \"first-invoice\", \"fill\");", "csharp")</span></code></pre>
+        </ResultPanel>
+        <ResultPanel Title="Progress" Note="one line per guide and user" Class="model-panel">
+            <pre class="model result-lines"><code><span class="model-line" data-target="auto app"><span class="status ok">Completed</span> first-invoice, version 1</span></code></pre>
+        </ResultPanel>
+    </Results>
+</DemoBoard>
+
+@code {
+    private static readonly IReadOnlyList<BoardLine> _lines =
+    [
+        new("builder.Services.AddKlyrooGuides(g => g.Add("),
+        new("    new Guide(\"first-invoice\")"),
+        new("    {"),
+        new("        Title = \"Send your first invoice\","),
+        new("        AutoStart = true,", "auto"),
+        new("        Steps ="),
+        new("        ["),
+        new("            new(\"hi\") { Title = \"One minute\", Route = \"invoices\" },", "auto"),
+        new("            new(\"create\")", "step"),
+        new("            {", "step"),
+        new("                Title = \"Create it here\",", "step"),
+        new("                Target = \"new-invoice\",", "step target"),
+        new("                Advance = GuideAdvance.TargetClick,", "step click"),
+        new("            },", "step"),
+        new("            new(\"fill\") { Title = \"Fill it in\", Target = \"form\",", "app"),
+        new("                Advance = GuideAdvance.App },", "app"),
+        new("        ],"),
+        new("    }));"),
+    ];
+
+    private static readonly IReadOnlyList<BoardChip> _chips =
+    [
+        new("step", "Step", "A step is a title, a text and the name of an element. The card counts the steps this user sees."),
+        new("target", "Target", "Put data-guide on any element or Klyroo component. The guide waits for it, scrolls to it and follows it when it moves."),
+        new("click", "Real click", "With TargetClick the user presses the real button, and the guide goes on by itself."),
+        new("app", "Your code", "With App the guide waits until your page says that the work is done."),
+        new("auto", "By itself", "AutoStart opens the guide the first time the user reaches the page. Completed or closed, it does not come back."),
+    ];
+}

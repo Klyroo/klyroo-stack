@@ -35,9 +35,9 @@ builder.Services.AddKlyrooTable();   // also registers Klyroo.UI and Klyroo.Quer
 builder.Services.AddKlyrooForm();    // also registers Klyroo.UI
 ```
 
-`AddKlyrooTable()` calls `AddKlyrooUi()` and `AddKlyrooQuery()` itself, and `AddKlyrooForm()`, `AddKlyrooCharts()`, `AddKlyrooDashboard()`, `AddKlyrooDisplay()` and `AddKlyrooSpreadsheet()` call `AddKlyrooUi()`. Calling `AddKlyrooUi` more than once is safe: a later call configures the same options object. `AddKlyrooQuery()` and `AddKlyrooAgent()` do not register Klyroo.UI, because those libraries do not depend on it.
+`AddKlyrooTable()` calls `AddKlyrooUi()` and `AddKlyrooQuery()` itself, and `AddKlyrooForm()`, `AddKlyrooCharts()`, `AddKlyrooDashboard()`, `AddKlyrooDisplay()`, `AddKlyrooSpreadsheet()` and `AddKlyrooGuides()` call `AddKlyrooUi()`. Calling `AddKlyrooUi` more than once is safe: a later call configures the same options object. `AddKlyrooQuery()` and `AddKlyrooAgent()` do not register Klyroo.UI, because those libraries do not depend on it.
 
-`AddKlyrooStack()` is exactly this list for all nine libraries. The only reason to prefer it is that you do not have to keep the list in step with the packages you reference.
+`AddKlyrooStack()` is exactly this list for its ten libraries. The only reason to prefer it is that you do not have to keep the list in step with the packages you reference.
 
 ## Share options between the server and the WebAssembly client
 
@@ -66,22 +66,28 @@ builder.Services.AddAppKlyroo();
 
 ## Configure the options of each library
 
-Goal: change the options of Klyroo.Dashboard or Klyroo.Display although `AddKlyrooStack()` has no callback for them.
+Goal: change the options of Klyroo.Dashboard, Klyroo.Display or Klyroo.Guides although `AddKlyrooStack()` has no callback for them.
 
 `AddKlyrooStack` takes `configureUi` (`KlyrooOptions`) and `configureTable` (`KlyrooTableOptions`). For any other library, call its own registration method after it, with a callback:
 
 ```csharp
 using Klyroo.Dashboard;
 using Klyroo.Display;
+using Klyroo.Guides;
 using Klyroo.Stack;
 
 builder.Services.AddKlyrooStack(configureUi: ui => ui.Defaults.Size = KlySize.Sm);
 
 builder.Services.AddKlyrooDashboard(o => o.PersistMaxBytes = 4096);
 builder.Services.AddKlyrooDisplay(o => o.Texts("de", t => t with { ClosePreview = "Schließen" }));
+builder.Services.AddKlyrooGuides(g => g.Add(new Guide("welcome")
+{
+    Title = "Look around",
+    Steps = [new("new") { Title = "Create a project here", Target = "new-project" }],
+}));
 ```
 
-This works because every one of these methods looks for the options object that an earlier call registered and changes it, instead of registering a second one. `AddKlyrooDashboard` keeps a single `KlyrooDashboardOptions` singleton, and `AddKlyrooDisplay` and `AddKlyrooTable` call `AddKlyrooUi`, which holds their options as extensions of the `KlyrooOptions` it keeps (`options.Extension<KlyrooDisplayOptions>()`). Whatever the order, one instance results, which this repository's tests check (a call before `AddKlyrooStack`, after it, and the Klyroo.UI and Klyroo.Table callbacks together with a later call of the same methods).
+This works because every one of these methods looks for the options object that an earlier call registered and changes it, instead of registering a second one. `AddKlyrooDashboard` keeps a single `KlyrooDashboardOptions` singleton, and `AddKlyrooDisplay`, `AddKlyrooGuides` and `AddKlyrooTable` call `AddKlyrooUi`, which holds their options as extensions of the `KlyrooOptions` it keeps (`options.Extension<KlyrooDisplayOptions>()`). Whatever the order, one instance results, which this repository's tests check (a call before `AddKlyrooStack`, after it, and the Klyroo.UI and Klyroo.Table callbacks together with a later call of the same methods).
 
 `AddKlyrooForm()`, `AddKlyrooSpreadsheet()`, `AddKlyrooQuery()` and `AddKlyrooAgent()` have no options to configure. Two rules from the libraries apply: options freeze once components start resolving them (a theme or a message table throws `InvalidOperationException` when changed later), so configure during registration, and in an app with a WebAssembly client make the same calls in the server and in the client project, through the shared method described in [Share options between the server and the WebAssembly client](#share-options-between-the-server-and-the-webassembly-client).
 
@@ -334,7 +340,7 @@ The providers have to sit in the layout, inside `KlyApp`, because the services o
 }
 ```
 
-A preview works the same way: inject `FilePreviewService` and call `Open` with a `FilePreviewFile`. The layout classes of the page are in `wwwroot/app.css`, which `index.html` loads after the three precompiled Klyroo sheets: those sheets hold only the classes of the Klyroo components, so `min-h-dvh` or `max-w-3xl` in your own markup would do nothing (the template had both before). `_Imports.razor` lists the namespaces of all eight libraries, so a page can use any of them without adding a `@using`.
+A preview works the same way: inject `FilePreviewService` and call `Open` with a `FilePreviewFile`. The layout classes of the page are in `wwwroot/app.css`, which `index.html` loads after the three precompiled Klyroo sheets: those sheets hold only the classes of the Klyroo components, so `min-h-dvh` or `max-w-3xl` in your own markup would do nothing (the template had both before). `_Imports.razor` lists the namespaces of the eight libraries the template uses, so a page can use any of them without adding a `@using`.
 
 A project generated from the template was built for `net10.0-android` (.NET 10 SDK) and for `net11.0-android` (.NET 11 SDK) with the `maui-android` workload, without warnings. It was not run on a device or an emulator, and the iOS, Mac Catalyst and Windows targets were not built.
 
@@ -362,7 +368,7 @@ build/pack-feed.sh /tmp/klyroo-feed
 build/verify-templates.sh /tmp/klyroo-feed /tmp/klyroo-apps
 ```
 
-`pack-feed.sh` runs `dotnet pack` in the twelve repositories in dependency order (Klyroo.UI first, this repository and its templates last) into one folder. `verify-templates.sh` writes a `nuget.config` next to the apps that maps `Klyroo.*` to that folder and everything else to nuget.org, so a Klyroo package can only come from the feed. It then installs `Klyroo.Templates` from the feed, generates `klyroo-saas` and `klyroo-admin` in all three interactivity modes (Server, WebAssembly and Auto) and `klyroo-headless`, builds each with warnings as errors, starts the web apps and requests their pages (each answer has to contain an `h1` and the Klyroo stylesheet, and the log of the app must hold no `fail`), and publishes the headless app with NativeAOT and runs the binary.
+`pack-feed.sh` runs `dotnet pack` in the thirteen repositories in dependency order (Klyroo.UI first, this repository and its templates last) into one folder. `verify-templates.sh` writes a `nuget.config` next to the apps that maps `Klyroo.*` to that folder and everything else to nuget.org, so a Klyroo package can only come from the feed. It then installs `Klyroo.Templates` from the feed, generates `klyroo-saas` and `klyroo-admin` in all three interactivity modes (Server, WebAssembly and Auto) and `klyroo-headless`, builds each with warnings as errors, starts the web apps and requests their pages (each answer has to contain an `h1` and the Klyroo stylesheet, and the log of the app must hold no `fail`), and publishes the headless app with NativeAOT and runs the binary.
 
 Set `DOTNET_CLI_HOME` and `NUGET_PACKAGES` to empty folders first to keep your own caches out of it: a package cached from an earlier build with the same version would hide a problem of the new one. NativeAOT needs a C toolchain (`clang` and `zlib1g-dev` on Ubuntu); on a machine that has only `gcc`, set `AOT_ARGS="-p:CppCompilerAndLinker=gcc"`.
 
@@ -370,7 +376,7 @@ Set `DOTNET_CLI_HOME` and `NUGET_PACKAGES` to empty folders first to keep your o
 
 Goal: work on the hub itself.
 
-The projects reference the sibling repositories by relative path, so clone `klyroo-ui`, `klyroo-hotkey`, `klyroo-query`, `klyroo-db`, `klyroo-table`, `klyroo-form`, `klyroo-charts`, `klyroo-dashboard`, `klyroo-display`, `klyroo-spreadsheet` and `klyroo-agent` next to this repository first. Then:
+The projects reference the sibling repositories by relative path, so clone `klyroo-ui`, `klyroo-hotkey`, `klyroo-query`, `klyroo-db`, `klyroo-table`, `klyroo-form`, `klyroo-charts`, `klyroo-dashboard`, `klyroo-display`, `klyroo-spreadsheet`, `klyroo-guides` and `klyroo-agent` next to this repository first. Then:
 
 ```bash
 dotnet build Klyroo.Stack.slnx -c Release

@@ -1,6 +1,6 @@
 #!/usr/bin/env bash
 # Rebuilds src/Klyroo.Stack/wwwroot/klyroo-stack.css: the Tailwind utilities that the components of the sister libraries use
-# (Table, Form, Charts, Dashboard, Display, Spreadsheet, Agent, and Klyroo.Stack itself), minus the rules klyroo.css already holds.
+# (Table, Form, Charts, Dashboard, Display, Spreadsheet, Guides, Agent, and Klyroo.Stack itself), minus the rules klyroo.css already holds.
 # An app that references Klyroo.Stack loads klyroo.css then klyroo-stack.css and needs no Tailwind build of its own.
 #
 #   build/build-stack-css.sh [path-to-tailwindcss-binary]
@@ -18,7 +18,7 @@ trap 'rm -f "$input"' EXIT
   echo "@layer theme, base, components, utilities;"
   echo "@import 'tailwindcss/theme.css' layer(theme);"
   echo "@import 'tailwindcss/utilities.css' layer(utilities) source(none);"
-  for lib in table/src/Klyroo.Table form/src/Klyroo.Form charts/src/Klyroo.Charts dashboard/src/Klyroo.Dashboard display/src/Klyroo.Display spreadsheet/src/Klyroo.Spreadsheet agent/src/Klyroo.Agent; do
+  for lib in table/src/Klyroo.Table form/src/Klyroo.Form charts/src/Klyroo.Charts dashboard/src/Klyroo.Dashboard display/src/Klyroo.Display spreadsheet/src/Klyroo.Spreadsheet guides/src/Klyroo.Guides agent/src/Klyroo.Agent; do
     [[ -d "$parent/klyroo-$lib" ]] || { echo "Missing sibling: $parent/klyroo-$lib" >&2; exit 1; }
     echo "@source '$parent/klyroo-$lib';"
   done

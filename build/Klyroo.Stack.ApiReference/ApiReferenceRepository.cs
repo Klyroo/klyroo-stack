@@ -14,7 +14,7 @@ public sealed record ApiReferenceRepository(string Name, string Title, IReadOnly
     /// <summary>The path of the page in a repository.</summary>
     public const string RelativePath = "docs/api-reference.md";
 
-    /// <summary>The twelve repositories, each with its documented projects.</summary>
+    /// <summary>The thirteen repositories, each with its documented projects.</summary>
     public static IReadOnlyList<ApiReferenceRepository> All { get; } =
     [
         new("klyroo-ui", "Klyroo.UI", ["Klyroo.UI", "Klyroo.UI.Server", "Klyroo.UI.Images", "Klyroo.UI.Images.Local"]),
@@ -27,6 +27,7 @@ public sealed record ApiReferenceRepository(string Name, string Title, IReadOnly
         new("klyroo-dashboard", "Klyroo.Dashboard", ["Klyroo.Dashboard.Core", "Klyroo.Dashboard"]),
         new("klyroo-display", "Klyroo.Display", ["Klyroo.Display.Core", "Klyroo.Display"]),
         new("klyroo-spreadsheet", "Klyroo.Spreadsheet", ["Klyroo.Spreadsheet.Core", "Klyroo.Spreadsheet"]),
+        new("klyroo-guides", "Klyroo.Guides", ["Klyroo.Guides.Core", "Klyroo.Guides"]),
         new("klyroo-agent", "Klyroo.Agent", ["Klyroo.Agent.Core", "Klyroo.Agent", "Klyroo.Agent.AI", "Klyroo.Agent.Chat"]),
         new("klyroo-stack", "Klyroo.Stack", ["Klyroo.Stack.Core", "Klyroo.Stack"]),
     ];

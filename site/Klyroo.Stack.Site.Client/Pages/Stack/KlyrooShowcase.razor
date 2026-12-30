@@ -8,8 +8,10 @@
 @using Klyroo.Dashboard
 @using Klyroo.Display
 @using Klyroo.Spreadsheet
+@using Klyroo.Guides
 @using Klyroo.Agent
 @inject FormService FormService
+@inject GuideService Guides
 @inject FilePreviewService FilePreview
 @implements IDisposable
 
@@ -23,12 +25,13 @@
                 Revenue Ops <span class="pg-accent">Backoffice.</span>
             </h1>
             <p class="mt-3 max-w-2xl text-sm leading-relaxed text-(--klyroo-text-muted)">
-                All 8 Klyroo libraries working together in one workspace: <strong>Klyroo.Dashboard</strong> (3-wave KPIs), <strong>Klyroo.Query</strong> + <strong>Klyroo.Table</strong> (schema-driven grid),
+                Nine libraries of Klyroo.Stack working together in one workspace: <strong>Klyroo.Dashboard</strong> (3-wave KPIs), <strong>Klyroo.Query</strong> + <strong>Klyroo.Table</strong> (schema-driven grid),
                 <strong>Klyroo.Form</strong> (reactive drawer CRUD), <strong>Klyroo.Spreadsheet</strong> (CSV import), <strong>Klyroo.Display</strong> (inspector &amp; lightbox),
-                <strong>Klyroo.Agent</strong> (copilot with AllowPolicy &amp; UndoStack), and <strong>Klyroo.UI</strong>.
+                <strong>Klyroo.Agent</strong> (copilot with AllowPolicy &amp; UndoStack), <strong>Klyroo.Guides</strong> (the tour), and <strong>Klyroo.UI</strong>.
             </p>
         </div>
         <div class="flex flex-wrap items-center gap-2">
+            <KlyButton Label="Take the Tour" Size="KlySize.Md" Color="KlyColor.Neutral" Variant="ButtonVariant.Outline" OnClick="@(() => Guides.StartAsync(Tour()))" />
             <KlyButton Label="New Account" Size="KlySize.Md" OnClick="@OpenCreateAccountDrawerAsync" />
             <KlyButton Label="Preview CSV" Size="KlySize.Md" Color="KlyColor.Neutral" Variant="ButtonVariant.Outline" OnClick="@OpenCsvLightbox" />
             <KlyButton Label="@(_showAgent ? "Hide Copilot" : "Open Copilot")" Size="KlySize.Md" Color="KlyColor.Primary" Variant="ButtonVariant.Soft" OnClick="@(() => _showAgent = !_showAgent)" />
@@ -37,7 +40,7 @@
 
     @* Workspace Navigation Tabs & Shared Region Filter *@
     <div class="mt-6 flex flex-wrap items-center justify-between gap-4">
-        <div role="tablist" aria-label="Backoffice views" class="flex flex-wrap items-center gap-2">
+        <div role="tablist" aria-label="Backoffice views" data-guide="showcase-views" class="flex flex-wrap items-center gap-2">
             @foreach (var tab in new[] { ("overview", "Overview"), ("accounts", "Accounts"), ("import", "Bulk Import"), ("inspector", "Inspector") })
             {
                 var isSelected = _activeTab == tab.Item1;
@@ -50,7 +53,7 @@
                           OnClick="@(() => SwitchTab(tab.Item1))" />
             }
         </div>
-        <div class="flex flex-wrap items-center gap-2 text-xs">
+        <div class="flex flex-wrap items-center gap-2 text-xs" data-guide="showcase-regions">
             <span class="font-medium text-(--klyroo-text-muted)">Regions:</span>
             @foreach (var r in new[] { "EU", "US", "APAC" })
             {
@@ -204,7 +207,7 @@
         @* Live Klyroo.Agent Copilot Side Panel (single flat surface with clean hairline dividers — zero nested cards) *@
         @if (_showAgent)
         {
-            <aside aria-label="Klyroo.Agent Copilot" class="min-w-0 divide-y divide-(--klyroo-border) rounded-2xl border border-(--klyroo-border) bg-(--klyroo-bg)">
+            <aside aria-label="Klyroo.Agent Copilot" data-guide="showcase-copilot" class="min-w-0 divide-y divide-(--klyroo-border) rounded-2xl border border-(--klyroo-border) bg-(--klyroo-bg)">
                 <div class="space-y-3 p-5">
                     <div class="flex items-center justify-between gap-2">
                         <h2 class="text-sm font-semibold text-(--klyroo-text-highlighted)">Klyroo.Agent Copilot</h2>
@@ -347,6 +350,18 @@
     private readonly FormController<QuickDeal> _quickDealForm;
     private readonly SpreadsheetImporter<ImportedAccount> _importer;
     private IDisposable? _observeSub;
+
+    // Built when it starts: the last step is there only while the copilot is open.
+    private Guide Tour() => new("showcase-tour")
+    {
+        Title = "Your backoffice",
+        Steps =
+        [
+            new("views") { Title = "Four views of the same accounts", Text = "Metrics, the table, a CSV import and an inspector.", Target = "showcase-views" },
+            new("regions") { Title = "One filter for all of them", Text = "Turn a region off and look at the metrics, then press Next.", Target = "showcase-regions", Interactive = true },
+            new("copilot") { Title = "Ask the copilot", Text = "It works on the same filters and form, and asks before it submits.", Target = "showcase-copilot", Placement = GuidePlacement.Start, SkipWhen = () => !_showAgent },
+        ],
+    };
 
     private string _activeTab = "overview";
     private string _search = "";

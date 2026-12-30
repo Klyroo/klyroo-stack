@@ -1,0 +1,312 @@
+@page "/guides"
+@using System.Text
+@using Klyroo.Playground.Data
+@implements IDisposable
+@inject Knobs K
+@inject GuideService Guides
+
+<PgShell Library="_lib" DocsPage="guides/" OnReset="LoadKnobs"
+         Lead="A tour that points at the real elements of a page, waits for the user when a step asks for something, and a checklist that remembers what is done.">
+    <Knobs>
+        <PgGroup Title="Show">
+            <PgSelect Key="component" Label="Component" T="string" Options="_components" @bind-Value="_component" OnChange="Guides.Pause" />
+        </PgGroup>
+        @if (_component == "tour")
+        {
+            <PgGroup Title="The step that creates">
+                <PgSelect Key="advance" Label="Advance" T="GuideAdvance" Options="_advances" @bind-Value="_advance" />
+                <PgSelect Key="placement" Label="Placement" T="GuidePlacement" Options="_placements" @bind-Value="_placement" Hint="The card moves to another side when this one has no room." />
+                <PgSwitch Key="interactive" Label="Interactive" Hint="@(_advance == GuideAdvance.Button ? "Lets the user type in the form while the step is shown." : "Always on for a step that waits for the user.")"
+                          Disabled="@(_advance != GuideAdvance.Button)" @bind-Value="_interactive" />
+            </PgGroup>
+            <PgGroup Title="The other steps">
+                <PgSwitch Key="welcome" Label="Welcome step" Hint="A step without a Target: the card is in the middle of the page." @bind-Value="_welcome" />
+                <PgSwitch Key="team" Label="Team feature" Hint="Off, SkipWhen leaves the invite step out and the counter follows." @bind-Value="_team" />
+                <PgSwitch Key="missing" Label="Forget a target" Hint="Takes the Invite button off the page and keeps its step." @bind-Value="_missing" />
+            </PgGroup>
+        }
+        else
+        {
+            <PgGroup Title="Checklist">
+                <PgText Key="title" Label="Title" @bind-Value="_title" />
+                <PgSwitch Key="hide" Label="Hide when completed" Hint="Takes the card away once every guide is completed." @bind-Value="_hide" />
+            </PgGroup>
+        }
+        <PgGroup Title="Provider">
+            <PgSwitch Key="dismissible" Label="Dismissible" Hint="Shows the close button and lets Escape close the guide." @bind-Value="_dismissible" />
+        </PgGroup>
+    </Knobs>
+    <Stage>
+        @if (_component == "checklist")
+        {
+            <PgPanel Title="Checklist" Note="the real component, progress in this browser">
+                <div class="min-w-0 p-4" data-testid="guides-checklist">
+                    <KlyGuideChecklist Title="@_title" HideWhenCompleted="_hide" />
+                    @if (_hide && SampleGuides.All.All(g => Guides.StatusOf(g) == GuideStatus.Completed))
+                    {
+                        <p class="m-0 text-sm text-(--klyroo-text-muted)">Every guide is completed, so the checklist is gone. Forget the progress to see it again.</p>
+                    }
+                </div>
+            </PgPanel>
+        }
+        <PgPanel Title="Sample app" Note="a page with five data-guide names">
+            <Tools>
+                @if (_component == "tour")
+                {
+                    <KlyButton Label="Start the tour" Size="KlySize.Xs" OnClick="@(() => Guides.StartAsync(Tour()))" data-testid="guides-start" />
+                }
+            </Tools>
+            <ChildContent>
+                <div class="grid min-w-0 gap-4 p-4" data-testid="guides-result">
+                    <div class="flex flex-wrap items-end justify-between gap-3">
+                        <div class="min-w-0" data-guide="project-search">
+                            <KlyInput @bind-Value="_search" Placeholder="Search the projects" aria-label="Search the projects" />
+                        </div>
+                        @if (!_missing || _component != "tour")
+                        {
+                            <KlyButton Label="Invite" Variant="ButtonVariant.Outline" Color="KlyColor.Neutral" data-guide="invite" OnClick="@(() => _invited++)" />
+                        }
+                    </div>
+                    <form class="flex flex-wrap items-end gap-2" data-guide="project-form" @onsubmit="AddProjectAsync">
+                        <div class="min-w-0 flex-1"><KlyInput @bind-Value="_name" Placeholder="Name of the project" aria-label="Name of the project" /></div>
+                        <KlyButton Type="ButtonType.Submit" Label="Add project" data-guide="add-project" />
+                    </form>
+                    <ul class="m-0 grid list-none gap-1 p-0" data-guide="project-list" aria-label="Projects">
+                        @foreach (var project in _projects.Where(p => p.Contains(_search.Trim(), StringComparison.OrdinalIgnoreCase)))
+                        {
+                            <li class="rounded-md border border-(--klyroo-border) px-3 py-2 text-sm">@project</li>
+                        }
+                    </ul>
+                    @if (_invited > 0)
+                    {
+                        <p class="m-0 text-sm text-(--klyroo-text-muted)" role="status">Invite was clicked @Words.Plural(_invited, "time").</p>
+                    }
+                </div>
+            </ChildContent>
+        </PgPanel>
+        <KlyGuideProvider Dismissible="_dismissible" />
+        <PgPanel Title="Progress and events" Note="GuideService in Klyroo.Guides.Core">
+            <Tools><KlyButton Label="Forget the progress" Variant="ButtonVariant.Ghost" Color="KlyColor.Neutral" Size="KlySize.Xs" OnClick="ForgetAsync" /></Tools>
+            <ChildContent>
+                <KlyFacts Surface="KlySurface.Plain" Items="Progress()" />
+                <ol class="m-0 mt-3 grid list-none gap-1 p-0 font-mono text-xs text-(--klyroo-text-muted)" aria-label="Events, newest first" data-testid="guides-events">
+                    @foreach (var line in _events)
+                    {
+                        <li>@line</li>
+                    }
+                </ol>
+                @if (_events.Count == 0)
+                {
+                    <p class="m-0 text-sm text-(--klyroo-text-muted)">Start a guide: each thing that happens in it is an event you can send to your analytics.</p>
+                }
+            </ChildContent>
+        </PgPanel>
+        <CodePanel Tabs="CodeTabs" />
+    </Stage>
+</PgShell>
+
+@code {
+    private static readonly LibraryInfo _lib = Libraries.Find("guides")!;
+    private const string TourId = "projects-tour";
+
+    private static readonly IReadOnlyList<PgOption<string>> _components = PgOptions.Of(
+        ("tour", "Tour", "KlyGuideProvider draws the step GuideService is on."),
+        ("checklist", "Checklist", "KlyGuideChecklist lists the guides of the app with what is done."));
+
+    private static readonly IReadOnlyList<PgOption<GuideAdvance>> _advances = PgOptions.Of<GuideAdvance>(a => a switch
+    {
+        GuideAdvance.Button => "The Next button of the card moves on.",
+        GuideAdvance.TargetClick => "A click on Add project moves on. The card has no Next button.",
+        _ => "The page calls CompleteStepAsync once the project is saved.",
+    });
+
+    private static readonly IReadOnlyList<PgOption<GuidePlacement>> _placements = PgOptions.Of<GuidePlacement>();
+
+    private string _component = "tour", _title = "Set up your workspace";
+    private GuideAdvance _advance;
+    private GuidePlacement _placement;
+    private bool _interactive, _welcome = true, _team = true, _missing, _hide, _dismissible = true;
+
+    private string _search = "", _name = "";
+    private int _invited;
+    private readonly List<string> _projects = ["Website redesign", "Mobile app", "Yearly report"];
+    private readonly List<string> _events = [];
+
+    protected override void OnInitialized()
+    {
+        K.Load();
+        LoadKnobs();
+        Guides.Changed += OnChanged;
+        Guides.Occurred += OnOccurred;
+    }
+
+    // The progress is in the browser, and build/Klyroo.Playground.Prerender draws the page without one.
+    protected override async Task OnAfterRenderAsync(bool firstRender)
+    {
+        if (!firstRender) return;
+        await Guides.LoadAsync();
+        StateHasChanged();
+    }
+
+    private void LoadKnobs()
+    {
+        Guides.Pause();
+        _component = K.Str("component", "tour");
+        if (_components.All(c => c.Value != _component)) _component = "tour";
+        _advance = K.Enum("advance", GuideAdvance.Button);
+        _placement = K.Enum("placement", GuidePlacement.Bottom);
+        _interactive = K.Bool("interactive", false);
+        _welcome = K.Bool("welcome", true);
+        _team = K.Bool("team", true);
+        _missing = K.Bool("missing", false);
+        _title = K.Str("title", "Set up your workspace");
+        _hide = K.Bool("hide", false);
+        _dismissible = K.Bool("dismissible", true);
+    }
+
+    // A guide does not have to be in the catalog: this one is built from the knobs each time it starts.
+    private Guide Tour()
+    {
+        List<GuideStep> steps = [];
+        if (_welcome) steps.Add(new("welcome") { Title = "Welcome to your projects", Text = "A short tour of the page. You can close it at any time." });
+        steps.Add(new("create")
+        {
+            Title = "Create a project",
+            Text = CreateText,
+            Target = CreateTarget,
+            Placement = _placement,
+            Advance = _advance,
+            Interactive = _interactive,
+        });
+        steps.Add(new("list") { Title = "Your projects", Text = "The newest comes first.", Target = "project-list", Placement = GuidePlacement.Top });
+        steps.Add(new("invite") { Title = "Bring your team", Text = "Everyone you invite sees the same list.", Target = "invite", SkipWhen = () => !_team });
+        return new Guide(TourId) { Title = "Your projects", Steps = steps };
+    }
+
+    private string CreateTarget => _advance == GuideAdvance.TargetClick ? "add-project" : "project-form";
+
+    private string CreateText => _advance switch
+    {
+        GuideAdvance.TargetClick => "Click Add project to go on.",
+        GuideAdvance.App => "Type a name and add it. The guide goes on when it is saved.",
+        _ => "Type a name here and add it to the list.",
+    };
+
+    private async Task AddProjectAsync()
+    {
+        var name = _name.Trim();
+        if (name.Length == 0) return;
+        _projects.Insert(0, name);
+        _name = "";
+        // Each call does nothing unless its step is the current one, so the page does not ask whether a guide runs.
+        if (_advance == GuideAdvance.App) await Guides.CompleteStepAsync(TourId, "create");
+        await Guides.CompleteStepAsync(SampleGuides.CreateProject, "form");
+    }
+
+    private async Task ForgetAsync()
+    {
+        await Guides.ResetAsync(TourId);
+        foreach (var guide in SampleGuides.All) await Guides.ResetAsync(guide.Id);
+        _events.Clear();
+    }
+
+    private void OnChanged() => InvokeAsync(StateHasChanged);
+
+    private void OnOccurred(GuideEvent happened)
+    {
+        _events.Insert(0, $"{happened.Kind} {happened.Guide.Id}{(happened.Step is { } step ? $" / {step.Id}" : "")}");
+        if (_events.Count > 8) _events.RemoveAt(8);
+    }
+
+    private IReadOnlyList<KlyFact> Progress()
+    {
+        IEnumerable<Guide> guides = _component == "tour" ? [Tour()] : SampleGuides.All;
+        return
+        [
+            .. guides.Select(g => new KlyFact(g.Title.Value) { Badge = StatusBadge(Guides.StatusOf(g)) }),
+            new KlyFact("Current step") { Value = Guides.Step is { } step ? $"{step.Id}, {Guides.Position} of {Guides.Count}" : "none", Mono = true },
+        ];
+    }
+
+    private static KlyBadgeItem StatusBadge(GuideStatus status) => status switch
+    {
+        GuideStatus.Completed => new("Completed") { Color = KlyColor.Success },
+        GuideStatus.InProgress => new("In progress") { Color = KlyColor.Info },
+        GuideStatus.Dismissed => new("Dismissed") { Color = KlyColor.Warning },
+        _ => new("Not started") { Color = KlyColor.Neutral },
+    };
+
+    private IReadOnlyList<CodeTab> CodeTabs => _component == "tour"
+        ? [new("Projects.razor", "html", TourRazor())]
+        : [new("Home.razor", "html", ChecklistRazor()), new("Program.cs", "csharp", ChecklistCSharp)];
+
+    private string ProviderTag => _dismissible ? "<KlyGuideProvider />" : "<KlyGuideProvider Dismissible=\"false\" />";
+
+    private string TourRazor()
+    {
+        var sb = new StringBuilder();
+        sb.Append("@inject GuideService Guides\n\n");
+        sb.Append($"@* Once, in the layout: {ProviderTag} *@\n\n");
+        sb.Append("<KlyButton Label=\"Start the tour\" OnClick=\"@(() => Guides.StartAsync(Tour))\" />\n\n");
+        sb.Append("<form data-guide=\"project-form\" @onsubmit=\"AddProjectAsync\">\n    <KlyInput @bind-Value=\"_name\" />\n");
+        sb.Append("    <KlyButton Type=\"ButtonType.Submit\" Label=\"Add project\" data-guide=\"add-project\" />\n</form>\n");
+        sb.Append("<ul data-guide=\"project-list\">...</ul>\n");
+        if (!_missing) sb.Append("<KlyButton Label=\"Invite\" data-guide=\"invite\" />\n");
+        sb.Append("\n@code {\n");
+        if (!_team) sb.Append("    private bool _team = false;\n");
+        sb.Append($"    private Guide Tour => new(\"{TourId}\")\n    {{\n        Title = \"Your projects\",\n        Steps =\n        [\n");
+        if (_welcome) sb.Append("            new(\"welcome\") { Title = \"Welcome to your projects\", Text = \"A short tour of the page. You can close it at any time.\" },\n");
+        sb.Append($"            new(\"create\")\n            {{\n                Title = \"Create a project\",\n                Text = \"{CreateText}\",\n                Target = \"{CreateTarget}\",\n");
+        if (_placement != GuidePlacement.Bottom) sb.Append($"                Placement = GuidePlacement.{_placement},\n");
+        if (_advance != GuideAdvance.Button) sb.Append($"                Advance = GuideAdvance.{_advance},\n");
+        else if (_interactive) sb.Append("                Interactive = true,\n");
+        sb.Append("            },\n");
+        sb.Append("            new(\"list\") { Title = \"Your projects\", Text = \"The newest comes first.\", Target = \"project-list\", Placement = GuidePlacement.Top },\n");
+        sb.Append($"            new(\"invite\") {{ Title = \"Bring your team\", Text = \"Everyone you invite sees the same list.\", Target = \"invite\"{(_team ? "" : ", SkipWhen = () => !_team")} }},\n");
+        sb.Append("        ],\n    };\n");
+        if (_advance == GuideAdvance.App)
+        {
+            sb.Append($"\n    private async Task AddProjectAsync()\n    {{\n        await Projects.AddAsync(_name);\n        await Guides.CompleteStepAsync(\"{TourId}\", \"create\");\n    }}\n");
+        }
+        sb.Append("}\n");
+        return sb.ToString();
+    }
+
+    private string ChecklistRazor() =>
+        $"@* Once, in the layout: {ProviderTag} *@\n\n<KlyGuideChecklist Title=\"{_title}\"{(_hide ? " HideWhenCompleted" : "")} />\n";
+
+    private const string ChecklistCSharp = """
+        builder.Services.AddKlyrooGuides(g => g
+            .Add(new Guide("create-project")
+            {
+                Title = "Create a project",
+                Description = "Name it and add it to the list.",
+                Steps =
+                [
+                    new("form") { Title = "Name your project", Target = "project-form", Advance = GuideAdvance.App },
+                    new("list") { Title = "Here it is", Target = "project-list", Placement = GuidePlacement.Top },
+                ],
+            })
+            .Add(new Guide("find-project")
+            {
+                Title = "Find a project",
+                Description = "Filter the list by name.",
+                Steps = [new("search") { Title = "Type a few letters", Target = "project-search", Interactive = true }],
+            })
+            .Add(new Guide("invite-team")
+            {
+                Title = "Invite your team",
+                Description = "Work on the same projects.",
+                Steps = [new("invite") { Title = "Click Invite", Target = "invite", Advance = GuideAdvance.TargetClick }],
+            }));
+
+        """;
+
+    public void Dispose()
+    {
+        Guides.Changed -= OnChanged;
+        Guides.Occurred -= OnOccurred;
+        // The provider goes with the page.
+        Guides.Pause();
+    }
+}

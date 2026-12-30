@@ -1,7 +1,7 @@
 /*
   The doc page in the world of the network: the navigation is the line diagram of the library (pages are stations along one rail, current one lit), the breadcrumb a platform
   sign, the title in Archivo wide, a calm reading column, "On this page" a compact stop list, and previous and next are signs for the previous and next stop.
-  --rail is the color of the line, or the eight lines side by side for the stack; --accent is the same color as a plain value.
+  --rail is the color of the line, or the lines of the network side by side for the stack; --accent is the same color as a plain value.
 */
 
 .doc-layout {

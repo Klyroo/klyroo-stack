@@ -72,7 +72,7 @@ public sealed class NetworkLayout
     /// <summary>The visible area of the compact interchange of a narrow screen.</summary>
     public const string CompactViewBox = "-180 -168 360 336";
 
-    /// <summary>The eleven stubs of the compact interchange: each line leaves the disc in its own direction and ends in its badge, so the thesis (eleven lines, one interchange) fits a phone.</summary>
+    /// <summary>The twelve stubs of the compact interchange: each line leaves the disc in its own direction and ends in its badge, so the thesis (twelve lines, one interchange) fits a phone.</summary>
     public IReadOnlyList<CompactStub> CompactStubs()
     {
         const double badgeHeight = 28;
@@ -81,7 +81,7 @@ public sealed class NetworkLayout
         {
             var heading = line.Line.Legs[0].Heading;
             var (vx, vy) = Vector(heading);
-            var reach = heading is Heading.NNW or Heading.SSE or Heading.SSW ? 104 : IsDiagonal(heading) ? 74 : 112;
+            var reach = heading is Heading.NNW or Heading.NNE or Heading.SSE or Heading.SSW ? 104 : IsDiagonal(heading) ? 74 : 112;
             var end = new Pt(vx * reach, vy * reach);
             var name = line.Library.Name.Replace("Klyroo.", "", StringComparison.Ordinal);
             var width = Math.Round(22 + name.Length * 7.6);
@@ -89,6 +89,7 @@ public sealed class NetworkLayout
             {
                 Heading.N => (end.X - width / 2, end.Y - badgeHeight),
                 Heading.NNW => (end.X - width, end.Y - badgeHeight),
+                Heading.NNE => (end.X, end.Y - badgeHeight),
                 Heading.S => (end.X - width / 2, end.Y),
                 Heading.SSE => (end.X - 8, end.Y),
                 Heading.SSW => (end.X + 8 - width, end.Y),
@@ -147,6 +148,7 @@ public sealed class NetworkLayout
         Heading.W => (-1, 0),
         Heading.NW => (-1, -1),
         Heading.NNW => (-0.5, -1),
+        Heading.NNE => (0.5, -1),
         Heading.SSE => (0.5, 1),
         Heading.SSW => (-0.5, 1),
         _ => (-1, -1),

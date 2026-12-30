@@ -4,6 +4,7 @@ using Klyroo.Agent;
 using Klyroo.Dashboard;
 using Klyroo.Display;
 using Klyroo.Form;
+using Klyroo.Guides;
 using Klyroo.Query;
 using Klyroo.Spreadsheet;
 using Klyroo.Stack;
@@ -72,6 +73,19 @@ public sealed class StackFullEcosystemTests : BunitContext
 
         Assert.Null(KlyrooStackCatalog.ResolveComponentModule("NonExistentWidget"));
         Assert.Equal("klyroo-table", KlyrooStackCatalog.ResolveComponentModule("KlyDataListTable<Customer>")?.Id);
+    }
+
+    [Fact]
+    public async Task AddKlyrooStack_registers_what_the_guide_provider_needs()
+    {
+        Services.AddKlyrooStack();
+        JSInterop.Mode = JSRuntimeMode.Loose;
+        SetRendererInfo(new RendererInfo("Server", true));
+        var cut = Render<KlyGuideProvider>();
+
+        await cut.InvokeAsync(() => Services.GetRequiredService<GuideService>().StartAsync(new Guide("tour") { Title = "Tour", Steps = [new("one") { Title = "Welcome" }] }));
+
+        Assert.Equal("Welcome", cut.Find("[data-slot=guide-title]").TextContent);
     }
 
     [Fact]

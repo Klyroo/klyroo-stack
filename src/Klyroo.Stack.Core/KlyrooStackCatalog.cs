@@ -33,12 +33,12 @@ public sealed record KlyrooStackModule(
     string LandingPagePath = "");
 
 /// <summary>
-/// The registry of the ten libraries of the Klyroo ecosystem. It maps a component or controller name to the library, packages,
+/// The registry of the eleven libraries of the Klyroo ecosystem. It maps a component or controller name to the library, packages,
 /// <c>dotnet new</c> short name and agent skill that own it.
 /// </summary>
 public static class KlyrooStackCatalog
 {
-    /// <summary>One entry for each of the ten libraries of the Klyroo ecosystem.</summary>
+    /// <summary>One entry for each of the eleven libraries of the Klyroo ecosystem.</summary>
     public static IReadOnlyList<KlyrooStackModule> Modules { get; } =
     [
         new(
@@ -156,6 +156,20 @@ public static class KlyrooStackCatalog
             KeyComponents: ["SpreadsheetSchema", "SpreadsheetImporter", "SpreadsheetColumn", "KlySpreadsheetImport"],
             AccentHex: "#14b8a6",
             LandingPagePath: "/spreadsheet"),
+
+        new(
+            Id: "klyroo-guides",
+            Name: "Klyroo.Guides",
+            RepositoryPath: "klyroo-guides",
+            SolutionFile: "klyroo-guides/Klyroo.Guides.slnx",
+            CorePackage: "Klyroo.Guides.Core",
+            UiPackage: "Klyroo.Guides",
+            TemplateShortName: "klyroo-saas",
+            SkillPath: "klyroo-guides/skills/klyroo-guides/SKILL.md",
+            Summary: "In-app guides: step-by-step tours that point at any element of the page, across pages, steps that wait for a click or a saved record, automatic starts, a getting started checklist and progress per user.",
+            KeyComponents: ["Guide", "GuideStep", "GuideService", "GuideCatalog", "IGuideProgressStore", "KlyGuideProvider", "KlyGuideChecklist"],
+            AccentHex: "#84cc16",
+            LandingPagePath: "/guides"),
 
         new(
             Id: "klyroo-agent",

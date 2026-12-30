@@ -77,6 +77,7 @@ public sealed class PlaygroundLinkTests
         Assert.Equal("https://klyroo.xyz/", libraries.SiteUrl("klyroo-stack"));
         Assert.Equal("https://ui.klyroo.xyz/", libraries.SiteUrl("klyroo-ui"));
         Assert.Equal("https://table.klyroo.xyz/", libraries.SiteUrl("klyroo-table"));
+        Assert.Equal("https://guides.klyroo.xyz/", libraries.SiteUrl("klyroo-guides"));
         Assert.Equal("https://hotkey.klyroo.xyz/", libraries.SiteUrl(NetworkData.HotkeyRepo));
         Assert.Equal("klyroo.xyz", libraries.CustomDomain("klyroo-stack"));
         Assert.Equal("table.klyroo.xyz", libraries.CustomDomain("klyroo-table"));

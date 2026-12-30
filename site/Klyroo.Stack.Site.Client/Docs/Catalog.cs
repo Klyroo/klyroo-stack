@@ -10,11 +10,11 @@ public sealed record ComponentDoc(string Slug, string Name, string Group, string
 public static partial class Catalog
 {
     public static readonly string[] Groups =
-        ["Elements", "Form", "Overlay", "Navigation", "Data", "Blocks", "Layout", "Page", "Dashboard", "Chat", "Editor", "Form engine", "Dashboard engine", "Display", "Import", "Agent"];
+        ["Elements", "Form", "Overlay", "Navigation", "Data", "Blocks", "Layout", "Page", "Dashboard", "Chat", "Editor", "Form engine", "Dashboard engine", "Display", "Import", "Guides", "Agent"];
 
     /// <summary>Every documented component. Each family declares its entries in its own Catalog.*.cs file.</summary>
     // Built on first use: static fields of the other partial files may not be initialized yet at type load.
-    public static ComponentDoc[] Components => _components ??= [.. Core, .. DataList, .. Blocks, .. Nav, .. Overlay2, .. Elements, .. Pickers, .. Form2, .. Page, .. Layout, .. Marketing, .. Dashboard, .. Chat, .. Editor, .. Chart, .. Content, .. FormLib, .. DashboardLib, .. DisplayLib, .. SpreadsheetLib, .. AgentLib];
+    public static ComponentDoc[] Components => _components ??= [.. Core, .. DataList, .. Blocks, .. Nav, .. Overlay2, .. Elements, .. Pickers, .. Form2, .. Page, .. Layout, .. Marketing, .. Dashboard, .. Chat, .. Editor, .. Chart, .. Content, .. FormLib, .. DashboardLib, .. DisplayLib, .. SpreadsheetLib, .. GuidesLib, .. AgentLib];
 
     private static ComponentDoc[]? _components;
 

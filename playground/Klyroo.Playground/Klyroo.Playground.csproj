@@ -40,6 +40,7 @@
     <Using Include="Klyroo.Dashboard" />
     <Using Include="Klyroo.Display" />
     <Using Include="Klyroo.Spreadsheet" />
+    <Using Include="Klyroo.Guides" />
     <Using Include="Klyroo.Agent" />
     <Using Include="Klyroo.Hotkey" />
   </ItemGroup>

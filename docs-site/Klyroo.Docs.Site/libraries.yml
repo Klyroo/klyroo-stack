@@ -46,6 +46,10 @@ libraries:
     name: Klyroo.Spreadsheet
     playground: spreadsheet
     accent: "#14b8a6"
+  - repo: klyroo-guides
+    name: Klyroo.Guides
+    playground: guides
+    accent: "#84cc16"
   - repo: klyroo-agent
     name: Klyroo.Agent
     playground: agent

@@ -96,4 +96,6 @@ Size of the compiled `.Core` assemblies in the benchmark output folder (Release 
 | `Klyroo.Table.Core.dll` | 24.5 KB | 198.5 KB |
 | Total, 8 assemblies | 777.5 KB | 1,276.0 KB |
 
+`Klyroo.Guides.Core.dll` came after this table and is 53.5 KB. On 2026-12-30 the nine assemblies together were 1,548.5 KB (Release, .NET 11).
+
 The sizes change with every build of the sibling repositories. The growth is three assemblies: `Klyroo.Form.Core` (the typed schema, the codecs and the Dynamic mode next to the engine), `Klyroo.Spreadsheet.Core` (the typed columns and builders) and `Klyroo.Agent.Core` (the typed records of the bridge). Intermediate language is only a third of it. The rest is metadata: `Klyroo.Form.Core` went from 825 to about 2,300 methods, and about 1,400 of them are under 20 bytes of IL, which are property accessors, constructors and the members the compiler writes for records. Public records and properties are the typed API, so they stay. Eight internal helper types that nothing compares or prints (seven that were records, and the new number reader) are plain types, which saved about 10 KB and paid for the new reading of number cells, so the total went from 1,038.5 KB when the typed libraries were first measured to 1,032.5 KB. The rest of the growth is new code: the dead internal code the assemblies still hold is at most about 8 KB of IL.

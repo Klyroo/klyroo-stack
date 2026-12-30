@@ -9,6 +9,7 @@ The format is based on [Keep a Changelog](https://keepachangelog.com/en/1.1.0/),
 
 ### Added
 
+- [Klyroo.Guides](https://github.com/Klyroo/klyroo-guides), product tours and getting started checklists, joins the hub: `AddKlyrooStack()` registers it, `Klyroo.Stack.Core` references `Klyroo.Guides.Core`, `klyroo-stack.css` covers its components, the catalog and the MCP server know it, and it has a playground page, a documentation site and a page on the hub site. Mount `<KlyGuideProvider />` in the layout and add your guides with `AddKlyrooGuides(g => g.Add(...))`.
 - [Klyroo.DB](https://github.com/klyroo/klyroo-db), a client database with live LINQ queries, joins the family: its documentation site, its line on the network map of the home page, its API reference and its place in the release scripts. `Klyroo.Stack` does not include it.
 - [Klyroo.Charts](https://github.com/klyroo/klyroo-charts) joins the family: `Klyroo.Stack` and `Klyroo.Stack.Core` reference it, `AddKlyrooStack()` registers it, `klyroo-stack.css` holds its styles, and the catalog, the MCP server, the documentation sites and the release scripts know it, and it has a page in the playground.
 - The dashboard charts page shows `KlyDashboardPlot`, the block that draws any chart of Klyroo.Charts.
@@ -17,7 +18,7 @@ The format is based on [Keep a Changelog](https://keepachangelog.com/en/1.1.0/),
 - An example of `KlyDashboardSidebarToggle` in a header of your own.
 - The component index lists `KlyAgentChat` of Klyroo.Agent.
 - The [Klyroo Discord server](https://klyroo.xyz/discord/), linked from every documentation site, the playground, the README and the issue templates.
-- The playground explains its features. Each page lists those of its library, 86 in all: choosing one sets the knobs, says what the feature is for and what to try, names the types behind it and links to its guide. The page also gives the install command, lists what the library does beyond the playground, and has a link to copy, a hint on the options of a knob and, for Klyroo.UI, every variant, color, size and layout side by side.
+- The playground explains its features. Each page lists those of its library, 92 in all: choosing one sets the knobs, says what the feature is for and what to try, names the types behind it and links to its guide. The page also gives the install command, lists what the library does beyond the playground, and has a link to copy, a hint on the options of a knob and, for Klyroo.UI, every variant, color, size and layout side by side.
 - The playground shows how to wait for data: a "Loading states" feature for Klyroo.UI (a page of skeletons, a progress bar, a button, a shimmering text, and the content that takes their place), "Progress", and "Loading rows" for Klyroo.Table, with a server that answers late.
 
 ### Changed
@@ -32,6 +33,8 @@ The format is based on [Keep a Changelog](https://keepachangelog.com/en/1.1.0/),
 ### Fixed
 
 - On the home page of each library, the "Change here for" list no longer covers the line and its stations on a window between 1180 and 1440 pixels wide.
+- The component pages of the hub site name the registration method of each package: `AddKlyrooTable()` was written `AddKlyrooUile()`.
+- `klyroo-stack.css` has the classes the sister components use today. The file was older than some of them, so an app without its own Tailwind build missed 59 classes, most of them for narrow containers and right-to-left pages.
 - `dotnet new klyroo-admin --help` explains `--interactivity`, its values and `--product-name`. It showed the description of the template for each of them.
 - The CSV export of the `klyroo-admin` template quotes a name that holds a comma and neutralizes one that starts like a formula: it uses `DataListCsv` in place of joined text.
 - The delete confirmation of the two web templates reads right for one row.
