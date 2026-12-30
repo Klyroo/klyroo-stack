@@ -170,13 +170,43 @@ public sealed class ApiReferenceWriterTests
                 [Parameter] public string Icon { get; set; } = "";
             }
 
+            /// <summary>Public for generated code only.</summary>
+            [System.ComponentModel.EditorBrowsable(System.ComponentModel.EditorBrowsableState.Never)]
+            public static class Plumbing
+            {
+                /// <summary>Called by generated code.</summary>
+                public static void Register() { }
+            }
+
+            /// <summary>What a store can do.</summary>
+            public abstract class StoreBase
+            {
+                /// <summary>Empties the store.</summary>
+                public void Clear() { }
+
+                /// <summary>Called by generated code.</summary>
+                [System.ComponentModel.EditorBrowsable(System.ComponentModel.EditorBrowsableState.Never)]
+                public void Attach() { }
+            }
+
             internal sealed class Internal { }
+        }
+
+        namespace Fixture.Parts.Internal
+        {
+            /// <summary>Public for a sibling package only.</summary>
+            public sealed class Workings { }
         }
         """;
 
-    private static readonly Lazy<string> Page = new(Render);
+    private static readonly Lazy<string> Page = new(() => WithFixture((repository, assemblies, load) =>
+    {
+        var page = ApiReferenceWriter.Render(repository, assemblies);
+        Assert.Equal(page, ApiReferenceWriter.Render(repository, load()));
+        return page;
+    }));
 
-    private static string Render()
+    private static T WithFixture<T>(Func<ApiReferenceRepository, ApiAssemblies, Func<ApiAssemblies>, T> use)
     {
         var directory = Directory.CreateTempSubdirectory("klyroo-api-reference-");
         try
@@ -195,11 +225,8 @@ public sealed class ApiReferenceWriterTests
                 Assert.True(result.Success, string.Join("\n", result.Diagnostics.Where(d => d.Severity == DiagnosticSeverity.Error)));
             }
 
-            var assemblies = ApiAssemblies.Load([("Fixture", dll)], ApiReferenceGenerator.DefaultFramework);
-            var repository = new ApiReferenceRepository("klyroo-fixture", "Klyroo.Fixture", ["Fixture"]);
-            var page = ApiReferenceWriter.Render(repository, assemblies);
-            Assert.Equal(page, ApiReferenceWriter.Render(repository, ApiAssemblies.Load([("Fixture", dll)], ApiReferenceGenerator.DefaultFramework)));
-            return page;
+            ApiAssemblies Load() => ApiAssemblies.Load([("Fixture", dll)], ApiReferenceGenerator.DefaultFramework);
+            return use(new ApiReferenceRepository("klyroo-fixture", "Klyroo.Fixture", ["Fixture"]), Load(), Load);
         }
         finally
         {
@@ -222,9 +249,9 @@ public sealed class ApiReferenceWriterTests
     {
         Assert.StartsWith(
             "# Klyroo.Fixture API reference\n\n> Generated from the compiled assemblies and their XML documentation. Do not edit by hand.\n\n## Fixture\n\n"
-            + "Components (2) · Static classes and extensions (1) · Classes (2) · Records (2) · Structs (1) · Interfaces (1) · Enums (1) · Delegates (1)\n\n### Components\n\n",
+            + "Components (2) · Static classes and extensions (1) · Classes (3) · Records (2) · Structs (1) · Interfaces (1) · Enums (1) · Delegates (1)\n\n### Components\n\n",
             Page.Value);
-        Assert.EndsWith("`Fixture` · delegate\n\nFormats a value.\n", Page.Value);
+        Assert.EndsWith("`Fixture` · delegate\n\nFormats a value.\n\n```csharp\ndelegate string Formatter<T>(T value);\n```\n", Page.Value);
         Assert.DoesNotContain("\n\n\n", Page.Value);
     }
 
@@ -240,6 +267,39 @@ public sealed class ApiReferenceWriterTests
         Assert.DoesNotContain("op_Equality", Page.Value);
         Assert.DoesNotContain("ToString", Section("Square"));
         Assert.DoesNotContain("ToString", Section("Pair"));
+    }
+
+    [Fact]
+    public void What_the_source_marks_as_never_browsable_is_left_out()
+    {
+        Assert.DoesNotContain("Plumbing", Page.Value);
+        Assert.DoesNotContain("Workings", Page.Value);
+        Assert.Contains("| `Clear()` | `void` | Empties the store. |", Section("StoreBase"));
+        Assert.DoesNotContain("Attach", Section("StoreBase"));
+    }
+
+    [Fact]
+    public void Coverage_lists_the_types_the_pages_do_not_show_and_what_each_one_needs()
+    {
+        const string Page = """
+            A `Shape` is a `Square`, a `Pair` or a `Box`. `FixtureButton` is only named here. `IStore`, `MemoryStore`, `StoreBase` and `Kind`.
+
+            ```razor
+            <FixtureIconButton Icon="x" />
+            ```
+            """;
+
+        Assert.Equal(
+            [
+                "FixtureButton: no example with <FixtureButton>",
+                "Formatter: not named on any page",
+                "Shapes: no example that calls Area",
+            ],
+            Missing(Page));
+        Assert.Empty(Missing(Page, "`Formatter`\n\n```csharp\nvar area = square.Area();\n```\n\n````razor\n<FixtureButton>\n</FixtureButton>\n````"));
+
+        static IReadOnlyList<string> Missing(params string[] pages) =>
+            WithFixture((repository, assemblies, _) => ApiCoverage.Missing(repository, assemblies, pages));
     }
 
     [Fact]
@@ -328,10 +388,10 @@ public sealed class ApiReferenceWriterTests
     }
 
     [Fact]
-    public void Enums_list_their_values_in_declaration_order_and_delegates_their_summary()
+    public void Enums_list_their_values_in_declaration_order_and_delegates_their_signature()
     {
         Assert.Contains("| Value | Description |\n| :--- | :--- |\n| `Square` | Square corners. |\n| `Round` | Round corners. |", Section("Kind"));
-        Assert.Contains("`Fixture` · delegate\n\nFormats a value.", Section("Formatter<T>"));
+        Assert.Contains("`Fixture` · delegate\n\nFormats a value.\n\n```csharp\ndelegate string Formatter<T>(T value);\n```", Section("Formatter<T>"));
     }
 
     [Fact]

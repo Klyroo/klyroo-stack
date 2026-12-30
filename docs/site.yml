@@ -43,6 +43,7 @@ nav:
         tocDepth: 4        # the table of contents lists the types, not only the packages and kinds
         indexText: false   # the search finds the types by their headings, without the text of the page
       - platforms
+      - versioning
       - faq
       - benchmarks
   - group: Explanation

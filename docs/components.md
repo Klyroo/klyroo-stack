@@ -1,6 +1,6 @@
 # Components
 
-178 components in 6 libraries. A card opens the page of the component on the site of its library, with the live examples above their code, then its parameters, events and slots. Each library also has its own index: [Klyroo.UI](https://ui.klyroo.xyz/components/), [Klyroo.Table](https://table.klyroo.xyz/components/), [Klyroo.Form](https://form.klyroo.xyz/components/), [Klyroo.Dashboard](https://dashboard.klyroo.xyz/components/), [Klyroo.Display](https://display.klyroo.xyz/components/), [Klyroo.Spreadsheet](https://spreadsheet.klyroo.xyz/components/).
+179 components in 7 libraries. A card opens the page of the component on the site of its library, with the live examples above their code, then its parameters, events and slots. Each library also has its own index: [Klyroo.UI](https://ui.klyroo.xyz/components/), [Klyroo.Table](https://table.klyroo.xyz/components/), [Klyroo.Form](https://form.klyroo.xyz/components/), [Klyroo.Dashboard](https://dashboard.klyroo.xyz/components/), [Klyroo.Display](https://display.klyroo.xyz/components/), [Klyroo.Spreadsheet](https://spreadsheet.klyroo.xyz/components/), [Klyroo.Agent](https://agent.klyroo.xyz/components/).
 
 ## Klyroo.UI: Elements
 
@@ -405,3 +405,8 @@
 
 - [SpreadsheetImport](https://spreadsheet.klyroo.xyz/components/spreadsheet-import/)\
   A wizard that imports a CSV, TSV, text, .xlsx or .xls file, or pasted rows, in five steps: file, columns, values, review and import (KlySpreadsheetImport).
+
+## Klyroo.Agent
+
+- [AgentChat](https://agent.klyroo.xyz/components/agent-chat/)\
+  A streaming chat for any Microsoft.Extensions.AI IChatClient (KlyAgentChat), drawn with the chat components of Klyroo.UI.

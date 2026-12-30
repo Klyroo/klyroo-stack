@@ -1,9 +1,9 @@
 using System.Text.Json;
 using System.Text.RegularExpressions;
-using Klyroo.Stack.Site.Client.Docs;
 using Klyroo.Stack.BundleGenerator;
 using Klyroo.Stack.Mcp.Markdown;
 using Klyroo.Stack.Mcp.Model;
+using Klyroo.Stack.Site.Client.Docs;
 
 namespace Klyroo.Stack.Mcp.Tests;
 
@@ -263,6 +263,7 @@ public class BundleTests
     [InlineData("klyroo-dashboard", "Klyroo.Dashboard")]
     [InlineData("klyroo-display", "Klyroo.Display")]
     [InlineData("klyroo-spreadsheet", "Klyroo.Spreadsheet")]
+    [InlineData("klyroo-agent", "Klyroo.Agent.Chat")]
     public void The_component_pages_of_the_docs_site_are_up_to_date(string repository, string? package)
     {
         var docs = Path.GetFullPath(Path.Combine(TestSupport.RepoRoot, "..", repository, "docs"));

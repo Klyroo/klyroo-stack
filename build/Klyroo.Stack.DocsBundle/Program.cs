@@ -41,7 +41,7 @@ if (pages)
     foreach (var (repository, package) in new (string, string?)[]
     {
         ("klyroo-ui", null), ("klyroo-table", "Klyroo.Table"), ("klyroo-form", "Klyroo.Form"), ("klyroo-dashboard", "Klyroo.Dashboard"),
-        ("klyroo-display", "Klyroo.Display"), ("klyroo-spreadsheet", "Klyroo.Spreadsheet"),
+        ("klyroo-display", "Klyroo.Display"), ("klyroo-spreadsheet", "Klyroo.Spreadsheet"), ("klyroo-agent", "Klyroo.Agent.Chat"),
     })
     {
         var root = Path.GetFullPath(Path.Combine(repo, "..", repository));

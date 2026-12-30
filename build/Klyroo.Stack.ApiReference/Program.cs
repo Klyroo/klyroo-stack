@@ -1,11 +1,12 @@
 using Klyroo.Stack.ApiReference;
 
-// dotnet run --project build/Klyroo.Stack.ApiReference -c Release -- [--root <dir>] [--repo <name>]... [--configuration Release] [--framework net11.0] [--check] [--out <dir>]
+// dotnet run --project build/Klyroo.Stack.ApiReference -c Release -- [--root <dir>] [--repo <name>]... [--configuration Release] [--framework net11.0] [--check] [--coverage] [--out <dir>]
 //
 // Rewrites docs/api-reference.md of every repository (or of each --repo) from the compiled assemblies of its projects and their
 // XML documentation. The repositories are the folders next to klyroo-stack (--root: the folder that holds them), and their
 // projects must be built first in that configuration and framework (dotnet build -c Release builds both frameworks).
 //   --check  writes nothing: lists the pages that differ from the assemblies and exits with 1 when there is one.
+//   --coverage  writes nothing: lists the public types that no guide, concept or component page shows and exits with 1 when there is one.
 //   --out    writes the pages to <dir>/<repository>/docs/api-reference.md instead, to compare them without touching the repositories.
 var root = Arg("--root") ?? Path.GetDirectoryName(FindRepoRoot())!;
 var configuration = Arg("--configuration") ?? "Release";
@@ -29,6 +30,16 @@ if (repositories.Count == 0) repositories.AddRange(ApiReferenceRepository.All);
 IReadOnlyDictionary<ApiReferenceRepository, string> pages;
 try
 {
+    if (args.Contains("--coverage"))
+    {
+        var missing = ApiReferenceGenerator.Coverage(root, repositories, configuration, framework);
+        foreach (var (repository, problems) in missing)
+        {
+            Console.WriteLine($"{repository.Name}: {(problems.Count == 0 ? "every public type is documented" : $"{problems.Count} public types to document")}");
+            foreach (var problem in problems) Console.WriteLine($"  {problem}");
+        }
+        return missing.Any(m => m.Value.Count > 0) ? 1 : 0;
+    }
     pages = ApiReferenceGenerator.Render(root, repositories, configuration, framework);
 }
 catch (FileNotFoundException e)

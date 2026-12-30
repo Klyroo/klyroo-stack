@@ -71,7 +71,7 @@ public static partial class Catalog
         new("tooltip", "Tooltip", "Overlay", "A short hint shown on hover and keyboard focus.",
             [new("Tooltip", typeof(Examples.TooltipExample))], [typeof(KlyTooltip)]),
         new("dropdown-menu", "DropdownMenu", "Overlay", "A menu of actions and links, navigable with the keyboard.",
-            [new("Dropdown menu", typeof(Examples.DropdownMenuExample)),
+            [new("Dropdown menu", typeof(Examples.DropdownMenuExample), "An item is an action or a link. KlyMenuItem.Heading titles a group and KlyMenuItem.Separator draws a line; the Kind of an item (KlyMenuItemKind) tells them apart."),
              new("Submenus", typeof(Examples.DropdownMenuSubmenuExample), "An item with Children opens a nested menu: right arrow, Enter, a click or a pause of the pointer opens it, left arrow or Escape closes it.")],
             [typeof(KlyDropdownMenu)]),
         new("toast", "Toast", "Overlay", "Brief notifications, raised from .NET through IToastService.",
@@ -84,7 +84,7 @@ public static partial class Catalog
              new("Text and DefaultOpen", typeof(Examples.AccordionTextExample), "An item takes a Text instead of content, and DefaultOpen opens it first (the first such item only, without Multiple).")], [typeof(KlyAccordion)]),
         new("table", "Table", "Data", "A data table with sortable columns.",
             [new("Sortable table", typeof(Examples.TableExample)),
-             new("Footer, alignment and Show more", typeof(Examples.TableFooterExample), "A column takes a Footer (or a FooterTemplate), Align, Numeric and Mono; Max with Step cuts the rows behind a Show more button.")], [typeof(KlyTable<object>), typeof(KlyColumn<object, object>), typeof(KlyTemplateColumn<object>)]),
+             new("Footer, alignment and Show more", typeof(Examples.TableFooterExample), "Every kind of column (KlyColumnBase) takes a Footer (or a FooterTemplate), Align, Numeric and Mono; Max with Step cuts the rows behind a Show more button.")], [typeof(KlyTable<object>), typeof(KlyColumn<object, object>), typeof(KlyTemplateColumn<object>)]),
     ];
 
     public static ComponentDoc? Find(string slug) => Components.FirstOrDefault(c => c.Slug == slug);

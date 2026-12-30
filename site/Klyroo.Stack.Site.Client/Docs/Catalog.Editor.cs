@@ -21,7 +21,7 @@ public static partial class Catalog
             [new("Drag a block", typeof(Examples.EditorDragHandleExample), "The handle is hidden below the sm breakpoint; the keyboard shortcuts and the MoveUp and MoveDown toolbar buttons still work.")],
             [typeof(KlyEditorDragHandle)]),
         new("editor-suggestion-menu", "EditorSuggestionMenu", "Editor", "A slash menu that inserts blocks and formats. Items come from .NET; filtering and keys run in the browser.",
-            [new("Custom commands", typeof(Examples.EditorSuggestionMenuExample), "Up and down move, Enter or Tab insert, Escape closes. The text field announces the list as a combobox while it is open.")],
+            [new("Custom commands", typeof(Examples.EditorSuggestionMenuExample), "Up and down move, Enter or Tab insert, Escape closes. The text field announces the list as a combobox while it is open. The suggestion, mention and emoji menus share the parameters of KlyEditorMenuBase: the trigger character (Char), the number of options shown (Limit), the Label and the Size.")],
             [typeof(KlyEditorSuggestionMenu), typeof(EditorSuggestionItem)]),
         new("editor-mention-menu", "EditorMentionMenu", "Editor", "An @ menu that inserts a mention from a list of items.",
             [new("Mentions", typeof(Examples.EditorMentionMenuExample), "The mention is a span with data-type, data-id and data-label in the HTML.")],

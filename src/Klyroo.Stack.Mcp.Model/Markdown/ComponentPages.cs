@@ -29,6 +29,7 @@ public static class ComponentPages
     [
         ("ui", null, "Klyroo.UI"), ("table", "Klyroo.Table", "Klyroo.Table"), ("form", "Klyroo.Form", "Klyroo.Form"),
         ("dashboard", "Klyroo.Dashboard", "Klyroo.Dashboard"), ("display", "Klyroo.Display", "Klyroo.Display"), ("spreadsheet", "Klyroo.Spreadsheet", "Klyroo.Spreadsheet"),
+        ("agent", "Klyroo.Agent.Chat", "Klyroo.Agent"),
     ];
 
     /// <summary>
@@ -90,7 +91,7 @@ public static class ComponentPages
         var count = families.Sum(f => f.Components.Count);
         var sb = new StringBuilder();
         sb.Append("# Components\n\n");
-        sb.Append($"{count} pages{(families.Count > 1 ? $" in {families.Count} families" : "")}, each with the live examples above their code, then the parameters, events and slots of its components. ");
+        sb.Append($"{count} {(count == 1 ? "page" : "pages")}{(families.Count > 1 ? $" in {families.Count} families" : "")}{(count == 1 ? " with" : ", each with")} the live examples above their code, then the parameters, events and slots of its components. ");
         sb.Append("The [API reference](api-reference.md) lists every public type.\n");
         foreach (var (title, components) in families)
         {

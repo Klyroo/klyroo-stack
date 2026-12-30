@@ -60,7 +60,8 @@ public static class ApiReferenceWriter
         return string.Join("\n\n", blocks.Where(b => b.Length > 0)) + "\n";
     }
 
-    private static IEnumerable<INamedTypeSymbol> PublicTypes(INamespaceOrTypeSymbol container)
+    /// <summary>The public types under a namespace or a type that belong to the supported API, nested types included.</summary>
+    internal static IEnumerable<INamedTypeSymbol> PublicTypes(INamespaceOrTypeSymbol container)
     {
         foreach (var member in container.GetMembers())
         {
@@ -85,13 +86,23 @@ public static class ApiReferenceWriter
         return true;
     }
 
-    /// <summary>Compiler-generated types and members (record plumbing, Razor helpers, embedded attributes) are not API.</summary>
+    /// <summary>
+    /// Compiler-generated types and members (record plumbing, Razor helpers, embedded attributes) are not API, and neither is what the
+    /// source marks <c>[EditorBrowsable(EditorBrowsableState.Never)]</c> or puts in a namespace named <c>Internal</c>: it is public
+    /// only because generated code or a sibling package needs it (docs/versioning.md).
+    /// </summary>
     private static bool IsHidden(ISymbol symbol) =>
         symbol.IsImplicitlyDeclared
+        || IsMarkedInfrastructure(symbol)
+        || (symbol is INamedTypeSymbol { ContainingNamespace.Name: "Internal" })
         || symbol.Name.StartsWith('<')
         || (symbol is INamedTypeSymbol && symbol.Name.StartsWith('_'))
         || symbol.GetAttributes().Any(a => a.AttributeClass?.ToDisplayString() is "System.Runtime.CompilerServices.CompilerGeneratedAttribute"
             or "Microsoft.CodeAnalysis.EmbeddedAttribute");
+
+    private static bool IsMarkedInfrastructure(ISymbol symbol) => symbol.GetAttributes().Any(a =>
+        a.AttributeClass?.ToDisplayString() == "System.ComponentModel.EditorBrowsableAttribute"
+        && a.ConstructorArguments is [{ Value: (int)System.ComponentModel.EditorBrowsableState.Never }]);
 
     private static Section SectionOf(INamedTypeSymbol type) => type.TypeKind switch
     {
@@ -105,7 +116,7 @@ public static class ApiReferenceWriter
         _ => Section.Classes,
     };
 
-    private static bool IsComponent(INamedTypeSymbol type)
+    internal static bool IsComponent(INamedTypeSymbol type)
     {
         for (var t = type.BaseType; t is not null; t = t.BaseType)
         {
@@ -146,7 +157,12 @@ public static class ApiReferenceWriter
                 .Select(f => new[] { Code(f.Name), Describe(f, docs) }));
             yield break;
         }
-        if (section == Section.Delegates) yield break;
+        if (section == Section.Delegates)
+        {
+            var invoke = type.DelegateInvokeMethod!;
+            yield return $"```csharp\ndelegate {Returns(invoke)} {TypeName(type)}{Parameters(invoke)};\n```";
+            yield break;
+        }
 
         var members = type.GetMembers().Where(m => IsApi(m, type, section, docs))
             .OrderBy(m => m.Name, StringComparer.OrdinalIgnoreCase).ThenBy(m => m.Name, StringComparer.Ordinal)
