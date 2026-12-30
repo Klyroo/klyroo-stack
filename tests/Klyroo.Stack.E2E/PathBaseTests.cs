@@ -290,7 +290,7 @@ public class PathBaseTests(PathBaseFixture fixture) : IClassFixture<PathBaseFixt
     [Fact]
     public async Task The_ui_page_and_its_unoptimized_images_stay_below_the_path_base()
     {
-        // The platform screenshots moved from the home page (the hub of the nine libraries) to the page of Klyroo.UI.
+        // The platform screenshots moved from the home page (the hub of the libraries) to the page of Klyroo.UI.
         await Page.GotoAsync("ui");
         await Page.WaitForFunctionAsync("() => !!customElements.get('kly-popover')");
         await Page.EvaluateAsync("() => document.querySelectorAll('img[loading=lazy]').forEach(i => i.loading = 'eager')");

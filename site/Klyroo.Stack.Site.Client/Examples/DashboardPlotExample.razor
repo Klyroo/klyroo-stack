@@ -1,0 +1,37 @@
+@* A chart that KlyDashboardChart does not draw: a heatmap of Klyroo.Charts (Mark.Cell) in the frame of a block, with its table view, its CSV and its selection.
+   The definition is built once, outside the markup: a render of the page for another reason does not lay the chart out again. *@
+<div class="w-full" data-testid="dashboard-plot">
+    <KlyDashboardGrid>
+        <KlyDashboardPlot Title="Orders by hour" Subtitle="Last week" Span="12" Definition="_heatmap" Menu="true" OnSelect="Pick" />
+    </KlyDashboardGrid>
+    <p class="mt-3 text-sm text-(--klyroo-text-muted)" data-testid="dashboard-plot-picked">@_picked</p>
+</div>
+
+@code {
+    private sealed record Slot(string Day, string Hour, int Orders);
+
+    private static readonly string[] Days = ["Mon", "Tue", "Wed", "Thu", "Fri"];
+    private static readonly string[] Hours = ["08:00", "10:00", "12:00", "14:00", "16:00", "18:00"];
+    private static readonly int[][] Orders =
+    [
+        [12, 31, 46, 38, 27, 9],
+        [15, 34, 52, 41, 30, 14],
+        [11, 29, 49, 44, 33, 12],
+        [18, 37, 58, 47, 39, 21],
+        [21, 42, 63, 51, 28, 7],
+    ];
+
+    private static readonly ChartDefinition _heatmap = new()
+    {
+        Marks = [Mark.Cell(Days.SelectMany((day, d) => Hours.Select((hour, h) => new Slot(day, hour, Orders[d][h]))), s => s.Hour, s => s.Day, s => s.Orders)],
+        X = new() { Label = "Hour" },
+        Color = new() { Label = "Orders" },
+    };
+
+    private string _picked = "Pick a cell.";
+
+    private void Pick(ChartSelection selection)
+    {
+        if (selection.Row<Slot>() is { } slot) _picked = $"{slot.Day} at {slot.Hour}: {slot.Orders} orders";
+    }
+}

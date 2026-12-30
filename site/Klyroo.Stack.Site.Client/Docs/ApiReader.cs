@@ -93,6 +93,7 @@ public static class ApiReader
         "Klyroo.Query.Core.xml", "Klyroo.Query.xml",
         "Klyroo.Table.Core.xml", "Klyroo.Table.xml",
         "Klyroo.Form.Core.xml", "Klyroo.Form.xml",
+        "Klyroo.Charts.Core.xml", "Klyroo.Charts.xml",
         "Klyroo.Dashboard.Core.xml", "Klyroo.Dashboard.xml",
         "Klyroo.Display.Core.xml", "Klyroo.Display.xml",
         "Klyroo.Spreadsheet.Core.xml", "Klyroo.Spreadsheet.xml",

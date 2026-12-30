@@ -63,6 +63,11 @@ jobs:
         with:
           repository: klyroo/klyroo-query
           path: klyroo-query
+      - name: Check out klyroo-charts (referenced by relative path)
+        uses: actions/checkout@v7
+        with:
+          repository: klyroo/klyroo-charts
+          path: klyroo-charts
       - name: Check out klyroo-spreadsheet (referenced by relative path)
         uses: actions/checkout@v7
         with:
@@ -169,6 +174,11 @@ jobs:
         with:
           repository: klyroo/klyroo-query
           path: klyroo-query
+      - name: Check out klyroo-charts (referenced by relative path)
+        uses: actions/checkout@v7
+        with:
+          repository: klyroo/klyroo-charts
+          path: klyroo-charts
       - name: Check out klyroo-spreadsheet (referenced by relative path)
         uses: actions/checkout@v7
         with:
@@ -195,7 +205,7 @@ jobs:
           dotnet build src/Klyroo.Stack.Core/Klyroo.Stack.Core.csproj -c Release -p:EnableAotAnalyzer=true -p:EnableTrimAnalyzer=true --nologo
 
   templates-from-local-feed:
-    # What someone gets who has only the packages: the eleven repositories are packed into a local feed, Klyroo.Templates is installed from it, and the
+    # What someone gets who has only the packages: the twelve repositories are packed into a local feed, Klyroo.Templates is installed from it, and the
     # generated apps are built against that feed alone (a nuget.config maps Klyroo.* to it). build/verify-templates.sh does the work, so the same two
     # commands reproduce this job on a machine.
     runs-on: ubuntu-latest
@@ -242,6 +252,11 @@ jobs:
         with:
           repository: klyroo/klyroo-query
           path: klyroo-query
+      - name: Check out klyroo-charts (referenced by relative path)
+        uses: actions/checkout@v7
+        with:
+          repository: klyroo/klyroo-charts
+          path: klyroo-charts
       - name: Check out klyroo-spreadsheet (referenced by relative path)
         uses: actions/checkout@v7
         with:
@@ -268,7 +283,7 @@ jobs:
           echo "NUGET_PACKAGES=$RUNNER_TEMP/nuget" >> "$GITHUB_ENV"
       - name: Install the NativeAOT toolchain
         run: sudo apt-get update && sudo apt-get install -y clang zlib1g-dev
-      - name: Pack the eleven repositories into a local feed
+      - name: Pack the twelve repositories into a local feed
         run: build/pack-feed.sh "$RUNNER_TEMP/feed"
       - name: Generate saas, admin, headless and maui for net10.0 from the feed, build them (for maui only its Razor pages, the runner has no MAUI workload), run the web apps and publish headless with NativeAOT
         run: build/verify-templates.sh "$RUNNER_TEMP/feed" "$RUNNER_TEMP/apps-net10" net10.0
@@ -320,6 +335,11 @@ jobs:
         with:
           repository: klyroo/klyroo-query
           path: klyroo-query
+      - name: Check out klyroo-charts (referenced by relative path)
+        uses: actions/checkout@v7
+        with:
+          repository: klyroo/klyroo-charts
+          path: klyroo-charts
       - name: Check out klyroo-spreadsheet (referenced by relative path)
         uses: actions/checkout@v7
         with:
@@ -343,12 +363,12 @@ jobs:
       - uses: actions/setup-node@v7
         with:
           node-version: '22'
-      - name: Check that all eleven repositories share one version
+      - name: Check that all twelve repositories share one version
         run: |
           cd "$GITHUB_WORKSPACE"
           expected=$(grep -oE '<Version(Prefix|Suffix)>[^<]*' klyroo-stack/build/Version.props | tr '\n' ' ')
           fail=0
-          for r in agent dashboard db display form hotkey query spreadsheet table ui; do
+          for r in agent charts dashboard db display form hotkey query spreadsheet table ui; do
             actual=$(grep -oE '<Version(Prefix|Suffix)>[^<]*' "klyroo-$r/build/Version.props" | tr '\n' ' ')
             if [[ "$actual" != "$expected" ]]; then echo "::error::klyroo-$r has version '$actual', klyroo-stack has '$expected'"; fail=1; fi
           done
@@ -423,6 +443,11 @@ jobs:
         with:
           repository: klyroo/klyroo-query
           path: klyroo-query
+      - name: Check out klyroo-charts (referenced by relative path)
+        uses: actions/checkout@v7
+        with:
+          repository: klyroo/klyroo-charts
+          path: klyroo-charts
       - name: Check out klyroo-spreadsheet (referenced by relative path)
         uses: actions/checkout@v7
         with:
@@ -446,7 +471,7 @@ jobs:
       - uses: actions/setup-node@v7
         with:
           node-version: '22'
-      - name: Pack the eleven repositories into a local feed
+      - name: Pack the twelve repositories into a local feed
         run: build/pack-feed.sh "$RUNNER_TEMP/feed"
       - name: Build the browser tests, the documentation site and the nine templates the site runs as demos
         run: dotnet build tests/Klyroo.Stack.E2E -c Release --nologo

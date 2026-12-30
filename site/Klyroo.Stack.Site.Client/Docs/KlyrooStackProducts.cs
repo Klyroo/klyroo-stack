@@ -278,6 +278,57 @@ public static class KlyrooStackProducts
             ]),
 
         new(
+            Slug: "charts",
+            Name: "Klyroo.Charts",
+            ShortName: "Charts",
+            Tagline: "Charts composed from marks, scales & transforms in C#",
+            HeroHeadline: "One definition,",
+            HeroAccent: "every .NET screen.",
+            Description: "Describe a chart with typed marks and scales, and draw it as SVG in Blazor, on a native canvas in .NET MAUI or into an SVG file. The layout runs in C#, with a data table, keyboard reading and the themes of Klyroo.UI.",
+            AccentHex: "#3b82f6",
+            BadgeColor: KlyColor.Info,
+            RepoName: "klyroo-charts",
+            RepoPath: "klyroo-charts",
+            CorePackage: "Klyroo.Charts.Core",
+            UiPackage: "Klyroo.Charts",
+            DocsHref: "/charts/docs",
+            Platforms: ["Static SSR", "Blazor Server", "Blazor WASM", ".NET MAUI Hybrid", "Native .NET MAUI", "NativeAOT / Console"],
+            Features:
+            [
+                ("A Grammar, Not a List of Kinds", "Marks over shared scales. Each mark has its own rows and typed lambdas, so marks over different data share one chart.", "Composable"),
+                ("One Definition, Three Renderers", "SVG in Blazor, a native canvas in .NET MAUI without a web view, and a standalone SVG file for a report or an e-mail.", "Multiplatform"),
+                ("Accessible by Default", "A generated description, a data table, keyboard navigation with announcements, and series that differ by dash, symbol and texture as well as by color.", "Accessible"),
+                ("Headless Core", "Klyroo.Charts.Core has no dependency and no reflection. It is trimmable, NativeAOT compatible, and testable without a renderer.", "NativeAOT")
+            ],
+            CoreCodeTitle: "Klyroo.Charts.Core · An SVG File Without a Page",
+            CoreCode: """
+                using Klyroo.Charts;
+
+                var chart = new ChartDefinition
+                {
+                    Marks = [Mark.BarY(sales, s => s.Month, s => s.Revenue) with { ColorBy = s => s.Region }],
+                    Y = new() { Label = "Revenue", Format = "C0" },
+                };
+
+                var scene = chart.Render(640, 320);
+                File.WriteAllText("sales.svg", ChartSvg.Write(scene));
+                """,
+            UiCodeTitle: "Klyroo.Charts · Blazor Component",
+            UiCode: """
+                <KlyPlot Definition="_chart"
+                         AriaLabel="Revenue by region"
+                         Table="KlyChartTable.Toggle"
+                         OnSelect="Pick" />
+                """,
+            Components:
+            [
+                new("KlyPlot", "Draws a ChartDefinition with a tooltip, a legend, keyboard reading and an optional data table.", "/charts/docs/api", "UI"),
+                new("ChartDefinition", "The marks, the scales and the texts of a chart, in a plain C# object.", "/charts/docs", "Core"),
+                new("ChartTransform", "Bins, moving average, regression, density, quantiles and downsampling over your rows.", "/charts/docs/api", "Core"),
+                new("KlyDashboardPlot", "The block of Klyroo.Dashboard that shows any chart of Klyroo.Charts.", "/charts/docs/dashboard", "UI")
+            ]),
+
+        new(
             Slug: "dashboard",
             Name: "Klyroo.Dashboard",
             ShortName: "Dashboard",

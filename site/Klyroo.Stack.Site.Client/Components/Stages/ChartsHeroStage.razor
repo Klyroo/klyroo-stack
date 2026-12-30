@@ -1,0 +1,49 @@
+@namespace Klyroo.Stack.Site.Client.Components.Stages
+
+@* Live Klyroo.Charts stage: one definition drawn by KlyPlot, and what the headless scene says of it, computed in C# by the same layout. *@
+<div class="overflow-hidden rounded-2xl border border-(--klyroo-border) bg-(--klyroo-bg)">
+    <div class="grid divide-y divide-(--klyroo-border) xl:grid-cols-[minmax(0,1.4fr)_minmax(0,1fr)] xl:divide-x xl:divide-y-0">
+        <div class="min-w-0 p-6">
+            <div class="mb-4 flex flex-wrap items-center justify-between gap-2">
+                <h3 class="text-sm font-semibold text-(--klyroo-text-highlighted)">Revenue by region</h3>
+                <KlyButton Label="@(_target ? "Remove the target" : "Add a target")" Size="KlySize.Xs" Variant="ButtonVariant.Outline" OnClick="ToggleTarget" />
+            </div>
+            <KlyPlot Definition="_chart" AriaLabel="Revenue by region" Height="280" Table="KlyChartTable.Toggle" />
+        </div>
+        <div class="min-w-0 bg-(--pg-code-bg) p-6 text-[#e5e7eb]">
+            <p class="font-mono text-xs font-semibold text-white">Render(640, 280).Description</p>
+            <p class="mt-3 text-sm leading-relaxed text-[#d1d5db]">@_chart.Render(640, 280).Description</p>
+        </div>
+    </div>
+</div>
+
+@code {
+    private sealed record Sale(string Month, string Region, decimal Revenue);
+
+    private static readonly Sale[] Sales =
+    [
+        new("Jan", "Europe", 21_300), new("Jan", "Asia", 8_300),
+        new("Feb", "Europe", 24_100), new("Feb", "Asia", 11_600),
+        new("Mar", "Europe", 26_800), new("Mar", "Asia", 14_900),
+        new("Apr", "Europe", 25_900), new("Apr", "Asia", 18_200),
+    ];
+
+    private bool _target = true;
+    private ChartDefinition _chart = Build(target: true);
+
+    private static ChartDefinition Build(bool target)
+    {
+        var bars = Mark.BarY(Sales, s => s.Month, s => s.Revenue) with { ColorBy = s => s.Region };
+        return new()
+        {
+            Marks = target ? [bars, Mark.RuleY(40_000, "Target")] : [bars],
+            Y = new() { Label = "Revenue", Format = "N0" },
+        };
+    }
+
+    private void ToggleTarget()
+    {
+        _target = !_target;
+        _chart = Build(_target);
+    }
+}

@@ -43,6 +43,7 @@ public static partial class KlyrooLibraryDocs
         BuildQuery(),
         BuildTable(),
         BuildForm(),
+        BuildCharts(),
         BuildDashboard(),
         BuildDisplay(),
         BuildSpreadsheet(),

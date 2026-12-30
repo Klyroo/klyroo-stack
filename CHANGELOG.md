@@ -10,12 +10,14 @@ The format is based on [Keep a Changelog](https://keepachangelog.com/en/1.1.0/),
 ### Added
 
 - [Klyroo.DB](https://github.com/klyroo/klyroo-db), a client database with live LINQ queries, joins the family: its documentation site, its line on the network map of the home page, its API reference and its place in the release scripts. `Klyroo.Stack` does not include it.
+- [Klyroo.Charts](https://github.com/klyroo/klyroo-charts) joins the family: `Klyroo.Stack` and `Klyroo.Stack.Core` reference it, `AddKlyrooStack()` registers it, `klyroo-stack.css` holds its styles, and the catalog, the MCP server, the documentation sites and the release scripts know it, and it has a page in the playground.
+- The dashboard charts page shows `KlyDashboardPlot`, the block that draws any chart of Klyroo.Charts.
 - A versioning policy, [Versioning and migration](docs/versioning.md): what the version number promises from `1.0.0`, how an API is removed, and what to change when you upgrade.
 - `build/Klyroo.Stack.ApiReference --coverage` lists the public types that no guide or component page explains, and a test keeps that list empty in every repository.
 - An example of `KlyDashboardSidebarToggle` in a header of your own.
 - The component index lists `KlyAgentChat` of Klyroo.Agent.
 - The [Klyroo Discord server](https://klyroo.xyz/discord/), linked from every documentation site, the playground, the README and the issue templates.
-- The playground explains its features. Each page lists those of its library, 76 in all: choosing one sets the knobs, says what the feature is for and what to try, names the types behind it and links to its guide. The page also gives the install command, lists what the library does beyond the playground, and has a link to copy, a hint on the options of a knob and, for Klyroo.UI, every variant, color, size and layout side by side.
+- The playground explains its features. Each page lists those of its library, 83 in all: choosing one sets the knobs, says what the feature is for and what to try, names the types behind it and links to its guide. The page also gives the install command, lists what the library does beyond the playground, and has a link to copy, a hint on the options of a knob and, for Klyroo.UI, every variant, color, size and layout side by side.
 
 ### Changed
 

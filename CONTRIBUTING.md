@@ -9,7 +9,7 @@ You do not need to write C# to make a difference, a contribution to any reposito
 | Contribution | Where to start | Good to know |
 | :--- | :--- | :--- |
 | Fix a small, well-scoped problem | [Good first issues across the family](https://github.com/search?q=org%3AKlyroo+label%3A%22good+first+issue%22+state%3Aopen&type=issues), or [the ones of this repository](https://github.com/Klyroo/klyroo-stack/issues?q=is%3Aopen+label%3A%22good+first+issue%22) | Each one names the files involved and how to check the result. Comment on it to say you are taking it. |
-| Change a component or an engine | The repository of that library: [klyroo-ui](https://github.com/klyroo/klyroo-ui), [klyroo-query](https://github.com/klyroo/klyroo-query), [klyroo-db](https://github.com/klyroo/klyroo-db), [klyroo-table](https://github.com/klyroo/klyroo-table), [klyroo-form](https://github.com/klyroo/klyroo-form), [klyroo-dashboard](https://github.com/klyroo/klyroo-dashboard), [klyroo-display](https://github.com/klyroo/klyroo-display), [klyroo-spreadsheet](https://github.com/klyroo/klyroo-spreadsheet), [klyroo-agent](https://github.com/klyroo/klyroo-agent), [klyroo-hotkey](https://github.com/klyroo/klyroo-hotkey) | The hub only references the libraries. A bug in `KlyDataList` is fixed in klyroo-table, and each library has its own contributing guide. |
+| Change a component or an engine | The repository of that library: [klyroo-ui](https://github.com/klyroo/klyroo-ui), [klyroo-query](https://github.com/klyroo/klyroo-query), [klyroo-db](https://github.com/klyroo/klyroo-db), [klyroo-table](https://github.com/klyroo/klyroo-table), [klyroo-form](https://github.com/klyroo/klyroo-form), [klyroo-charts](https://github.com/klyroo/klyroo-charts), [klyroo-dashboard](https://github.com/klyroo/klyroo-dashboard), [klyroo-display](https://github.com/klyroo/klyroo-display), [klyroo-spreadsheet](https://github.com/klyroo/klyroo-spreadsheet), [klyroo-agent](https://github.com/klyroo/klyroo-agent), [klyroo-hotkey](https://github.com/klyroo/klyroo-hotkey) | The hub only references the libraries. A bug in `KlyDataList` is fixed in klyroo-table, and each library has its own contributing guide. |
 | Improve the docs | `README.md` and `docs/` of any repository | Every page of [klyroo.xyz](https://klyroo.xyz/) and of each `<short>.klyroo.xyz` site links to its source with "Edit this page". A clearer sentence, a missing step or a fixed example all count. |
 | Try a template on a platform | `templates/Klyroo.Templates/content/klyroo-maui` | The template declares Android, iOS, Mac Catalyst and Windows; the generated app has been built for Android but never run on a device or an emulator, and the other targets have not been built. A report of what happens on another platform is useful even without a fix. |
 | Improve a playground page | `playground/Klyroo.Playground/Pages` | One page per library. A real parameter of the library that has no knob yet, or generated code that differs from what the page renders, is a good issue to open, then fix. |
@@ -24,7 +24,7 @@ For anything larger than a bug fix (a new template, a new MCP tool, a change of 
 
    ```bash
    mkdir klyroo && cd klyroo
-   for r in ui hotkey query db table form dashboard display spreadsheet agent stack; do
+   for r in ui hotkey query db table form charts dashboard display spreadsheet agent stack; do
      git clone https://github.com/klyroo/klyroo-$r.git
    done
    cd klyroo-stack
@@ -63,6 +63,7 @@ flowchart TB
         Query["Klyroo.Query"]
         Table["Klyroo.Table"]
         Form["Klyroo.Form"]
+        Charts["Klyroo.Charts"]
         Dashboard["Klyroo.Dashboard"]
         Display["Klyroo.Display"]
         Spreadsheet["Klyroo.Spreadsheet"]
@@ -72,6 +73,7 @@ flowchart TB
         QueryCore["Klyroo.Query.Core"]
         TableCore["Klyroo.Table.Core"]
         FormCore["Klyroo.Form.Core"]
+        ChartsCore["Klyroo.Charts.Core"]
         DashboardCore["Klyroo.Dashboard.Core"]
         DisplayCore["Klyroo.Display.Core"]
         SpreadsheetCore["Klyroo.Spreadsheet.Core"]
@@ -79,7 +81,7 @@ flowchart TB
     end
     UI["Klyroo.UI<br/>(klyroo-ui)"]
     UIMaui["Klyroo.UI.Maui<br/>(klyroo-ui)"]
-    Maui["Klyroo.Table.Maui, Form.Maui, Dashboard.Maui,<br/>Display.Maui, Spreadsheet.Maui"]
+    Maui["Klyroo.Table.Maui, Form.Maui, Charts.Maui, Dashboard.Maui,<br/>Display.Maui, Spreadsheet.Maui"]
     Hotkey["Klyroo.Hotkey<br/>(klyroo-hotkey)"]
 
     Stack --> StackCore
@@ -98,7 +100,8 @@ flowchart TB
     Table --> TableCore & QueryCore & Query & UI
     TableCore --> QueryCore
     Form --> FormCore & UI
-    Dashboard --> DashboardCore & UI
+    Charts --> ChartsCore & UI
+    Dashboard --> DashboardCore & Charts & UI
     Display --> DisplayCore & UI
     Spreadsheet --> SpreadsheetCore & UI
     Agent --> AgentCore & FormCore & DashboardCore & SpreadsheetCore
@@ -154,7 +157,7 @@ dotnet run --project build/Klyroo.Stack.ApiReference -c Release -- --check      
 
 `tests/Klyroo.Stack.E2E` drives the hub site (`site/Klyroo.Stack.Site`) and what it serves in a real browser with Playwright for .NET: the component pages of Klyroo.UI and of the sister libraries in the four render modes (an axe theory per family plus behavior tests), the guides, the `/templates` gallery, and the live demos of the templates behind the reverse proxy of the docs host. The templates themselves live in `klyroo-ui`, whose `tests/Klyroo.UI.E2E` runs each one on its own; the checks of a template are compiled from there (`klyroo-ui/tests/Klyroo.UI.E2E/Checks`), so one scenario runs against the template alone and against its demo. Two classes cover the project templates of this repository: `SaasAppTests` and `AdminAppTests` generate `klyroo-saas` and `klyroo-admin` with `dotnet new` and fill, validate, submit and cancel their typed account and customer forms (error summary, focus, ranges, radio group, drawer).
 
-Playwright needs a browser, and the generated apps need a feed with the eleven repositories packed:
+Playwright needs a browser, and the generated apps need a feed with the twelve repositories packed:
 
 ```bash
 build/pack-feed.sh /tmp/klyroo-feed                           # once, and again after a change in a library
@@ -208,7 +211,7 @@ Change the look or the behavior of every site in `docs-site/`, and the content, 
 
 ### The playground
 
-`playground/Klyroo.Playground` is the interactive playground of the nine libraries (a standalone Blazor WebAssembly app, published as static files). Build and publish it like this:
+`playground/Klyroo.Playground` is the interactive playground of the ten libraries (a standalone Blazor WebAssembly app, published as static files). Build and publish it like this:
 
 ```bash
 build/publish-playground.sh /tmp/pg/playground            # base path /playground/
@@ -219,7 +222,7 @@ Pass a second argument to publish below another path (`/` for a root). The first
 
 ## Rebuild klyroo-stack.css
 
-`src/Klyroo.Stack/wwwroot/klyroo-stack.css` holds the Tailwind utilities that the components of the sister libraries use, minus the rules `klyroo.css` already holds, so an app that references Klyroo.Stack needs no Tailwind build. Rebuild it after a component of Table, Form, Dashboard, Display, Spreadsheet or Agent changes its classes, with the sister repositories cloned next to this one:
+`src/Klyroo.Stack/wwwroot/klyroo-stack.css` holds the Tailwind utilities that the components of the sister libraries use, minus the rules `klyroo.css` already holds, so an app that references Klyroo.Stack needs no Tailwind build. Rebuild it after a component of Table, Form, Charts, Dashboard, Display, Spreadsheet or Agent changes its classes, with the sister repositories cloned next to this one:
 
 ```bash
 build/build-stack-css.sh
@@ -259,7 +262,7 @@ A maintainer reviews every pull request. Expect questions about the public API, 
 
 ## Versioning and releases
 
-Klyroo.Stack follows [Semantic Versioning](https://semver.org/). While the version is `0.x`, minor versions may contain breaking changes, always listed in the changelog. [Versioning and migration](docs/versioning.md) has the full policy: what the promise covers and how an API is removed. The version lives in `build/Version.props` (`VersionPrefix` / `VersionSuffix`) and is the same in the eleven Klyroo repositories, which release together; a CI job checks that they agree. Maintainers release by bumping it in each of them, moving the `Unreleased` changelog entries under the new version, and running `build/tag-release.sh` from klyroo-stack: it checks that every repository is clean, on an up-to-date `main`, at that version and with a changelog section for it, then `--tag` creates the `v<version>` tags without pushing them. Pushing the tags starts the release workflows. Each one waits for the same tag in the sibling repositories and builds them at that tag, checks that the tag matches the version, builds, tests, packs, and waits for approval before publishing to NuGet and creating the GitHub Release.
+Klyroo.Stack follows [Semantic Versioning](https://semver.org/). While the version is `0.x`, minor versions may contain breaking changes, always listed in the changelog. [Versioning and migration](docs/versioning.md) has the full policy: what the promise covers and how an API is removed. The version lives in `build/Version.props` (`VersionPrefix` / `VersionSuffix`) and is the same in the twelve Klyroo repositories, which release together; a CI job checks that they agree. Maintainers release by bumping it in each of them, moving the `Unreleased` changelog entries under the new version, and running `build/tag-release.sh` from klyroo-stack: it checks that every repository is clean, on an up-to-date `main`, at that version and with a changelog section for it, then `--tag` creates the `v<version>` tags without pushing them. Pushing the tags starts the release workflows. Each one waits for the same tag in the sibling repositories and builds them at that tag, checks that the tag matches the version, builds, tests, packs, and waits for approval before publishing to NuGet and creating the GitHub Release.
 
 ## Issues
 

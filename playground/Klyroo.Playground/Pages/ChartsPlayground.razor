@@ -1,0 +1,252 @@
+@page "/charts"
+@using System.Text
+@inject Knobs K
+
+<PgShell Library="_lib" DocsPage="guides/" OnReset="LoadKnobs"
+         Lead="Charts composed from marks, scales and transforms. The drawing, its description and its table all come from one definition in C#.">
+    <Knobs>
+        <PgGroup Title="Chart">
+            <PgSelect Key="component" Label="Marks" T="string" Options="_components" @bind-Value="_component" OnChange="Build" />
+        </PgGroup>
+        @switch (_component)
+        {
+            case "bars":
+                <PgGroup Title="Bars">
+                    <PgSelect Key="arrange" Label="Arrange" T="ChartArrange" Options="_arrangements" @bind-Value="_arrange" OnChange="Build" Hint="How the regions share a month." />
+                    <PgSwitch Key="target" Label="Target" Hint="One more mark: Mark.RuleY. The axis makes room for it." @bind-Value="_target" OnChange="Build" Disabled="@(_arrange == ChartArrange.Normalize)" />
+                </PgGroup>
+                break;
+            case "lines":
+                <PgGroup Title="Line">
+                    <PgSelect Key="curve" Label="Curve" T="ChartCurve" Options="_curves" @bind-Value="_curve" OnChange="Build" />
+                    <PgSwitch Key="mean" Label="Moving average" Hint="A second mark over rows of its own, made by ChartTransform.MovingAverage." @bind-Value="_mean" OnChange="Build" />
+                    <PgNumber Key="window" Label="Days in the average" Min="2" Max="21" @bind-Value="_window" OnChange="Build" Disabled="@(!_mean)" />
+                    <PgSelect Key="scale" Label="Scale" T="ChartScale" Options="_scales" @bind-Value="_scale" OnChange="Build" />
+                </PgGroup>
+                break;
+            case "histogram":
+                <PgGroup Title="Histogram">
+                    <PgNumber Key="bins" Label="Intervals" Min="3" Max="40" @bind-Value="_bins" OnChange="Build" Hint="About how many: the width of an interval stays a round number." />
+                </PgGroup>
+                break;
+            case "heatmap":
+                <PgGroup Title="Cells">
+                    <PgSwitch Key="values" Label="Values in the cells" @bind-Value="_values" OnChange="Build" />
+                </PgGroup>
+                break;
+            default:
+                <PgGroup Title="Slices">
+                    <PgSwitch Key="hole" Label="Hole with the total" Hint="InnerRadius, Center and CenterLabel." @bind-Value="_hole" OnChange="Build" />
+                </PgGroup>
+                break;
+        }
+        <PgGroup Title="KlyPlot">
+            <PgNumber Key="height" Label="Height" Min="160" Max="480" Step="20" @bind-Value="_height" />
+            <PgSelect Key="table" Label="Data table" T="KlyChartTable" Options="_tables" @bind-Value="_table" />
+            <PgSwitch Key="legend" Label="Legend hides series" Hint="LegendToggle. A click on a name hides its series." @bind-Value="_legend" />
+        </PgGroup>
+    </Knobs>
+    <Stage>
+        <PgPanel Title="Chart" Note="the real component, drawn as SVG by C#">
+            <div class="min-w-0 p-4" data-testid="charts-result">
+                <KlyPlot Definition="_chart" Height="_height" Table="_table" LegendToggle="_legend" AriaLabel="@Title" OnSelect="s => _picked = s.Group.Text" />
+            </div>
+        </PgPanel>
+        <PgPanel Title="What the scene says" Note="Render(640, 320), with no page">
+            <p class="m-0 mb-2 text-sm" data-testid="charts-description">@_scene.Description</p>
+            <KlyFacts Surface="KlySurface.Plain" Items="SceneFacts()" />
+            <p class="m-0 mt-2 text-sm text-(--klyroo-text-muted)">A test or a server reads the same scene. The description and the tooltips are what a screen reader says.</p>
+        </PgPanel>
+        <CodePanel Tabs="CodeTabs" />
+    </Stage>
+</PgShell>
+
+@code {
+    private readonly LibraryInfo _lib = Libraries.Find("charts")!;
+
+    private static readonly IReadOnlyList<PgOption<string>> _components = PgOptions.Of(
+        ("bars", "Bars by region", "Mark.BarY with ColorBy, and Mark.RuleY for the target."),
+        ("lines", "A line over time", "Mark.LineY on a time scale."),
+        ("histogram", "Histogram", "ChartTransform.Bin, then Mark.RectY."),
+        ("heatmap", "Heatmap", "Mark.Cell: two categories and a number as color."),
+        ("donut", "Donut", "Mark.Pie, with a texture on each slice."));
+    private static readonly IReadOnlyList<PgOption<ChartArrange>> _arrangements =
+        [.. PgOptions.Of<ChartArrange>(a => a switch { ChartArrange.Stack => "On top of one another.", ChartArrange.Group => "Side by side.", _ => "As shares of the month." })
+            .Where(o => o.Value is ChartArrange.Stack or ChartArrange.Group or ChartArrange.Normalize)];
+    private static readonly IReadOnlyList<PgOption<ChartCurve>> _curves = PgOptions.Of<ChartCurve>();
+    private static readonly IReadOnlyList<PgOption<ChartScale>> _scales =
+        [.. PgOptions.Of<ChartScale>(s => s == ChartScale.Log ? "By order of magnitude: the same change in percent has the same height." : null)
+            .Where(o => o.Value is ChartScale.Linear or ChartScale.Log or ChartScale.Sqrt)];
+    private static readonly IReadOnlyList<PgOption<KlyChartTable>> _tables = PgOptions.Of<KlyChartTable>(t => t switch
+    {
+        KlyChartTable.Hidden => "Only a screen reader finds it.",
+        KlyChartTable.Visible => "Under the chart.",
+        _ => "Behind a button.",
+    });
+
+    private string _component = "bars";
+    private ChartArrange _arrange = ChartArrange.Stack;
+    private ChartCurve _curve = ChartCurve.Monotone;
+    private ChartScale _scale = ChartScale.Linear;
+    private KlyChartTable _table = KlyChartTable.Toggle;
+    private bool _target = true, _mean = true, _values = true, _hole = true, _legend = true;
+    private int _window = 7, _bins = 12, _height = 320;
+    private ChartDefinition _chart = new();
+    private ChartScene _scene = new ChartDefinition().Render(640, 320);
+    private string? _picked;
+
+    private string Title => _component switch
+    {
+        "bars" => "Revenue by region",
+        "lines" => "Visits per day",
+        "histogram" => "Response times",
+        "heatmap" => "Orders by hour",
+        _ => "Visits by browser",
+    };
+
+    protected override void OnInitialized()
+    {
+        K.Load();
+        LoadKnobs();
+    }
+
+    private void LoadKnobs()
+    {
+        _component = K.Str("component", "bars");
+        if (_components.All(c => c.Value != _component)) _component = "bars";
+        _arrange = K.Enum("arrange", ChartArrange.Stack);
+        if (_arrangements.All(a => a.Value != _arrange)) _arrange = ChartArrange.Stack;
+        _target = K.Bool("target", true);
+        _curve = K.Enum("curve", ChartCurve.Monotone);
+        _mean = K.Bool("mean", true);
+        _window = K.Int("window", 7, 2, 21);
+        _scale = K.Enum("scale", ChartScale.Linear);
+        if (_scales.All(s => s.Value != _scale)) _scale = ChartScale.Linear;
+        _bins = K.Int("bins", 12, 3, 40);
+        _values = K.Bool("values", true);
+        _hole = K.Bool("hole", true);
+        _height = K.Int("height", 320, 160, 480);
+        _table = K.Enum("table", KlyChartTable.Toggle);
+        _legend = K.Bool("legend", true);
+        Build();
+    }
+
+    private bool ShowsTarget => _target && _arrange != ChartArrange.Normalize;
+
+    private void Build()
+    {
+        _picked = null;
+        _chart = _component switch
+        {
+            "bars" => Bars(),
+            "lines" => Lines(),
+            "histogram" => new()
+            {
+                Marks = [Mark.RectY(ChartTransform.Bin(ChartSamples.Requests, r => r.Milliseconds, _bins), b => b.From, b => b.To, b => b.Count)],
+                X = new() { Label = "Milliseconds" },
+                Y = new() { Label = "Requests" },
+            },
+            "heatmap" => new()
+            {
+                Marks = [Mark.Cell(ChartSamples.Orders, o => o.Hour, o => o.Day, o => o.Count) with { ShowValue = _values }],
+                X = new() { Label = "Hour" },
+                Color = new() { Label = "Orders" },
+            },
+            _ => new()
+            {
+                Marks =
+                [
+                    Mark.Pie(ChartSamples.Browsers, b => b.Name, b => b.Visits) with
+                    {
+                        InnerRadius = _hole ? 0.6 : 0,
+                        Center = _hole ? ChartSamples.Browsers.Sum(b => b.Visits).ToString("N0") : null,
+                        CenterLabel = _hole ? "visits" : null,
+                    },
+                ],
+            },
+        };
+        _scene = _chart.Render(640, 320);
+    }
+
+    private ChartDefinition Bars()
+    {
+        var bars = Mark.BarY(ChartSamples.Sales, s => s.Month, s => s.Revenue) with { ColorBy = s => s.Region, Arrange = _arrange };
+        return new()
+        {
+            Marks = ShowsTarget ? [bars, Mark.RuleY(45_000, "Target")] : [bars],
+            Y = new() { Label = "Revenue", Format = _arrange == ChartArrange.Normalize ? null : "N0" },
+        };
+    }
+
+    private ChartDefinition Lines()
+    {
+        var days = Mark.LineY(ChartSamples.Visits, v => v.Day, v => v.Count) with { Label = "Visits", Curve = _curve };
+        var mean = ChartTransform.MovingAverage(ChartSamples.Visits, v => v.Count, _window);
+        return new()
+        {
+            Marks = _mean ? [days with { Width = 1 }, Mark.LineY(mean, m => m.Row.Day, m => m.Mean) with { Label = $"{_window}-day mean", Curve = _curve }] : [days],
+            Y = new() { Label = "Visits", Scale = _scale },
+        };
+    }
+
+    private IReadOnlyList<KlyFact> SceneFacts() =>
+    [
+        new("First tooltip") { Value = _scene.Groups.Count > 0 ? _scene.Groups[0].Text : "none" },
+        new("Arrow keys") { Value = $"{_scene.Groups.Count} stops", Mono = true },
+        new("Table") { Value = $"{_scene.Table.Rows.Count} rows, {_scene.Table.Headers.Count} columns", Mono = true },
+        new("SVG file") { Value = $"{Encoding.UTF8.GetByteCount(ChartSvg.Write(_scene, title: Title)) / 1024.0:0.0} KB", Mono = true },
+        new("Picked") { Value = _picked ?? "click the chart, or press Enter on it" },
+    ];
+
+    private IReadOnlyList<CodeTab> CodeTabs =>
+    [
+        new("Chart.razor", "html", ComponentRazor()),
+        new("Export.cs", "csharp", $"var scene = chart.Render(640, 320);\n\nConsole.WriteLine(scene.Description);\nFile.WriteAllText(\"chart.svg\", ChartSvg.Write(scene, title: \"{Title}\"));\n"),
+    ];
+
+    private string ComponentRazor()
+    {
+        var sb = new StringBuilder("<KlyPlot Definition=\"_chart\"");
+        if (_height != 320) sb.Append($" Height=\"{_height}\"");
+        if (_table != KlyChartTable.Hidden) sb.Append($" Table=\"KlyChartTable.{_table}\"");
+        if (!_legend) sb.Append(" LegendToggle=\"false\"");
+        sb.Append($" AriaLabel=\"{Title}\" />\n\n@code {{\n    private ChartDefinition _chart = new()\n    {{\n        Marks =\n        [\n");
+        foreach (var mark in MarksCode()) sb.Append("            ").Append(mark).Append(",\n");
+        sb.Append("        ],\n");
+        foreach (var axis in AxesCode()) sb.Append("        ").Append(axis).Append(",\n");
+        return sb.Append("    };\n}\n").ToString();
+    }
+
+    private IEnumerable<string> MarksCode()
+    {
+        switch (_component)
+        {
+            case "bars":
+                yield return $"Mark.BarY(Sales, s => s.Month, s => s.Revenue) with {{ ColorBy = s => s.Region{(_arrange == ChartArrange.Stack ? "" : $", Arrange = ChartArrange.{_arrange}")} }}";
+                if (ShowsTarget) yield return "Mark.RuleY(45_000, \"Target\")";
+                break;
+            case "lines":
+                yield return $"Mark.LineY(Visits, v => v.Day, v => v.Count) with {{ Label = \"Visits\", Curve = ChartCurve.{_curve}{(_mean ? ", Width = 1" : "")} }}";
+                if (_mean) yield return $"Mark.LineY(ChartTransform.MovingAverage(Visits, v => v.Count, {_window}), m => m.Row.Day, m => m.Mean) with {{ Label = \"{_window}-day mean\", Curve = ChartCurve.{_curve} }}";
+                break;
+            case "histogram":
+                yield return $"Mark.RectY(ChartTransform.Bin(Requests, r => r.Milliseconds, {_bins}), b => b.From, b => b.To, b => b.Count)";
+                break;
+            case "heatmap":
+                yield return $"Mark.Cell(Orders, o => o.Hour, o => o.Day, o => o.Count){(_values ? " with { ShowValue = true }" : "")}";
+                break;
+            default:
+                yield return $"Mark.Pie(Browsers, b => b.Name, b => b.Visits){(_hole ? " with { InnerRadius = 0.6, Center = Total, CenterLabel = \"visits\" }" : "")}";
+                break;
+        }
+    }
+
+    private IEnumerable<string> AxesCode() => _component switch
+    {
+        "bars" => [$"Y = new() {{ Label = \"Revenue\"{(_arrange == ChartArrange.Normalize ? "" : ", Format = \"N0\"")} }}"],
+        "lines" => [$"Y = new() {{ Label = \"Visits\"{(_scale == ChartScale.Linear ? "" : $", Scale = ChartScale.{_scale}")} }}"],
+        "histogram" => ["X = new() { Label = \"Milliseconds\" }", "Y = new() { Label = \"Requests\" }"],
+        "heatmap" => ["X = new() { Label = \"Hour\" }", "Color = new() { Label = \"Orders\" }"],
+        _ => [],
+    };
+}

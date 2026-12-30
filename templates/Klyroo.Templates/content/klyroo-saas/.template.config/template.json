@@ -4,7 +4,7 @@
   "classifications": ["Web", "Blazor", "Klyroo"],
   "identity": "Klyroo.Templates.SaaS",
   "name": "Klyroo SaaS Web App",
-  "description": "A Blazor Web App for a SaaS product: a header shell, a dashboard, a filterable accounts list with a form drawer and a usage page, on all eight Klyroo libraries.",
+  "description": "A Blazor Web App for a SaaS product: a header shell, a dashboard, a filterable accounts list with a form drawer and a usage page, on the Klyroo libraries that Klyroo.Stack bundles.",
   "shortName": "klyroo-saas",
   "sourceName": "KlyrooSaaSApp",
   "preferNameDirectory": true,

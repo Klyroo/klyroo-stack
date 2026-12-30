@@ -11,7 +11,7 @@ What runs where. Every statement here comes from the project files and code of t
 | `Klyroo.Stack.Mcp` | `dotnet` tool, `net10.0` | `RollForward` is `Major`, so a newer installed runtime runs it |
 | `Klyroo.Templates` | Template pack | Not a library |
 
-The libraries that the meta-packages reference declare their own settings. Every `.Core` project of the seven headless libraries sets `IsAotCompatible` and `IsTrimmable` and has no package or framework reference. Their Blazor packages set `IsTrimmable` and list the same five supported platforms, except `Klyroo.UI`, which lists `browser` only in its project file. That difference does not stop Klyroo.UI from running in a MAUI `BlazorWebView`, which hosts web content, but it is why the status table below comes from its documentation and not from the declaration.
+The libraries that the meta-packages reference declare their own settings. Every `.Core` project of the eight headless libraries sets `IsAotCompatible` and `IsTrimmable` and has no package or framework reference. Their Blazor packages set `IsTrimmable` and list the same five supported platforms, except `Klyroo.UI`, which lists `browser` only in its project file. That difference does not stop Klyroo.UI from running in a MAUI `BlazorWebView`, which hosts web content, but it is why the status table below comes from its documentation and not from the declaration.
 
 ## Render modes
 
@@ -30,7 +30,7 @@ For static server rendering that reads the user's time zone (data lists cut days
 
 ## Native .NET MAUI
 
-Six repositories provide native .NET MAUI view projects in C# (no WebView, no Blazor) for Android, iOS, Mac Catalyst and Windows: [`Klyroo.UI.Maui`](https://github.com/Klyroo/klyroo-ui/tree/main/src/Klyroo.UI.Maui), [`Klyroo.Table.Maui`](https://github.com/Klyroo/klyroo-table/tree/main/src/Klyroo.Table.Maui), [`Klyroo.Form.Maui`](https://github.com/Klyroo/klyroo-form/tree/main/src/Klyroo.Form.Maui), [`Klyroo.Dashboard.Maui`](https://github.com/Klyroo/klyroo-dashboard/tree/main/src/Klyroo.Dashboard.Maui), [`Klyroo.Display.Maui`](https://github.com/Klyroo/klyroo-display/tree/main/src/Klyroo.Display.Maui) and [`Klyroo.Spreadsheet.Maui`](https://github.com/Klyroo/klyroo-spreadsheet/tree/main/src/Klyroo.Spreadsheet.Maui). Each native project is built and unit-tested by its repository's `.github/workflows/maui.yml` workflow, and the [native sample](https://github.com/Klyroo/klyroo-ui/tree/main/samples/Klyroo.Maui.Native) references the native UI project from source.
+Seven repositories provide native .NET MAUI view projects in C# (no WebView, no Blazor) for Android, iOS, Mac Catalyst and Windows: [`Klyroo.UI.Maui`](https://github.com/Klyroo/klyroo-ui/tree/main/src/Klyroo.UI.Maui), [`Klyroo.Table.Maui`](https://github.com/Klyroo/klyroo-table/tree/main/src/Klyroo.Table.Maui), [`Klyroo.Form.Maui`](https://github.com/Klyroo/klyroo-form/tree/main/src/Klyroo.Form.Maui), [`Klyroo.Charts.Maui`](https://github.com/Klyroo/klyroo-charts/tree/main/src/Klyroo.Charts.Maui), [`Klyroo.Dashboard.Maui`](https://github.com/Klyroo/klyroo-dashboard/tree/main/src/Klyroo.Dashboard.Maui), [`Klyroo.Display.Maui`](https://github.com/Klyroo/klyroo-display/tree/main/src/Klyroo.Display.Maui) and [`Klyroo.Spreadsheet.Maui`](https://github.com/Klyroo/klyroo-spreadsheet/tree/main/src/Klyroo.Spreadsheet.Maui). Each native project is built and unit-tested by its repository's `.github/workflows/maui.yml` workflow, and the [native sample](https://github.com/Klyroo/klyroo-ui/tree/main/samples/Klyroo.Maui.Native) references the native UI project from source.
 
 ## .NET MAUI Blazor Hybrid
 
@@ -65,12 +65,12 @@ The `klyroo-maui` template is a complete MAUI Blazor Hybrid app built on the .NE
 
 ## .NET 11 & C# 15 highlights
 
-All 10 Klyroo repositories target `.NET 11` (`net11.0`) and C# 15 (`LangVersion=latest`):
+All 12 Klyroo repositories target `.NET 11` (`net11.0`) and C# 15 (`LangVersion=latest`):
 
 - **C# 15 closed hierarchies** on `DataListFilterNode`, `FilterValue`, `DataListPaging` (`Klyroo.Query.Core`) and `AgentValue`, `AgentRecord`, `AgentToolResult` (`Klyroo.Agent.Core`) for compile-time exhaustive `switch` expressions across assembly boundaries.
 - **Blazor 11 compliance**: every Razor component and template builds cleanly with `TreatWarningsAsErrors` against Blazor 11 analyzers (`BL0012`–`BL0016`), async `EditContext.ValidateAsync()`, and `<BasePath />` in the web templates generated with `--Framework net11.0` (`net10.0` gets `<base href="/" />`).
 - **.NET 11 Zstandard & Runtime Async**: `Klyroo.Stack.Site` enables `ZstandardCompressionProvider` alongside Brotli/Gzip, `Klyroo.Hotkey` negotiates `DecompressionMethods.All` (including Zstandard), and pure CoreCLR/NativeAOT server & CLI hosts (`Klyroo.UI.Server`, `Klyroo.UI.Images.Local`, `Klyroo.Stack.Mcp`, `Klyroo.Stack.Site`, `klyroo-headless`) enable .NET 11 Runtime Async (`runtime-async=on`).
-- **.NET MAUI 11**: all six native `.Maui` libraries and `klyroo-maui` target `net10.0-*` and, for the libraries, `net11.0-*` too, with CoreCLR by default on Android/iOS/Mac Catalyst.
+- **.NET MAUI 11**: all seven native `.Maui` libraries and `klyroo-maui` target `net10.0-*` and, for the libraries, `net11.0-*` too, with CoreCLR by default on Android/iOS/Mac Catalyst.
 
 ## Limitations
 

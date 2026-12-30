@@ -30,6 +30,10 @@ libraries:
     name: Klyroo.Form
     playground: form
     accent: "#f59e0b"
+  - repo: klyroo-charts
+    name: Klyroo.Charts
+    playground: charts
+    accent: "#3b82f6"
   - repo: klyroo-dashboard
     name: Klyroo.Dashboard
     playground: dashboard

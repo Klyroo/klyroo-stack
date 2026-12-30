@@ -30,14 +30,15 @@ public sealed class StackIntegrationTests : BunitContext
     });
 
     [Fact]
-    public void KlyrooStackCatalog_indexes_all_9_repositories_and_resolves_components_to_their_owners()
+    public void KlyrooStackCatalog_indexes_all_10_repositories_and_resolves_components_to_their_owners()
     {
-        Assert.Equal(9, KlyrooStackCatalog.Modules.Count);
+        Assert.Equal(10, KlyrooStackCatalog.Modules.Count);
 
         Assert.Equal("klyroo-ui", KlyrooStackCatalog.ResolveComponentModule("KlyButton")?.Id);
         Assert.Equal("klyroo-query", KlyrooStackCatalog.ResolveComponentModule("QueryState")?.Id);
         Assert.Equal("klyroo-table", KlyrooStackCatalog.ResolveComponentModule("KlyDataList<Person>")?.Id);
         Assert.Equal("klyroo-form", KlyrooStackCatalog.ResolveComponentModule("KlyFormEngine")?.Id);
+        Assert.Equal("klyroo-charts", KlyrooStackCatalog.ResolveComponentModule("KlyPlot")?.Id);
         Assert.Equal("klyroo-dashboard", KlyrooStackCatalog.ResolveComponentModule("KlyDashboardPage")?.Id);
         Assert.Equal("klyroo-display", KlyrooStackCatalog.ResolveComponentModule("KlyCodeBlock")?.Id);
         Assert.Equal("klyroo-ui", KlyrooStackCatalog.ResolveComponentModule("KlyStat<decimal>")?.Id);

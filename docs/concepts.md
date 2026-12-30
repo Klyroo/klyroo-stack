@@ -4,7 +4,7 @@ This page explains how the hub is built and why. It assumes you have read [Getti
 
 ## The ecosystem and the hub
 
-Klyroo is ten independent libraries, each in its own repository with its own tests, versions and releases: the eight UI and core libraries bundled by `Klyroo.Stack` (Klyroo.UI, Query, Table, Form, Dashboard, Display, Spreadsheet and Agent), plus two optional ones: [`Klyroo.Hotkey`](hotkey.md), a server-side library for cloud browsers, human handoffs and signed webhooks, and [`Klyroo.DB`](https://github.com/klyroo/klyroo-db), a client database with live LINQ queries. This repository, `klyroo-stack`, does not add another library with features of its own. It contains four things that sit on top of the ecosystem:
+Klyroo is eleven independent libraries, each in its own repository with its own tests, versions and releases: the nine UI and core libraries bundled by `Klyroo.Stack` (Klyroo.UI, Query, Table, Form, Charts, Dashboard, Display, Spreadsheet and Agent), plus two optional ones: [`Klyroo.Hotkey`](hotkey.md), a server-side library for cloud browsers, human handoffs and signed webhooks, and [`Klyroo.DB`](https://github.com/klyroo/klyroo-db), a client database with live LINQ queries. This repository, `klyroo-stack`, does not add another library with features of its own. It contains four things that sit on top of the ecosystem:
 
 - **Two meta-packages**, `Klyroo.Stack` and `Klyroo.Stack.Core`, that reference the other libraries and register them together.
 - **The MCP server**, `Klyroo.Stack.Mcp`, a `dotnet` tool that serves documentation to coding agents.
@@ -19,13 +19,14 @@ The split matters for three reasons. A `.Core` package runs in a console app, a 
 
 ```text
 Klyroo.Stack (Blazor, MAUI Blazor Hybrid)
- |-- Klyroo.Stack.Core --> Klyroo.Query.Core, Table.Core, Form.Core, Dashboard.Core,
- |                         Display.Core, Spreadsheet.Core, Agent.Core
+ |-- Klyroo.Stack.Core --> Klyroo.Query.Core, Table.Core, Form.Core, Charts.Core,
+ |                         Dashboard.Core, Display.Core, Spreadsheet.Core, Agent.Core
  |-- Klyroo.UI
  |-- Klyroo.Query     --> Query.Core
  |-- Klyroo.Table     --> Table.Core, Query.Core, Query, UI
  |-- Klyroo.Form      --> Form.Core, UI
- |-- Klyroo.Dashboard --> Dashboard.Core, UI
+ |-- Klyroo.Charts    --> Charts.Core, UI
+ |-- Klyroo.Dashboard --> Dashboard.Core, Charts, UI
  |-- Klyroo.Display   --> Display.Core, UI
  |-- Klyroo.Spreadsheet --> Spreadsheet.Core, UI
  '-- Klyroo.Agent     --> Agent.Core, Form.Core, Dashboard.Core, Spreadsheet.Core
@@ -37,7 +38,7 @@ A few packages are add-ons that the hub does not reference: `Klyroo.UI.Server`, 
 
 ## What `AddKlyrooStack()` does
 
-`AddKlyrooStack(configureUi, configureTable)` calls, in order, `AddKlyrooUi(configureUi)`, `AddKlyrooQuery()`, `AddKlyrooTable(configureTable)`, `AddKlyrooForm()`, `AddKlyrooDashboard()`, `AddKlyrooDisplay()`, `AddKlyrooSpreadsheet()` and `AddKlyrooAgent()`. Nothing else happens: there is no hidden state in the hub.
+`AddKlyrooStack(configureUi, configureTable)` calls, in order, `AddKlyrooUi(configureUi)`, `AddKlyrooQuery()`, `AddKlyrooTable(configureTable)`, `AddKlyrooForm()`, `AddKlyrooCharts()`, `AddKlyrooDashboard()`, `AddKlyrooDisplay()`, `AddKlyrooSpreadsheet()` and `AddKlyrooAgent()`. Nothing else happens: there is no hidden state in the hub.
 
 The services that these calls add are scoped where they hold per-user state (`QueryState`, `FormService`, `FilePreviewService`, `AgentBridgeService`) and singletons where they hold configuration (`KlyrooOptions`). Scoped means one instance per circuit in Interactive Server and one per browser tab in WebAssembly, so a user's form drawer or query state never leaks into another user's session.
 
@@ -45,7 +46,7 @@ Because `AddKlyrooUi` reuses the options object that an earlier call created, th
 
 ## The catalog
 
-`KlyrooStackCatalog.Modules` is a list of nine `KlyrooStackModule` records covering the eight bundled libraries and the optional `Klyroo.Hotkey` library. Each one holds the repository id, the library name, the headless and Blazor package names, the template short name, the agent skill path, a summary and a list of key component names. The catalog exists so that tools do not hard-code the layout of the ecosystem: the home page of the documentation site uses it, and your own tooling can answer "which package do I add for `KlyFormEngine`" from one place.
+`KlyrooStackCatalog.Modules` is a list of ten `KlyrooStackModule` records covering the nine bundled libraries and the optional `Klyroo.Hotkey` library. Each one holds the repository id, the library name, the headless and Blazor package names, the template short name, the agent skill path, a summary and a list of key component names. The catalog exists so that tools do not hard-code the layout of the ecosystem: the home page of the documentation site uses it, and your own tooling can answer "which package do I add for `KlyFormEngine`" from one place.
 
 The catalog is data written by hand next to the code. Tests check that every module has an id, a name, a UI package and key components, that ids are unique, and that every `TemplateShortName` is a template of `Klyroo.Templates`. They cannot check that a package exists on NuGet, so treat `LandingPagePath` as a hint.
 

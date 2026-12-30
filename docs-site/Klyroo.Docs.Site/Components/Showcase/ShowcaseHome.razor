@@ -13,7 +13,7 @@
 </HeadContent>
 
 <div class="sc">
-    @* The journey: the map stays behind the opening and the ten chapters, which scroll past on the left. *@
+    @* The journey: the map stays behind the opening and the eleven chapters, which scroll past on the left. *@
     <section class="journey" id="libraries" aria-labelledby="hero-title">
         <div class="rail">
             <div class="opening">
@@ -29,7 +29,7 @@
                 <div class="copy">
                     <p><strong>Blazor web.</strong> Build with Klyroo.Stack and Razor components using static server rendering, Interactive Server, WebAssembly or Auto.</p>
                     <p><strong>MAUI Blazor Hybrid.</strong> Use the <code>klyroo-maui</code> template to run your Razor pages in a <code>BlazorWebView</code> on Android, iOS, macOS or Windows.</p>
-                    <p><strong>Native .NET MAUI.</strong> Build screens with native C# views from Klyroo.UI.Maui and five companion MAUI libraries (Table, Form, Dashboard, Display, Spreadsheet). Start from source with the <a href="https://github.com/Klyroo/klyroo-ui/tree/main/samples/Klyroo.Maui.Native"><u>native MAUI sample</u></a>.</p>
+                    <p><strong>Native .NET MAUI.</strong> Build screens with native C# views from Klyroo.UI.Maui and six companion MAUI libraries (Table, Form, Charts, Dashboard, Display, Spreadsheet). Start from source with the <a href="https://github.com/Klyroo/klyroo-ui/tree/main/samples/Klyroo.Maui.Native"><u>native MAUI sample</u></a>.</p>
                     <p><strong>Cloud browsers.</strong> Add <a href="#line-hotkey"><u>Klyroo.Hotkey</u></a> to your backend for persistent browser profiles, human handoffs and signed webhooks.</p>
                     <p class="hint">
                         <span class="hint-badge" aria-hidden="true"></span>
@@ -78,12 +78,12 @@
                                         <p class="change-title">Change here for</p>
                                         <div class="change-row">
                                             <span class="roundel" style="--r: var(--sc-sys)"><span>Core</span></span>
-                                            <div><h4>Klyroo.Stack.Core</h4><p>The seven <code>.Core</code> engines, no Razor and no ASP.NET Core.</p></div>
+                                            <div><h4>Klyroo.Stack.Core</h4><p>The eight <code>.Core</code> engines, no Razor and no ASP.NET Core.</p></div>
                                         </div>
                                         <SignCode Language="bash" Title="Terminal" Value="dotnet add package Klyroo.Stack.Core --prerelease" />
                                         <div class="change-row">
                                             <span class="roundel" style="--r: #10b981"><span>UI</span></span>
-                                            <div><h4>Klyroo.Stack</h4><p>The eight Blazor and core libraries, registered with one call.</p></div>
+                                            <div><h4>Klyroo.Stack</h4><p>The nine Blazor and core libraries, registered with one call.</p></div>
                                         </div>
                                         <SignCode Language="csharp" Title="Program.cs" Value="using Klyroo.Stack;&#10;&#10;builder.Services.AddKlyrooStack();" />
                                         <div class="change-row">
@@ -153,7 +153,7 @@
             <div class="close-top">
                 <div class="close-copy">
                     <h2 id="close-title" class="sc-h2">One network. Take the stack or one line.</h2>
-                    <p class="sc-lede">Install <code>Klyroo.Stack</code> for the eight Blazor and core libraries with one registration call, pick individual libraries, or add <code>Klyroo.DB</code> for live data on the client and <code>Klyroo.Hotkey</code> on your server.</p>
+                    <p class="sc-lede">Install <code>Klyroo.Stack</code> for the nine Blazor and core libraries with one registration call, pick individual libraries, or add <code>Klyroo.DB</code> for live data on the client and <code>Klyroo.Hotkey</code> on your server.</p>
                     <PlatformSign Command="@InstallCommand" Packages="Site.HomeContent.Packages" Urls="_urls" ShowPackages="true" />
                     <div class="close-actions" id="packages">
                         <KlyButton Href="@_urls.Repository" Target="KlyLinkTarget.Blank" Color="KlyColor.Primary" Size="KlySize.Lg" LeadingIcon="@GithubIcon">GitHub</KlyButton>
@@ -249,6 +249,6 @@
         ("WebAssembly", "Register the services in the server project and in the .Client project."),
         ("Auto", "Server first, then WebAssembly — register the same options in both projects."),
         (".NET MAUI Hybrid", "The same Razor pages run in a BlazorWebView on Android, iOS, macOS and Windows."),
-        ("Native .NET MAUI", "Native C# views in Klyroo.UI.Maui and five companion packages (Table, Form, Dashboard, Display, Spreadsheet), with no WebView."),
+        ("Native .NET MAUI", "Native C# views in Klyroo.UI.Maui and six companion packages (Table, Form, Charts, Dashboard, Display, Spreadsheet), with no WebView."),
     ];
 }

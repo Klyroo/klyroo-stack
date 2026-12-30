@@ -10,6 +10,7 @@
 @source '../Components';
 @source '../wwwroot/site.js';
 @source '../../../../klyroo-form/src/Klyroo.Form';
+@source '../../../../klyroo-charts/src/Klyroo.Charts';
 @source '../../../../klyroo-dashboard/src/Klyroo.Dashboard';
 @source '../../../../klyroo-display/src/Klyroo.Display';
 @source '../../../../klyroo-spreadsheet/src/Klyroo.Spreadsheet';

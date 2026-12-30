@@ -350,7 +350,7 @@ public sealed class DocsTools(DocsService docs)
     /// </summary>
     internal static readonly IReadOnlySet<string> MetaPackageModules = new HashSet<string>(StringComparer.Ordinal)
     {
-        "klyroo-ui", "klyroo-query", "klyroo-table", "klyroo-form", "klyroo-dashboard", "klyroo-display", "klyroo-spreadsheet", "klyroo-agent",
+        "klyroo-ui", "klyroo-query", "klyroo-table", "klyroo-form", "klyroo-charts", "klyroo-dashboard", "klyroo-display", "klyroo-spreadsheet", "klyroo-agent",
     };
 
     /// <summary>The most characters <c>get-component</c> and <c>get-documentation-page</c> return when the client does not say: about 15,000 tokens.</summary>
