@@ -28,9 +28,12 @@
     <KlyrooBuildTasksAssembly>$(MSBuildThisFileDirectory)..\..\..\klyroo-ui\src\Klyroo.UI.Build.Tasks\bin\$(Configuration)\netstandard2.0\Klyroo.UI.Build.Tasks.dll</KlyrooBuildTasksAssembly>
     <KlyrooFontsCacheDir Condition="'$(KlyrooFontsCacheDir)' == ''">$(MSBuildThisFileDirectory)obj\klyroo\fonts-cache\</KlyrooFontsCacheDir>
   </PropertyGroup>
-  <Import Project="..\..\..\klyroo-ui\src\Klyroo.UI\buildTransitive\Klyroo.UI.Tasks.targets" />
-  <Import Project="..\..\..\klyroo-ui\src\Klyroo.UI\buildTransitive\Klyroo.UI.Fonts.targets" />
-  <Import Project="..\..\..\klyroo-ui\src\Klyroo.UI\buildTransitive\Klyroo.UI.Icons.targets" />
+  <!-- Dependabot reads this repository without klyroo-ui next to it: an import that cannot be found would stop its NuGet updates. -->
+  <ImportGroup Condition="Exists('..\..\..\klyroo-ui')">
+    <Import Project="..\..\..\klyroo-ui\src\Klyroo.UI\buildTransitive\Klyroo.UI.Tasks.targets" />
+    <Import Project="..\..\..\klyroo-ui\src\Klyroo.UI\buildTransitive\Klyroo.UI.Fonts.targets" />
+    <Import Project="..\..\..\klyroo-ui\src\Klyroo.UI\buildTransitive\Klyroo.UI.Icons.targets" />
+  </ImportGroup>
 
   <ItemGroup>
     <KlyrooFont Include="Inter" Role="sans" Weights="400..700" Subsets="latin;latin-ext" />
