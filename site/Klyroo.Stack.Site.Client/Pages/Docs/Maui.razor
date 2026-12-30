@@ -23,7 +23,8 @@
     <ul>
         <li><strong>Web</strong>: all four Blazor render modes (static SSR, Server, WebAssembly, Auto), with the same markup.</li>
         <li><strong>Android</strong> (phone): built and tested on the emulator.</li>
-        <li><strong>iOS 17 and later</strong> (the native popover is required), <strong>Windows</strong> and <strong>macOS</strong> (Mac Catalyst): CI build jobs are set up but have not run yet, and nothing has been run on a device.</li>
+        <li><strong>iOS 17 and later</strong> (the native popover is required) and <strong>macOS</strong> (Mac Catalyst 17): the sample app starts in the iPhone simulator and on a Mac, and four of its pages were checked in pictures, in light and dark. Touch, typing and VoiceOver are untested there, and nothing has run on a real iPhone.</li>
+        <li><strong>Windows</strong>: untested.</li>
         <li><strong>Android TV</strong>: experimental, tested on the Android TV emulator. The soft keyboard has not been seen yet: the TV emulator has no on-screen keyboard, so check it on a real TV.</li>
         <li><strong>Tizen</strong> (Samsung TV): not supported, there is no BlazorWebView there.</li>
     </ul>
@@ -95,9 +96,9 @@
             </thead>
             <tbody>
                 <tr><th scope="row" class="px-3 py-2 text-start">Android</th><td class="px-3 py-2">7.0 (API 24), with an up to date Android System WebView (Chromium 114 or later for the popover API)</td><td class="px-3 py-2">Built and run on an emulator</td></tr>
-                <tr><th scope="row" class="px-3 py-2 text-start">iOS</th><td class="px-3 py-2"><strong>17</strong> (MAUI itself: 16.4). Klyroo.UI uses the native popover API, which WebKit ships from 17</td><td class="px-3 py-2">CI build job set up, not run yet</td></tr>
-                <tr><th scope="row" class="px-3 py-2 text-start">Mac Catalyst</th><td class="px-3 py-2">17.0 (macOS 14)</td><td class="px-3 py-2">CI build job set up, not run yet</td></tr>
-                <tr><th scope="row" class="px-3 py-2 text-start">Windows</th><td class="px-3 py-2">10 1809, with WebView2</td><td class="px-3 py-2">CI build job set up, not run yet</td></tr>
+                <tr><th scope="row" class="px-3 py-2 text-start">iOS</th><td class="px-3 py-2"><strong>17</strong> (MAUI itself: 16.4). Klyroo.UI uses the native popover API, which WebKit ships from 17</td><td class="px-3 py-2">Started in the iPhone simulator, checked in pictures</td></tr>
+                <tr><th scope="row" class="px-3 py-2 text-start">Mac Catalyst</th><td class="px-3 py-2">17.0 (macOS 14)</td><td class="px-3 py-2">Started on a Mac, checked in pictures</td></tr>
+                <tr><th scope="row" class="px-3 py-2 text-start">Windows</th><td class="px-3 py-2">10 1809, with WebView2</td><td class="px-3 py-2">Untested</td></tr>
                 <tr><th scope="row" class="px-3 py-2 text-start">Android TV</th><td class="px-3 py-2">As Android</td><td class="px-3 py-2">Experimental</td></tr>
                 <tr><th scope="row" class="px-3 py-2 text-start">Tizen</th><td class="px-3 py-2">-</td><td class="px-3 py-2">Not supported: no official BlazorWebView</td></tr>
             </tbody>

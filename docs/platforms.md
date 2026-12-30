@@ -48,7 +48,8 @@ builder.Services.AddKlyrooStack();
 The Klyroo.UI documentation (the summary that this repository's `llms.txt` serves) states the current status:
 
 - Android has been tested on an emulator.
-- iOS 17 or later, Windows and macOS (Mac Catalyst) have CI build jobs that have not run yet, and they are untested on devices.
+- iOS 17 or later and macOS (Mac Catalyst 17) have been started in the iPhone simulator and on a Mac, and checked in pictures of four pages. Touch, typing and VoiceOver are untested there, and nothing has run on a real iPhone.
+- Windows is untested.
 - Android TV is experimental and Tizen is not supported.
 - The local image optimizer of Klyroo.UI is web only.
 
