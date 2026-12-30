@@ -27,6 +27,7 @@ The format is based on [Keep a Changelog](https://keepachangelog.com/en/1.1.0/),
 
 ### Fixed
 
+- On the home page of each library, the "Change here for" list no longer covers the line and its stations on a window between 1180 and 1440 pixels wide.
 - `dotnet new klyroo-admin --help` explains `--interactivity`, its values and `--product-name`. It showed the description of the template for each of them.
 - The CSV export of the `klyroo-admin` template quotes a name that holds a comma and neutralizes one that starts like a formula: it uses `DataListCsv` in place of joined text.
 - The delete confirmation of the two web templates reads right for one row.
