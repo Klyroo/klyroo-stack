@@ -17,10 +17,12 @@ The format is based on [Keep a Changelog](https://keepachangelog.com/en/1.1.0/),
 - An example of `KlyDashboardSidebarToggle` in a header of your own.
 - The component index lists `KlyAgentChat` of Klyroo.Agent.
 - The [Klyroo Discord server](https://klyroo.xyz/discord/), linked from every documentation site, the playground, the README and the issue templates.
-- The playground explains its features. Each page lists those of its library, 83 in all: choosing one sets the knobs, says what the feature is for and what to try, names the types behind it and links to its guide. The page also gives the install command, lists what the library does beyond the playground, and has a link to copy, a hint on the options of a knob and, for Klyroo.UI, every variant, color, size and layout side by side.
+- The playground explains its features. Each page lists those of its library, 86 in all: choosing one sets the knobs, says what the feature is for and what to try, names the types behind it and links to its guide. The page also gives the install command, lists what the library does beyond the playground, and has a link to copy, a hint on the options of a knob and, for Klyroo.UI, every variant, color, size and layout side by side.
+- The playground shows how to wait for data: a "Loading states" feature for Klyroo.UI (a page of skeletons, a progress bar, a button, a shimmering text, and the content that takes their place), "Progress", and "Loading rows" for Klyroo.Table, with a server that answers late.
 
 ### Changed
 
+- The playground shows its pages at once. Each published page holds its HTML, drawn when the site is built, with a bar and a note until the live components take over; before, a visitor saw one line of text until the app had started. A page can also be read by search engines and link previews, with a description of its own.
 - The API reference leaves out the types of a namespace named `Internal`, and shows the signature of a delegate.
 - CI runs every benchmark once, and fails on code that `dotnet format` would change. The benchmarks program exits with 1 when a benchmark fails.
 - The MCP server uses ModelContextProtocol 2.5.0.

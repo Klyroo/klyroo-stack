@@ -123,7 +123,7 @@ flowchart TB
 | `playground/Klyroo.Playground` | The playground (see [The playground](#the-playground)): `Pages` has one page per library, `Shared/Pg*.razor` the knobs, `Shell/Knobs.cs` keeps them in the address. |
 | `site/` | The hub site, a Blazor Web App that runs locally (`Klyroo.Stack.Site`, `.Client` with the examples, and `DemoWatchdog`, a startup hook for the template demos it hosts). The browser tests drive it. |
 | `benchmarks/Klyroo.Stack.Benchmarks` | The BenchmarkDotNet benchmarks that [docs/benchmarks.md](docs/benchmarks.md) reports, and how to run them. |
-| `build/` | The scripts: `pack-feed.sh`, `verify-templates.sh`, `publish-playground.sh`, `build-stack-css.sh`, `tag-release.sh`, `verify-a11y.mjs`, and `Version.props`. |
+| `build/` | The scripts: `pack-feed.sh`, `verify-templates.sh`, `publish-playground.sh`, `build-stack-css.sh`, `tag-release.sh`, `verify-a11y.mjs`, and `Version.props`; and the programs they run, such as `Klyroo.Playground.Prerender`. |
 | `skills/klyroo-stack/SKILL.md` | The agent skill that routes a coding agent to the skill of each library. |
 | `tests/` | `Klyroo.Stack.Tests` (meta-packages, catalog, template content), `Klyroo.Stack.Mcp.Tests`, `Klyroo.Docs.Site.Tests`, `Klyroo.Stack.Site.Tests` and the browser tests in `Klyroo.Stack.E2E`. |
 | `docs/` | The pages of [klyroo.xyz](https://klyroo.xyz/). `docs/api-reference.md` is generated (see [API reference](#api-reference)): do not edit it by hand. |
@@ -219,6 +219,8 @@ python3 -m http.server 8000 --directory /tmp/pg          # http://localhost:8000
 ```
 
 Pass a second argument to publish below another path (`/` for a root). The first build downloads the Tailwind CLI, the fonts and the icons into `~/.klyroo`. Pages and layouts of the playground are kept from trimming (`TrimmerRootAssembly`), the libraries are trimmed, and a trim warning is an error because warnings are errors. Every control, panel, tab and code block is a Klyroo.UI or Klyroo.Display component; a new playground takes its knobs from `Shared/Pg*.razor` (they keep their value in the address through `Knobs`) and its code from the C# that builds it, so keep the generated code and the rendered markup in step when you change one. The features a page explains are in `Shell/Tours.cs`: give a new knob a hint, and a new feature an entry there with the knobs that set it up, a "Try it" that you have done in a browser, and its guide. `PlaygroundToursTests` fails when an entry names a knob, a section of the docs or a type that does not exist. The Docs workflow of this repository publishes it below `/playground/` of klyroo.xyz, next to the showcase.
+
+The last step of the script, `build/Klyroo.Playground.Prerender`, renders every page without a browser and writes its HTML into the published files. A page therefore renders once with no JavaScript and with the knobs at their default: call JavaScript only from `OnAfterRenderAsync`, and read a file with the injected `HttpClient`. `Shell/Boot.razor` is the bar and the note that show until the app takes over.
 
 ## Rebuild klyroo-stack.css
 

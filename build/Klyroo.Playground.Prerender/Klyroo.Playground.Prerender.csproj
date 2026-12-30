@@ -1,0 +1,19 @@
+<Project Sdk="Microsoft.NET.Sdk">
+
+  <!-- Draws every page of the published playground once, on the build machine, and writes the HTML into its files: a visitor reads the page while
+       WebAssembly starts behind it. build/publish-playground.sh runs it. -->
+  <PropertyGroup>
+    <OutputType>Exe</OutputType>
+    <TargetFramework>net11.0</TargetFramework>
+    <RootNamespace>Klyroo.Playground.Prerender</RootNamespace>
+    <Nullable>enable</Nullable>
+    <ImplicitUsings>enable</ImplicitUsings>
+    <IsPackable>false</IsPackable>
+  </PropertyGroup>
+
+  <ItemGroup>
+    <FrameworkReference Include="Microsoft.AspNetCore.App" />
+    <ProjectReference Include="..\..\playground\Klyroo.Playground\Klyroo.Playground.csproj" />
+  </ItemGroup>
+
+</Project>

@@ -1,6 +1,7 @@
 @page "/ui"
 @using System.Text
 @using Klyroo.Playground.Shell
+@implements IDisposable
 @inject Knobs K
 
 <PgShell Library="_lib" DocsPage="getting-started/" DocsLabel="Getting started" OnReset="LoadKnobs"
@@ -10,7 +11,11 @@
             <PgSelect Key="component" Label="Component" T="string" Options="_components" @bind-Value="_component" OnChange="ComponentChanged" />
         </PgGroup>
         <PgGroup Title="Look">
-            @if (_component != "avatar" && _component != "input" && !IsBlock)
+            @if (_component == "loading")
+            {
+                <PgSelect Key="loader" Label="What waits" T="string" Options="_loaders" @bind-Value="_loader" />
+            }
+            @if (_component != "avatar" && _component != "input" && !IsBlock && !(_component == "loading" && _loader is "skeleton" or "text"))
             {
                 <PgSelect Key="color" Label="Color" Hint="A meaning, not a shade: the theme maps it to a palette." T="string" Options="_colors" @bind-Value="_color" />
             }
@@ -43,7 +48,7 @@
                 <PgSelect Key="orientation" Label="Orientation" T="KlyOrientation" Options="_orientations" @bind-Value="_orientation" />
             }
         </PgGroup>
-        @if (_component != "tabs")
+        @if (_component is not ("tabs" or "loading"))
         {
         <PgGroup Title="Content">
             @if (_component is "button" or "badge" or "switch" or "alert")
@@ -109,6 +114,7 @@
             {
                 <PgNumber Key="value" Label="Value" Min="0" Max="100" @bind-Value="_value" Disabled="_indeterminate" />
                 <PgSwitch Key="indeterminate" Label="Indeterminate" Hint="Work of unknown duration." @bind-Value="_indeterminate" />
+                <PgSelect Key="animation" Label="Motion" T="KlyProgressAnimation" Options="_animations" @bind-Value="_animation" Disabled="@(!_indeterminate)" />
                 <PgSwitch Key="status" Label="Show the percentage" @bind-Value="_status" />
             }
             @if (_component is "button" or "badge")
@@ -141,6 +147,14 @@
             @if (_component is "stat" or "meter" or "facts" or "breakdown" or "diff" or "list")
             {
                 <PgSwitch Key="loading" Label="Loading" Hint="A skeleton instead of the content." @bind-Value="_loading" />
+            }
+            @if (_component == "loading")
+            {
+                <PgSwitch Key="loading" Label="Loading" Hint="Off shows the content that takes the place." @bind-Value="_loading" />
+                @if (_loader is "page" or "bar")
+                {
+                    <PgSelect Key="animation" Label="Motion of the bar" T="KlyProgressAnimation" Options="_animations" @bind-Value="_animation" />
+                }
             }
             @if (_component == "facts" && !_grouped)
             {
@@ -178,7 +192,13 @@
                         <KlySwitch Label="@_label" Color="new KlyColor(_color)" Size="_size" Disabled="_disabled" Value="_on" ValueChanged="v => _on = v" />
                         break;
                     case "progress":
-                        <div class="w-full max-w-md"><KlyProgress Value="@(_indeterminate ? null : _value)" Color="new KlyColor(_color)" Size="_size" Status="_status" /></div>
+                        <div class="w-full max-w-md"><KlyProgress Value="@(_indeterminate ? null : _value)" Color="new KlyColor(_color)" Size="_size" Status="_status" Animation="_animation" /></div>
+                        break;
+                    case "loading":
+                        <div class="flex w-full max-w-md flex-col items-center gap-6">
+                            <Loaders Kind="@_loader" Loading="_loading" Color="new KlyColor(_color)" Animation="_animation" />
+                            <KlyButton Label="Load it again" Size="KlySize.Xs" Variant="ButtonVariant.Outline" Color="KlyColor.Neutral" OnClick="LoadAgainAsync" Disabled="_reloading" />
+                        </div>
                         break;
                     case "avatar":
                         <KlyAvatar Alt="@_label" Size="_size" />
@@ -205,6 +225,9 @@
             case "switch" or "progress":
                 <UiGallery Title="Every color" Options="_colors" Value="@_color" MinWidth="12rem" Sample="ColorSample" OnPick="p => Pick(_variant, p.Value)" />
                 break;
+            case "loading":
+                <UiGallery Title="Every way to wait" Options="_loaders" Value="@_loader" MinWidth="16rem" Sample="LoaderSample" OnPick="PickLoader" />
+                break;
             case "avatar":
                 <UiGallery Title="Every size" Options="_sizeNames" Value="@_size.ToString()" MinWidth="5rem" Sample="SizeSample" OnPick="PickSize" />
                 break;
@@ -224,7 +247,11 @@
         ("progress", "Progress", "How far a task is."), ("avatar", "Avatar", "A picture of a person, or their initials."), ("tabs", "Tabs", "Panels behind a row of tabs."),
         ("stat", "Stat", "One figure, its change and its trend."), ("meter", "Meter", "A measure against a maximum."), ("facts", "Facts", "Labels and values of a record."),
         ("breakdown", "Breakdown", "Lines of amounts and their total."), ("diff", "Diff", "Values before and after a change."), ("list", "List", "Steps, checks or plain lines."),
-        ("timeline", "Timeline", "Events in order."));
+        ("timeline", "Timeline", "Events in order."), ("loading", "Loading states", "What shows while the content is on its way."));
+    private static readonly IReadOnlyList<PgOption<string>> _loaders = PgOptions.Of(
+        ("page", "A whole page", "A bar at the top and blocks that draw their own skeleton."), ("skeleton", "Skeleton", "Gray shapes in the size of what comes."),
+        ("bar", "Progress bar", "For work you wait for: a file, an import."), ("button", "Button", "The action that was pressed."), ("text", "Shimmering text", "What an assistant is doing."));
+    private static readonly IReadOnlyList<PgOption<KlyProgressAnimation>> _animations = PgOptions.Of<KlyProgressAnimation>();
     private static readonly IReadOnlyList<PgOption<string>> _colors = PgOptions.Of("primary", "secondary", "success", "info", "warning", "error", "neutral");
     private static readonly IReadOnlyList<PgOption<KlySize>> _sizes = PgOptions.Of<KlySize>();
     private static readonly IReadOnlyList<PgOption<KlyOrientation>> _orientations = PgOptions.Of<KlyOrientation>();
@@ -232,6 +259,10 @@
         PgOptions.Of([("default", "Klyroo.UI theme"), .. Libraries.All.Select(l => (l.Slug, l.Name))]);
 
     private string _component = "button", _color = "primary", _variant = "Solid", _label = "Save changes", _description = "Your changes were saved to the workspace.", _placeholder = "Search the workspace", _accent = "default";
+    private string _loader = "page";
+    private KlyProgressAnimation _animation;
+    private bool _reloading;
+    private readonly CancellationTokenSource _cts = new();
     private KlySize _size;
     private KlyOrientation _orientation;
     private int _value;
@@ -415,6 +446,36 @@
         K.Put("size", look.Value);
     }
 
+    private RenderFragment LoaderSample((string Value, string Column) look) =>
+        @<Loaders Kind="@look.Value" Loading="true" Color="new KlyColor(_color)" Animation="_animation" />;
+
+    private void PickLoader((string Value, string Column) look)
+    {
+        _loader = look.Value;
+        K.Put("loader", look.Value);
+    }
+
+    // A load of two seconds and a half: the placeholder, then the content in the same place. The knob keeps its value.
+    private async Task LoadAgainAsync()
+    {
+        (_reloading, _loading) = (true, true);
+        try
+        {
+            await Task.Delay(2500, _cts.Token);
+        }
+        catch (OperationCanceledException)
+        {
+            return;
+        }
+        (_reloading, _loading) = (false, false);
+    }
+
+    public void Dispose()
+    {
+        _cts.Cancel();
+        _cts.Dispose();
+    }
+
     private void PickLook((string Value, string Column) look)
     {
         switch (_component)
@@ -458,7 +519,10 @@
         _leading = K.Bool("leading", true);
         _trailing = K.Bool("trailing", false);
         _disabled = K.Bool("disabled", false);
-        _loading = K.Bool("loading", false);
+        _loading = K.Bool("loading", _component == "loading");
+        _loader = K.Str("loader", "page");
+        if (_loaders.All(l => l.Value != _loader)) _loader = "page";
+        _animation = K.Enum("animation", KlyProgressAnimation.Carousel);
         _block = K.Bool("block", false);
         _close = K.Bool("close", true);
         _on = K.Bool("on", true);
@@ -506,6 +570,7 @@
         _variant = DefaultVariant(_component);
         _label = DefaultLabel(_component);
         _format = DefaultFormat(_component);
+        _loading = K.Bool("loading", _component == "loading");
         K.Put("variant", _variant);
         K.Put("label", _label);
         K.Put("format", _format);
@@ -561,7 +626,10 @@
                 sb.Append($"<KlySwitch Label=\"{_label}\"{color}{size}{(_disabled ? " Disabled=\"true\"" : "")} @bind-Value=\"_on\" />\n");
                 break;
             case "progress":
-                sb.Append($"<KlyProgress{(_indeterminate ? "" : $" Value=\"{_value}\"")}{color}{size}{(_status ? " Status=\"true\"" : "")} />\n");
+                sb.Append($"<KlyProgress{(_indeterminate ? "" : $" Value=\"{_value}\"")}{color}{size}{(_status ? " Status=\"true\"" : "")}{(_indeterminate && _animation != KlyProgressAnimation.Carousel ? $" Animation=\"KlyProgressAnimation.{_animation}\"" : "")} />\n");
+                break;
+            case "loading":
+                sb.Append(Loaders.Razor(_loader, _color, _animation));
                 break;
             case "avatar":
                 sb.Append($"<KlyAvatar Alt=\"{_label}\"{size} />\n");

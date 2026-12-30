@@ -192,7 +192,7 @@ build/publish-playground.sh <out-dir> [base-path]   # base-path defaults to /pla
 python3 -m http.server 8000 --directory <parent-of-out-dir>
 ```
 
-The script writes the app, a `404.html` that restores the route on GitHub Pages (a deep link such as `/playground/table/?q=ada` lands on it, since Pages has no server routes) and `.nojekyll`. The documentation sites link to it from their header and from the home page of each library (`playground` in `docs-site/Klyroo.Docs.Site/libraries.yml`).
+The script writes the app, the HTML of each page (`build/Klyroo.Playground.Prerender` draws them once with the same components, so a visitor reads the page while WebAssembly starts behind it), a `404.html` that restores the route on GitHub Pages (a deep link such as `/playground/table/?q=ada` lands on it, since Pages has no server routes) and `.nojekyll`. The documentation sites link to it from their header and from the home page of each library (`playground` in `docs-site/Klyroo.Docs.Site/libraries.yml`).
 
 ## Quick start
 

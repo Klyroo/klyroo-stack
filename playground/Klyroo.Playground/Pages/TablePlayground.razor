@@ -20,6 +20,7 @@
             <PgSwitch Key="multi" Label="Sort menu for several columns" Hint="Shift+click on a header adds a sort in any case." @bind-Value="_multiSort" />
             <PgSelect Key="paging" Label="Paging mode" T="DataListPagingMode" Options="_pagingModes" @bind-Value="_paging" OnChange="Rebuild" Disabled="_tree" Hint="@(_tree ? "A tree shows every top-level row: paging is off." : null)" />
             <PgNumber Key="size" Label="Page size" Min="5" Max="100" Step="5" @bind-Value="_pageSize" OnChange="Rebuild" Disabled="@(_tree || _paging == DataListPagingMode.None)" />
+            <PgNumber Key="wait" Label="Server delay (ms)" Hint="@(_tree ? "The tree is in memory." : "Reads the rows from a provider that answers late, like a slow server.")" Min="0" Max="3000" Step="500" @bind-Value="_wait" OnChange="Rebuild" Disabled="_tree" />
         </PgGroup>
         <PgGroup Title="Rows">
             <PgSwitch Key="tree" Label="Tree of reporting lines" Hint="Rows carry their reports. Off shows the flat list." @bind-Value="_tree" OnChange="Rebuild" />
@@ -39,8 +40,8 @@
     </Knobs>
     <Stage>
         <PgPanel Title="Employees" Note="@(_tree ? "sample data, reporting tree" : "sample data, 200 rows")" Flush>
-            @{ var items = _tree ? Employees.Tree : Employees.All; }
-            <KlyDataList @key="_signature" @ref="_list" TItem="Employee" Schema="_schemaInstance" Items="items" Label="Employees"
+            @{ var items = _tree ? Employees.Tree : _wait > 0 ? null : Employees.All; }
+            <KlyDataList @key="_signature" @ref="_list" TItem="Employee" Schema="_schemaInstance" Items="items" Provider="@(items is null ? ReadSlowlyAsync : null)" Label="Employees"
                              PagingMode="EffectivePaging" Density="_density" Selectable="@(_selection ? true : null)">
                     <div class="table-toolbar">
                         @if (_search)
@@ -82,8 +83,8 @@
                                 <KlyDataListFieldColumn TItem="Employee" Field="department" Title="Department" />
                                 <KlyDataListFieldColumn TItem="Employee" Field="title" Title="Title" />
                                 <KlyDataListFieldColumn TItem="Employee" Field="country" Title="Country" />
-                                <KlyDataListTemplateColumn TItem="Employee" Key="status" Title="Status"><Template Context="employee">@Words.Humanize(employee.Status.ToString())</Template></KlyDataListTemplateColumn>
-                                <KlyDataListFieldColumn TItem="Employee" Field="salary" Title="Salary" Format="C0" Align="DataListAlign.End" Summary="@(_totals && !_tree ? DataListSummaryKind.Sum : DataListSummaryKind.None)" />
+                                <KlyDataListTemplateColumn TItem="Employee" Key="status" Title="Status" Skeleton="DataListSkeletonKind.Badge"><Template Context="employee">@Words.Humanize(employee.Status.ToString())</Template></KlyDataListTemplateColumn>
+                                <KlyDataListFieldColumn TItem="Employee" Field="salary" Title="Salary" Format="C0" Align="DataListAlign.End" Skeleton="DataListSkeletonKind.Number" Summary="@(_totals && !_tree ? DataListSummaryKind.Sum : DataListSummaryKind.None)" />
                                 <KlyDataListFieldColumn TItem="Employee" Field="hired" Title="Hired" Format="yyyy-MM-dd" />
                             </KlyDataListTable>
                         </div>
@@ -119,7 +120,7 @@
     private string _filterUi = "tags", _sort = "name", _group = "none";
     private DataListPagingMode _paging;
     private DataListDensity _density;
-    private int _pageSize;
+    private int _pageSize, _wait;
     private string? _message;
     private string _urlState = "";
     private string _signature = "";
@@ -179,6 +180,7 @@
         _multiSort = K.Bool("multi", false);
         _paging = K.Enum("paging", DataListPagingMode.Offset);
         _pageSize = K.Int("size", 10, 5, 100);
+        _wait = K.Int("wait", 0, 0, 3000);
         _tree = K.Bool("tree", false);
         _group = K.Str("group", "none");
         _totals = K.Bool("totals", false);
@@ -197,7 +199,7 @@
     // old one and reads its state from them again.
     private void Rebuild()
     {
-        var signature = $"{_fOption}{_fNumber}{_fDate}{_sort}{_paging}{_pageSize}{_tree}{_selection}";
+        var signature = $"{_fOption}{_fNumber}{_fDate}{_sort}{_paging}{_pageSize}{_tree}{_selection}{_wait}";
         if (signature == _signature) return;
         _signature = signature;
         _schemaInstance = BuildSchema();
@@ -228,6 +230,13 @@
         }
         s.DefaultPageSize(_pageSize);
     });
+
+    // What a server does with the request of the list, late on purpose.
+    private async ValueTask<DataListResult<Employee>> ReadSlowlyAsync(DataListRequest request, CancellationToken cancellationToken)
+    {
+        await Task.Delay(_wait, cancellationToken);
+        return _schemaInstance.ExecuteInMemory(Employees.All, request);
+    }
 
     private IReadOnlyList<DataListAction<Employee>> BuildBulk() =>
     [
@@ -291,11 +300,13 @@
 
     private IReadOnlyList<CodeTab> CodeTabs => [new("Employees.razor", "html", RazorCode()), new("Schema.cs", "csharp", SchemaCode())];
 
+    private bool Slow => _wait > 0 && !_tree;
+
     private string RazorCode()
     {
         var sb = new StringBuilder();
         var items = _tree ? "Roots" : "Staff";
-        sb.Append($"<KlyDataList TItem=\"Employee\" Schema=\"Schema\" Items=\"{items}\" Label=\"Employees\"");
+        sb.Append($"<KlyDataList TItem=\"Employee\" Schema=\"Schema\" {(Slow ? "Provider=\"ReadAsync\"" : $"Items=\"{items}\"")} Label=\"Employees\"");
         if (EffectivePaging != DataListPagingMode.Offset) sb.Append($"\n             PagingMode=\"DataListPagingMode.{EffectivePaging}\"");
         if (_density != DataListDensity.Default) sb.Append($"\n             Density=\"DataListDensity.{_density}\"");
         if (_selection) sb.Append("\n             Selectable=\"true\"");
@@ -335,8 +346,8 @@
             "<KlyDataListFieldColumn TItem=\"Employee\" Field=\"department\" Title=\"Department\" />",
             "<KlyDataListFieldColumn TItem=\"Employee\" Field=\"title\" Title=\"Title\" />",
             "<KlyDataListFieldColumn TItem=\"Employee\" Field=\"country\" Title=\"Country\" />",
-            "<KlyDataListTemplateColumn TItem=\"Employee\" Key=\"status\" Title=\"Status\">\n    <Template Context=\"e\">@Humanize(e.Status)</Template>\n</KlyDataListTemplateColumn>",
-            "<KlyDataListFieldColumn TItem=\"Employee\" Field=\"salary\" Title=\"Salary\" Format=\"C0\" Align=\"DataListAlign.End\"" + (_totals && !_tree ? " Summary=\"DataListSummaryKind.Sum\"" : "") + " />",
+            "<KlyDataListTemplateColumn TItem=\"Employee\" Key=\"status\" Title=\"Status\"" + (Slow ? " Skeleton=\"DataListSkeletonKind.Badge\"" : "") + ">\n    <Template Context=\"e\">@Humanize(e.Status)</Template>\n</KlyDataListTemplateColumn>",
+            "<KlyDataListFieldColumn TItem=\"Employee\" Field=\"salary\" Title=\"Salary\" Format=\"C0\" Align=\"DataListAlign.End\"" + (Slow ? " Skeleton=\"DataListSkeletonKind.Number\"" : "") + (_totals && !_tree ? " Summary=\"DataListSummaryKind.Sum\"" : "") + " />",
             "<KlyDataListFieldColumn TItem=\"Employee\" Field=\"hired\" Title=\"Hired\" Format=\"yyyy-MM-dd\" />",
         ];
         foreach (var line in cols.SelectMany(c => c.Split('\n'))) sb.Append(pad).Append("        ").Append(line).Append('\n');
@@ -373,6 +384,7 @@
             _ => "",
         });
         sb.Append($"    .DefaultPageSize({_pageSize}));\n");
+        if (Slow) sb.Append("\n// The page asks the server for the rows it shows. The skeleton is there until the first answer.\nprivate async ValueTask<DataListResult<Employee>> ReadAsync(DataListRequest request, CancellationToken cancellationToken) =>\n    await Api.EmployeesAsync(request, cancellationToken);\n");
         if (!_tree && _group != "none")
         {
             var member = _group switch { "department" => "Department", "country" => "Country", _ => "Status" };

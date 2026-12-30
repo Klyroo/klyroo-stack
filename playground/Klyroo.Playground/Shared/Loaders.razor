@@ -1,0 +1,149 @@
+@* The parts of Klyroo.UI that stand in for content on its way, each with the content it makes room for. The UI page shows one in its preview and all of them in a gallery. *@
+@switch (Kind)
+{
+    case "page":
+        <div class="flex w-full min-w-0 flex-col gap-4" aria-busy="@(Loading ? "true" : "false")">
+            <div class="h-1">
+                @if (Loading)
+                {
+                    <KlyProgress Size="KlySize.Xs" Color="Color" Animation="Animation" AriaLabel="Loading the order" />
+                }
+            </div>
+            <KlyStat Title="Order ORD-1042" Value="12400m" Format="C0" Culture="_culture" Loading="Loading" />
+            <KlyFacts Items="_facts" Loading="Loading" />
+        </div>
+        break;
+    case "skeleton":
+        <div class="flex w-full min-w-0 flex-col gap-4" aria-busy="@(Loading ? "true" : "false")">
+            <div class="flex items-center gap-3">
+                @if (Loading)
+                {
+                    <KlySkeleton Class="size-10 shrink-0 rounded-full" />
+                    <div class="grid flex-1 gap-2">
+                        <KlySkeleton Class="h-4 w-1/2" />
+                        <KlySkeleton Class="h-3 w-3/4" />
+                    </div>
+                }
+                else
+                {
+                    <KlyAvatar Alt="Ada Lovelace" Size="KlySize.Lg" />
+                    <div class="grid flex-1 text-sm">
+                        <span class="font-semibold text-(--klyroo-text-highlighted)">Ada Lovelace</span>
+                        <span class="text-(--klyroo-text-muted)">Joined the workspace in March</span>
+                    </div>
+                }
+            </div>
+            @if (Loading)
+            {
+                <KlySkeleton Class="h-20 w-full" />
+            }
+            else
+            {
+                <p class="m-0 min-h-20 text-sm text-(--klyroo-text-muted)">Wrote the first program for a machine that was never built. Now reviews pull requests and keeps the notes of the team in order.</p>
+            }
+        </div>
+        break;
+    case "bar":
+        <div class="w-full"><KlyProgress Value="@(Loading ? null : 100)" Color="Color" Animation="Animation" AriaLabel="Import of the file" /></div>
+        break;
+    case "button":
+        <KlyButton Label="@(Loading ? "Saving" : "Save changes")" Color="Color" Loading="Loading" />
+        break;
+    default:
+        @if (Loading)
+        {
+            <KlyChatShimmer Text="Reading twelve invoices" />
+        }
+        else
+        {
+            <span>Twelve invoices read, two are late.</span>
+        }
+        break;
+}
+
+@code {
+    [Parameter, EditorRequired] public string Kind { get; set; } = "page";
+    [Parameter] public bool Loading { get; set; }
+    [Parameter] public KlyColor Color { get; set; } = KlyColor.Primary;
+    [Parameter] public KlyProgressAnimation Animation { get; set; }
+
+    private static readonly System.Globalization.CultureInfo _culture = System.Globalization.CultureInfo.GetCultureInfo("en-US");
+
+    private static readonly IReadOnlyList<KlyFact> _facts =
+    [
+        new("Status") { Badge = new KlyBadgeItem("Paid") { Color = KlyColor.Success, Icon = "check" } },
+        new("Customer") { Value = "Acme Corp" },
+        new("Delivery") { Value = "March 12" },
+    ];
+
+    /// <summary>What the preview shows, as an app writes it: null until the data is there.</summary>
+    public static string Razor(string kind, string color, KlyProgressAnimation animation)
+    {
+        var look = (color == "primary" ? "" : $" Color=\"KlyColor.{char.ToUpperInvariant(color[0])}{color[1..]}\"") + (animation == KlyProgressAnimation.Carousel ? "" : $" Animation=\"KlyProgressAnimation.{animation}\"");
+        var buttonLook = color == "primary" ? "" : $" Color=\"KlyColor.{char.ToUpperInvariant(color[0])}{color[1..]}\"";
+        return kind switch
+        {
+            "page" => $$"""
+                <div aria-busy="@(_order is null ? "true" : "false")">
+                    @if (_order is null)
+                    {
+                        <KlyProgress Size="KlySize.Xs"{{look}} AriaLabel="Loading the order" />
+                    }
+                    <KlyStat Title="Order ORD-1042" Value="@(_order?.Total ?? 0)" Format="C0" Loading="@(_order is null)" />
+                    <KlyFacts Items="@(_order?.Facts ?? [])" Loading="@(_order is null)" />
+                </div>
+
+                @code {
+                    private Order? _order;
+
+                    protected override async Task OnInitializedAsync() => _order = await Orders.FindAsync("ORD-1042");
+                }
+
+                """,
+            "skeleton" => """
+                @if (_person is null)
+                {
+                    <div class="flex items-center gap-3" aria-busy="true">
+                        <KlySkeleton Class="size-10 shrink-0 rounded-full" />
+                        <div class="grid flex-1 gap-2">
+                            <KlySkeleton Class="h-4 w-1/2" />
+                            <KlySkeleton Class="h-3 w-3/4" />
+                        </div>
+                    </div>
+                }
+                else
+                {
+                    <PersonCard Person="_person" />
+                }
+
+                """,
+            "bar" => $"@* Without a value the bar moves: the duration is unknown. Set Value as soon as you can count. *@\n<KlyProgress Value=\"@_percent\"{look} AriaLabel=\"Import of the file\" />\n\n@code {{\n    private double? _percent;\n}}\n",
+            "button" => $$"""
+                <KlyButton Label="@(_saving ? "Saving" : "Save changes")"{{buttonLook}} Loading="_saving" OnClick="SaveAsync" />
+
+                @code {
+                    private bool _saving;
+
+                    private async Task SaveAsync()
+                    {
+                        _saving = true;
+                        try { await Orders.SaveAsync(); }
+                        finally { _saving = false; }
+                    }
+                }
+
+                """,
+            _ => """
+                @if (_answer is null)
+                {
+                    <KlyChatShimmer Text="Reading twelve invoices" />
+                }
+                else
+                {
+                    <span>@_answer</span>
+                }
+
+                """,
+        };
+    }
+}
