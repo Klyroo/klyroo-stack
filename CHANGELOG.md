@@ -19,6 +19,13 @@ The format is based on [Keep a Changelog](https://keepachangelog.com/en/1.1.0/),
 - The API reference leaves out the types of a namespace named `Internal`, and shows the signature of a delegate.
 - CI runs every benchmark once, and fails on code that `dotnet format` would change. The benchmarks program exits with 1 when a benchmark fails.
 - The MCP server uses ModelContextProtocol 2.5.0.
+- The `klyroo-headless` template prints one line per library, with a comment on what each does.
+
+### Fixed
+
+- `dotnet new klyroo-admin --help` explains `--interactivity`, its values and `--product-name`. It showed the description of the template for each of them.
+- The CSV export of the `klyroo-admin` template quotes a name that holds a comma and neutralizes one that starts like a formula: it uses `DataListCsv` in place of joined text.
+- The delete confirmation of the two web templates reads right for one row.
 
 ## [0.1.0-preview.4]
 
