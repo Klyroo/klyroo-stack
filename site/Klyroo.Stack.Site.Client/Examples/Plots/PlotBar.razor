@@ -1,0 +1,11 @@
+<KlyPlot Definition="_chart" AriaLabel="Sales by month" Width="420" Height="260" />
+
+@code {
+    private static readonly (string Month, int Sales)[] Months = [("Jan", 42), ("Feb", 51), ("Mar", 47), ("Apr", 63), ("May", 72), ("Jun", 68)];
+
+    private readonly ChartDefinition _chart = new()
+    {
+        Marks = [Mark.BarY(Months, m => m.Month, m => m.Sales)],
+        Y = new() { Label = "Sales" },
+    };
+}

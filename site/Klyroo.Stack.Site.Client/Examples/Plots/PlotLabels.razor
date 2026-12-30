@@ -1,0 +1,17 @@
+<KlyPlot Definition="_chart" AriaLabel="Votes by candidate, with the value on each bar" Width="420" Height="260" />
+
+@code {
+    private static readonly (string Name, int Votes)[] Candidates = [("Martin", 412), ("Bernard", 365), ("Petit", 198), ("Moreau", 121)];
+
+    private readonly ChartDefinition _chart = new()
+    {
+        Marks =
+        [
+            // One color per bar, and the name on the axis: the legend would repeat it.
+            Mark.BarY(Candidates, c => c.Name, c => c.Votes) with { ColorBy = c => c.Name },
+            Mark.Text(Candidates, c => c.Name, c => c.Votes, c => $"{c.Votes}") with { Dy = -8, Strong = true, Size = 13 },
+        ],
+        Y = new() { Visible = false, Grid = false, Max = 460 },
+        Legend = false,
+    };
+}

@@ -1,0 +1,16 @@
+<KlyPlot Definition="_chart" AriaLabel="Base rate since 2021" Width="420" Height="260" />
+
+@code {
+    // A rate holds until the next decision, so the line is flat between two of them.
+    private static readonly (DateOnly Day, double Rate)[] Decisions =
+    [
+        (new(2021, 1, 1), 0.005), (new(2022, 7, 1), 0.01), (new(2022, 11, 1), 0.02), (new(2023, 3, 1), 0.03),
+        (new(2023, 9, 1), 0.04), (new(2024, 9, 1), 0.035), (new(2025, 3, 1), 0.025), (new(2026, 9, 1), 0.02),
+    ];
+
+    private readonly ChartDefinition _chart = new()
+    {
+        Marks = [Mark.LineY(Decisions, d => d.Day, d => d.Rate) with { Curve = ChartCurve.StepAfter, Points = true }],
+        Y = new() { Label = "Rate", Format = "P1", Zero = true },
+    };
+}

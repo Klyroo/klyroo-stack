@@ -1,0 +1,12 @@
+<KlyPlot Definition="_chart" AriaLabel="Storage used: 73%" Width="420" Height="240" />
+
+@code {
+    private static readonly (string Name, int Value)[] Storage = [("Used", 73), ("Free", 27)];
+
+    private readonly ChartDefinition _chart = new()
+    {
+        Marks = [Mark.Pie(Storage, s => s.Name, s => s.Value) with { InnerRadius = 0.8, ShowShare = false, Center = "73%", CenterLabel = "of 2 TB" }],
+        Color = new() { Domain = ["Used", "Free"], Palette = ["chart-1", ChartColor.Border] },
+        Legend = false,
+    };
+}

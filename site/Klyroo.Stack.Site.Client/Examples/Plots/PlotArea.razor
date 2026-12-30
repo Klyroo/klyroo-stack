@@ -1,0 +1,12 @@
+<KlyPlot Definition="_chart" AriaLabel="Orders by month against the goal" Width="420" Height="260" />
+
+@code {
+    private static readonly (string Month, int Orders)[] Months =
+        [("Jan", 320), ("Feb", 410), ("Mar", 380), ("Apr", 520), ("May", 610), ("Jun", 580), ("Jul", 720), ("Aug", 790)];
+
+    private readonly ChartDefinition _chart = new()
+    {
+        Marks = [Mark.AreaY(Months, m => m.Month, m => m.Orders) with { Curve = ChartCurve.Monotone }, Mark.RuleY(600, "Goal")],
+        Y = new() { Label = "Orders" },
+    };
+}

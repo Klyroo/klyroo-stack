@@ -1,0 +1,15 @@
+<KlyPlot Definition="_chart" AriaLabel="Size of the folders of a disk" Width="420" Height="280" />
+
+@code {
+    private static readonly (string Folder, string Kind, double Size)[] Folders =
+    [
+        ("Photos", "Media", 182), ("Videos", "Media", 146), ("Music", "Media", 58), ("Projects", "Work", 97), ("Backups", "Work", 74),
+        ("Mail", "Work", 31), ("Games", "Apps", 88), ("Editors", "Apps", 29), ("Browsers", "Apps", 17), ("Fonts", "Apps", 9),
+    ];
+
+    private readonly ChartDefinition _chart = new()
+    {
+        Marks = [Mark.Treemap(Folders, f => f.Folder, f => f.Size) with { ColorBy = f => f.Kind }],
+        Y = new() { Formatter = (value, culture) => value.ToText("0", culture) + " GB" },
+    };
+}

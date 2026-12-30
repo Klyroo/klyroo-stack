@@ -1,0 +1,16 @@
+<KlyPlot Definition="_chart" AriaLabel="Yield of five seeds with its margin of error" Width="420" Height="260" />
+
+@code {
+    private static readonly (string Seed, double Yield, double Error)[] Seeds = [("A", 5.1, 0.5), ("B", 6.4, 0.8), ("C", 5.8, 0.4), ("D", 7.2, 0.6), ("E", 6.9, 1.1)];
+
+    private readonly ChartDefinition _chart = new()
+    {
+        Marks =
+        [
+            Mark.Link(Seeds, s => s.Seed, s => s.Yield - s.Error, s => s.Seed, s => s.Yield + s.Error) with { Width = 3, Color = ChartColor.BorderAccented, Focusable = false },
+            Mark.Dot(Seeds, s => s.Seed, s => s.Yield) with { Radius = 6, Detail = s => $"± {s.Error}" },
+        ],
+        X = new() { Label = "Seed" },
+        Y = new() { Label = "Tonnes per hectare", Format = "0.0" },
+    };
+}

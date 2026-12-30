@@ -1,0 +1,17 @@
+<KlyPlot Definition="_chart" AriaLabel="Response time before and after a release" Width="420" Height="260" />
+
+@code {
+    private static readonly double[] Before = Enumerable.Range(1, 300).Select(i => 180 + 34 * Math.Sin(i * 1.7) + 22 * Math.Sin(i * 0.61)).ToArray();
+    private static readonly double[] After = Enumerable.Range(1, 300).Select(i => 118 + 24 * Math.Sin(i * 1.3) + 15 * Math.Sin(i * 0.47)).ToArray();
+
+    private readonly ChartDefinition _chart = new()
+    {
+        Marks =
+        [
+            Mark.AreaY(ChartTransform.Density(Before), p => p.X, p => p.Y) with { Label = "Before", Arrange = ChartArrange.Overlap },
+            Mark.AreaY(ChartTransform.Density(After), p => p.X, p => p.Y) with { Label = "After", Arrange = ChartArrange.Overlap },
+        ],
+        X = new() { Label = "Response time (ms)", Format = "0" },
+        Y = new() { Visible = false, Grid = false, Format = "P2" },
+    };
+}

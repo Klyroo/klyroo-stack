@@ -1,0 +1,12 @@
+<KlyPlot Definition="_chart" AriaLabel="Population of cities on a square root scale" Width="420" Height="280" />
+
+@code {
+    private static readonly (string City, double Thousands)[] Cities =
+        [("Paris", 2100), ("Marseille", 870), ("Lyon", 520), ("Toulouse", 500), ("Nantes", 320), ("Lille", 236), ("Annecy", 131), ("Quimper", 63), ("Auch", 22)];
+
+    private readonly ChartDefinition _chart = new()
+    {
+        Marks = [Mark.BarX(Cities, c => c.Thousands, c => c.City)],
+        X = new() { Scale = ChartScale.Sqrt, Label = "Thousands of people", Format = "N0" },
+    };
+}

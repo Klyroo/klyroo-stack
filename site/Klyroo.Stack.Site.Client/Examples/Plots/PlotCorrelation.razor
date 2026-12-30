@@ -1,0 +1,16 @@
+<KlyPlot Definition="_chart" AriaLabel="Correlation between five measures" Width="420" Height="320" />
+
+@code {
+    private static readonly string[] Measures = ["Price", "Size", "Rooms", "Age", "Distance"];
+    private static readonly double[][] Matrix =
+        [[1, 0.82, 0.67, -0.41, -0.58], [0.82, 1, 0.79, -0.22, -0.15], [0.67, 0.79, 1, -0.18, 0.06], [-0.41, -0.22, -0.18, 1, -0.33], [-0.58, -0.15, 0.06, -0.33, 1]];
+
+    private readonly ChartDefinition _chart = new()
+    {
+        Marks =
+        [
+            Mark.Cell(Matrix.SelectMany((row, y) => row.Select((value, x) => (X: Measures[x], Y: Measures[y], Value: value))), c => c.X, c => c.Y, c => c.Value) with { ShowValue = true },
+        ],
+        Color = new() { Middle = 0, Min = -1, Max = 1, Format = "0.00", Label = "Correlation" },
+    };
+}

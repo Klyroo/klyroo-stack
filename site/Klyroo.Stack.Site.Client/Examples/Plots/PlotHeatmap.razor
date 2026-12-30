@@ -1,0 +1,19 @@
+<KlyPlot Definition="_chart" AriaLabel="Orders by day and hour" Width="420" Height="260" />
+
+@code {
+    private static readonly string[] Days = ["Mon", "Tue", "Wed", "Thu", "Fri"];
+    private static readonly int[][] Orders =
+        [[12, 31, 46, 38, 27, 9], [15, 34, 52, 41, 30, 14], [11, 29, 49, 44, 33, 12], [18, 37, 58, 47, 39, 21], [21, 42, 63, 51, 28, 7]];
+
+    private readonly ChartDefinition _chart = new()
+    {
+        Marks =
+        [
+            Mark.Cell(Orders.SelectMany((row, d) => row.Select((orders, h) => (Day: Days[d], Hour: $"{8 + h * 2}:00", Orders: orders))), c => c.Hour, c => c.Day, c => c.Orders) with
+            {
+                ShowValue = true,
+            },
+        ],
+        Color = new() { Label = "Orders" },
+    };
+}

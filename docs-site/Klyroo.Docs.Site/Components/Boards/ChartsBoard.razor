@@ -1,0 +1,17 @@
+@using Klyroo.Stack.Site.Client.Examples.Plots
+@* The board of Klyroo.Charts: nine charts of the gallery that differ the most, in the theme the reader picks, and the way to all of them. *@
+<section class="cg-board" aria-labelledby="cg-board-title">
+    <div class="cg-board-head">
+        <h2 id="cg-board-title">Pick a theme. Every chart follows.</h2>
+        <a class="cg-all" href="examples/">See the @PlotCatalog.Families.Sum(f => f.Examples.Count) charts with their code <KlyIcon Name="ph:arrow-right" /></a>
+    </div>
+    <ChartThemeBar ShowCode="false" />
+    <ChartCards Examples="_examples" ShowCode="false" />
+</section>
+
+@code {
+    private static readonly Type[] Picks =
+        [typeof(PlotAreaForecast), typeof(PlotBarStacked), typeof(PlotSankey), typeof(PlotBubble), typeof(PlotHeatmap), typeof(PlotCandles), typeof(PlotRidge), typeof(PlotTreemap), typeof(PlotAreaStream)];
+
+    private static readonly IReadOnlyList<PlotExample> _examples = [.. Picks.Select(type => PlotCatalog.Families.SelectMany(f => f.Examples).First(e => e.Type == type))];
+}

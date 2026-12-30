@@ -1,0 +1,17 @@
+<KlyPlot Definition="_chart" AriaLabel="Electricity by source" Width="420" Height="260" />
+
+@code {
+    private static readonly (string Source, double[] Twh)[] Sources =
+    [
+        ("Nuclear", [379, 335, 361, 279, 320, 361, 366]),
+        ("Hydro", [56, 61, 59, 45, 55, 71, 64]),
+        ("Wind", [34, 40, 37, 38, 51, 47, 52]),
+        ("Solar", [12, 13, 14, 19, 22, 25, 31]),
+    ];
+
+    private readonly ChartDefinition _chart = new()
+    {
+        Marks = [Mark.AreaY(Sources.SelectMany(s => s.Twh.Select((v, i) => (s.Source, Year: $"{2019 + i}", Twh: v))), r => r.Year, r => r.Twh) with { ColorBy = r => r.Source }],
+        Y = new() { Label = "TWh" },
+    };
+}

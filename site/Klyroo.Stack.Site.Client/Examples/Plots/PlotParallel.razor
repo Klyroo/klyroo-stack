@@ -1,0 +1,25 @@
+<KlyPlot Definition="_chart" AriaLabel="Cars compared on five measures" Width="420" Height="280" />
+
+@code {
+    private static readonly string[] Measures = ["Power", "Weight", "Range", "Boot", "Price"];
+
+    // Each measure is a share of its own highest value, so that they fit one axis.
+    private static readonly (string Kind, double[] Shares)[] Cars =
+        [("City", [0.3, 0.45, 0.4, 0.3, 0.25]), ("City", [0.35, 0.5, 0.45, 0.35, 0.3]), ("Family", [0.55, 0.75, 0.8, 0.95, 0.5]), ("Family", [0.6, 0.8, 0.7, 0.85, 0.55]), ("Sport", [1, 0.7, 0.55, 0.25, 0.95])];
+
+    private readonly ChartDefinition _chart = new()
+    {
+        Marks =
+        [
+            .. Cars.Select(car => Mark.LineY(car.Shares.Select((share, i) => (Measure: Measures[i], Share: share)), v => v.Measure, v => v.Share) with
+            {
+                Label = car.Kind,
+                Color = car.Kind switch { "City" => "chart-1", "Family" => "chart-2", _ => "chart-6" },
+                Points = true,
+                Dash = [],
+            }),
+        ],
+        X = new() { Grid = true },
+        Y = new() { Format = "P0", Min = 0, Max = 1.04, Nice = false },
+    };
+}

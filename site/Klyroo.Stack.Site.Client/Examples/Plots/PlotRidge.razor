@@ -1,0 +1,19 @@
+<KlyPlot Definition="_chart" AriaLabel="Temperatures of a year, one curve per season" Width="420" Height="300" />
+
+@code {
+    private static readonly string[] Seasons = ["Winter", "Spring", "Summer", "Autumn"];
+    private static readonly double[] Means = [4, 12, 22, 13];
+
+    // Each season is an area over its own base line, drawn from the top one to the bottom one.
+    private readonly ChartDefinition _chart = new()
+    {
+        Marks =
+        [
+            .. Seasons.Select((season, k) => Mark.AreaY(
+                ChartTransform.Density(Enumerable.Range(1, 90).Select(day => Means[k] + 4 * Math.Sin(day * 1.9) + 2.5 * Math.Sin(day * 0.7))),
+                p => p.X, p => 3 - k + p.Y * 14) with { From = _ => 3 - k, Label = season, Opacity = 0.55, Focusable = false }),
+        ],
+        X = new() { Label = "°C", Grid = true },
+        Y = new() { Visible = false, Grid = false },
+    };
+}

@@ -1,0 +1,10 @@
+<KlyPlot Definition="_chart" AriaLabel="Budget by use" Width="420" Height="260" />
+
+@code {
+    private static readonly (string Use, double Share)[] Budget = [("Salaries", 54), ("Offices", 18), ("Cloud", 14), ("Travel", 8), ("Other", 6)];
+
+    private readonly ChartDefinition _chart = new()
+    {
+        Marks = [Mark.Pie(Budget, b => b.Use, b => b.Share)],
+    };
+}

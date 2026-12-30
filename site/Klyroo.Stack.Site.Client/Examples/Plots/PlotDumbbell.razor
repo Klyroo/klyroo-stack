@@ -1,0 +1,18 @@
+<KlyPlot Definition="_chart" AriaLabel="Pay gap by job" Width="420" Height="280" />
+
+@code {
+    private static readonly (string Job, double Women, double Men)[] Jobs =
+        [("Director", 88, 104), ("Engineer", 61, 66), ("Designer", 52, 54), ("Analyst", 47, 52), ("Assistant", 33, 34)];
+
+    private readonly ChartDefinition _chart = new()
+    {
+        Marks =
+        [
+            Mark.Link(Jobs, j => j.Women, j => j.Job, j => j.Men, j => j.Job) with { Width = 4, Color = ChartColor.Border, Focusable = false },
+            Mark.Dot(Jobs, j => j.Women, j => j.Job) with { Label = "Women", Radius = 7 },
+            Mark.Dot(Jobs, j => j.Men, j => j.Job) with { Label = "Men", Radius = 7 },
+        ],
+        X = new() { Grid = true, Formatter = (value, culture) => value.ToText("C0", culture) + "K" },
+        Y = new() { Grid = false },
+    };
+}

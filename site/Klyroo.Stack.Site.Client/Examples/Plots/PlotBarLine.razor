@@ -1,0 +1,17 @@
+<KlyPlot Definition="_chart" AriaLabel="Rain by month and its running mean" Width="420" Height="260" />
+
+@code {
+    private static readonly (string Month, double Rain)[] Months =
+        [("Jan", 51), ("Feb", 41), ("Mar", 48), ("Apr", 52), ("May", 63), ("Jun", 49), ("Jul", 62), ("Aug", 53), ("Sep", 48), ("Oct", 61), ("Nov", 55), ("Dec", 63)];
+
+    // Two marks over the same axes: there is no "combo chart" to look for.
+    private readonly ChartDefinition _chart = new()
+    {
+        Marks =
+        [
+            Mark.BarY(Months, m => m.Month, m => m.Rain) with { Label = "Rain" },
+            Mark.LineY(ChartTransform.MovingAverage(Months, m => m.Rain, 3), m => m.Row.Month, m => m.Mean) with { Label = "3-month mean", Points = true, Color = "warning", Dash = [] },
+        ],
+        Y = new() { Label = "mm", Format = "0" },
+    };
+}

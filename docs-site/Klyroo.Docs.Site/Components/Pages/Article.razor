@@ -1,4 +1,5 @@
 @page "/{*Slug}"
+@using Klyroo.Stack.Site.Client.Examples.Plots
 @inject DocsSite Site
 @inject Libraries Libraries
 @inject NavigationManager Navigation
@@ -88,6 +89,14 @@
                     else if (kind == "icons")
                     {
                         <IconGallery Set="Site.IconSets[argument!]" />
+                    }
+                    else if (kind == "charts" && argument == Demos.ChartThemeBar)
+                    {
+                        <ChartThemeBar />
+                    }
+                    else if (kind == "charts")
+                    {
+                        <ChartCards Examples="PlotCatalog.Find(argument!)!.Examples" />
                     }
                 }
             </div>

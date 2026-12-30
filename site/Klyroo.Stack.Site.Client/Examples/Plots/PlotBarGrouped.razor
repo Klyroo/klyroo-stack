@@ -1,0 +1,21 @@
+<KlyPlot Definition="_chart" AriaLabel="Tickets opened and closed by day" Width="420" Height="260" />
+
+@code {
+    private sealed record Day(string Name, int Opened, int Closed);
+
+    private static readonly Day[] Week = [new("Mon", 34, 28), new("Tue", 41, 39), new("Wed", 29, 36), new("Thu", 38, 35), new("Fri", 22, 40)];
+
+    private readonly ChartDefinition _chart = new()
+    {
+        Marks =
+        [
+            // Two columns of a row become two series.
+            Mark.BarY(ChartTransform.Fold(Week, ("Opened", d => d.Opened), ("Closed", d => d.Closed)), f => f.Row.Name, f => f.Value) with
+            {
+                ColorBy = f => f.Series,
+                Arrange = ChartArrange.Group,
+            },
+        ],
+        Y = new() { Label = "Tickets" },
+    };
+}

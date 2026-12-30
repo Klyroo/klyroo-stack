@@ -1,0 +1,22 @@
+<div class="flex items-end justify-between gap-4">
+    <div>
+        <p class="text-sm text-(--klyroo-text-muted)">Active users</p>
+        <p class="text-3xl font-semibold text-(--klyroo-text-highlighted)">8,412</p>
+    </div>
+    <div class="w-1/2">
+        <KlyPlot Definition="_chart" AriaLabel="Active users over 30 days" Width="220" Height="72" />
+    </div>
+</div>
+
+@code {
+    private static readonly (int Day, double Users)[] Days = Enumerable.Range(1, 30).Select(d => (d, 6200 + d * 70 + 480 * Math.Sin(d / 2.6))).ToArray();
+
+    // No axis and no margin: the line takes the whole place.
+    private readonly ChartDefinition _chart = new()
+    {
+        Marks = [Mark.AreaY(Days, d => d.Day, d => d.Users) with { Curve = ChartCurve.Monotone }],
+        X = new() { Visible = false, Nice = false },
+        Y = new() { Visible = false, Grid = false, Zero = false, Format = "N0" },
+        Margin = new() { Top = 4, Right = 4, Bottom = 4, Left = 4 },
+    };
+}

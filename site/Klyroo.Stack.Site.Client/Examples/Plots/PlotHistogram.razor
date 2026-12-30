@@ -1,0 +1,12 @@
+<KlyPlot Definition="_chart" AriaLabel="Page load times" Width="420" Height="260" />
+
+@code {
+    private static readonly double[] Loads = Enumerable.Range(1, 600).Select(i => 420 + 160 * Math.Sin(i * 1.37) * Math.Sin(i * 0.73) + 90 * Math.Sin(i * 2.91)).ToArray();
+
+    private readonly ChartDefinition _chart = new()
+    {
+        Marks = [Mark.RectY(ChartTransform.Bin(Loads, ms => ms, 18), b => b.From, b => b.To, b => b.Count)],
+        X = new() { Label = "Load time (ms)" },
+        Y = new() { Label = "Pages" },
+    };
+}

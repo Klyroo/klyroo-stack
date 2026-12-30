@@ -1,0 +1,19 @@
+<KlyPlot Definition="_chart" AriaLabel="Heights, in bins and as a curve" Width="420" Height="260" />
+
+@code {
+    private static readonly double[] Heights = Enumerable.Range(1, 400).Select(i => 171 + 5.5 * (Math.Sin(i * 1.1) + Math.Sin(i * 2.3) + Math.Sin(i * 3.7))).ToArray();
+
+    // The surface under the density is 1: times the number of rows and the width of a bin, it is on the scale of the counts.
+    private static readonly IReadOnlyList<ChartBin<double>> Bins = ChartTransform.Bin(Heights, h => h, 16);
+    private static readonly double Scale = Heights.Length * (Bins[0].To - Bins[0].From);
+
+    private readonly ChartDefinition _chart = new()
+    {
+        Marks =
+        [
+            Mark.RectY(Bins, b => b.From, b => b.To, b => b.Count) with { Label = "People" },
+            Mark.LineY(ChartTransform.Density(Heights), p => p.X, p => p.Y * Scale) with { Label = "Density", Color = "warning", Width = 3, Dash = [], Focusable = false },
+        ],
+        X = new() { Label = "Height (cm)" },
+    };
+}

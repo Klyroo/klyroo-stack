@@ -1,0 +1,24 @@
+<KlyPlot Definition="_chart" AriaLabel="Share of homes by heating, one square for one percent" Width="420" Height="300" />
+
+@code {
+    private static readonly (string Heating, int Percent)[] Homes = [("Gas", 41), ("Electric", 37), ("Wood", 14), ("Oil", 8)];
+
+    // One hundred squares, filled row after row in the order of the heating.
+    private static readonly (int Index, string Heating)[] Squares = Homes.SelectMany(h => Enumerable.Repeat(h.Heating, h.Percent)).Select((heating, i) => (i, heating)).ToArray();
+
+    private readonly ChartDefinition _chart = new()
+    {
+        Marks =
+        [
+            Mark.Rect(Squares, s => s.Index % 10 + 0.06, s => s.Index % 10 + 0.94, s => s.Index / 10 + 0.06, s => s.Index / 10 + 0.94) with
+            {
+                ColorBy = s => s.Heating,
+                Focusable = false,
+            },
+        ],
+        X = new() { Visible = false, Grid = false, Min = 0, Max = 10 },
+        Y = new() { Visible = false, Grid = false, Min = 0, Max = 10 },
+        Legend = true,
+        Margin = new() { Left = 80, Right = 80 },
+    };
+}

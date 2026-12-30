@@ -1,0 +1,20 @@
+<KlyPlot Definition="_chart" AriaLabel="Answers to a survey, as shares" Width="420" Height="240" />
+
+@code {
+    private static readonly string[] Answers = ["Agree", "Neutral", "Disagree"];
+    private static readonly (string Question, int[] Votes)[] Questions =
+        [("Easy to learn", [62, 21, 17]), ("Fast enough", [71, 18, 11]), ("Good documentation", [48, 30, 22]), ("Would recommend", [77, 14, 9])];
+
+    private readonly ChartDefinition _chart = new()
+    {
+        Marks =
+        [
+            Mark.BarX(Questions.SelectMany(q => q.Votes.Select((v, i) => (q.Question, Answer: Answers[i], Votes: v))), r => r.Votes, r => r.Question) with
+            {
+                ColorBy = r => r.Answer,
+                Arrange = ChartArrange.Normalize,
+            },
+        ],
+        Color = new() { Domain = ["Agree", "Neutral", "Disagree"], Palette = ["success", "neutral", "error"] },
+    };
+}

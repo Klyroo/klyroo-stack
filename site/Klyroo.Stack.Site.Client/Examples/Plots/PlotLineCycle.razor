@@ -1,0 +1,22 @@
+<KlyPlot Definition="_chart" AriaLabel="Unemployment and inflation, joined year after year" Width="420" Height="280" />
+
+@code {
+    private static readonly (int Year, double Jobless, double Inflation)[] Years =
+    [
+        (2017, 9.4, 1.0), (2018, 9.0, 1.9), (2019, 8.4, 1.1), (2020, 8.0, 0.5), (2021, 7.9, 1.6),
+        (2022, 7.3, 5.2), (2023, 7.1, 4.1), (2024, 7.4, 2.8), (2025, 7.6, 1.8),
+    ];
+
+    private readonly ChartDefinition _chart = new()
+    {
+        Marks =
+        [
+            // Sort = false joins the values in the order of the rows, not of the axis.
+            Mark.LineY(Years, y => y.Jobless, y => y.Inflation) with { Sort = false, Focusable = false },
+            Mark.Dot(Years, y => y.Jobless, y => y.Inflation) with { Detail = y => $"{y.Year}" },
+            Mark.Text(Years, y => y.Jobless, y => y.Inflation, y => $"{y.Year}") with { Dy = -10 },
+        ],
+        X = new() { Label = "Unemployment (%)", Grid = true },
+        Y = new() { Label = "Inflation (%)" },
+    };
+}

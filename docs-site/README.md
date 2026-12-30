@@ -105,7 +105,7 @@ The home page is its own layout, without the navigation: a black sign with the t
 
 ```yaml
 demo:
-  board: table          # an authored board: table, form, query, spreadsheet, dashboard, display, guides, agent or ui
+  board: table          # an authored board: table, form, query, spreadsheet, dashboard, display, guides, agent, hotkey, ui or charts
 ```
 
 ```yaml
@@ -151,6 +151,14 @@ The pages are static: the components render once on the server and Klyroo.UI's o
 ## Icon galleries
 
 A fenced block can ask for the gallery of an icon set: `` ```text icons="icons/lucide.json" `` names a JSON file below `docs/` (the Iconify prefix, the license, the size of the drawing area and the icons with their markup, their other names and whether the library embeds them; see `IconSet`). The page draws a search box, a panel with the code of the icon you pick (Razor, bare name, prefixed and Iconify forms, each with a copy button) and one tile per icon, all in one sprite. `#icon-<name>` in the address picks an icon. The content of the fence is what GitHub shows. A file that is not in `docs/` stops the build. Klyroo.UI writes its file with `npm run icons`.
+
+## The chart gallery
+
+A fenced block can ask for a family of charts: `` ```text charts="lines" `` draws the charts of that family as cards, each with its code. The charts are Razor components of the hub site (`site/Klyroo.Stack.Site.Client/Examples/Plots`), and `PlotCatalog.cs` there gives each one its family, its title and its sentence. The card shows the source of the component itself, so the code and the drawing cannot differ. The titles join the table of contents and the search of the page. A family that does not exist stops the build.
+
+`` ```text charts="themes" `` is the bar that picks the theme of every chart of the page. The themes are in `Content/ChartThemes.cs`: palettes of Klyroo.UI, from which the page writes the variables (a `KlyThemeStyle` with a `Scope`) and the C# to copy. A chart takes its colors from the variables of the element it is in, so the bar only changes a class and nothing is drawn again. `?theme=ocean` in the address opens the page in a theme, and the choice is kept in the browser. The content of both fences is what GitHub shows.
+
+To add a chart, write a component in the folder, with its data and an `AriaLabel`, and list it in `PlotCatalog`. `ChartGalleryTests` checks that every component is listed and draws something, and that together they use every mark and transform of Klyroo.Charts, so a new mark needs its chart. The `charts` board of the home page shows nine of them.
 
 ## Links
 

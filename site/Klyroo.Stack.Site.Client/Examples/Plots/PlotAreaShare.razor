@@ -1,0 +1,20 @@
+<KlyPlot Definition="_chart" AriaLabel="Share of visits by device" Width="420" Height="260" />
+
+@code {
+    private static readonly (string Device, double[] Visits)[] Devices =
+        [("Desktop", [82, 74, 69, 61, 55, 52, 48]), ("Mobile", [14, 21, 27, 36, 43, 47, 52]), ("Tablet", [4, 7, 9, 10, 9, 8, 7])];
+
+    private readonly ChartDefinition _chart = new()
+    {
+        Marks =
+        [
+            Mark.AreaY(Devices.SelectMany(d => d.Visits.Select((v, i) => (d.Device, Year: $"{2020 + i}", Visits: v))), r => r.Year, r => r.Visits) with
+            {
+                ColorBy = r => r.Device,
+                Arrange = ChartArrange.Normalize,
+                Curve = ChartCurve.Monotone,
+                Opacity = 0.5,
+            },
+        ],
+    };
+}
