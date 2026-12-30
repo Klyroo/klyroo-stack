@@ -9,7 +9,7 @@ pages: https://klyroo.github.io
 playground: https://klyroo.xyz/playground/
 # The invite of the Discord server. It is written only here: every link leads to https://klyroo.xyz/discord/, a page of the klyroo-stack site that redirects to it, so a
 # new invite needs one edit and one deployment of klyroo-stack, even for the READMEs already published on NuGet. Use an invite that never expires.
-discord: https://discord.gg/T4bedNR4
+discord: https://discord.gg/6wDpT8EJjW
 libraries:
   - repo: klyroo-ui
     name: Klyroo.UI
