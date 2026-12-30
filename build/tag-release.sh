@@ -1,5 +1,5 @@
 #!/usr/bin/env bash
-# Checks that all ten Klyroo repositories are ready to release the same version, then (with --tag) creates the
+# Checks that all eleven Klyroo repositories are ready to release the same version, then (with --tag) creates the
 # annotated v<version> tag in each of them in topological dependency order, and (with --push) pushes the tags
 # to origin to trigger each repository's OIDC + SLSA provenance release workflow.
 #
@@ -20,6 +20,7 @@ repos=(
   klyroo-ui
   klyroo-hotkey
   klyroo-query
+  klyroo-db
   klyroo-display
   klyroo-form
   klyroo-spreadsheet

@@ -9,8 +9,9 @@ The format is based on [Keep a Changelog](https://keepachangelog.com/en/1.1.0/),
 
 ### Added
 
+- [Klyroo.DB](https://github.com/klyroo/klyroo-db), a client database with live LINQ queries, joins the family: its documentation site, its line on the network map of the home page, its API reference and its place in the release scripts. `Klyroo.Stack` does not include it.
 - A versioning policy, [Versioning and migration](docs/versioning.md): what the version number promises from `1.0.0`, how an API is removed, and what to change when you upgrade.
-- `build/Klyroo.Stack.ApiReference --coverage` lists the public types that no guide or component page explains, and a test keeps that list empty in the ten repositories.
+- `build/Klyroo.Stack.ApiReference --coverage` lists the public types that no guide or component page explains, and a test keeps that list empty in every repository.
 - An example of `KlyDashboardSidebarToggle` in a header of your own.
 - The component index lists `KlyAgentChat` of Klyroo.Agent.
 - The [Klyroo Discord server](https://klyroo.xyz/discord/), linked from every documentation site, the playground, the README and the issue templates.

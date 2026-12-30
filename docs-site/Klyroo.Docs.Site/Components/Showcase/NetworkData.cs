@@ -1,7 +1,7 @@
 namespace Klyroo.Docs.Site.Components.Showcase;
 
-/// <summary>The directions a leg of a line can take from the interchange: the eight compass directions plus NNW for the ninth line.</summary>
-public enum Heading { N, NE, E, SE, S, SW, W, NW, NNW }
+/// <summary>The directions a leg of a line can take from the interchange: the eight compass directions, plus NNW and SSE for the ninth and tenth lines.</summary>
+public enum Heading { N, NE, E, SE, S, SW, W, NW, NNW, SSE }
 
 /// <summary>Which side of the line its station labels sit on, as seen on the page (not along the direction of travel).</summary>
 public enum LabelSide { Above, Below, Left, Right }
@@ -38,12 +38,13 @@ public sealed record Pillar(string Title, string Short, string Scope, string Rul
 public sealed record TemplateInfo(string ShortName, string Kind, string Creates);
 
 /// <summary>
-/// What the showcase says, as data: the nine lines with their stations, the four principles and the templates. Every line is a library of
+/// What the showcase says, as data: the ten lines with their stations, the four principles and the templates. Every line is a library of
 /// <c>libraries.yml</c>; every station is a bullet of the README of its library. Nothing here is a number the repositories do not state.
 /// </summary>
 public static class NetworkData
 {
     public const string HotkeyRepo = "klyroo-hotkey";
+    public const string DbRepo = "klyroo-db";
 
     public static IReadOnlyList<MetroLine> Lines { get; } =
     [
@@ -104,7 +105,7 @@ public static class NetworkData
                 new("Typed rules", "Typed parsing and rules", "Text, number, date, boolean and select columns, with built-in Email, Pattern, Min, Max and Between rules and custom rules."),
                 new("Review", "Inline correction", "Edits cells, discards and restores rows, and filters the review by tab, severity, issue and text, without touching the source file."),
             ]),
-        new("klyroo-display", [new(Heading.S, 260)], LabelSide.Right,
+        new("klyroo-display", [new(Heading.S, 260)], LabelSide.Left,
             "Code highlighting, file preview and media players for Blazor", "Klyroo.Display",
             [
                 new("Players", "Audio and video players with clip and play-limit rules", "KlyAudioPlayer and KlyVideoPlayer play a clip window of a file, enforce a play quota and a non-seekable timeline, and report each play through callbacks."),
@@ -112,7 +113,15 @@ public static class NetworkData
                 new("Secrets", "Secret values", "KlySecretBlock masks all but the last characters, with a Reveal toggle and a copy button."),
                 new("Preview", "File list and preview overlay", "KlyFileList opens its files as a gallery in the overlay of KlyFilePreviewProvider: PDF, images, video, audio, CSV, Markdown and text."),
             ], Start: 120),
-        new("klyroo-ui", [new(Heading.SE, 130), new(Heading.S, 200)], LabelSide.Right,
+        new("klyroo-db", [new(Heading.SSE, 170), new(Heading.S, 160)], LabelSide.Right,
+            "A client database with live LINQ queries for .NET", "Klyroo.DB",
+            [
+                new("Live LINQ", "Live LINQ queries", "Queries with where, join, group by and orderby stay up to date: a change updates the rows it concerns, and the query does not run again."),
+                new("Writes", "Optimistic writes", "Insert, Update and Delete show at once, are sent by your handlers, and are rolled back when the server refuses them."),
+                new("Sources", "Any source", "A request, a server push such as SignalR or gRPC, rows that stay in the app, or a source of your own."),
+                new("Offline", "Offline", "Rows are there at startup without a network, and writes wait on the device until the server takes them."),
+            ]),
+        new("klyroo-ui", [new(Heading.SE, 195), new(Heading.S, 148)], LabelSide.Right,
             "Accessible Blazor components styled with Tailwind CSS v4", "Klyroo.UI",
             [
                 new("Components", "155 components", "Elements, form controls, overlays, navigation, data, read-only blocks, layout, page sections, dashboards, chat and a rich text editor."),
@@ -129,7 +138,7 @@ public static class NetworkData
             "Business logic and backend clients carry no UI dependency; Blazor and MAUI packages stay thin shells over them.",
             "Klyroo.Stack.Core bundles the seven .Core engines with no Razor or ASP.NET Core dependency (IsAotCompatible and IsTrimmable), and Klyroo.Hotkey runs purely on the server."),
         new("Typed end to end", "Typed end to end",
-            "All 9 libraries",
+            "All 10 libraries",
             "Schemas, component parameters and API contracts are typed C#, so a name or shape you mistype does not compile.",
             "Klyroo.Form and Klyroo.Query bind fields with C# expressions such as c => c.Country!.Name, Klyroo.Agent exchanges typed AgentValue records, and Klyroo.Hotkey types every browser, handoff and webhook contract."),
         new("Every render mode", "Every render mode",

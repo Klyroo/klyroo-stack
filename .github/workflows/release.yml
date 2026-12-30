@@ -44,8 +44,8 @@ jobs:
       - name: Wait for the release tag in the sibling repositories
         if: github.ref_type == 'tag'
         run: |
-          # All ten repositories are tagged one after another: give the others time to receive the same tag.
-          for r in klyroo-agent klyroo-dashboard klyroo-display klyroo-form klyroo-hotkey klyroo-query klyroo-spreadsheet klyroo-table klyroo-ui; do
+          # All eleven repositories are tagged one after another: give the others time to receive the same tag.
+          for r in klyroo-agent klyroo-dashboard klyroo-db klyroo-display klyroo-form klyroo-hotkey klyroo-query klyroo-spreadsheet klyroo-table klyroo-ui; do
             for i in $(seq 1 30); do
               git ls-remote --exit-code --tags "https://github.com/klyroo/$r.git" "refs/tags/$SIBLING_REF" >/dev/null && break
               if [ "$i" = 30 ]; then echo "::error::klyroo/$r has no tag $SIBLING_REF after about 15 minutes: tag every repository with the same version"; exit 1; fi
@@ -63,6 +63,12 @@ jobs:
         with:
           repository: klyroo/klyroo-dashboard
           path: klyroo-dashboard
+          ref: ${{ env.SIBLING_REF }}
+      - name: Check out klyroo-db (referenced by relative path)
+        uses: actions/checkout@v7
+        with:
+          repository: klyroo/klyroo-db
+          path: klyroo-db
           ref: ${{ env.SIBLING_REF }}
       - name: Check out klyroo-display (referenced by relative path)
         uses: actions/checkout@v7
