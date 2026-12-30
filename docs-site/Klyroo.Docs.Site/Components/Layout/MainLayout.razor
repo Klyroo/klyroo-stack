@@ -42,6 +42,10 @@
                     <div class="sc-foot-meta">
                         <span>&copy; @DateTime.UtcNow.Year Klyroo Contributors. Built with <a href="@Libraries.SiteUrl("klyroo-ui")">Klyroo.UI</a>.</span>
                         <span>
+                            @if (Libraries.DiscordUrl is { } discord)
+                            {
+                                <a href="@discord" target="_blank" rel="noopener noreferrer">Discord</a><span aria-hidden="true">&nbsp;&middot;&nbsp;</span>
+                            }
                             <a href="@Site.Settings.GithubUrl" target="_blank" rel="noopener noreferrer">Source on GitHub</a>
                             @foreach (var package in Site.Settings.Packages.Take(1))
                             {

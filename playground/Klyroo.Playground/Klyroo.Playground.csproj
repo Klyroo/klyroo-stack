@@ -82,7 +82,7 @@
 
   <!-- Icons the build cannot see by scanning: the names of the navigation entries are chosen at run time. -->
   <ItemGroup>
-    <KlyrooIcon Include="ph:squares-four;ph:github-logo;ph:copy;ph:check;ph:arrow-up-right;ph:arrow-right;ph:sliders-horizontal;ph:code" />
+    <KlyrooIcon Include="ph:squares-four;ph:github-logo;ph:discord-logo;ph:copy;ph:check;ph:arrow-up-right;ph:arrow-right;ph:sliders-horizontal;ph:code" />
   </ItemGroup>
 
 </Project>

@@ -14,8 +14,9 @@ namespace Klyroo.Docs.Site.Export;
 /// <c>/guides</c> and <c>/guides/</c>, the 404 page is <c>404.html</c>, and <c>.nojekyll</c> keeps GitHub from processing the folder.
 /// The export fails, and says what and where, on a page or an asset that does not answer 200, a link that leads nowhere or to a fragment the target does
 /// not have, and a link to an address outside the path base.
+/// <paramref name="extraRoutes"/> are pages below the path base that are not content and that no page links to (<c>discord/</c>).
 /// </summary>
-public sealed partial class StaticExporter(HttpClient http, string pathBase, string outFolder, DocsSite site)
+public sealed partial class StaticExporter(HttpClient http, string pathBase, string outFolder, DocsSite site, IReadOnlyList<string>? extraRoutes = null)
 {
     private const string NotFoundRoute = "not-found";
 
@@ -75,6 +76,10 @@ public sealed partial class StaticExporter(HttpClient http, string pathBase, str
         foreach (var page in site.Pages)
         {
             Enqueue(pathBase + page.Slug + "/", "(content)");
+        }
+        foreach (var route in extraRoutes ?? [])
+        {
+            Enqueue(pathBase + route, "(extra)");
         }
         Enqueue(pathBase + "search-index.json", "(search)");
 

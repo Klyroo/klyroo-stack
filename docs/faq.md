@@ -56,3 +56,6 @@ The hub and the libraries are released together with the same version, `0.1.0-pr
 
 **Where are the benchmarks?**
 In [Benchmarks](benchmarks.md), with the command that reproduces them.
+
+**Where can I get help?**
+On the [Klyroo Discord server](https://klyroo.xyz/discord/) for a quick answer, or in [GitHub Discussions](https://github.com/Klyroo/klyroo-stack/discussions) when the answer may help the next person. Report a bug as an [issue](https://github.com/Klyroo/klyroo-stack/issues) of the library it is in.
