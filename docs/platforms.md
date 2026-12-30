@@ -49,7 +49,7 @@ The Klyroo.UI documentation (the summary that this repository's `llms.txt` serve
 
 - Android has been tested on an emulator.
 - iOS 17 or later and macOS (Mac Catalyst 17) have been started in the iPhone simulator and on a Mac, and checked in pictures of four pages. Touch, typing and VoiceOver are untested there, and nothing has run on a real iPhone.
-- Windows is untested.
+- Windows: the sample app starts, and the same four pages were checked in pictures. Clicks, typing and screen readers are untested there.
 - Android TV is experimental and Tizen is not supported.
 - The local image optimizer of Klyroo.UI is web only.
 

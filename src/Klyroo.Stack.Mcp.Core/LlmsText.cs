@@ -14,7 +14,7 @@ public static class LlmsText
     public const string Summary =
         "Accessible, themable Blazor components styled with Tailwind CSS v4. " +
         "Every component works in Interactive Server, WebAssembly, Auto and static server rendering: UI state (open, focus, keyboard navigation) runs in the browser, and .NET only hears about state you bind. " +
-        "They also run in .NET MAUI Blazor Hybrid apps (BlazorWebView): Android is tested on an emulator, iOS 17 or later and macOS (Mac Catalyst) were started in a simulator and on a Mac and checked in pictures only, Windows is untested, Android TV is experimental, Tizen is not supported.";
+        "They also run in .NET MAUI Blazor Hybrid apps (BlazorWebView): Android is tested on an emulator, iOS 17 or later (simulator), macOS (Mac Catalyst) and Windows were started and checked in pictures only, Android TV is experimental, Tizen is not supported.";
 
     /// <param name="bundle">What to describe.</param>
     /// <param name="baseUrl">Origin of the docs site (<c>https://example.com</c>); empty gives site-relative links.</param>
