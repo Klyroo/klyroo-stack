@@ -25,7 +25,7 @@ public static class Tours
             new("loading", "Loading states",
                 "What a page shows while its data is on the way. A block draws a skeleton in its own shape from one parameter, so the page keeps its layout when the content arrives.",
                 "Press Load it again and watch the content take the place of the skeleton, then choose another way to wait below.",
-                "KlySkeleton, KlyProgress, KlyChatShimmer", "components/skeleton/", "component=loading"),
+                "KlySkeleton, KlySpinner, KlyProgress, KlyChatShimmer", "components/skeleton/", "component=loading"),
             new("progress", "Progress",
                 "How far a task is, as a bar with its percentage. Without a value the bar moves, for work whose duration nobody knows. It holds still for people who ask for less motion.",
                 "Drag the value, then turn Indeterminate on and change the motion.",
