@@ -40,66 +40,63 @@
     <Stage>
         <PgPanel Title="Employees" Note="@(_tree ? "sample data, reporting tree" : "sample data, 200 rows")" Flush>
             @{ var items = _tree ? Employees.Tree : Employees.All; }
-            @if (_started == _signature)
-            {
-                <KlyDataList @ref="_list" TItem="Employee" Schema="_schemaInstance" Items="items" Label="Employees"
-                                 PagingMode="EffectivePaging" Density="_density" Selectable="@(_selection ? true : null)">
-                        <div class="table-toolbar">
-                            @if (_search)
-                            {
-                                <KlyDataListSearch TItem="Employee" />
-                            }
-                            @if (_filterUi == "tags" && HasFilters)
-                            {
-                                <KlyDataListFilterTags TItem="Employee" ShowAdd="true" ShowClear="true" Class="w-auto" />
-                            }
-                            @if (_multiSort)
-                            {
-                                <KlyDataListSortMenu TItem="Employee" Multiple="true" />
-                            }
-                            @if (_columnPicker)
-                            {
-                                <KlyDataListColumnPanel TItem="Employee" />
-                            }
-                            @if (_csv)
-                            {
-                                <KlyDataListExport TItem="Employee" FileName="employees" />
-                            }
+            <KlyDataList @key="_signature" @ref="_list" TItem="Employee" Schema="_schemaInstance" Items="items" Label="Employees"
+                             PagingMode="EffectivePaging" Density="_density" Selectable="@(_selection ? true : null)">
+                    <div class="table-toolbar">
+                        @if (_search)
+                        {
+                            <KlyDataListSearch TItem="Employee" />
+                        }
+                        @if (_filterUi == "tags" && HasFilters)
+                        {
+                            <KlyDataListFilterTags TItem="Employee" ShowAdd="true" ShowClear="true" Class="w-auto" />
+                        }
+                        @if (_multiSort)
+                        {
+                            <KlyDataListSortMenu TItem="Employee" Multiple="true" />
+                        }
+                        @if (_columnPicker)
+                        {
+                            <KlyDataListColumnPanel TItem="Employee" />
+                        }
+                        @if (_csv)
+                        {
+                            <KlyDataListExport TItem="Employee" FileName="employees" />
+                        }
+                    </div>
+                    @if (_selection)
+                    {
+                        <KlyDataListSelectionActions TItem="Employee" Actions="_bulk" />
+                    }
+                    <div class="@(_filterUi == "panel" && HasFilters ? "table-with-side" : null)">
+                        @if (_filterUi == "panel" && HasFilters)
+                        {
+                            <KlyDataListFilterPanel TItem="Employee" Description="Narrow the employees" />
+                        }
+                        <div class="table-scroll">
+                            <KlyDataListTable TItem="Employee" HeaderMenu="_headerMenu" Resizable="_columnPicker"
+                                              GroupBy="@(_tree ? null : GroupByOf(_group))"
+                                              Tree="@(_tree ? _treeConfig : null)"
+                                              Summaries="@(_totals && !_tree ? _summaries : null)">
+                                <KlyDataListFieldColumn TItem="Employee" Field="name" Title="Name" Width="@(_pin ? 220 : null)" Pinned="@(_pin ? DataListPin.Start : DataListPin.None)" Required="@_pin" />
+                                <KlyDataListFieldColumn TItem="Employee" Field="department" Title="Department" />
+                                <KlyDataListFieldColumn TItem="Employee" Field="title" Title="Title" />
+                                <KlyDataListFieldColumn TItem="Employee" Field="country" Title="Country" />
+                                <KlyDataListTemplateColumn TItem="Employee" Key="status" Title="Status"><Template Context="employee">@Words.Humanize(employee.Status.ToString())</Template></KlyDataListTemplateColumn>
+                                <KlyDataListFieldColumn TItem="Employee" Field="salary" Title="Salary" Format="C0" Align="DataListAlign.End" Summary="@(_totals && !_tree ? DataListSummaryKind.Sum : DataListSummaryKind.None)" />
+                                <KlyDataListFieldColumn TItem="Employee" Field="hired" Title="Hired" Format="yyyy-MM-dd" />
+                            </KlyDataListTable>
                         </div>
-                        @if (_selection)
-                        {
-                            <KlyDataListSelectionActions TItem="Employee" Actions="_bulk" />
-                        }
-                        <div class="@(_filterUi == "panel" && HasFilters ? "table-with-side" : null)">
-                            @if (_filterUi == "panel" && HasFilters)
-                            {
-                                <KlyDataListFilterPanel TItem="Employee" Description="Narrow the employees" />
-                            }
-                            <div class="table-scroll">
-                                <KlyDataListTable TItem="Employee" HeaderMenu="_headerMenu" Resizable="_columnPicker"
-                                                  GroupBy="@(_tree ? null : GroupByOf(_group))"
-                                                  Tree="@(_tree ? _treeConfig : null)"
-                                                  Summaries="@(_totals && !_tree ? _summaries : null)">
-                                    <KlyDataListFieldColumn TItem="Employee" Field="name" Title="Name" Width="@(_pin ? 220 : null)" Pinned="@(_pin ? DataListPin.Start : DataListPin.None)" Required="@_pin" />
-                                    <KlyDataListFieldColumn TItem="Employee" Field="department" Title="Department" />
-                                    <KlyDataListFieldColumn TItem="Employee" Field="title" Title="Title" />
-                                    <KlyDataListFieldColumn TItem="Employee" Field="country" Title="Country" />
-                                    <KlyDataListTemplateColumn TItem="Employee" Key="status" Title="Status"><Template Context="employee">@Words.Humanize(employee.Status.ToString())</Template></KlyDataListTemplateColumn>
-                                    <KlyDataListFieldColumn TItem="Employee" Field="salary" Title="Salary" Format="C0" Align="DataListAlign.End" Summary="@(_totals && !_tree ? DataListSummaryKind.Sum : DataListSummaryKind.None)" />
-                                    <KlyDataListFieldColumn TItem="Employee" Field="hired" Title="Hired" Format="yyyy-MM-dd" />
-                                </KlyDataListTable>
-                            </div>
-                        </div>
-                        @if (EffectivePaging == DataListPagingMode.Offset)
-                        {
-                            <div class="table-footer"><KlyDataListPagination TItem="Employee" ShowPageSize="true" ShowFirstLast="true" PageSizes="@(new[] { 5, 10, 25, 50, 100 })" /></div>
-                        }
-                        else if (EffectivePaging == DataListPagingMode.Cursor)
-                        {
-                            <div class="table-footer"><KlyDataListInfiniteLoader TItem="Employee" /></div>
-                        }
-                </KlyDataList>
-            }
+                    </div>
+                    @if (EffectivePaging == DataListPagingMode.Offset)
+                    {
+                        <div class="table-footer"><KlyDataListPagination TItem="Employee" ShowPageSize="true" ShowFirstLast="true" PageSizes="@(new[] { 5, 10, 25, 50, 100 })" /></div>
+                    }
+                    else if (EffectivePaging == DataListPagingMode.Cursor)
+                    {
+                        <div class="table-footer"><KlyDataListInfiniteLoader TItem="Employee" /></div>
+                    }
+            </KlyDataList>
             @if (_message is not null)
             {
                 <div class="p-4 pt-0" role="status"><KlyAlert Variant="KlyVariant.Soft" Title="Last action" Description="@_message" Color="KlyColor.Primary" /></div>
@@ -126,7 +123,6 @@
     private string? _message;
     private string _urlState = "";
     private string _signature = "";
-    private string _started = "";
     private DataListSchema<Employee> _schemaInstance = null!;
     private KlyDataList<Employee>? _list;
     private IReadOnlyList<DataListAction<Employee>> _bulk = [];
@@ -168,7 +164,6 @@
     {
         K.Load();
         LoadKnobs();
-        _started = _signature;
         Nav.LocationChanged += OnLocation;
         UpdateUrlState();
     }
@@ -198,21 +193,14 @@
         Rebuild();
     }
 
-    // The schema is fixed for the life of a list: a new one means a new list, which reads its state from the address again. The old list must be
-    // gone before the new one starts, because each claims the same keys of the address: one render goes by without a list (see OnAfterRender).
+    // The schema is fixed for the life of a list: a new one means a new list, which takes over the keys of the address from the
+    // old one and reads its state from them again.
     private void Rebuild()
     {
         var signature = $"{_fOption}{_fNumber}{_fDate}{_sort}{_paging}{_pageSize}{_tree}{_selection}";
         if (signature == _signature) return;
         _signature = signature;
         _schemaInstance = BuildSchema();
-    }
-
-    protected override void OnAfterRender(bool firstRender)
-    {
-        if (_started == _signature) return;
-        _started = _signature;
-        StateHasChanged();
     }
 
     private static Action<DataListFieldBuilder<Employee, TProp>> Sort<TProp>(DataListFilter? filter = null) => f =>
