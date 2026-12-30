@@ -250,7 +250,7 @@
         ("timeline", "Timeline", "Events in order."), ("loading", "Loading states", "What shows while the content is on its way."));
     private static readonly IReadOnlyList<PgOption<string>> _loaders = PgOptions.Of(
         ("page", "A whole page", "A bar at the top and blocks that draw their own skeleton."), ("skeleton", "Skeleton", "Gray shapes in the size of what comes."),
-        ("bar", "Progress bar", "For work you wait for: a file, an import."), ("button", "Button", "The action that was pressed."), ("text", "Shimmering text", "What an assistant is doing."));
+        ("spinner", "Spinner", "A short wait, when nobody knows the shape of what comes."), ("bar", "Progress bar", "For work you wait for: a file, an import."), ("button", "Button", "The action that was pressed."), ("text", "Shimmering text", "What an assistant is doing."));
     private static readonly IReadOnlyList<PgOption<KlyProgressAnimation>> _animations = PgOptions.Of<KlyProgressAnimation>();
     private static readonly IReadOnlyList<PgOption<string>> _colors = PgOptions.Of("primary", "secondary", "success", "info", "warning", "error", "neutral");
     private static readonly IReadOnlyList<PgOption<KlySize>> _sizes = PgOptions.Of<KlySize>();

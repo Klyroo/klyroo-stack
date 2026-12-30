@@ -1,6 +1,6 @@
 # Components
 
-181 components in 8 libraries. A card opens the page of the component on the site of its library, with the live examples above their code, then its parameters, events and slots. Each library also has its own index: [Klyroo.UI](https://ui.klyroo.xyz/components/), [Klyroo.Table](https://table.klyroo.xyz/components/), [Klyroo.Form](https://form.klyroo.xyz/components/), [Klyroo.Dashboard](https://dashboard.klyroo.xyz/components/), [Klyroo.Display](https://display.klyroo.xyz/components/), [Klyroo.Spreadsheet](https://spreadsheet.klyroo.xyz/components/), [Klyroo.Guides](https://guides.klyroo.xyz/components/), [Klyroo.Agent](https://agent.klyroo.xyz/components/).
+182 components in 8 libraries. A card opens the page of the component on the site of its library, with the live examples above their code, then its parameters, events and slots. Each library also has its own index: [Klyroo.UI](https://ui.klyroo.xyz/components/), [Klyroo.Table](https://table.klyroo.xyz/components/), [Klyroo.Form](https://form.klyroo.xyz/components/), [Klyroo.Dashboard](https://dashboard.klyroo.xyz/components/), [Klyroo.Display](https://display.klyroo.xyz/components/), [Klyroo.Spreadsheet](https://spreadsheet.klyroo.xyz/components/), [Klyroo.Guides](https://guides.klyroo.xyz/components/), [Klyroo.Agent](https://agent.klyroo.xyz/components/).
 
 ## Klyroo.UI: Elements
 
@@ -20,6 +20,8 @@
   A line between sections, optionally with a label or an icon, horizontal or vertical.
 - [Skeleton](https://ui.klyroo.xyz/components/skeleton/)\
   A pulsing placeholder for content that is loading.
+- [Spinner](https://ui.klyroo.xyz/components/spinner/)\
+  A spinning icon for a short wait of unknown length, with an optional text.
 - [InfiniteScroll](https://ui.klyroo.xyz/components/infinite-scroll/)\
   A sentinel that asks for the next items when it comes into view, with a button and a link for keyboards, screen readers and pages without .NET.
 - [Chip](https://ui.klyroo.xyz/components/chip/)\

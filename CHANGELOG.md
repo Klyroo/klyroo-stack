@@ -20,7 +20,7 @@ The format is based on [Keep a Changelog](https://keepachangelog.com/en/1.1.0/),
 - The component index lists `KlyAgentChat` of Klyroo.Agent.
 - The [Klyroo Discord server](https://klyroo.xyz/discord/), linked from every documentation site, the playground, the README and the issue templates.
 - The playground explains its features. Each page lists those of its library, 92 in all: choosing one sets the knobs, says what the feature is for and what to try, names the types behind it and links to its guide. The page also gives the install command, lists what the library does beyond the playground, and has a link to copy, a hint on the options of a knob and, for Klyroo.UI, every variant, color, size and layout side by side.
-- The playground shows how to wait for data: a "Loading states" feature for Klyroo.UI (a page of skeletons, a progress bar, a button, a shimmering text, and the content that takes their place), "Progress", and "Loading rows" for Klyroo.Table, with a server that answers late.
+- The playground shows how to wait for data: a "Loading states" feature for Klyroo.UI (a page of skeletons, a spinner, a progress bar, a button, a shimmering text, and the content that takes their place), "Progress", and "Loading rows" for Klyroo.Table, with a server that answers late.
 
 ### Changed
 

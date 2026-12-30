@@ -6,7 +6,7 @@ public class ElementsTests(PlaygroundServer server) : PlaygroundTest(server)
 {
     private static readonly string[] Slugs =
     [
-        "kbd", "separator", "skeleton", "chip", "link", "icon", "container", "progress", "banner", "empty", "user", "avatar-group", "field-group",
+        "kbd", "separator", "skeleton", "spinner", "chip", "link", "icon", "container", "progress", "banner", "empty", "user", "avatar-group", "field-group",
     ];
 
     public static TheoryData<string, string> EverySlugInEveryMode()

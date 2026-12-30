@@ -43,6 +43,18 @@
             }
         </div>
         break;
+    case "spinner":
+        <div class="flex min-h-6 items-center text-sm" aria-busy="@(Loading ? "true" : "false")">
+            @if (Loading)
+            {
+                <KlySpinner Label="Loading the orders" Color="Color" />
+            }
+            else
+            {
+                <span>Three orders to ship today.</span>
+            }
+        </div>
+        break;
     case "bar":
         <div class="w-full"><KlyProgress Value="@(Loading ? null : 100)" Color="Color" Animation="Animation" AriaLabel="Import of the file" /></div>
         break;
@@ -80,7 +92,7 @@
     public static string Razor(string kind, string color, KlyProgressAnimation animation)
     {
         var look = (color == "primary" ? "" : $" Color=\"KlyColor.{char.ToUpperInvariant(color[0])}{color[1..]}\"") + (animation == KlyProgressAnimation.Carousel ? "" : $" Animation=\"KlyProgressAnimation.{animation}\"");
-        var buttonLook = color == "primary" ? "" : $" Color=\"KlyColor.{char.ToUpperInvariant(color[0])}{color[1..]}\"";
+        var colorLook = color == "primary" ? "" : $" Color=\"KlyColor.{char.ToUpperInvariant(color[0])}{color[1..]}\"";
         return kind switch
         {
             "page" => $$"""
@@ -117,9 +129,20 @@
                 }
 
                 """,
+            "spinner" => $$"""
+                @if (_orders is null)
+                {
+                    <KlySpinner Label="Loading the orders"{{colorLook}} />
+                }
+                else
+                {
+                    <OrderList Orders="_orders" />
+                }
+
+                """,
             "bar" => $"@* Without a value the bar moves: the duration is unknown. Set Value as soon as you can count. *@\n<KlyProgress Value=\"@_percent\"{look} AriaLabel=\"Import of the file\" />\n\n@code {{\n    private double? _percent;\n}}\n",
             "button" => $$"""
-                <KlyButton Label="@(_saving ? "Saving" : "Save changes")"{{buttonLook}} Loading="_saving" OnClick="SaveAsync" />
+                <KlyButton Label="@(_saving ? "Saving" : "Save changes")"{{colorLook}} Loading="_saving" OnClick="SaveAsync" />
 
                 @code {
                     private bool _saving;
