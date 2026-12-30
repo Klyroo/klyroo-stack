@@ -10,8 +10,8 @@
     <div class="pg-head">
         <h1 class="pg-title">Try each Klyroo library <span class="accent">in the browser</span></h1>
         <p class="pg-lead">
-            Nine playgrounds, one per library. The result is drawn by the real components and engines running in WebAssembly on sample data, the knobs are real parameters of
-            the library, and the code beside the result is the C# and Razor that produces it, copyable as it stands. Nothing is sent to a server.
+            Nine playgrounds, one per library, and @Libraries.All.Sum(l => l.Features.Count) features to try. Choose one below: it opens with its knobs set, says what it is for and what to look at, and
+            shows the C# and Razor that produce it. Everything is the real library running in your browser on sample data.
         </p>
     </div>
 
@@ -21,18 +21,14 @@
             <li class="lib-row" style="--dot: @library.Accent">
                 <div class="min-w-0">
                     <h2><span class="dot" aria-hidden="true"></span><a href="@library.Slug/">@library.Name</a></h2>
-                    <p class="mt-2">@library.Summary</p>
-                    <div class="mt-2.5 flex flex-wrap gap-1.5">
+                    <p class="lib-tagline">@library.Tagline</p>
+                    <p class="mt-1.5">@library.Summary</p>
+                    <ul class="lib-features" aria-label="@($"Features of {library.Name}")">
                         @foreach (var feature in library.Features)
                         {
-                            <KlyBadge Label="@feature" Variant="KlyVariant.Outline" Color="KlyColor.Neutral" Size="KlySize.Sm" />
+                            <li><KlyButton Href="@feature.Href(library.Slug)" Label="@feature.Title" Variant="ButtonVariant.Soft" Color="KlyColor.Neutral" Size="KlySize.Xs" Class="max-sm:min-h-8" /></li>
                         }
-                    </div>
-                    <div class="mt-3">
-                        <KlyButton Href="@(library.Slug + "/")" Label="Open the playground" Variant="ButtonVariant.Outline" Color="KlyColor.Neutral" Size="KlySize.Sm">
-                            <TrailingIcon><KlyIcon Name="ph:arrow-right" /></TrailingIcon>
-                        </KlyButton>
-                    </div>
+                    </ul>
                 </div>
                 <div class="mini min-w-0" role="group" aria-label="@($"{library.Name}: a live sample")">
                     <div class="mini-body">@Miniature(library.Slug)</div>

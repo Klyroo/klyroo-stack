@@ -1,0 +1,24 @@
+@* Below the bench: how to add the library to an app, and what it does that the playground does not run. *@
+<section class="pg-further" aria-label="@($"More in {Library.Name}")">
+    <div class="min-w-0">
+        <h2>Use it in your app</h2>
+        <KlyCodeBlock Code="@Library.Install" Language="CodeLanguage.Bash" />
+        <p>.NET 10 or .NET 11. <KlyLink Href="@Library.GettingStartedUrl" Label="Getting started" Target="KlyLinkTarget.Blank" /> takes it from there.</p>
+    </div>
+    <div class="min-w-0">
+        <h2>Also in @Library.Name</h2>
+        <ul>
+            @foreach (var further in Library.Further)
+            {
+                <li>
+                    <KlyLink Href="@(Library.DocsUrl + further.Page)" Label="@further.Title" Target="KlyLinkTarget.Blank" />
+                    <span>@further.Text</span>
+                </li>
+            }
+        </ul>
+    </div>
+</section>
+
+@code {
+    [Parameter, EditorRequired] public LibraryInfo Library { get; set; } = default!;
+}

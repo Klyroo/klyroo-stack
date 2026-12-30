@@ -4,7 +4,7 @@
 @inject Knobs K
 
 <PgShell Library="_lib" DocsPage="getting-started/" DocsLabel="Getting started" OnReset="LoadKnobs"
-         Lead="Pick a component and turn its knobs: variant, size, color, states, icons. The read-only blocks (stat, meter, facts, breakdown, diff, list, timeline) are typed components with their own knobs. The color mode and the accent of the theme are switches too, so you see each component in light and dark with the accent of any Klyroo library.">
+         Lead="Pick a component, turn its knobs and copy the Razor. Every sample is the real component, in light or dark and with the accent you choose.">
     <Knobs>
         <PgGroup Title="Show">
             <PgSelect Key="component" Label="Component" T="string" Options="_components" @bind-Value="_component" OnChange="ComponentChanged" />
@@ -12,7 +12,7 @@
         <PgGroup Title="Look">
             @if (_component != "avatar" && _component != "input" && !IsBlock)
             {
-                <PgSelect Key="color" Label="Color" T="string" Options="_colors" @bind-Value="_color" />
+                <PgSelect Key="color" Label="Color" Hint="A meaning, not a shade: the theme maps it to a palette." T="string" Options="_colors" @bind-Value="_color" />
             }
             @if (IsBlock && _component != "timeline")
             {
@@ -156,23 +156,17 @@
         </PgGroup>
     </Knobs>
     <Stage>
-        @* The accent is a set of Klyroo.UI token overrides, scoped to the preview; the dark tone is picked by the color mode class of the page. *@
+        @* The accent is a set of Klyroo.UI token overrides, scoped to the preview and the galleries; the dark tone is picked by the color mode class of the page. *@
         <style>@((MarkupString)AccentCss)</style>
         <PgPanel Title="@(_componentTitle)" Note="the real Klyroo.UI component">
             <div class="ui-preview flex min-h-40 min-w-0 flex-wrap items-center justify-center gap-4 p-6" data-accent="@_accent" data-testid="ui-preview">
                 @switch (_component)
                 {
                     case "button":
-                        <KlyButton Label="@_label" Variant="Enum.Parse<ButtonVariant>(_variant)" Color="new KlyColor(_color)" Size="_size" Disabled="_disabled" Loading="_loading" Block="_block">
-                            <LeadingIcon>@if (_leading) {<KlyIcon Name="ph:check" />}</LeadingIcon>
-                            <TrailingIcon>@if (_trailing) {<KlyIcon Name="ph:arrow-right" />}</TrailingIcon>
-                        </KlyButton>
+                        <KlyButton Label="@_label" Variant="Enum.Parse<ButtonVariant>(_variant)" Color="new KlyColor(_color)" Size="_size" Disabled="_disabled" Loading="_loading" Block="_block" LeadingIcon="@(_leading ? _check : null)" TrailingIcon="@(_trailing ? _arrow : null)" />
                         break;
                     case "badge":
-                        <KlyBadge Label="@_label" Variant="Enum.Parse<KlyVariant>(_variant)" Color="new KlyColor(_color)" Size="_size">
-                            <LeadingIcon>@if (_leading) {<KlyIcon Name="ph:check" />}</LeadingIcon>
-                            <TrailingIcon>@if (_trailing) {<KlyIcon Name="ph:arrow-right" />}</TrailingIcon>
-                        </KlyBadge>
+                        <KlyBadge Label="@_label" Variant="Enum.Parse<KlyVariant>(_variant)" Color="new KlyColor(_color)" Size="_size" LeadingIcon="@(_leading ? _check : null)" TrailingIcon="@(_trailing ? _arrow : null)" />
                         break;
                     case "alert":
                         <div class="w-full max-w-xl"><KlyAlert Title="@_label" Description="@_description" Variant="Enum.Parse<KlyVariant>(_variant)" Color="new KlyColor(_color)" Close="_close" /></div>
@@ -189,51 +183,8 @@
                     case "avatar":
                         <KlyAvatar Alt="@_label" Size="_size" />
                         break;
-                    case "stat":
-                        <div class="w-full max-w-md">
-                            <KlyStat Title="@_label" Value="@((decimal)_amount)" Format="@_format" Delta="@((decimal)_delta)" DeltaFormat="+0.0;-0.0" DeltaUnit="%"
-                                     DeltaDirection="Direction" Trend="@(_trend ? _trendData : null)" Caption="vs last month" Loading="_loading" Surface="Surface" />
-                        </div>
-                        break;
-                    case "meter":
-                        <div class="w-full max-w-md">
-                            <KlyMeter Title="@_label" Value="_value" Max="100" Layout="_meterLayout" WarningThreshold="@(_warn == 0 ? null : _warn)" ErrorThreshold="@(_error == 0 ? null : _error)"
-                                      Levels="@(_meterLayout == KlyMeterLayout.Scale ? _levels : null)" CurrentLevel="@(_meterLayout == KlyMeterLayout.Scale ? Level : null)"
-                                      ValueText="@($"{_value} GB of 100 GB")" Description="Disk used by the workspace" Loading="_loading" Surface="Surface" />
-                        </div>
-                        break;
-                    case "facts":
-                        <div class="w-full max-w-md">
-                            @if (_grouped)
-                            {
-                                <KlyFacts Groups="_factGroups" Max="@(_blockMax == 0 ? null : _blockMax)" Step="@(_blockMax == 0 ? null : 2)" Loading="_loading" Surface="Surface" />
-                            }
-                            else
-                            {
-                                <KlyFacts Items="Facts" Max="@(_blockMax == 0 ? null : _blockMax)" Step="@(_blockMax == 0 ? null : 2)" Loading="_loading" Surface="Surface" />
-                            }
-                        </div>
-                        break;
-                    case "breakdown":
-                        <div class="w-full max-w-md">
-                            <KlyBreakdown Title="Invoice" Lines="@BreakdownLines" Total="@BreakdownTotal" Format="@_format" Culture="@Culture" CompareColumns="@(_compare ? new KlyBreakdownColumns("2026", "2025") : null)"
-                                          Collapsible="_collapsible" Footnote="VAT included" Loading="_loading" Surface="Surface" />
-                        </div>
-                        break;
-                    case "diff":
-                        <div class="w-full max-w-md">
-                            <KlyDiff Title="Plan change" Items="DiffItems" Culture="@Culture" ShowUnchanged="_unchanged" Loading="_loading" Surface="Surface" />
-                        </div>
-                        break;
-                    case "list":
-                        <div class="w-full max-w-md">
-                            <KlyList Title="Launch checklist" Variant="_listVariant" Items="_steps" Max="@(_blockMax == 0 ? null : _blockMax)" Step="@(_blockMax == 0 ? null : 2)" Loading="_loading" Surface="Surface" />
-                        </div>
-                        break;
-                    case "timeline":
-                        <div class="w-full max-w-md">
-                            <KlyTimeline Layout="_timelineLayout" Items="_events" Now="_now" ShowNumbers="_numbers" Max="@(_blockMax == 0 ? null : _blockMax)" Step="@(_blockMax == 0 ? null : 2)" AriaLabel="Sample timeline" />
-                        </div>
+                    case "stat" or "meter" or "facts" or "breakdown" or "diff" or "list" or "timeline":
+                        <div class="w-full max-w-md">@Block(_component, Look)</div>
                         break;
                     default:
                         <div class="w-full max-w-xl"><KlyTabs Items="_tabItems" Variant="Enum.Parse<TabsVariant>(_variant)" Color="new KlyColor(_color)" Orientation="_orientation" AriaLabel="Sample tabs" /></div>
@@ -242,14 +193,38 @@
             </div>
         </PgPanel>
         <CodePanel Tabs="CodeTabs" />
+        @switch (_component)
+        {
+            case "button" or "badge":
+                <UiGallery Title="Every variant" Options="_colors" Value="@_color" Columns="VariantOptions" Column="@_variant" Sample="LookSample" OnPick="p => Pick(p.Column, p.Value)" />
+                <UiGallery Title="Every size" Options="_sizeNames" Value="@_size.ToString()" MinWidth="5.5rem" Sample="SizeSample" OnPick="PickSize" />
+                break;
+            case "alert" or "input" or "tabs":
+                <UiGallery Title="Every variant" Options="VariantOptions" Value="@_variant" MinWidth="@(_component == "input" ? "12rem" : "20rem")" Sample="VariantSample" OnPick="p => Pick(p.Value, _color)" />
+                break;
+            case "switch" or "progress":
+                <UiGallery Title="Every color" Options="_colors" Value="@_color" MinWidth="12rem" Sample="ColorSample" OnPick="p => Pick(_variant, p.Value)" />
+                break;
+            case "avatar":
+                <UiGallery Title="Every size" Options="_sizeNames" Value="@_size.ToString()" MinWidth="5rem" Sample="SizeSample" OnPick="PickSize" />
+                break;
+            default:
+                <UiGallery Title="@(_component is "meter" or "timeline" ? "Every layout" : _component == "list" ? "Every variant" : "Every surface")" Options="LookOptions" Value="@Look" MinWidth="20rem" Sample="BlockSample" OnPick="PickLook" />
+                break;
+        }
     </Stage>
 </PgShell>
 
 @code {
     private readonly LibraryInfo _lib = Libraries.Find("ui")!;
 
-    private static readonly IReadOnlyList<PgOption<string>> _components = PgOptions.Of(("button", "Button"), ("badge", "Badge"), ("alert", "Alert"), ("input", "Input"), ("switch", "Switch"), ("progress", "Progress"), ("avatar", "Avatar"), ("tabs", "Tabs"),
-        ("stat", "Stat"), ("meter", "Meter"), ("facts", "Facts"), ("breakdown", "Breakdown"), ("diff", "Diff"), ("list", "List"), ("timeline", "Timeline"));
+    private static readonly IReadOnlyList<PgOption<string>> _components = PgOptions.Of(
+        ("button", "Button", "An action, or a link that looks like one."), ("badge", "Badge", "A short label for a status, a count or a category."),
+        ("alert", "Alert", "A message in the page."), ("input", "Input", "A single-line text field."), ("switch", "Switch", "An on/off setting, on a native checkbox."),
+        ("progress", "Progress", "How far a task is."), ("avatar", "Avatar", "A picture of a person, or their initials."), ("tabs", "Tabs", "Panels behind a row of tabs."),
+        ("stat", "Stat", "One figure, its change and its trend."), ("meter", "Meter", "A measure against a maximum."), ("facts", "Facts", "Labels and values of a record."),
+        ("breakdown", "Breakdown", "Lines of amounts and their total."), ("diff", "Diff", "Values before and after a change."), ("list", "List", "Steps, checks or plain lines."),
+        ("timeline", "Timeline", "Events in order."));
     private static readonly IReadOnlyList<PgOption<string>> _colors = PgOptions.Of("primary", "secondary", "success", "info", "warning", "error", "neutral");
     private static readonly IReadOnlyList<PgOption<KlySize>> _sizes = PgOptions.Of<KlySize>();
     private static readonly IReadOnlyList<PgOption<KlyOrientation>> _orientations = PgOptions.Of<KlyOrientation>();
@@ -269,9 +244,20 @@
     private static readonly IReadOnlyList<PgOption<string>> _amountFormats = PgOptions.Of(("N2", "N2: 1,234.50"), ("C2", "C2: $1,234.50"), ("N0", "N0: 1,235"));
     private static readonly IReadOnlyList<PgOption<string>> _directions = PgOptions.Of(("auto", "From the sign"), ("Up", "Up (success)"), ("Down", "Down (error)"), ("Flat", "Flat (neutral)"));
     private static readonly IReadOnlyList<PgOption<string>> _cultures = PgOptions.Of(("en-US", "English (US)"), ("fr-FR", "French"), ("de-DE", "German"));
-    private static readonly IReadOnlyList<PgOption<KlyMeterLayout>> _meterLayouts = PgOptions.Of<KlyMeterLayout>();
+    private static readonly IReadOnlyList<PgOption<KlyMeterLayout>> _meterLayouts = PgOptions.Of<KlyMeterLayout>(l => l switch
+    {
+        KlyMeterLayout.Ring => "A circle, for a dashboard.",
+        KlyMeterLayout.Scale => "Named levels instead of a value.",
+        _ => "A line that fills up.",
+    });
     private static readonly IReadOnlyList<PgOption<KlyListVariant>> _listVariants = PgOptions.Of<KlyListVariant>();
-    private static readonly IReadOnlyList<PgOption<KlyTimelineLayout>> _timelineLayouts = PgOptions.Of<KlyTimelineLayout>();
+    private static readonly IReadOnlyList<PgOption<KlyTimelineLayout>> _timelineLayouts = PgOptions.Of<KlyTimelineLayout>(l => l switch
+    {
+        KlyTimelineLayout.Pipeline => "Stages of a process.",
+        KlyTimelineLayout.Log => "Short lines, for an activity log.",
+        KlyTimelineLayout.Schedule => "Times of a day, with the current one marked.",
+        _ => "A history, one event under the other.",
+    });
     private int _amount = 148_900, _delta = 14, _warn = 75, _error = 90, _blockMax;
     private string _format = "N0", _direction = "auto", _surface = "default", _culture = "en-US";
     private KlyMeterLayout _meterLayout;
@@ -280,7 +266,8 @@
     private bool _noteLoading;
     private bool _trend = true, _grouped, _compare, _collapsible, _unchanged, _numbers;
 
-    private KlySurface? Surface => _surface == "default" ? null : Enum.Parse<KlySurface>(_surface);
+    private KlySurface? Surface => SurfaceOf(_surface);
+    private static KlySurface? SurfaceOf(string name) => name == "default" ? null : Enum.Parse<KlySurface>(name);
     private KlyDeltaDirection? Direction => _direction == "auto" ? null : Enum.Parse<KlyDeltaDirection>(_direction);
     private System.Globalization.CultureInfo Culture => System.Globalization.CultureInfo.GetCultureInfo(_culture);
     private static readonly IReadOnlyList<string> _levels = ["Low", "Medium", "High"];
@@ -349,6 +336,96 @@
         new("Team") { Value = "team", Content = @<p class="m-0 p-3 text-sm">Team: members and roles.</p> },
     ];
 
+    // Given as null when they are off: an empty fragment would still take the room of an icon.
+    private static readonly RenderFragment _check = @<KlyIcon Name="ph:check" />;
+    private static readonly RenderFragment _arrow = @<KlyIcon Name="ph:arrow-right" />;
+
+    // The look a block is known by: its layout, its variant, or its surface.
+    private string Look => _component switch
+    {
+        "meter" => _meterLayout.ToString(),
+        "list" => _listVariant.ToString(),
+        "timeline" => _timelineLayout.ToString(),
+        _ => _surface,
+    };
+
+    private IReadOnlyList<PgOption<string>> LookOptions => _component switch
+    {
+        "meter" => Names(_meterLayouts),
+        "list" => Names(_listVariants),
+        "timeline" => Names(_timelineLayouts),
+        _ => [.. _surfaces.Where(o => o.Value != "default")],
+    };
+
+    private static readonly IReadOnlyList<PgOption<string>> _sizeNames = Names(PgOptions.Of<KlySize>());
+
+    private static IReadOnlyList<PgOption<string>> Names<T>(IReadOnlyList<PgOption<T>> options) => [.. options.Select(o => new PgOption<string>(o.Token, o.Label, o.Token))];
+
+    /// <summary>A read-only block with the knobs of the page and one look: the result shows the chosen one, the gallery all of them.</summary>
+    private RenderFragment Block(string component, string look) => component switch
+    {
+        "stat" => @<KlyStat Title="@_label" Value="@((decimal)_amount)" Format="@_format" Delta="@((decimal)_delta)" DeltaFormat="+0.0;-0.0" DeltaUnit="%"
+                            DeltaDirection="Direction" Trend="@(_trend ? _trendData : null)" Caption="vs last month" Loading="_loading" Surface="SurfaceOf(look)" />,
+        "meter" => @<KlyMeter Title="@_label" Value="_value" Max="100" Layout="Enum.Parse<KlyMeterLayout>(look)" WarningThreshold="@(_warn == 0 ? null : _warn)" ErrorThreshold="@(_error == 0 ? null : _error)"
+                              Levels="@(look == nameof(KlyMeterLayout.Scale) ? _levels : null)" CurrentLevel="@(look == nameof(KlyMeterLayout.Scale) ? Level : null)"
+                              ValueText="@($"{_value} GB of 100 GB")" Description="Disk used by the workspace" Loading="_loading" Surface="Surface" />,
+        "facts" => @<KlyFacts Groups="@(_grouped ? _factGroups : null)" Items="@(_grouped ? null : Facts)" Max="@(_blockMax == 0 ? null : _blockMax)" Step="@(_blockMax == 0 ? null : 2)" Loading="_loading" Surface="SurfaceOf(look)" />,
+        "breakdown" => @<KlyBreakdown Title="Invoice" Lines="@BreakdownLines" Total="@BreakdownTotal" Format="@_format" Culture="@Culture" CompareColumns="@(_compare ? new KlyBreakdownColumns("2026", "2025") : null)"
+                                      Collapsible="_collapsible" Footnote="VAT included" Loading="_loading" Surface="SurfaceOf(look)" />,
+        "diff" => @<KlyDiff Title="Plan change" Items="DiffItems" Culture="@Culture" ShowUnchanged="_unchanged" Loading="_loading" Surface="SurfaceOf(look)" />,
+        "list" => @<KlyList Title="Launch checklist" Variant="Enum.Parse<KlyListVariant>(look)" Items="_steps" Max="@(_blockMax == 0 ? null : _blockMax)" Step="@(_blockMax == 0 ? null : 2)" Loading="_loading" Surface="Surface" />,
+        _ => @<KlyTimeline Layout="Enum.Parse<KlyTimelineLayout>(look)" Items="_events" Now="_now" ShowNumbers="_numbers" Max="@(_blockMax == 0 ? null : _blockMax)" Step="@(_blockMax == 0 ? null : 2)" AriaLabel="Sample timeline" />,
+    };
+
+    private RenderFragment BlockSample((string Value, string Column) look) => Block(_component, look.Value);
+
+    private RenderFragment LookSample((string Value, string Column) look) => _component == "button"
+        ? @<KlyButton Label="Save" Size="KlySize.Sm" Color="new KlyColor(look.Value)" Variant="Enum.Parse<ButtonVariant>(look.Column)" />
+        : @<KlyBadge Label="@(_label.Length is 0 or > 12 ? "New" : _label)" Color="new KlyColor(look.Value)" Variant="Enum.Parse<KlyVariant>(look.Column)" />;
+
+    private RenderFragment VariantSample((string Value, string Column) look) => _component switch
+    {
+        "alert" => @<KlyAlert Title="@_label" Description="@_description" Variant="Enum.Parse<KlyVariant>(look.Value)" Color="new KlyColor(_color)" />,
+        "input" => @<KlyInput Placeholder="@_placeholder" Variant="Enum.Parse<FieldVariant>(look.Value)" Size="_size" aria-label="@look.Value" />,
+        _ => @<KlyTabs Items="_tabItems" Variant="Enum.Parse<TabsVariant>(look.Value)" Color="new KlyColor(_color)" Orientation="_orientation" AriaLabel="@look.Value" />,
+    };
+
+    private RenderFragment ColorSample((string Value, string Column) look) => _component == "switch"
+        ? @<KlySwitch Label="@_label" Color="new KlyColor(look.Value)" Size="_size" Value="true" />
+        : @<KlyProgress Value="60" Color="new KlyColor(look.Value)" Size="_size" aria-label="@look.Value" />;
+
+    private RenderFragment SizeSample((string Value, string Column) look) => _component switch
+    {
+        "button" => @<KlyButton Label="Save" Size="Enum.Parse<KlySize>(look.Value)" Color="new KlyColor(_color)" Variant="Enum.Parse<ButtonVariant>(_variant)" />,
+        "badge" => @<KlyBadge Label="@(_label.Length is 0 or > 12 ? "New" : _label)" Size="Enum.Parse<KlySize>(look.Value)" Color="new KlyColor(_color)" Variant="Enum.Parse<KlyVariant>(_variant)" />,
+        _ => @<KlyAvatar Alt="@_label" Size="Enum.Parse<KlySize>(look.Value)" />,
+    };
+
+    private void Pick(string variant, string color)
+    {
+        _variant = variant;
+        _color = color;
+        K.Put("variant", variant);
+        K.Put("color", color);
+    }
+
+    private void PickSize((string Value, string Column) look)
+    {
+        _size = Enum.Parse<KlySize>(look.Value);
+        K.Put("size", look.Value);
+    }
+
+    private void PickLook((string Value, string Column) look)
+    {
+        switch (_component)
+        {
+            case "meter": _meterLayout = Enum.Parse<KlyMeterLayout>(look.Value); K.Put("layout", look.Value); break;
+            case "list": _listVariant = Enum.Parse<KlyListVariant>(look.Value); K.Put("listvariant", look.Value); break;
+            case "timeline": _timelineLayout = Enum.Parse<KlyTimelineLayout>(look.Value); K.Put("timeline", look.Value); break;
+            default: _surface = look.Value; K.Put("surface", look.Value); break;
+        }
+    }
+
     private IReadOnlyList<PgOption<string>> VariantOptions => _component switch
     {
         "button" => PgOptions.Of<ButtonVariant>().Select(o => new PgOption<string>(o.Value.ToString(), o.Label, o.Token)).ToList(),
@@ -372,7 +449,7 @@
         if (VariantOptions.All(o => o.Value != _variant)) _variant = DefaultVariant(_component);
         _size = K.Enum("size", KlySize.Md);
         _orientation = K.Enum("orientation", KlyOrientation.Horizontal);
-        _label = K.Str("label", DefaultLabel(_component));
+        _label = K.Str(_component == "avatar" ? "name" : "label", DefaultLabel(_component));
         _description = K.Str("description", "Your changes were saved to the workspace.");
         _placeholder = K.Str("placeholder", "Search the workspace");
         _value = K.Int("value", 60, 0, 100);
@@ -434,6 +511,9 @@
         K.Put("format", _format);
     }
 
+    // The preview and the samples of the galleries, not the shell around them.
+    private const string AccentScope = ":is(.ui-preview, .pg-gallery, .pg-matrix)";
+
     private string AccentCss
     {
         get
@@ -441,8 +521,8 @@
             if (_accent == "default") return "";
             var hex = Libraries.Find(_accent)!.Accent;
             var t = AccentColor.Compute(hex);
-            return $".ui-preview[data-accent]{{--klyroo-primary:{t.Fill};--klyroo-primary-contrast:{t.OnFill};--klyroo-primary-text:{t.InkLight}}}" +
-                   $".dark .ui-preview[data-accent]{{--klyroo-primary-text:{t.InkDark}}}";
+            return $"{AccentScope}{{--klyroo-primary:{t.Fill};--klyroo-primary-contrast:{t.OnFill};--klyroo-primary-text:{t.InkLight}}}" +
+                   $".dark {AccentScope}{{--klyroo-primary-text:{t.InkDark}}}";
         }
     }
 

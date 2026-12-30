@@ -1,13 +1,23 @@
 namespace Klyroo.Playground.Shell;
 
 /// <summary>One library with a playground: the address of its page, its accent (the one of libraries.yml) and where its documentation lives.</summary>
-public sealed record LibraryInfo(string Slug, string Name, string Repo, string Accent, string Texture, string Tagline, string Summary, IReadOnlyList<string> Features)
+public sealed record LibraryInfo(string Slug, string Name, string Repo, string Accent, string Texture, string Tagline, string Summary)
 {
     public const string Domain = "klyroo.xyz";
 
     public string DocsUrl => $"https://{Slug}.{Domain}/";
     public string GuidesUrl => $"https://{Slug}.{Domain}/guides/";
+    public string GettingStartedUrl => $"https://{Slug}.{Domain}/getting-started/";
     public string ApiUrl => $"https://{Slug}.{Domain}/api-reference/";
+
+    /// <summary>The command that adds the package to an app.</summary>
+    public string Install => $"dotnet add package {Name} --prerelease";
+
+    /// <summary>What the playground of the library shows, in the order of its list.</summary>
+    public IReadOnlyList<Feature> Features => Tours.Of(Slug).Shown;
+
+    /// <summary>What the library does that the playground does not run.</summary>
+    public IReadOnlyList<FurtherFeature> Further => Tours.Of(Slug).Further;
 }
 
 public static class Libraries
@@ -15,32 +25,23 @@ public static class Libraries
     public static readonly IReadOnlyList<LibraryInfo> All =
     [
         new("ui", "Klyroo.UI", "klyroo-ui", "#10b981", "blueprint-grid", "Components with a color mode and a theme",
-            "Buttons, badges, alerts, fields, tabs and the rest of the component set, with the knobs a design system exposes: variant, size, color, states, color mode.",
-            ["variant", "size", "color", "disabled", "loading", "color mode"]),
+            "Buttons, badges, alerts, fields, tabs and the rest of the component set, with the knobs a design system exposes: variant, size, color, states, color mode."),
         new("query", "Klyroo.Query", "klyroo-query", "#ff4154", "dot-matrix", "One request for every list",
-            "Build a DataListRequest with filters, groups, sorts, paging, search and facets, then read its JSON, its URL form and what it returns from rows in memory.",
-            ["filters", "groups", "sort", "paging", "facets", "URL form"]),
+            "Build a DataListRequest with filters, groups, sorts, paging, search and facets, then read its JSON, its URL form and what it returns from rows in memory."),
         new("table", "Klyroo.Table", "klyroo-table", "#00d8ff", "ruled-rows", "A data list with every part",
-            "A KlyDataList over 200 rows: search, filters, multi-sort, three paging modes, grouping, a tree, selection with a bulk action, column choice, CSV export.",
-            ["filters", "multi-sort", "paging", "groups", "tree", "selection", "CSV"]),
+            "A KlyDataList over 200 rows: search, filters, multi-sort, three paging modes, grouping, a tree, selection with a bulk action, column choice, CSV export."),
         new("form", "Klyroo.Form", "klyroo-form", "#f59e0b", "baseline-grid", "Typed forms from a C# model",
-            "Pick a model, turn rules, conditions and DataAnnotations on and off, fill the form and read the typed model and the errors it produces.",
-            ["wizard", "sections", "repeatable rows", "conditions", "DataAnnotations"]),
+            "Pick a model, turn rules, conditions and DataAnnotations on and off, fill the form and read the typed model and the errors it produces."),
         new("dashboard", "Klyroo.Dashboard", "klyroo-dashboard", "#8b5cf6", "chart-ticks", "Dashboards that load in stages",
-            "A dashboard with a filter bar, statistics, charts and a table, staged loading you can slow down, drill-down and the filters in the address.",
-            ["filters", "stats", "charts", "staged loading", "drill-down", "URL state"]),
+            "A dashboard with a filter bar, statistics, charts and a table, staged loading you can slow down, drill-down and the filters in the address."),
         new("display", "Klyroo.Display", "klyroo-display", "#ec4899", "halftone", "Code, secrets, files and media",
-            "A code block with 13 languages, line numbers and emphasized lines, a masked secret, a list of files that opens in the preview, and audio and video players with clip and play-limit rules.",
-            ["code", "line numbers", "secret", "file list", "audio", "video"]),
+            "A code block with 13 languages, line numbers and emphasized lines, a masked secret, a list of files that opens in the preview, and audio and video players with clip and play-limit rules."),
         new("spreadsheet", "Klyroo.Spreadsheet", "klyroo-spreadsheet", "#14b8a6", "cell-grid", "A guided import for messy files",
-            "Load a sample CSV or Excel file or your own, map the columns, answer the value questions, review the bad rows and read the typed result.",
-            ["CSV and XLSX", "column mapping", "value questions", "row issues"]),
+            "Load a sample CSV or Excel file or your own, map the columns, answer the value questions, review the bad rows and read the typed result."),
         new("agent", "Klyroo.Agent", "klyroo-agent", "#6366f1", "node-dots", "A bridge between a model and your UI",
-            "A simulated console, with no model and no network: send snapshot, query and act calls as JSON and see the results, the refusals and the confirmation policy.",
-            ["snapshot", "query", "act", "refusals", "confirmation"]),
+            "A simulated console, with no model and no network: send snapshot, query and act calls as JSON and see the results, the refusals and the confirmation policy."),
         new("hotkey", "Klyroo.Hotkey", "klyroo-hotkey", "#c85b37", "signal-bars", "Cloud browsers, human handoffs and signed webhooks",
-            "Run the real HotkeyClient and HotkeyWebhook.VerifyAndRead against an in-browser HTTP simulator: provision persistent browsers, recover from 409 conflicts, create human handoffs, mint live embeds and verify HMAC-SHA256 webhooks.",
-            ["profiles", "409 recovery", "asks", "live embeds", "HMAC webhooks", "scoped keys"]),
+            "Run the real HotkeyClient and HotkeyWebhook.VerifyAndRead against an in-browser HTTP simulator: provision persistent browsers, recover from 409 conflicts, create human handoffs, mint live embeds and verify HMAC-SHA256 webhooks."),
     ];
 
     public static LibraryInfo? Find(string? slug) => All.FirstOrDefault(l => string.Equals(l.Slug, slug, StringComparison.OrdinalIgnoreCase));

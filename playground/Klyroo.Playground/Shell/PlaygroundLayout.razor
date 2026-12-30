@@ -54,11 +54,6 @@
 </KlyApp>
 
 @code {
-    private static readonly IReadOnlyList<KlyNavigationItem> _items =
-    [
-        .. Libraries.All.Select(l => new KlyNavigationItem(l.Name) { Href = l.Slug + "/" }),
-    ];
-
     private LibraryInfo? _library;
     private string _accentCss = "";
 

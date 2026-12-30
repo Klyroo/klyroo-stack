@@ -17,7 +17,7 @@ public static class Words
         return sb.ToString();
     }
 
-    public static string Plural(int n, string one, string? many = null) => $"{n} {(n == 1 ? one : many ?? one + "s")}";
+    public static string Plural(long n, string one, string? many = null) => $"{n} {(n == 1 ? one : many ?? one + "s")}";
 
     /// <summary>The date format of every playground.</summary>
     public const string Date = "yyyy-MM-dd";

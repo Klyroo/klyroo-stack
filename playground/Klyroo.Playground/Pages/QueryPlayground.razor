@@ -7,10 +7,10 @@
 
 @{ Recompute(); }
 <PgShell Library="_lib" DocsPage="guides/" OnReset="LoadKnobs"
-         Lead="Build a DataListRequest the way a list or an API would: rules with operators in a group and a nested group, sorts, paging, a search and facets. The request is shown as JSON and as the URL a list would write, and it runs against 200 employees in memory.">
+         Lead="Build a DataListRequest from rules, sorts, paging and facets. It runs against 200 employees in memory, and you see it as C#, as JSON and as a URL.">
     <Knobs>
         <PgGroup Title="Search">
-            <PgText Key="q" Label="Search" Placeholder="name, email or title" @bind-Value="_search" />
+            <PgText Key="q" Label="Search" Placeholder="name, email or title" Hint="Looked up in the fields the schema names." @bind-Value="_search" />
         </PgGroup>
         <PgGroup Title="Rules">
             <PgSelect Key="comb" Label="Rules 1 and 2 are combined with" T="FilterCombinator" Options="_combinators" @bind-Value="_combinator" />
@@ -30,12 +30,12 @@
                     }
                 </div>
             }
-            <PgSelect Key="ncomb" Label="Rule 3 is combined inside its group with" T="FilterCombinator" Options="_combinators" @bind-Value="_nested" Hint="The nested group is the last child of the first group." />
+            <PgSelect Key="ncomb" Label="The nested group combines with" T="FilterCombinator" Options="_combinators" @bind-Value="_nested" />
         </PgGroup>
         <PgGroup Title="Sort">
-            <PgSelect Key="s1" Label="First sort" T="string" Options="_sortFields" @bind-Value="_sort1" />
+            <PgSelect Key="s1" Label="First sort" Hint="Rows are ordered by this field first." T="string" Options="_sortFields" @bind-Value="_sort1" />
             <PgSwitch Key="s1d" Label="First sort descending" @bind-Value="_sort1Desc" Disabled="@(_sort1 == "none")" />
-            <PgSelect Key="s2" Label="Second sort" T="string" Options="_sortFields" @bind-Value="_sort2" />
+            <PgSelect Key="s2" Label="Second sort" Hint="Decides between rows the first sort finds equal." T="string" Options="_sortFields" @bind-Value="_sort2" />
             <PgSwitch Key="s2d" Label="Second sort descending" @bind-Value="_sort2Desc" Disabled="@(_sort2 == "none")" />
         </PgGroup>
         <PgGroup Title="Paging">
@@ -44,10 +44,10 @@
             <PgNumber Key="page" Label="Page" Min="1" Max="200" @bind-Value="_page" Disabled="@(_paging != "offset")" />
         </PgGroup>
         <PgGroup Title="Facets">
-            <PgSwitch Key="fdept" Label="Count departments" @bind-Value="_facetDepartment" />
+            <PgSwitch Key="fdept" Label="Count departments" Hint="How many rows each one has." @bind-Value="_facetDepartment" />
             <PgSwitch Key="fcountry" Label="Count countries" @bind-Value="_facetCountry" />
             <PgSwitch Key="fstatus" Label="Count statuses" @bind-Value="_facetStatus" />
-            <PgSelect Key="fmode" Label="A count leaves out" T="FacetMode" Options="_facetModes" @bind-Value="_facetMode" Hint="ExcludeSelf: the rules of its own field do not narrow its numbers. IncludeSelf: they do." />
+            <PgSelect Key="fmode" Label="A count leaves out" T="FacetMode" Options="_facetModes" @bind-Value="_facetMode" />
         </PgGroup>
     </Knobs>
     <Stage>
@@ -137,9 +137,9 @@
 
     private static readonly IReadOnlyList<PgOption<string>> _fieldOptions = PgOptions.Of(Fields.Select(f => (f.Key, f.Label)).ToArray());
     private static readonly IReadOnlyList<PgOption<string>> _sortFields = PgOptions.Of([("none", "None"), .. Fields.Select(f => (f.Key, f.Label))]);
-    private static readonly IReadOnlyList<PgOption<string>> _pagings = PgOptions.Of(("offset", "Offset: skip and take"), ("cursor", "Cursor: after the last row"), ("none", "None: every match"));
-    private static readonly IReadOnlyList<PgOption<FilterCombinator>> _combinators = PgOptions.Of<FilterCombinator>();
-    private static readonly IReadOnlyList<PgOption<FacetMode>> _facetModes = PgOptions.Of<FacetMode>();
+    private static readonly IReadOnlyList<PgOption<string>> _pagings = PgOptions.Of(("offset", "Offset: skip and take", "Any page can be opened, and the matches are counted."), ("cursor", "Cursor: after the last row", "Never repeats or skips a row when the data changes."), ("none", "None: every match", "All the matching rows, for a short list or an export."));
+    private static readonly IReadOnlyList<PgOption<FilterCombinator>> _combinators = PgOptions.Of<FilterCombinator>(c => c == FilterCombinator.And ? "Every rule must match." : "One rule is enough.");
+    private static readonly IReadOnlyList<PgOption<FacetMode>> _facetModes = PgOptions.Of<FacetMode>(m => m == FacetMode.ExcludeSelf ? "The filter of the field itself: its other choices keep their numbers." : "Nothing: the filter of the field itself also narrows its numbers.");
     private static FieldSpec SpecOf(string key) => Fields.First(f => f.Key == key);
 
     private static IReadOnlyList<PgOption<FilterOperator>> OperatorsFor(RuleSlot rule) => SpecOf(rule.Field).Kind switch
@@ -151,7 +151,21 @@
     };
 
     private static IReadOnlyList<PgOption<FilterOperator>> OperatorOptions(params FilterOperator[] operators) =>
-        [.. operators.Select(o => new PgOption<FilterOperator>(o, o.ToString(), o.ToString()))];
+        [.. operators.Select(o => new PgOption<FilterOperator>(o, o.ToString(), o.ToString(), o switch
+        {
+            FilterOperator.Contains => "The text is somewhere in the field, whatever its case and accents.",
+            FilterOperator.IsAnyOf => "The field equals one of the values.",
+            FilterOperator.Gte => "Greater than or equal to the value.",
+            FilterOperator.Gt => "Greater than the value.",
+            FilterOperator.Lte => "Less than or equal to the value.",
+            FilterOperator.Lt => "Less than the value.",
+            FilterOperator.Between => "From one bound to the other, both included.",
+            FilterOperator.After => "After that day, the day left out.",
+            FilterOperator.Before => "Before that day, the day left out.",
+            FilterOperator.IsEmpty => "The field has no value.",
+            FilterOperator.IsNotEmpty => "The field has a value.",
+            _ => null,
+        }))];
 
     private static bool IsEmptyOperator(FilterOperator op) => op is FilterOperator.IsEmpty or FilterOperator.IsNotEmpty;
 

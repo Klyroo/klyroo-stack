@@ -7,7 +7,7 @@
 @implements IDisposable
 
 <PgShell Library="_lib" DocsPage="guides/" OnReset="ResetAsync"
-         Lead="A console for the three tools of the bridge. It is a simulation: there is no model and no network, you type the JSON a model would send. The bridge runs it against a live form, spreadsheet import or dashboard and returns what a model would read, refusals included.">
+         Lead="A console for the three tools a model gets. There is no model and no network here: you send the JSON, and the bridge answers for the live component below.">
     <Knobs>
         <PgGroup Title="Target">
             <PgSelect Key="target" Label="What the agent sees" T="string" Options="_targets" @bind-Value="_target" OnChange="RestartAsync" />
@@ -26,7 +26,7 @@
                 @foreach (var example in Examples)
                 {
                     var e = example;
-                    <KlyButton Label="@e.Label" Size="KlySize.Xs" Variant="ButtonVariant.Outline" Color="KlyColor.Neutral" OnClick="() => Load(e)" />
+                    <KlyButton Label="@e.Label" Size="KlySize.Xs" Variant="ButtonVariant.Outline" Color="KlyColor.Neutral" OnClick="() => Choose(e)" aria-pressed="@(e.Key == _call ? "true" : "false")" />
                 }
             </div>
         </PgGroup>
@@ -124,16 +124,16 @@
 </PgShell>
 
 @code {
-    private sealed record Example(string Label, string Tool, string Json);
+    private sealed record Example(string Key, string Label, string Tool, string Json);
     private sealed record Turn(string Tool, string Request, string Response, bool Failed, string Time);
 
     private readonly LibraryInfo _lib = Libraries.Find("agent")!;
 
-    private static readonly IReadOnlyList<PgOption<string>> _targets = PgOptions.Of(("form", "A form: the signup wizard"), ("spreadsheet", "A spreadsheet import"), ("dashboard", "A dashboard"));
+    private static readonly IReadOnlyList<PgOption<string>> _targets = PgOptions.Of(("form", "A form: the signup wizard", "Four steps, a password, and a submit that needs approval."), ("spreadsheet", "A spreadsheet import", "A file with bad rows and an unknown category."), ("dashboard", "A dashboard", "A filter, two views and a refresh."));
     private static readonly IReadOnlyList<PgOption<string>> _policies = PgOptions.Of(("none", "No policy"), ("deny", "Policy that refuses"), ("approve", "Policy that approves"));
     private static readonly IReadOnlyList<IKlySelectItem<string>> _toolItems = [new KlySelectItem<string>("snapshot", "snapshot: read the components"), new KlySelectItem<string>("query", "query: list choices and records"), new KlySelectItem<string>("act", "act: run steps in order")];
 
-    private string _target = "form", _policy = "none", _tool = "snapshot", _arguments = "{}", _jsonError = "";
+    private string _target = "form", _policy = "none", _tool = "snapshot", _arguments = "{}", _jsonError = "", _call = "snapshot";
     private string? _submittedNote;
     private bool _confirmSubmit, _allowPassword, _busy;
     private int _generation;
@@ -160,7 +160,6 @@
         K.Load();
         LoadKnobs();
         await RestartAsync();
-        Load(Examples[0]);
     }
 
     private void LoadKnobs()
@@ -170,6 +169,7 @@
         _policy = K.Str("policy", "none");
         _confirmSubmit = K.Bool("confirm", true);
         _allowPassword = K.Bool("pwd", false);
+        _call = K.Str("call", "snapshot");
     }
 
     private async Task ResetAsync()
@@ -182,34 +182,42 @@
     {
         "form" =>
         [
-            new("Snapshot of the current step", "snapshot", "{}"),
-            new("Snapshot with the other steps", "snapshot", "{\n  \"includeOffPage\": true\n}"),
-            new("List the countries", "query", "{\n  \"within\": \"Country\"\n}"),
-            new("Fill the email", "act", "{\n  \"steps\": [\n    { \"ref\": \"Email\", \"action\": \"setValue\", \"args\": [\"ada@example.test\"] }\n  ]\n}"),
-            new("Write the password", "act", "{\n  \"steps\": [\n    { \"ref\": \"Password\", \"action\": \"setValue\", \"args\": [\"correct horse battery\"] }\n  ]\n}"),
-            new("Write a field of another step", "act", "{\n  \"steps\": [\n    { \"ref\": \"Full name\", \"action\": \"setValue\", \"args\": [\"Ada Lovelace\"] }\n  ]\n}"),
-            new("Go to the next step", "act", "{\n  \"steps\": [\n    { \"ref\": \"Create your account\", \"action\": \"nextStep\" }\n  ]\n}"),
-            new("Submit", "act", "{\n  \"steps\": [\n    { \"ref\": \"Create your account\", \"action\": \"submit\" }\n  ]\n}"),
+            new("snapshot", "Snapshot of the current step", "snapshot", "{\n  \"includeOffPage\": false\n}"),
+            new("all-steps", "Snapshot with the other steps", "snapshot", "{}"),
+            new("email", "Fill the email", "act", "{\n  \"steps\": [\n    { \"ref\": \"Email\", \"action\": \"setValue\", \"args\": [\"ada@example.test\"] }\n  ]\n}"),
+            new("password", "Write the password", "act", "{\n  \"steps\": [\n    { \"ref\": \"Password\", \"action\": \"setValue\", \"args\": [\"correct horse battery\"] }\n  ]\n}"),
+            new("other-step", "Write a field of another step", "act", "{\n  \"steps\": [\n    { \"ref\": \"Full name\", \"action\": \"setValue\", \"args\": [\"Ada Lovelace\"] }\n  ]\n}"),
+            new("next", "Go to the next step", "act", "{\n  \"steps\": [\n    { \"ref\": \"Create your account\", \"action\": \"nextStep\" }\n  ]\n}"),
+            new("countries", "List the countries, once on step 2", "query", "{\n  \"within\": \"Country\"\n}"),
+            new("submit", "Submit", "act", "{\n  \"steps\": [\n    { \"ref\": \"Create your account\", \"action\": \"submit\" }\n  ]\n}"),
         ],
         "spreadsheet" =>
         [
-            new("Snapshot", "snapshot", "{}"),
-            new("The invalid rows", "query", "{\n  \"within\": \"products-import\",\n  \"collection\": \"rows\",\n  \"filter\": \"invalid\",\n  \"limit\": 5\n}"),
-            new("The open questions", "query", "{\n  \"within\": \"products-import\",\n  \"collection\": \"questions\"\n}"),
-            new("Fix a cell", "act", "{\n  \"steps\": [\n    { \"ref\": \"products-import\", \"action\": \"editCell\", \"args\": [9, \"price\", \"89.0\"] }\n  ]\n}"),
-            new("Answer the unknown category", "act", "{\n  \"steps\": [\n    { \"ref\": \"products-import\", \"action\": \"answerValue\", \"args\": [\"category\", \"Audio\", \"map\", \"hardware\"] }\n  ]\n}"),
-            new("Discard a row", "act", "{\n  \"steps\": [\n    { \"ref\": \"products-import\", \"action\": \"discardRows\", \"args\": [11] }\n  ]\n}"),
-            new("Submit", "act", "{\n  \"steps\": [\n    { \"ref\": \"products-import\", \"action\": \"submit\" }\n  ]\n}"),
+            new("snapshot", "Snapshot", "snapshot", "{}"),
+            new("invalid", "The invalid rows", "query", "{\n  \"within\": \"products-import\",\n  \"collection\": \"rows\",\n  \"filter\": \"invalid\",\n  \"limit\": 5\n}"),
+            new("questions", "The open questions", "query", "{\n  \"within\": \"products-import\",\n  \"collection\": \"questions\"\n}"),
+            new("cell", "Fix a cell", "act", "{\n  \"steps\": [\n    { \"ref\": \"products-import\", \"action\": \"editCell\", \"args\": [10, \"Price\", \"59,90\"] }\n  ]\n}"),
+            new("answer", "Answer the unknown category", "act", "{\n  \"steps\": [\n    { \"ref\": \"products-import\", \"action\": \"answerValue\", \"args\": [\"Category\", \"Audio\", \"map\", \"Hardware\"] }\n  ]\n}"),
+            new("discard", "Discard a row", "act", "{\n  \"steps\": [\n    { \"ref\": \"products-import\", \"action\": \"discardRows\", \"args\": [11] }\n  ]\n}"),
+            new("submit", "Submit", "act", "{\n  \"steps\": [\n    { \"ref\": \"products-import\", \"action\": \"submit\" }\n  ]\n}"),
         ],
         _ =>
         [
-            new("Snapshot", "snapshot", "{}"),
-            new("List the regions", "query", "{\n  \"within\": \"Sales region\"\n}"),
-            new("Pick a region", "act", "{\n  \"steps\": [\n    { \"ref\": \"Sales region\", \"action\": \"setValue\", \"args\": [\"us\"] }\n  ]\n}"),
-            new("A region that does not exist", "act", "{\n  \"steps\": [\n    { \"ref\": \"Sales region\", \"action\": \"setValue\", \"args\": [\"mars\"] }\n  ]\n}"),
-            new("Change the view and refresh", "act", "{\n  \"steps\": [\n    { \"ref\": \"revenue\", \"action\": \"setView\", \"args\": [\"cohorts\"] },\n    { \"ref\": \"revenue\", \"action\": \"refresh\" }\n  ]\n}"),
+            new("snapshot", "Snapshot", "snapshot", "{}"),
+            new("regions", "List the regions", "query", "{\n  \"within\": \"Sales region\"\n}"),
+            new("region", "Pick a region", "act", "{\n  \"steps\": [\n    { \"ref\": \"Sales region\", \"action\": \"setValue\", \"args\": [\"us\"] }\n  ]\n}"),
+            new("mars", "A region that does not exist", "act", "{\n  \"steps\": [\n    { \"ref\": \"Sales region\", \"action\": \"setValue\", \"args\": [\"mars\"] }\n  ]\n}"),
+            new("view", "Change the view and refresh", "act", "{\n  \"steps\": [\n    { \"ref\": \"revenue\", \"action\": \"setView\", \"args\": [\"cohorts\"] },\n    { \"ref\": \"revenue\", \"action\": \"refresh\" }\n  ]\n}"),
         ],
     };
+
+    // The example in the console is a knob without a control: it is in the address, so a shared link opens the same call.
+    private void Choose(Example example)
+    {
+        _call = example.Key;
+        K.Put("call", example.Key);
+        Load(example);
+    }
 
     private void Load(Example example)
     {
@@ -250,7 +258,7 @@
             case "form":
                 _form = new FormController<SignupModel>(FormTemplates.Signup(true, true), new SignupModel());
                 _form.Changed += OnChanged;
-                _registrations.Add(_agent.RegisterForm(_form, confirmSubmit: _confirmSubmit, allowSensitiveWrites: _allowPassword ? ["password"] : null));
+                _registrations.Add(_agent.RegisterForm(_form, confirmSubmit: _confirmSubmit, allowSensitiveWrites: _allowPassword ? ["Password"] : null));
                 break;
             case "spreadsheet":
                 _importer = new SpreadsheetImporter<ProductRow>(ProductSchema());
@@ -273,7 +281,7 @@
                 break;
         }
         _generation++;
-        Load(Examples[0]);
+        Load(Examples.FirstOrDefault(e => e.Key == _call) ?? Examples[0]);
     }
 
     private SpreadsheetSchema<ProductRow> ProductSchema() => SpreadsheetSchema.For<ProductRow>(s =>
@@ -365,7 +373,7 @@
         });
         sb.Append(_target switch
         {
-            "form" => $"agent.RegisterForm(form, confirmSubmit: {(_confirmSubmit ? "true" : "false")}{(_allowPassword ? ", allowSensitiveWrites: [\"password\"]" : "")});\n",
+            "form" => $"agent.RegisterForm(form, confirmSubmit: {(_confirmSubmit ? "true" : "false")}{(_allowPassword ? ", allowSensitiveWrites: [\"Password\"]" : "")});\n",
             "spreadsheet" => "importer.LoadText(text, \"messy-products.csv\");   // the agent cannot load a file: your code does\nagent.RegisterSpreadsheet(importer);\n",
             _ => "agent.RegisterDashboard(dashboard);\n",
         });

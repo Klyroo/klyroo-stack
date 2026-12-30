@@ -7,8 +7,8 @@
 @inject HttpClient Http
 @implements IDisposable
 
-<PgShell Library="_lib" DocsPage="guides/" OnReset="ReloadAsync"
-         Lead="Import a product file in five steps: file, columns, values, review, import. Start from a bundled sample with a banner, renamed headers and bad rows, or drop a file of your own. The schema is the typed side: switch its rules and watch the review and the typed rows change.">
+<PgShell Library="_lib" DocsPage="guides/" OnReset="LoadKnobsAndReload"
+         Lead="Import a messy product file in five steps, from the file to typed rows. Use a sample or drop your own: it stays in your browser.">
     <Knobs>
         <PgGroup Title="File">
             <PgSelect Key="file" Label="Sample file" T="string" Options="_files" @bind-Value="_file" OnChange="ReloadAsync" Hint="The messy files have a banner, French headers and bad rows. Or use the file step of the wizard to choose or drop your own CSV, TSV or Excel file." />
@@ -20,8 +20,8 @@
         </PgGroup>
         <PgGroup Title="Schema rules">
             <PgSwitch Key="pattern" Label="SKU pattern" Hint="Two capitals, a dash and three digits." @bind-Value="_pattern" OnChange="ReloadAsync" />
-            <PgSwitch Key="min" Label="Price must not be negative" @bind-Value="_minPrice" OnChange="ReloadAsync" />
-            <PgSwitch Key="stock" Label="Stock must not be negative" @bind-Value="_minStock" OnChange="ReloadAsync" />
+            <PgSwitch Key="min" Label="Price must not be negative" Hint="A minimum of 0 on the column." @bind-Value="_minPrice" OnChange="ReloadAsync" />
+            <PgSwitch Key="stock" Label="Stock must not be negative" Hint="The same rule on a whole number." @bind-Value="_minStock" OnChange="ReloadAsync" />
             <PgSelect Key="dec" Label="Decimal separator of the price" T="string" Options="_separators" @bind-Value="_decimal" OnChange="ReloadAsync" />
             <PgNumber Key="max" Label="Row limit" Min="1" Max="1000" @bind-Value="_maxRows" OnChange="ReloadAsync" Hint="Rows past the limit are left out." />
         </PgGroup>
@@ -77,7 +77,7 @@
     private readonly LibraryInfo _lib = Libraries.Find("spreadsheet")!;
 
     private static readonly IReadOnlyList<PgOption<string>> _files = PgOptions.Of(("messy-csv", "Messy CSV"), ("messy-xlsx", "Messy Excel, two sheets"), ("clean-csv", "Clean CSV"), ("none", "No file: bring your own"));
-    private static readonly IReadOnlyList<PgOption<string>> _separators = PgOptions.Of((",", "Comma, 49,90"), (".", "Point, 49.90"));
+    private static readonly IReadOnlyList<PgOption<string>> _separators = PgOptions.Of((",", "Comma, 49,90", "The one the sample files use."), (".", "Point, 49.90", "A price written with a comma is refused, not guessed."));
 
     private string _file = "messy-csv", _decimal = ",";
     private bool _pattern, _minPrice, _minStock;
@@ -97,6 +97,12 @@
     protected override async Task OnInitializedAsync()
     {
         K.Load();
+        LoadKnobs();
+        await ReloadAsync();
+    }
+
+    private async Task LoadKnobsAndReload()
+    {
         LoadKnobs();
         await ReloadAsync();
     }

@@ -7,13 +7,13 @@
 @inject Knobs K
 @implements IDisposable
 
-<PgShell Library="_lib" DocsPage="guides/" OnReset="Reset"
-         Lead="Run the real HotkeyClient and HotkeyWebhook.VerifyAndRead in WebAssembly against an in-browser HTTP simulator. Provision persistent browser profiles, recover from 409 browser_exists conflicts, create human handoffs, mint live-view embeds and test HMAC-SHA256 webhook verification without sending any network request.">
+<PgShell Library="_lib" DocsPage="guides/" OnReset="StartAsync"
+         Lead="The real HotkeyClient and webhook verifier, running against a simulated HTTP server in your browser. No account and no credentials.">
     <Knobs>
         <PgGroup Title="Browser profile">
             <PgText Key="externalId" Label="External ID" Hint="Your stable user or tenant ID (BrowserCreate.ExternalId)." @bind-Value="_externalId" />
-            <PgSelect Key="tz" Label="Time zone" T="string" Options="_timeZones" @bind-Value="_timeZone" />
-            <PgSelect Key="lang" Label="Language" T="string" Options="_languages" @bind-Value="_language" />
+            <PgSelect Key="tz" Label="Time zone" Hint="What the sites opened in the browser see." T="string" Options="_timeZones" @bind-Value="_timeZone" />
+            <PgSelect Key="lang" Label="Language" Hint="The language the browser asks sites for." T="string" Options="_languages" @bind-Value="_language" />
             <PgSwitch Key="conflict" Label="Simulate 409 browser_exists" Hint="POST /v1/browsers returns 409 Conflict once; GetOrCreateBrowserAsync fetches existing_browser_id and checks ExternalId." @bind-Value="_simulateConflict" />
             <div class="flex flex-wrap gap-1.5 pt-1">
                 <KlyButton Label="Get or create" Size="KlySize.Xs" Color="KlyColor.Primary" OnClick="ProvisionBrowserAsync" Loading="_busy" />
@@ -37,7 +37,7 @@
 
         <PgGroup Title="Live-view embed &amp; scoped key">
             <PgSelect Key="embedMode" Label="Embed mode" T="string" Options="_embedModes" @bind-Value="_embedMode" />
-            <PgSelect Key="embedTtl" Label="Embed lifetime" T="string" Options="_embedTtls" @bind-Value="_embedExpiresIn" />
+            <PgSelect Key="embedTtl" Label="Embed lifetime" Hint="The embed stops working after this time." T="string" Options="_embedTtls" @bind-Value="_embedExpiresIn" />
             <div class="flex flex-wrap gap-1.5 pt-1">
                 <KlyButton Label="Mint embed" Size="KlySize.Xs" Variant="ButtonVariant.Outline" Color="KlyColor.Neutral" OnClick="CreateEmbedAsync" Disabled="@(_browser is null || _busy)" />
                 <KlyButton Label="Revoke embed" Size="KlySize.Xs" Variant="ButtonVariant.Ghost" Color="KlyColor.Neutral" OnClick="RevokeEmbedAsync" Disabled="@(_embed is null || _busy)" />
@@ -173,12 +173,12 @@
         ("de-DE", "de-DE (German)"));
 
     private static readonly IReadOnlyList<PgOption<string>> _askTargets = PgOptions.Of(
-        ("url", "New tab at HTTPS URL"),
-        ("tab", "Existing tab #1"));
+        ("url", "New tab at HTTPS URL", "The person lands on that address."),
+        ("tab", "Existing tab #1", "The person takes over a tab that is already open."));
 
     private static readonly IReadOnlyList<PgOption<string>> _embedModes = PgOptions.Of(
-        ("view", "view (read-only watch)"),
-        ("interact", "interact (user control)"));
+        ("view", "view (read-only watch)", "Look, without touching."),
+        ("interact", "interact (user control)", "The person can click and type."));
 
     private static readonly IReadOnlyList<PgOption<string>> _embedTtls = PgOptions.Of(
         ("300", "300s (5 minutes)"),
@@ -186,11 +186,11 @@
         ("3600", "3600s (1 hour)"));
 
     private static readonly IReadOnlyList<PgOption<string>> _webhookCases = PgOptions.Of(
-        ("valid", "Valid HMAC-SHA256 & fresh timestamp"),
-        ("tampered", "Tampered raw body (+1 trailing space)"),
-        ("wrong-secret", "Wrong signing secret"),
-        ("expired", "Stale timestamp (-6 min, outside ±300s)"),
-        ("replay", "Duplicate event ID replay"));
+        ("valid", "Valid HMAC-SHA256 & fresh timestamp", "Accepted, and its id is remembered."),
+        ("tampered", "Tampered raw body (+1 trailing space)", "One byte more and the signature no longer matches."),
+        ("wrong-secret", "Wrong signing secret", "Signed by someone who does not have your secret."),
+        ("expired", "Stale timestamp (-6 min, outside ±300s)", "A real delivery, kept and sent again later."),
+        ("replay", "Duplicate event ID replay", "Accepted once, then skipped."));
 
     private string _externalId = "user_829";
     private string _timeZone = "Europe/Paris";
@@ -232,23 +232,23 @@
     protected override async Task OnInitializedAsync()
     {
         K.Load();
-        _externalId = K.Str("externalId", _externalId);
-        _timeZone = K.Str("tz", _timeZone);
-        _language = K.Str("lang", _language);
-        _simulateConflict = K.Bool("conflict", _simulateConflict);
-        _askReason = K.Str("reason", _askReason);
-        _askTarget = K.Str("askTarget", _askTarget);
-        _timeoutMinutes = K.Int("timeout", _timeoutMinutes, 1, 1440);
-        _saveSignIn = K.Bool("saveSignIn", _saveSignIn);
-        _embedMode = K.Str("embedMode", _embedMode);
-        _embedExpiresIn = K.Str("embedTtl", _embedExpiresIn);
-        _webhookSecret = K.Str("secret", _webhookSecret);
-        _webhookScenario = K.Str("webhookCase", _webhookScenario);
+        await StartAsync();
+    }
 
-        InitClient();
-        await ProvisionBrowserAsync();
-        await CreateAskAsync();
-        VerifyWebhookDelivery();
+    private void LoadKnobs()
+    {
+        _externalId = K.Str("externalId", "user_829");
+        _timeZone = K.Str("tz", "Europe/Paris");
+        _language = K.Str("lang", "fr-FR");
+        _simulateConflict = K.Bool("conflict", true);
+        _askReason = K.Str("reason", "Sign in to your reporting portal");
+        _askTarget = K.Str("askTarget", "url");
+        _timeoutMinutes = K.Int("timeout", 15, 1, 1440);
+        _saveSignIn = K.Bool("saveSignIn", true);
+        _embedMode = K.Str("embedMode", "view");
+        _embedExpiresIn = K.Str("embedTtl", "300");
+        _webhookSecret = K.Str("secret", "whsec_demo_secret");
+        _webhookScenario = K.Str("webhookCase", "valid");
     }
 
     private void InitClient()
@@ -440,21 +440,10 @@
         }
     }
 
-    private async Task Reset()
+    /// <summary>Reads the knobs and runs the page from the start with them: a browser, an ask and one webhook delivery.</summary>
+    private async Task StartAsync()
     {
-        K.Reset();
-        _externalId = "user_829";
-        _timeZone = "Europe/Paris";
-        _language = "fr-FR";
-        _simulateConflict = true;
-        _askReason = "Sign in to your reporting portal";
-        _askTarget = "url";
-        _timeoutMinutes = 15;
-        _saveSignIn = true;
-        _embedMode = "view";
-        _embedExpiresIn = "300";
-        _webhookSecret = "whsec_demo_secret";
-        _webhookScenario = "valid";
+        LoadKnobs();
         _browser = null;
         _ask = null;
         _embed = null;

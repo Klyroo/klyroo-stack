@@ -5,8 +5,8 @@
 @inject NavigationManager Nav
 @implements IDisposable
 
-<PgShell Library="_lib" DocsPage="guides/" OnReset="LoadKnobs"
-         Lead="A KlyDataList over 200 employees. Turn parts on and off, change how it pages and groups, select rows and run an action, export what you see as CSV. Search, sort and page are written to the address, so a reload or a shared link comes back to the same view.">
+<PgShell Library="_lib" Wide="true" DocsPage="guides/" OnReset="LoadKnobs"
+         Lead="One KlyDataList over 200 employees. Turn its parts on and off, then copy the Razor and the schema that produce what you see.">
     <Knobs>
         <PgGroup Title="Search and filters">
             <PgSwitch Key="search" Label="Search field" Hint="Looks in name, email and title." @bind-Value="_search" />
@@ -16,14 +16,14 @@
             <PgSelect Key="fui" Label="Where the filters sit" T="string" Options="_filterUis" @bind-Value="_filterUi" />
         </PgGroup>
         <PgGroup Title="Sorting and paging">
-            <PgSelect Key="sort" Label="Default sort" T="string" Options="_sorts" @bind-Value="_sort" OnChange="Rebuild" />
+            <PgSelect Key="sort" Label="Default sort" Hint="Used until someone sorts, and left out of the address." T="string" Options="_sorts" @bind-Value="_sort" OnChange="Rebuild" />
             <PgSwitch Key="multi" Label="Sort menu for several columns" Hint="Shift+click on a header adds a sort in any case." @bind-Value="_multiSort" />
             <PgSelect Key="paging" Label="Paging mode" T="DataListPagingMode" Options="_pagingModes" @bind-Value="_paging" OnChange="Rebuild" Disabled="_tree" Hint="@(_tree ? "A tree shows every top-level row: paging is off." : null)" />
             <PgNumber Key="size" Label="Page size" Min="5" Max="100" Step="5" @bind-Value="_pageSize" OnChange="Rebuild" Disabled="@(_tree || _paging == DataListPagingMode.None)" />
         </PgGroup>
         <PgGroup Title="Rows">
             <PgSwitch Key="tree" Label="Tree of reporting lines" Hint="Rows carry their reports. Off shows the flat list." @bind-Value="_tree" OnChange="Rebuild" />
-            <PgSelect Key="group" Label="Group by" T="string" Options="_groups" @bind-Value="_group" Disabled="_tree" OnChange="Rebuild" />
+            <PgSelect Key="group" Label="Group by" Hint="@(_tree ? "A tree already has its own levels." : "Rows under headers you can fold.")" T="string" Options="_groups" @bind-Value="_group" Disabled="_tree" OnChange="Rebuild" />
             <PgSwitch Key="totals" Label="Totals in the footer" Hint="Sum of salary for the page and for the filtered rows." @bind-Value="_totals" Disabled="_tree" OnChange="Rebuild" />
             <PgSelect Key="density" Label="Density" T="DataListDensity" Options="_densities" @bind-Value="_density" />
         </PgGroup>
@@ -40,63 +40,66 @@
     <Stage>
         <PgPanel Title="Employees" Note="@(_tree ? "sample data, reporting tree" : "sample data, 200 rows")" Flush>
             @{ var items = _tree ? Employees.Tree : Employees.All; }
-            <KlyDataList @key="_signature" @ref="_list" TItem="Employee" Schema="_schemaInstance" Items="items" Label="Employees"
-                             PagingMode="EffectivePaging" Density="_density" Selectable="@(_selection ? true : null)">
-                    <div class="table-toolbar">
-                        @if (_search)
-                        {
-                            <KlyDataListSearch TItem="Employee" />
-                        }
-                        @if (_filterUi == "tags" && HasFilters)
-                        {
-                            <KlyDataListFilterTags TItem="Employee" ShowAdd="true" ShowClear="true" />
-                        }
-                        @if (_multiSort)
-                        {
-                            <KlyDataListSortMenu TItem="Employee" Multiple="true" />
-                        }
-                        @if (_columnPicker)
-                        {
-                            <KlyDataListColumnPanel TItem="Employee" />
-                        }
-                        @if (_csv)
-                        {
-                            <KlyDataListExport TItem="Employee" FileName="employees" />
-                        }
-                    </div>
-                    @if (_selection)
-                    {
-                        <KlyDataListSelectionActions TItem="Employee" Actions="_bulk" />
-                    }
-                    <div class="@(_filterUi == "panel" && HasFilters ? "table-with-side" : null)">
-                        @if (_filterUi == "panel" && HasFilters)
-                        {
-                            <KlyDataListFilterPanel TItem="Employee" Description="Narrow the employees" />
-                        }
-                        <div class="table-scroll">
-                            <KlyDataListTable TItem="Employee" HeaderMenu="_headerMenu" Resizable="_columnPicker"
-                                              GroupBy="@(_tree ? null : GroupByOf(_group))"
-                                              Tree="@(_tree ? _treeConfig : null)"
-                                              Summaries="@(_totals && !_tree ? _summaries : null)">
-                                <KlyDataListFieldColumn TItem="Employee" Field="name" Title="Name" Width="@(_pin ? 220 : null)" Pinned="@(_pin ? DataListPin.Start : DataListPin.None)" Required="@_pin" />
-                                <KlyDataListFieldColumn TItem="Employee" Field="department" Title="Department" />
-                                <KlyDataListFieldColumn TItem="Employee" Field="title" Title="Title" />
-                                <KlyDataListFieldColumn TItem="Employee" Field="country" Title="Country" />
-                                <KlyDataListTemplateColumn TItem="Employee" Key="status" Title="Status"><Template Context="employee">@Words.Humanize(employee.Status.ToString())</Template></KlyDataListTemplateColumn>
-                                <KlyDataListFieldColumn TItem="Employee" Field="salary" Title="Salary" Format="C0" Align="DataListAlign.End" Summary="@(_totals && !_tree ? DataListSummaryKind.Sum : DataListSummaryKind.None)" />
-                                <KlyDataListFieldColumn TItem="Employee" Field="hired" Title="Hired" Format="yyyy-MM-dd" />
-                            </KlyDataListTable>
+            @if (_started == _signature)
+            {
+                <KlyDataList @ref="_list" TItem="Employee" Schema="_schemaInstance" Items="items" Label="Employees"
+                                 PagingMode="EffectivePaging" Density="_density" Selectable="@(_selection ? true : null)">
+                        <div class="table-toolbar">
+                            @if (_search)
+                            {
+                                <KlyDataListSearch TItem="Employee" />
+                            }
+                            @if (_filterUi == "tags" && HasFilters)
+                            {
+                                <KlyDataListFilterTags TItem="Employee" ShowAdd="true" ShowClear="true" Class="w-auto" />
+                            }
+                            @if (_multiSort)
+                            {
+                                <KlyDataListSortMenu TItem="Employee" Multiple="true" />
+                            }
+                            @if (_columnPicker)
+                            {
+                                <KlyDataListColumnPanel TItem="Employee" />
+                            }
+                            @if (_csv)
+                            {
+                                <KlyDataListExport TItem="Employee" FileName="employees" />
+                            }
                         </div>
-                    </div>
-                    @if (EffectivePaging == DataListPagingMode.Offset)
-                    {
-                        <div class="table-footer"><KlyDataListPagination TItem="Employee" ShowPageSize="true" ShowFirstLast="true" PageSizes="@(new[] { 5, 10, 25, 50, 100 })" /></div>
-                    }
-                    else if (EffectivePaging == DataListPagingMode.Cursor)
-                    {
-                        <div class="table-footer"><KlyDataListInfiniteLoader TItem="Employee" /></div>
-                    }
-            </KlyDataList>
+                        @if (_selection)
+                        {
+                            <KlyDataListSelectionActions TItem="Employee" Actions="_bulk" />
+                        }
+                        <div class="@(_filterUi == "panel" && HasFilters ? "table-with-side" : null)">
+                            @if (_filterUi == "panel" && HasFilters)
+                            {
+                                <KlyDataListFilterPanel TItem="Employee" Description="Narrow the employees" />
+                            }
+                            <div class="table-scroll">
+                                <KlyDataListTable TItem="Employee" HeaderMenu="_headerMenu" Resizable="_columnPicker"
+                                                  GroupBy="@(_tree ? null : GroupByOf(_group))"
+                                                  Tree="@(_tree ? _treeConfig : null)"
+                                                  Summaries="@(_totals && !_tree ? _summaries : null)">
+                                    <KlyDataListFieldColumn TItem="Employee" Field="name" Title="Name" Width="@(_pin ? 220 : null)" Pinned="@(_pin ? DataListPin.Start : DataListPin.None)" Required="@_pin" />
+                                    <KlyDataListFieldColumn TItem="Employee" Field="department" Title="Department" />
+                                    <KlyDataListFieldColumn TItem="Employee" Field="title" Title="Title" />
+                                    <KlyDataListFieldColumn TItem="Employee" Field="country" Title="Country" />
+                                    <KlyDataListTemplateColumn TItem="Employee" Key="status" Title="Status"><Template Context="employee">@Words.Humanize(employee.Status.ToString())</Template></KlyDataListTemplateColumn>
+                                    <KlyDataListFieldColumn TItem="Employee" Field="salary" Title="Salary" Format="C0" Align="DataListAlign.End" Summary="@(_totals && !_tree ? DataListSummaryKind.Sum : DataListSummaryKind.None)" />
+                                    <KlyDataListFieldColumn TItem="Employee" Field="hired" Title="Hired" Format="yyyy-MM-dd" />
+                                </KlyDataListTable>
+                            </div>
+                        </div>
+                        @if (EffectivePaging == DataListPagingMode.Offset)
+                        {
+                            <div class="table-footer"><KlyDataListPagination TItem="Employee" ShowPageSize="true" ShowFirstLast="true" PageSizes="@(new[] { 5, 10, 25, 50, 100 })" /></div>
+                        }
+                        else if (EffectivePaging == DataListPagingMode.Cursor)
+                        {
+                            <div class="table-footer"><KlyDataListInfiniteLoader TItem="Employee" /></div>
+                        }
+                </KlyDataList>
+            }
             @if (_message is not null)
             {
                 <div class="p-4 pt-0" role="status"><KlyAlert Variant="KlyVariant.Soft" Title="Last action" Description="@_message" Color="KlyColor.Primary" /></div>
@@ -120,18 +123,29 @@
     private DataListPagingMode _paging;
     private DataListDensity _density;
     private int _pageSize;
-    private string _message = null!;
+    private string? _message;
     private string _urlState = "";
     private string _signature = "";
+    private string _started = "";
     private DataListSchema<Employee> _schemaInstance = null!;
     private KlyDataList<Employee>? _list;
     private IReadOnlyList<DataListAction<Employee>> _bulk = [];
 
-    private static readonly IReadOnlyList<PgOption<string>> _filterUis = PgOptions.Of(("tags", "Tags above the table"), ("panel", "Panel beside the table"));
+    private static readonly IReadOnlyList<PgOption<string>> _filterUis = PgOptions.Of(("tags", "Tags above the table", "One tag per filter, edited in a popover. Takes one line."), ("panel", "Panel beside the table", "A section per filter beside the rows. Open as many as you need."));
     private static readonly IReadOnlyList<PgOption<string>> _sorts = PgOptions.Of(("none", "None"), ("name", "Name"), ("salary", "Salary, highest first"), ("hired", "Hire date, newest first"));
     private static readonly IReadOnlyList<PgOption<string>> _groups = PgOptions.Of(("none", "No grouping"), ("department", "Department"), ("country", "Country"), ("status", "Status"));
-    private static readonly IReadOnlyList<PgOption<DataListPagingMode>> _pagingModes = PgOptions.Of<DataListPagingMode>();
-    private static readonly IReadOnlyList<PgOption<DataListDensity>> _densities = PgOptions.Of<DataListDensity>();
+    private static readonly IReadOnlyList<PgOption<DataListPagingMode>> _pagingModes = PgOptions.Of<DataListPagingMode>(m => m switch
+    {
+        DataListPagingMode.Offset => "Numbered pages, with the total.",
+        DataListPagingMode.Cursor => "Pages append as you scroll, each after the last row read.",
+        _ => "Every matching row at once.",
+    });
+    private static readonly IReadOnlyList<PgOption<DataListDensity>> _densities = PgOptions.Of<DataListDensity>(d => d switch
+    {
+        DataListDensity.Compact => "Little padding, for long lists.",
+        DataListDensity.Comfortable => "Generous padding, for a few rows.",
+        _ => "Normal rows.",
+    });
 
     private static readonly DataListGroupBy<Employee> ByDepartment = DataListGroupBy<Employee>.By(e => e.Department);
     private static readonly DataListGroupBy<Employee> ByCountry = DataListGroupBy<Employee>.By(e => e.Country);
@@ -154,6 +168,7 @@
     {
         K.Load();
         LoadKnobs();
+        _started = _signature;
         Nav.LocationChanged += OnLocation;
         UpdateUrlState();
     }
@@ -179,16 +194,25 @@
         _selection = K.Bool("select", false);
         _csv = K.Bool("csv", false);
         _bulk = BuildBulk();
+        _message = null;
         Rebuild();
     }
 
-    // The schema is fixed for the life of a list: a new one means a new list, which reads its state from the address again.
+    // The schema is fixed for the life of a list: a new one means a new list, which reads its state from the address again. The old list must be
+    // gone before the new one starts, because each claims the same keys of the address: one render goes by without a list (see OnAfterRender).
     private void Rebuild()
     {
         var signature = $"{_fOption}{_fNumber}{_fDate}{_sort}{_paging}{_pageSize}{_tree}{_selection}";
         if (signature == _signature) return;
         _signature = signature;
         _schemaInstance = BuildSchema();
+    }
+
+    protected override void OnAfterRender(bool firstRender)
+    {
+        if (_started == _signature) return;
+        _started = _signature;
+        StateHasChanged();
     }
 
     private static Action<DataListFieldBuilder<Employee, TProp>> Sort<TProp>(DataListFilter? filter = null) => f =>
@@ -229,7 +253,7 @@
             {
                 foreach (var e in c.SelectedItems) e.Salary = Math.Round(e.Salary * 1.05m / 100m) * 100m;
                 _list?.UpdateRows(c.SelectedItems);
-                _message = $"{c.TargetCount} salaries raised by 5%.";
+                Say($"{Words.Plural(c.TargetCount, "salary", "salaries")} raised by 5%.");
                 return Task.CompletedTask;
             },
         },
@@ -240,7 +264,7 @@
             Confirm = new DataListActionConfirm<Employee>
             {
                 Title = "Put people on leave",
-                Description = c => $"{c.TargetCount} people will be marked as on leave.",
+                Description = c => $"{Words.Plural(c.TargetCount, "person", "people")} will be marked as on leave.",
                 ConfirmLabel = "Put on leave",
             },
             ClearSelection = DataListSelectionClear.Success,
@@ -248,11 +272,18 @@
             {
                 foreach (var e in c.SelectedItems) e.Status = EmployeeStatus.OnLeave;
                 _list?.UpdateRows(c.SelectedItems);
-                _message = $"{c.TargetCount} people marked as on leave.";
+                Say($"{Words.Plural(c.TargetCount, "person", "people")} marked as on leave.");
                 return Task.CompletedTask;
             },
         },
     ];
+
+    // An action runs inside the list, which does not render this page: the message has to ask for it.
+    private void Say(string message)
+    {
+        _message = message;
+        StateHasChanged();
+    }
 
     private void OnLocation(object? sender, Microsoft.AspNetCore.Components.Routing.LocationChangedEventArgs e)
     {
@@ -283,7 +314,7 @@
         sb.Append(">\n");
         var toolbar = new List<string>();
         if (_search) toolbar.Add("<KlyDataListSearch TItem=\"Employee\" />");
-        if (_filterUi == "tags" && HasFilters) toolbar.Add("<KlyDataListFilterTags TItem=\"Employee\" ShowAdd=\"true\" ShowClear=\"true\" />");
+        if (_filterUi == "tags" && HasFilters) toolbar.Add("<KlyDataListFilterTags TItem=\"Employee\" ShowAdd=\"true\" ShowClear=\"true\" Class=\"w-auto\" />");
         if (_multiSort) toolbar.Add("<KlyDataListSortMenu TItem=\"Employee\" Multiple=\"true\" />");
         if (_columnPicker) toolbar.Add("<KlyDataListColumnPanel TItem=\"Employee\" />");
         if (_csv) toolbar.Add("<KlyDataListExport TItem=\"Employee\" FileName=\"employees\" />");

@@ -114,7 +114,8 @@ h1[tabindex="-1"]:focus-visible { outline: none; }
 .wordmark .name { color: var(--strong); }
 
 /* Page head */
-.pg-head { padding-block: 1.75rem 1.25rem; display: grid; gap: 0.75rem; }
+.pg-head { padding-block: 1.5rem 1.25rem; display: grid; gap: 0.625rem; }
+.pg-head-row { display: flex; flex-wrap: wrap; align-items: center; justify-content: space-between; gap: 0.75rem 1.5rem; }
 .pg-title {
   margin: 0;
   color: var(--strong);
@@ -126,13 +127,63 @@ h1[tabindex="-1"]:focus-visible { outline: none; }
 }
 .pg-title .accent { color: var(--accent-display); }
 .pg-lead { margin: 0; max-width: 72ch; color: var(--muted); font-size: 1.0625rem; line-height: 1.55; text-wrap: pretty; }
-.pg-links { display: flex; flex-wrap: wrap; align-items: center; gap: 0.5rem 1rem; font-size: 0.9rem; }
+
+/*
+  The panels are lifted from the ground: the surface color of the cards, and of what the libraries draw inside them, is the raised tone here.
+  Everything that paints --klyroo-bg over a panel (the covers of the scroll shadows, the pinned columns) follows.
+*/
+.pg-tour, .pg-bench, .mini { --klyroo-bg: var(--raised); }
+
+/* The features: a list to choose from (one row that scrolls on a phone) and the text of the chosen one. */
+.pg-tour { display: grid; gap: 0.75rem; padding-bottom: 1.5rem; }
+.pg-tour-list { display: flex; flex-wrap: wrap; gap: 0.375rem; margin: 0; padding: 0; list-style: none; }
+.pg-tour-list > li { flex: none; }
+@media (max-width: 639px) {
+  .pg-tour-list { flex-wrap: nowrap; overflow-x: auto; margin-inline: calc(-1 * var(--gutter)); padding: 0.25rem var(--gutter); scrollbar-width: none; }
+}
+.pg-tour-card { display: grid; grid-template-columns: minmax(0, 1fr); }
+.pg-tour-text { padding: 1rem 1.25rem; }
+.pg-tour-text h2, .pg-tour-text h3 { margin: 0 0 0.25rem; color: var(--strong); font-size: 1rem; font-weight: 620; letter-spacing: -0.01em; }
+.pg-tour-text p { margin: 0; max-width: 68ch; color: var(--text); font-size: 0.9375rem; line-height: 1.55; text-wrap: pretty; }
+.pg-tour-intro { display: flex; flex-wrap: wrap; align-items: center; justify-content: space-between; gap: 0.75rem 1.5rem; padding: 0.75rem 0.75rem 0.75rem 1.25rem; }
+.pg-tour-intro p { margin: 0; color: var(--text); font-size: 0.9375rem; line-height: 1.5; }
+.pg-tour-intro strong { color: var(--strong); font-weight: 620; }
+.pg-tour-try { border-top: 1px solid var(--line); }
+.pg-tour-foot { display: flex; flex-wrap: wrap; align-items: center; justify-content: space-between; gap: 0.5rem 1rem; padding: 0.625rem 0.75rem 0.625rem 1.25rem; border-top: 1px solid var(--line); }
+.pg-tour-api { display: flex; flex-wrap: wrap; gap: 0.25rem 1rem; color: var(--muted); font-size: 0.8125rem; }
+.pg-tour-api code { font-family: var(--font-code); }
+.pg-tour-actions { display: flex; flex-wrap: wrap; align-items: center; gap: 0.25rem 0.5rem; }
+@media (min-width: 900px) {
+  .pg-tour-card:has(.pg-tour-try) { grid-template-columns: minmax(0, 1fr) minmax(0, 1fr); }
+  .pg-tour-try { border-top: 0; border-left: 1px solid var(--line); }
+  .pg-tour-foot { grid-column: 1 / -1; }
+}
+
+/* Below the bench: the command that adds the library, and what the playground does not run. */
+.pg-further { display: grid; gap: 1.5rem 3rem; padding-block: 2rem 1rem; border-top: 1px solid var(--line); }
+.pg-further h2 { margin: 0 0 0.875rem; color: var(--strong); font-size: 1.125rem; font-weight: 620; letter-spacing: -0.015em; }
+.pg-further p { margin: 0.75rem 0 0; color: var(--muted); font-size: 0.9375rem; }
+.pg-further ul { display: grid; gap: 0.875rem 2rem; grid-template-columns: repeat(auto-fill, minmax(min(100%, 17rem), 1fr)); margin: 0; padding: 0; list-style: none; }
+.pg-further li { display: grid; align-content: start; gap: 0.125rem; justify-items: start; font-size: 0.9375rem; }
+.pg-further a { color: var(--accent-ink); font-weight: 550; text-decoration: underline; text-decoration-color: color-mix(in oklab, var(--accent-ink) 42%, transparent); text-underline-offset: 0.2em; }
+.pg-further a:hover { text-decoration-color: currentColor; }
+.pg-further li span { color: var(--muted); line-height: 1.5; }
+@media (min-width: 1024px) { .pg-further { grid-template-columns: minmax(0, 24rem) minmax(0, 1fr); } }
+
+/* The gallery of the Klyroo.UI page: every look of the chosen component, each under the name that sets it. */
+.pg-gallery { display: grid; gap: 1.25rem 1.5rem; }
+.pg-gallery-item { display: grid; gap: 0.5rem; justify-items: start; align-content: start; min-width: 0; }
+.pg-gallery-item > .sample { width: 100%; min-width: 0; }
+.pg-matrix { min-width: 100%; border-collapse: separate; border-spacing: 0.75rem 0.625rem; margin: -0.625rem -0.75rem; }
+.pg-matrix th { padding: 0; text-align: left; font-weight: inherit; }
+.pg-matrix td { padding: 0; }
 
 /* The workbench: knobs on the left, the result and the code on the right. */
 .pg-bench { display: grid; grid-template-columns: minmax(0, 1fr); gap: 1.25rem; padding-bottom: 2rem; }
 @media (min-width: 1024px) {
   .pg-bench { grid-template-columns: 17.5rem minmax(0, 1fr); gap: 1.5rem; align-items: start; }
 }
+.pg-code:focus-visible { outline-offset: 4px; border-radius: var(--r-lg); }
 .pg-stage { display: grid; grid-template-columns: minmax(0, 1fr); gap: 1.25rem; min-width: 0; }
 
 .pg-knobs { min-width: 0; }
@@ -150,6 +201,12 @@ h1[tabindex="-1"]:focus-visible { outline: none; }
 .lib-row h2 .dot { width: 0.75rem; height: 0.75rem; border-radius: 50%; background: var(--dot); flex: none; }
 .lib-row p { margin: 0; color: var(--muted); max-width: 64ch; }
 .lib-row .mini .note-mono { margin: 0.75rem 0 0; }
+.lib-row h2 a { color: inherit; text-decoration-color: transparent; }
+.lib-row h2 a:hover { text-decoration-color: currentColor; }
+.lib-row .lib-tagline { margin-top: 0.375rem; color: var(--strong); font-weight: 500; }
+.lib-features { display: flex; flex-wrap: wrap; gap: 0.375rem; margin: 0.875rem 0 0; padding: 0; list-style: none; }
+/* A phone shows the list of libraries and features only: nine live samples would double the way to the last one. */
+@media (max-width: 639px) { .lib-row .mini { display: none; } }
 
 /* Results and tables of the stage */
 .table-toolbar { display: flex; flex-wrap: wrap; align-items: center; gap: 0.5rem; padding: 0.75rem 1rem; border-bottom: 1px solid var(--line); }
@@ -187,15 +244,15 @@ h1[tabindex="-1"]:focus-visible { outline: none; }
 
 /*
   The code beside the result from 1536px, sticky, with its own scroll; below that it follows the result at the full width of the stage, so its lines
-  are not cut. From 1536px the page is wider too, which gives the code column room for a line of the samples.
+  are not cut. A table or a dashboard (Wide on PgShell) keeps the code below at any width. From 1536px the page is wider too, which gives the code column room for a line of the samples.
 */
 @media (min-width: 1536px) {
   :root { --page-w: 100rem; }
-  .pg-stage { grid-template-columns: minmax(0, 1.15fr) minmax(0, 1fr); align-items: start; }
-  .pg-stage > * { grid-column: 1; }
-  .pg-stage > .pg-wide { grid-column: 1 / -1; }
-  .pg-stage > .pg-code { grid-column: 2; grid-row: 1 / span 12; position: sticky; top: calc(var(--header-h) + 1rem); }
-  .pg-code .code-scroll { max-height: calc(100vh - var(--header-h) - 9rem); }
+  .pg-stage-split { grid-template-columns: minmax(0, 1.15fr) minmax(0, 1fr); align-items: start; }
+  .pg-stage-split > * { grid-column: 1; }
+  .pg-stage-split > .pg-wide { grid-column: 1 / -1; }
+  .pg-stage-split > .pg-code { grid-column: 2; grid-row: 1 / span 12; position: sticky; top: calc(var(--header-h) + 1rem); }
+  .pg-stage-split .code-scroll { max-height: calc(100vh - var(--header-h) - 9rem); }
 }
 
 /* The library nav: dot, muted label, the current one in accent ink on accent-soft. It wraps on phones (three rows at 390px), so every library and the current one stay in view. */
