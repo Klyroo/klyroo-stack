@@ -10,7 +10,7 @@ public static partial class Catalog
             [new("Nested groups", typeof(Examples.ContentNavigationExample), "Groups open and close in the browser. The current page is marked with aria-current=\"page\" from the address; this site's sidebar is a ContentNavigation.")],
             [typeof(KlyContentNavigation)]),
         new("content-search", "ContentSearch", "Navigation", "A documentation search: a command palette in a modal over a list of pages and their headings, opened by a shortcut.",
-            [new("Pages and headings", typeof(Examples.ContentSearchExample), "Ctrl+K (Cmd+K on a Mac) opens the search of this site, over the whole catalog. This example has its own Name and shortcut. Filtering and the shortcut run in the browser."),
+            [new("Pages and headings", typeof(Examples.ContentSearchExample), "Ctrl+K (Cmd+K on a Mac) opens the search of this site, over the whole catalog. A page is a KlyContentSearchPage, and each of its Headings a KlyContentSearchHeading, listed under the page. This example has its own Name and shortcut. Filtering and the shortcut run in the browser."),
              new("Index loaded when it opens", typeof(Examples.ContentSearchLazyExample), "With IndexUrl the pages are a JSON file that the browser fetches the first time the search opens, so a large index is not part of every page. The button here, or Alt+L, opens it. The fetch is shown while it runs, and a failure says so with a button to try again.")],
             [typeof(KlyContentSearch)]),
         new("content-search-button", "ContentSearchButton", "Navigation", "A button that opens the search and shows its shortcut.",

@@ -94,12 +94,12 @@ jobs:
             grep -q '<IsAotCompatible>true</IsAotCompatible>' "$core" || continue
             dotnet build "$core" -c Release -p:EnableAotAnalyzer=true -p:EnableTrimAnalyzer=true --nologo
           done
-      - name: Verify benchmarks project builds
-        run: dotnet build benchmarks/Klyroo.Stack.Benchmarks/Klyroo.Stack.Benchmarks.csproj -c Release --nologo
+      - name: Run every benchmark once
+        # Checks that each benchmark still runs. The timings of a shared runner mean nothing: docs/benchmarks.md has measured ones.
+        run: |
+          dotnet build benchmarks/Klyroo.Stack.Benchmarks/Klyroo.Stack.Benchmarks.csproj -c Release --nologo
+          dotnet benchmarks/Klyroo.Stack.Benchmarks/bin/Release/net11.0/Klyroo.Stack.Benchmarks.dll --filter '*' --job dry --inProcess --artifacts "$RUNNER_TEMP/benchmarks"
       - name: Formatting report
-        # Reported, not blocking yet: the code predates .editorconfig. Remove continue-on-error after a one-time
-        # `dotnet format` commit.
-        continue-on-error: true
         run: dotnet format Klyroo.Stack.slnx --verify-no-changes --no-restore --include src/ tests/ site/ build/ benchmarks/
       - name: Pack
         run: dotnet pack Klyroo.Stack.slnx -c Release --no-build -o ./artifacts/nupkgs --nologo

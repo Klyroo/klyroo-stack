@@ -240,7 +240,7 @@ public class ChatTests(PlaygroundServer server) : PlaygroundTest(server)
     private static readonly string LongPrompt = Enumerable.Range(1, 50).Select(i => $"Tell me more {i}")
         .First(p => Klyroo.Stack.Site.Client.Examples.ChatDemo.Reply(p) == Klyroo.Stack.Site.Client.Examples.ChatDemo.LongestReply);
 
-    private ILocator LastAnswer =>Assistant.Last.Locator("[data-kly-chat-content]");
+    private ILocator LastAnswer => Assistant.Last.Locator("[data-kly-chat-content]");
 
     [Theory]
     [MemberData(nameof(InteractiveModes))]

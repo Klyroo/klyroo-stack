@@ -18,6 +18,9 @@ public class ApiReferenceTests
     private static readonly Lazy<IReadOnlyDictionary<ApiReferenceRepository, string>> Pages = new(() =>
         ApiReferenceGenerator.Render(Root, ApiReferenceRepository.All, Configuration));
 
+    private static readonly Lazy<IReadOnlyDictionary<ApiReferenceRepository, IReadOnlyList<string>>> Coverage = new(() =>
+        ApiReferenceGenerator.Coverage(Root, ApiReferenceRepository.All, Configuration));
+
     public static TheoryData<string> Repositories => new(ApiReferenceRepository.All.Select(r => r.Name));
 
     [Theory]
@@ -33,6 +36,18 @@ public class ApiReferenceTests
             committed == expected,
             $"{name}/{ApiReferenceRepository.RelativePath} is stale ({FirstDifference(committed, expected)}). "
             + "Build the repository, then run from klyroo-stack: dotnet run --project build/Klyroo.Stack.ApiReference -c Release");
+    }
+
+    [Theory]
+    [MemberData(nameof(Repositories))]
+    public void Every_public_type_has_a_place_in_the_guides(string name)
+    {
+        var missing = Coverage.Value[ApiReferenceRepository.Find(name)!];
+
+        Assert.True(
+            missing.Count == 0,
+            $"The hand-written pages of {name}/docs do not show {missing.Count} public types. Document each one, or mark it "
+            + $"[EditorBrowsable(EditorBrowsableState.Never)] when it is not part of the supported API:\n{string.Join('\n', missing)}");
     }
 
     [Theory]

@@ -7,6 +7,19 @@ The format is based on [Keep a Changelog](https://keepachangelog.com/en/1.1.0/),
 
 ## [Unreleased]
 
+### Added
+
+- A versioning policy, [Versioning and migration](docs/versioning.md): what the version number promises from `1.0.0`, how an API is removed, and what to change when you upgrade.
+- `build/Klyroo.Stack.ApiReference --coverage` lists the public types that no guide or component page explains, and a test keeps that list empty in the ten repositories.
+- An example of `KlyDashboardSidebarToggle` in a header of your own.
+- The component index lists `KlyAgentChat` of Klyroo.Agent.
+
+### Changed
+
+- The API reference leaves out the types of a namespace named `Internal`, and shows the signature of a delegate.
+- CI runs every benchmark once, and fails on code that `dotnet format` would change. The benchmarks program exits with 1 when a benchmark fails.
+- The MCP server uses ModelContextProtocol 2.5.0.
+
 ## [0.1.0-preview.4]
 
 ### Added

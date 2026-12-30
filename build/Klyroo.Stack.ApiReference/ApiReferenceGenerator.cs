@@ -18,4 +18,12 @@ public static class ApiReferenceGenerator
         foreach (var repository in repositories) pages[repository] = ApiReferenceWriter.Render(repository, assemblies);
         return pages;
     }
+
+    /// <summary>What the hand-written pages of each repository do not show of its public API (<see cref="ApiCoverage.Missing"/>).</summary>
+    public static IReadOnlyDictionary<ApiReferenceRepository, IReadOnlyList<string>> Coverage(
+        string root, IReadOnlyList<ApiReferenceRepository> repositories, string configuration = "Release", string framework = DefaultFramework)
+    {
+        var assemblies = ApiAssemblies.Load(root, repositories, configuration, framework);
+        return repositories.ToDictionary(r => r, r => ApiCoverage.Missing(r, assemblies, ApiCoverage.ReadPages(root, r)));
+    }
 }

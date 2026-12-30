@@ -19,7 +19,7 @@ public static partial class Catalog
              new("Stacked", typeof(Examples.PricingPlansVerticalExample))],
             [typeof(KlyPricingPlans)]),
         new("pricing-table", "PricingTable", "Page", "A feature comparison across tiers: sticky header, check and minus icons with hidden text, tiers stacked on small screens.",
-            [new("Three tiers", typeof(Examples.PricingTableExample), "Cells are a boolean (check or minus), or text. Below the md breakpoint each tier becomes a card and every row names its tier.")],
+            [new("Three tiers", typeof(Examples.PricingTableExample), "Each row is a KlyPricingTableFeature. A cell is a KlyPricingTableValue, which a boolean (check or minus), a text or a number converts to. Below the md breakpoint each tier becomes a card and every row names its tier.")],
             [typeof(KlyPricingTable)]),
         new("blog-post", "BlogPost", "Page", "A post card with a cover image, a culture formatted date, a badge and authors. The title is the only link and covers the card.",
             [new("Orientation and variants", typeof(Examples.BlogPostExample), "Without Href the card has no link, so its content can hold links of its own.")],
