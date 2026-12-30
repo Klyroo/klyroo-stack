@@ -6,19 +6,38 @@ namespace Klyroo.Playground.Shell;
 /// <summary>
 /// The knobs of a playground, kept in the address (<c>?k.group=1</c>) so a reload or a shared link restores them. A knob that equals its
 /// default is left out of the address. The address is rewritten without a history entry and keeps every other key (the data list writes its own).
+/// A link to another set of knobs (a <see cref="Feature"/>) or Back changes the address from outside: <see cref="IsInStep"/> tells, and the page loads them again.
 /// </summary>
 public sealed class Knobs(NavigationManager navigation)
 {
     public const string Prefix = "k.";
 
-    private readonly Dictionary<string, string> _values = new(StringComparer.Ordinal);
+    private Dictionary<string, string> _values = new(StringComparer.Ordinal);
     private readonly Dictionary<string, string> _defaults = new(StringComparer.Ordinal);
 
     /// <summary>Reads the knobs of the current address and forgets the defaults of the previous page.</summary>
     public void Load()
     {
-        _values.Clear();
         _defaults.Clear();
+        _values = Read();
+    }
+
+    /// <summary>Whether the address still says what the knobs hold. It does not after a link or Back changed it.</summary>
+    public bool IsInStep()
+    {
+        var address = Read();
+        return address.Count == _values.Count && address.All(p => _values.TryGetValue(p.Key, out var value) && value == p.Value);
+    }
+
+    /// <summary>The current value of a knob the page has read, in the form it has in the address.</summary>
+    public string? Get(string key) => _values.TryGetValue(key, out var value) ? value : _defaults.GetValueOrDefault(key);
+
+    /// <summary>How many knobs of the page are not at their default.</summary>
+    public int Changed => _values.Count(p => _defaults.TryGetValue(p.Key, out var def) && def != p.Value);
+
+    private Dictionary<string, string> Read()
+    {
+        var values = new Dictionary<string, string>(StringComparer.Ordinal);
         var query = new Uri(navigation.Uri).Query.TrimStart('?');
         foreach (var part in query.Split('&', StringSplitOptions.RemoveEmptyEntries))
         {
@@ -26,8 +45,9 @@ public sealed class Knobs(NavigationManager navigation)
             var key = Uri.UnescapeDataString((at < 0 ? part : part[..at]).Replace('+', ' '));
             if (!key.StartsWith(Prefix, StringComparison.Ordinal)) continue;
             var value = at < 0 ? "" : Uri.UnescapeDataString(part[(at + 1)..].Replace('+', ' '));
-            _values[key[Prefix.Length..]] = value;
+            values[key[Prefix.Length..]] = value;
         }
+        return values;
     }
 
     public string Str(string key, string def)

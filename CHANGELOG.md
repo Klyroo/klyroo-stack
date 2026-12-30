@@ -13,6 +13,7 @@ The format is based on [Keep a Changelog](https://keepachangelog.com/en/1.1.0/),
 - `build/Klyroo.Stack.ApiReference --coverage` lists the public types that no guide or component page explains, and a test keeps that list empty in the ten repositories.
 - An example of `KlyDashboardSidebarToggle` in a header of your own.
 - The component index lists `KlyAgentChat` of Klyroo.Agent.
+- The playground explains its features. Each page lists those of its library, 76 in all: choosing one sets the knobs, says what the feature is for and what to try, names the types behind it and links to its guide. The page also gives the install command, lists what the library does beyond the playground, and has a link to copy, a hint on the options of a knob and, for Klyroo.UI, every variant, color, size and layout side by side.
 
 ### Changed
 
@@ -20,12 +21,16 @@ The format is based on [Keep a Changelog](https://keepachangelog.com/en/1.1.0/),
 - CI runs every benchmark once, and fails on code that `dotnet format` would change. The benchmarks program exits with 1 when a benchmark fails.
 - The MCP server uses ModelContextProtocol 2.5.0.
 - The `klyroo-headless` template prints one line per library, with a comment on what each does.
+- The playground keeps the code below the table and the dashboard at every width, so they have the room of a real page.
 
 ### Fixed
 
 - `dotnet new klyroo-admin --help` explains `--interactivity`, its values and `--product-name`. It showed the description of the template for each of them.
 - The CSV export of the `klyroo-admin` template quotes a name that holds a comma and neutralizes one that starts like a formula: it uses `DataListCsv` in place of joined text.
 - The delete confirmation of the two web templates reads right for one row.
+- The table page of the playground threw an error when a knob changed the schema of the list: a filter, the tree, the selection, the paging mode, the default sort or the page size.
+- The examples of the agent page of the playground work: the password can be written once it is allowed, a cell of the import can be fixed, the countries can be listed, and the open questions show their choices.
+- In the playground, Reset resets the spreadsheet page, a shared link restores the name of an avatar, Compare with 2025 changes the chart at once, and a bulk action of the table says what it did.
 - The title of a page of the `klyroo-maui` template no longer shows a focus ring when the page opens.
 
 ## [0.1.0-preview.4]

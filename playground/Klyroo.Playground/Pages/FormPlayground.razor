@@ -4,7 +4,7 @@
 @inject Knobs K
 
 <PgShell Library="_lib" DocsPage="guides/" OnReset="LoadKnobs"
-         Lead="Pick a model, switch its rules and conditions on and off, and fill the live form. Below it you see the typed model the form builds, the errors it reports and the model it submits.">
+         Lead="Four forms, each built from a C# model. Fill one in and watch the typed model, the errors and what is submitted.">
     <Knobs>
         <PgGroup Title="Model">
             <PgSelect Key="tpl" Label="Template" T="string" Options="_templates" @bind-Value="_template" OnChange="Rebuild" />
@@ -42,7 +42,7 @@
 @code {
     private readonly LibraryInfo _lib = Libraries.Find("form")!;
 
-    private static readonly IReadOnlyList<PgOption<string>> _templates = PgOptions.Of(("contact", "Contact"), ("wizard", "Signup wizard"), ("settings", "Settings sections"), ("order", "Order with repeatable lines"));
+    private static readonly IReadOnlyList<PgOption<string>> _templates = PgOptions.Of(("contact", "Contact", "One short form, with a field that depends on another."), ("wizard", "Signup wizard", "Four steps, one of them skipped for the free plan."), ("settings", "Settings sections", "Cards and a list with the status of each section."), ("order", "Order with repeatable lines", "A list of lines inside the form."));
     private static readonly IReadOnlyList<PgOption<string>> _sources = PgOptions.Of(("schema", "The schema"), ("annotations", "DataAnnotations attributes"));
 
     private string _template = "contact", _source = "schema", _signature = "";

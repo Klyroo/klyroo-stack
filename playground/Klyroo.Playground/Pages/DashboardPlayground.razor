@@ -6,21 +6,21 @@
 @inject NavigationManager Nav
 @implements IDisposable
 
-<PgShell Library="_lib" DocsPage="guides/" OnReset="LoadKnobsAndRestart"
-         Lead="A sales dashboard with a filter bar, statistics, a chart, bars and a table. Slow the queries down to watch the three loading stages fill in, click a bar, a point or a row to drill down, and read the filters in the address.">
+<PgShell Library="_lib" Wide="true" DocsPage="guides/" OnReset="LoadKnobsAndRestart"
+         Lead="A sales dashboard over sample data: filters, statistics, charts and a table that load in stages. Slow it down to see how.">
     <Knobs>
         <PgGroup Title="Loading">
             <PgNumber Key="latency" Label="Query latency (ms)" Min="0" Max="3000" Step="100" @bind-Value="_latency" Hint="Essential queries wait this long, background ones twice as long." />
-            <PgSelect Key="auto" Label="Refresh on a timer" T="int" Options="_autoRefresh" @bind-Value="_autoSeconds" OnChange="ApplyAutoRefresh" />
+            <PgSelect Key="auto" Label="Refresh on a timer" Hint="DashboardController.AutoRefresh." T="int" Options="_autoRefresh" @bind-Value="_autoSeconds" OnChange="ApplyAutoRefresh" />
         </PgGroup>
         <PgGroup Title="Blocks">
-            <PgSwitch Key="compare" Label="Compare with 2025" Hint="A previous value on the statistics and a comparison series on the chart." @bind-Value="_compare" />
+            <PgSwitch Key="compare" Label="Compare with 2025" Hint="A previous value on the statistics and a comparison series on the chart." @bind-Value="_compare" OnChange="() => _dashboard.RefreshAsync()" />
             <PgSelect Key="chart" Label="Chart type" T="DashboardChartType" Options="_chartTypes" @bind-Value="_chartType" />
-            <PgSwitch Key="stacked" Label="Stack the series" @bind-Value="_stacked" Disabled="@(_chartType is not (DashboardChartType.Bar or DashboardChartType.Area))" />
-            <PgSwitch Key="menu" Label="Block menus" Hint="View as table, Download CSV, Expand." @bind-Value="_menu" />
+            <PgSwitch Key="stacked" Label="Stack the series" Hint="Bars or areas on top of each other. The comparison is stacked too: turn it off to read the total." @bind-Value="_stacked" Disabled="@(_chartType is not (DashboardChartType.Bar or DashboardChartType.Area))" />
+            <PgSwitch Key="menu" Label="Buttons on each block" Hint="View as table, Download CSV, Expand." @bind-Value="_menu" />
         </PgGroup>
         <PgGroup Title="Filters and drill-down">
-            <PgSwitch Key="filters" Label="Filter bar" @bind-Value="_showFilters" />
+            <PgSwitch Key="filters" Label="Filter bar" Hint="Region, channel and period, for every block." @bind-Value="_showFilters" />
             <PgSwitch Key="url" Label="Filters in the address" Hint="Written as region=EMEA&amp;channel=Web. Reload to see them come back." @bind-Value="_syncUrl" OnChange="Restart" />
             <PgSwitch Key="drill" Label="Drill down on a click" Hint="A bar sets the region, a chart point and a row show their detail below." @bind-Value="_drill" />
         </PgGroup>
@@ -65,7 +65,15 @@
     private sealed record Trend(IReadOnlyList<string> Categories, IReadOnlyList<DashboardChartSeries> Series);
 
     private static readonly IReadOnlyList<PgOption<int>> _autoRefresh = [new(0, "Off", "0"), new(5, "Every 5 seconds", "5"), new(15, "Every 15 seconds", "15")];
-    private static readonly IReadOnlyList<PgOption<DashboardChartType>> _chartTypes = PgOptions.Of<DashboardChartType>();
+    private static readonly IReadOnlyList<PgOption<DashboardChartType>> _chartTypes = PgOptions.Of<DashboardChartType>(t => t switch
+    {
+        DashboardChartType.Bar => "Compare the months, one bar per year.",
+        DashboardChartType.Line => "Follow the trend and compare the years.",
+        DashboardChartType.Area => "A trend and its volume.",
+        DashboardChartType.Donut => "The share of each month in the total. The comparison is left out.",
+        DashboardChartType.Scatter => "One point per value. Made for the relation between two measures.",
+        _ => null,
+    });
 
     private int _latency, _autoSeconds;
     private bool _compare, _stacked, _menu, _showFilters, _syncUrl, _drill;
@@ -192,7 +200,7 @@
     private void ClearDetail() => _detail = null;
 
     private IReadOnlyList<KlyFact> Stages() =>
-        [.. _dashboard.Resources.Select(r => new KlyFact($"{r.Key} ({r.Stage})") { Value = r.State.ToString(), Mono = true, Color = r.State == DashboardResourceState.Ready ? (KlyColor?)KlyColor.Success : null })];
+        [.. _dashboard.Resources.Select(r => new KlyFact($"{r.Key} ({r.Stage})") { Value = r.Fetching && r.State == DashboardResourceState.Ready ? "Reloading" : r.State.ToString(), Mono = true, Color = r.State == DashboardResourceState.Ready && !r.Fetching ? (KlyColor?)KlyColor.Success : null })];
 
     private IReadOnlyList<CodeTab> CodeTabs => [new("Sales.razor", "html", RazorCode()), new("Controller.cs", "csharp", ControllerCode())];
 

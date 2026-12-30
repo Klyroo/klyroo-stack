@@ -6,7 +6,7 @@ The hub of the Klyroo ecosystem: one meta-package that registers every Klyroo li
 [![NuGet](https://img.shields.io/nuget/vpre/Klyroo.Stack.svg)](https://www.nuget.org/packages/Klyroo.Stack)
 [![License: MIT](https://img.shields.io/badge/license-MIT-blue.svg)](https://github.com/klyroo/klyroo-stack/blob/main/LICENSE) [![Docs](https://img.shields.io/badge/docs-klyroo.xyz-10b981)](https://klyroo.xyz/) [![Good first issues](https://img.shields.io/github/issues/Klyroo/klyroo-stack/good%20first%20issue?label=good%20first%20issues&color=7057ff)](https://github.com/Klyroo/klyroo-stack/issues?q=is%3Aopen+label%3A%22good+first+issue%22)
 
-[![The Klyroo playground index: one section per library with what its playground lets you change, an Open the playground button and a live sample drawn by the real component](https://raw.githubusercontent.com/Klyroo/klyroo-stack/main/.github/assets/playground-light.png)](https://klyroo.xyz/playground/)
+[![The Klyroo playground index: one section per library with the features to try and a live sample drawn by the real component](https://raw.githubusercontent.com/Klyroo/klyroo-stack/main/.github/assets/playground-light.png)](https://klyroo.xyz/playground/)
 
 **[Documentation](https://klyroo.xyz/)** · **[Open the playground](https://klyroo.xyz/playground/)** · [Getting started](docs/getting-started.md) · [Guides](docs/guides.md) · [Contributing](CONTRIBUTING.md)
 
@@ -23,7 +23,7 @@ Klyroo gives a Blazor or .NET MAUI app the pieces that every business screen nee
 - **A project that runs before you write a line.** `klyroo-saas` and `klyroo-admin` generate a Blazor Web App with a shell, a dashboard, a filterable list, forms and read-only blocks in the interactivity mode you choose, and on every pull request a CI job generates, builds and runs them against freshly packed packages, so a change that breaks a generated app fails the build.
 - **A coding agent that looks things up.** The `klyroo-stack-mcp` server answers over stdio, offline, with the components, parameters, slots and examples of Klyroo.UI and the documentation pages of every library, so Claude Code, Cursor or VS Code can read a parameter instead of inventing one.
 
-The [playground](https://klyroo.xyz/playground/) runs each library in your browser, Klyroo.Hotkey included: the result is drawn by the real components and engines in WebAssembly on sample data, the knobs are real parameters, the C# and Razor beside the result follow them and can be copied, and the address keeps the knobs, so a link restores the view you built.
+The [playground](https://klyroo.xyz/playground/) runs each library in your browser, Klyroo.Hotkey included: the result is drawn by the real components and engines in WebAssembly on sample data, the knobs are real parameters, the C# and Razor beside the result follow them and can be copied, and the address keeps the knobs, so a link restores the view you built. Each page lists the features of its library: choosing one sets the knobs, says what it is for and what to try, and links to its guide.
 
 ## What you can build
 
@@ -183,7 +183,7 @@ The site also hosts live demos of templates as child processes. Set `Klyroo__Tem
 
 ### The playground
 
-`playground/Klyroo.Playground` is a standalone Blazor WebAssembly app with one interactive page per library (`/ui/`, `/query/`, `/table/`, `/form/`, `/dashboard/`, `/display/`, `/spreadsheet/`, `/agent/`, `/hotkey/`) and an index. The result is drawn by the real components and engines running in the browser on sample data, the knobs are real parameters of the library, the code beside the result follows the knobs and can be copied, and the knobs and the state of the lists are kept in the address, so a link restores a view. It needs no server. Publish it for GitHub Pages with:
+`playground/Klyroo.Playground` is a standalone Blazor WebAssembly app with one interactive page per library (`/ui/`, `/query/`, `/table/`, `/form/`, `/dashboard/`, `/display/`, `/spreadsheet/`, `/agent/`, `/hotkey/`) and an index. The result is drawn by the real components and engines running in the browser on sample data, the knobs are real parameters of the library, the code beside the result follows the knobs and can be copied, and the knobs and the state of the lists are kept in the address, so a link restores a view. Each page starts with the features of the library (`Shell/Tours.cs`): a feature is a link that sets the knobs, with what it does, what to try, the types behind it and its guide. It needs no server. Publish it for GitHub Pages with:
 
 ```bash
 build/publish-playground.sh <out-dir> [base-path]   # base-path defaults to /playground/

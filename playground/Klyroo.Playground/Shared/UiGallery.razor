@@ -1,0 +1,62 @@
+@* Every look of the component on show: the names are the controls, the samples below them are pictures (inert), and a click on a sample is the same as one on its name. *@
+<PgPanel Title="@Title" Note="choose one to use it">
+    @if (Columns is not null)
+    {
+        <div class="overflow-x-auto p-1">
+            <table class="pg-matrix">
+                <thead>
+                    <tr>
+                        <td></td>
+                        @foreach (var column in Columns)
+                        {
+                            <th scope="col">@Name(column.Label, column.Value == Column, () => Pick(Value, column.Value))</th>
+                        }
+                    </tr>
+                </thead>
+                <tbody>
+                    @foreach (var row in Options)
+                    {
+                        <tr>
+                            <th scope="row">@Name(row.Label, row.Value == Value, () => Pick(row.Value, Column))</th>
+                            @foreach (var column in Columns)
+                            {
+                                <td class="cursor-pointer" @onclick="() => Pick(row.Value, column.Value)"><div inert>@Sample((row.Value, column.Value))</div></td>
+                            }
+                        </tr>
+                    }
+                </tbody>
+            </table>
+        </div>
+    }
+    else
+    {
+        <div class="pg-gallery" style="grid-template-columns: repeat(auto-fill, minmax(min(100%, @MinWidth), 1fr))">
+            @foreach (var option in Options)
+            {
+                <div class="pg-gallery-item cursor-pointer" @onclick="() => Pick(option.Value, Column)">
+                    @Name(option.Label, option.Value == Value, () => Pick(option.Value, Column))
+                    <div class="sample" inert>@Sample((option.Value, Column))</div>
+                </div>
+            }
+        </div>
+    }
+</PgPanel>
+
+@code {
+    [Parameter, EditorRequired] public string Title { get; set; } = "";
+    /// <summary>The looks of the component, one per row or per tile.</summary>
+    [Parameter, EditorRequired] public IReadOnlyList<PgOption<string>> Options { get; set; } = [];
+    [Parameter] public string Value { get; set; } = "";
+    /// <summary>A second list, for a grid of both (the variants across, the colors down).</summary>
+    [Parameter] public IReadOnlyList<PgOption<string>>? Columns { get; set; }
+    [Parameter] public string Column { get; set; } = "";
+    /// <summary>The least width of a tile, when there is no second list.</summary>
+    [Parameter] public string MinWidth { get; set; } = "16rem";
+    [Parameter, EditorRequired] public RenderFragment<(string Value, string Column)> Sample { get; set; } = default!;
+    [Parameter] public EventCallback<(string Value, string Column)> OnPick { get; set; }
+
+    private Task Pick(string value, string column) => value == Value && column == Column ? Task.CompletedTask : OnPick.InvokeAsync((value, column));
+
+    private RenderFragment Name(string label, bool current, Func<Task> pick) =>
+        @<KlyButton Label="@label" Size="KlySize.Xs" Color="@(current ? KlyColor.Primary : KlyColor.Neutral)" Variant="@(current ? ButtonVariant.Soft : ButtonVariant.Ghost)" aria-pressed="@(current ? "true" : "false")" OnClick="pick" />;
+}

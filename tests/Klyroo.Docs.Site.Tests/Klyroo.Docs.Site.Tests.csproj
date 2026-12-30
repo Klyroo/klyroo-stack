@@ -16,6 +16,13 @@
     <ProjectReference Include="..\..\docs-site\Klyroo.Docs.Site\Klyroo.Docs.Site.csproj" />
   </ItemGroup>
 
+  <!-- The features the playground explains: plain C#, read here so that the tests can check them against the pages and the documentation. -->
+  <ItemGroup>
+    <Compile Include="..\..\playground\Klyroo.Playground\Shell\Feature.cs" Link="Playground\Feature.cs" />
+    <Compile Include="..\..\playground\Klyroo.Playground\Shell\Knobs.cs" Link="Playground\Knobs.cs" />
+    <Compile Include="..\..\playground\Klyroo.Playground\Shell\Tours.cs" Link="Playground\Tours.cs" />
+  </ItemGroup>
+
   <ItemGroup>
     <Using Include="Xunit" />
   </ItemGroup>

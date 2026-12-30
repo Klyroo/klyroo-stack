@@ -4,7 +4,7 @@
 @inject Knobs K
 
 <PgShell Library="_lib" DocsPage="guides/" OnReset="LoadKnobs"
-         Lead="Code with syntax colors, line numbers and emphasized lines, a masked secret, a list of files that opens in the preview, and audio and video players with clip and play-limit rules. Pick a component and turn its knobs: the component and the code that builds it update as you go.">
+         Lead="Code blocks, masked secrets, file lists and media players, each with the rules that are tedious to write by hand.">
     <Knobs>
         <PgGroup Title="Show">
             <PgSelect Key="component" Label="Component" T="string" Options="_components" @bind-Value="_component" OnChange="ComponentChanged" Hint="@ComponentHint" />
@@ -14,7 +14,7 @@
             case "code":
                 <PgGroup Title="Code">
                     <PgSelect Key="language" Label="Language" T="string" Options="_languages" @bind-Value="_language" OnChange="LanguageChanged" Hint="A CodeLanguage. Without one the code is plain text." />
-                    <PgText Key="label" Label="Label" @bind-Value="_label" />
+                    <PgText Key="label" Label="Label" Hint="Usually the name of the file." @bind-Value="_label" />
                     <KlyFormField Label="Code" Help="Edit it: the block follows. A markup tag in it stays text.">
                         <KlyTextarea @bind-Value="_code" Rows="7" />
                     </KlyFormField>
@@ -50,15 +50,15 @@
             default:
                 <PgGroup Title="Clip">
                     <PgText Key="title" Label="Title" @bind-Value="_mediaTitle" />
-                    <PgNumber Key="start" Label="Start (s)" Min="0" Max="@(MediaSeconds - 1)" @bind-Value="_start" />
+                    <PgNumber Key="start" Label="Start (s)" Hint="The timeline begins here." Min="0" Max="@(MediaSeconds - 1)" @bind-Value="_start" />
                     <PgNumber Key="end" Label="End (s)" Min="0" Max="@MediaSeconds" @bind-Value="_end" Hint="0 plays to the end of the file." />
                 </PgGroup>
                 <PgGroup Title="Rules">
                     <PgNumber Key="maxplays" Label="Max plays" Min="0" Max="9" @bind-Value="_maxPlays" OnChange="ResetPlays" Hint="0 is unlimited. The player locks when the last play ends." />
                     <PgSwitch Key="seekable" Label="Seekable" Hint="Off locks the timeline: no scrubbing." @bind-Value="_seekable" />
-                    <PgSwitch Key="loop" Label="Loop" @bind-Value="_loop" />
+                    <PgSwitch Key="loop" Label="Loop" Hint="Starts again at the end. Ignored with a play limit or a locked timeline." @bind-Value="_loop" />
                     <PgSwitch Key="compact" Label="Compact" Hint="A denser control bar." @bind-Value="_compact" />
-                    <PgSwitch Key="download" Label="Download button" @bind-Value="_download" />
+                    <PgSwitch Key="download" Label="Download button" Hint="A link to the file." @bind-Value="_download" />
                 </PgGroup>
                 break;
         }

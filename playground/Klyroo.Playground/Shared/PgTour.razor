@@ -1,0 +1,107 @@
+@* The features of a library: a list to choose from, and what the chosen one does, what to try and where to read more. A feature is a link, so it can be shared and Back returns to the one before. *@
+@implements IAsyncDisposable
+@inject Knobs K
+@inject IJSRuntime JS
+
+<section class="pg-tour" aria-label="Features">
+    <ul class="pg-tour-list" @ref="_list">
+        @foreach (var feature in Library.Features)
+        {
+            var current = feature == _feature;
+            <li>
+                <KlyButton Href="@feature.Href(Library.Slug)" Label="@feature.Title" Size="KlySize.Sm" Class="max-sm:min-h-9"
+                           Variant="@(current ? ButtonVariant.Solid : ButtonVariant.Soft)" Color="@(current ? KlyColor.Primary : KlyColor.Neutral)"
+                           aria-current="@(current ? "true" : null)" />
+            </li>
+        }
+    </ul>
+    <KlyCard Ui="@(new CardUi { Body = "p-0 sm:p-0" })">
+        <div class="pg-tour-card" aria-live="polite" data-testid="tour">
+            @if (_feature is null)
+            {
+                <div class="pg-tour-intro">
+                    <p><strong>@Words.Plural(Library.Features.Count, "feature") to try.</strong> Choose one: it sets the knobs for you and says what to look at.</p>
+                    <KlyButton Href="@Library.Features[0].Href(Library.Slug)" Label="@($"Start with {Library.Features[0].Title}")" Size="KlySize.Sm" Class="max-sm:min-h-9">
+                        <TrailingIcon><KlyIcon Name="ph:arrow-right" /></TrailingIcon>
+                    </KlyButton>
+                </div>
+            }
+            else
+            {
+                <div class="pg-tour-text">
+                    <h2>@_feature.Title</h2>
+                    <p>@_feature.What</p>
+                </div>
+                <div class="pg-tour-text pg-tour-try">
+                    <h3>Try it</h3>
+                    <p>@_feature.Try</p>
+                </div>
+                <div class="pg-tour-foot">
+                    <span class="pg-tour-api">
+                        @foreach (var name in _feature.ApiNames)
+                        {
+                            <code>@name</code>
+                        }
+                    </span>
+                    <span class="pg-tour-actions">
+                        @if (!_feature.IsSetUp(K))
+                        {
+                            <KlyButton OnClick="OnSetUp" Label="Set the knobs again" Variant="ButtonVariant.Ghost" Color="KlyColor.Neutral" Size="KlySize.Sm" Class="max-sm:min-h-9" />
+                        }
+                        <KlyButton Href="@(Library.DocsUrl + _feature.Page)" Label="Read the docs" Variant="ButtonVariant.Ghost" Color="KlyColor.Neutral" Size="KlySize.Sm" Class="max-sm:min-h-9" Target="KlyLinkTarget.Blank" aria-label="@($"Read the docs: {_feature.Title}")">
+                            <TrailingIcon><KlyIcon Name="ph:arrow-up-right" /></TrailingIcon>
+                        </KlyButton>
+                        @if (_next is not null)
+                        {
+                            <KlyButton Href="@_next.Href(Library.Slug)" Label="@($"Next: {_next.Title}")" Variant="ButtonVariant.Outline" Color="KlyColor.Neutral" Size="KlySize.Sm" Class="max-sm:min-h-9">
+                                <TrailingIcon><KlyIcon Name="ph:arrow-right" /></TrailingIcon>
+                            </KlyButton>
+                        }
+                    </span>
+                </div>
+            }
+        </div>
+    </KlyCard>
+</section>
+
+@code {
+    [Parameter, EditorRequired] public LibraryInfo Library { get; set; } = default!;
+    /// <summary>Raised to put the knobs of the feature on show back.</summary>
+    [Parameter] public EventCallback<Feature> OnSet { get; set; }
+
+    private Feature? _feature, _next, _inView;
+    private ElementReference _list;
+    private IJSObjectReference? _module;
+
+    protected override void OnParametersSet()
+    {
+        var slug = K.Get(Feature.Knob);
+        var features = Library.Features;
+        _feature = features.FirstOrDefault(f => f.Slug == slug && f.IsAbout(K));
+        var index = _feature is null ? -1 : features.ToList().IndexOf(_feature);
+        _next = index >= 0 && index + 1 < features.Count ? features[index + 1] : null;
+    }
+
+    private Task OnSetUp() => _feature is null ? Task.CompletedTask : OnSet.InvokeAsync(_feature);
+
+    protected override async Task OnAfterRenderAsync(bool firstRender)
+    {
+        if (_feature is null || _feature == _inView) return;
+        _inView = _feature;
+        try
+        {
+            _module ??= await JS.InvokeAsync<IJSObjectReference>("import", "./pg-code.js");
+            await _module.InvokeVoidAsync("showChosen", _list);
+        }
+        catch (JSException)
+        {
+            _inView = null; // The list stays where it is; the next render tries again.
+        }
+    }
+
+    public async ValueTask DisposeAsync()
+    {
+        if (_module is null) return;
+        try { await _module.DisposeAsync(); } catch (JSDisconnectedException) { }
+    }
+}

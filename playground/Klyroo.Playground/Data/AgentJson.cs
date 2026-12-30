@@ -168,6 +168,19 @@ public static class AgentJson
                 w.WriteString("message", i.Message);
                 if (i.RowNumber is { } n) w.WriteNumber("rowNumber", n);
                 break;
+            case AgentQuestionRecord q:
+                w.WriteString("field", q.Field);
+                w.WriteString("rawValue", q.RawValue);
+                w.WriteBoolean("open", q.Open);
+                if (q.Answer is not null) w.WriteString("answer", q.Answer);
+                if (q.MappedValue is not null) w.WriteString("mappedValue", q.MappedValue);
+                w.WriteStartArray("rowNumbers");
+                foreach (var row in q.RowNumbers) w.WriteNumberValue(row);
+                w.WriteEndArray();
+                w.WriteStartArray("choices");
+                foreach (var choice in q.Choices) { w.WriteStartObject(); w.WriteString("value", choice.Value); w.WriteString("label", choice.Label); w.WriteEndObject(); }
+                w.WriteEndArray();
+                break;
             default:
                 w.WriteString("record", record.GetType().Name);
                 break;
