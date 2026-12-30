@@ -205,7 +205,7 @@ h1[tabindex="-1"]:focus-visible { outline: none; }
 .lib-row h2 a:hover { text-decoration-color: currentColor; }
 .lib-row .lib-tagline { margin-top: 0.375rem; color: var(--strong); font-weight: 500; }
 .lib-features { display: flex; flex-wrap: wrap; gap: 0.375rem; margin: 0.875rem 0 0; padding: 0; list-style: none; }
-/* A phone shows the list of libraries and features only: nine live samples would double the way to the last one. */
+/* A phone shows the list of libraries and features only: ten live samples would double the way to the last one. */
 @media (max-width: 639px) { .lib-row .mini { display: none; } }
 
 /* Results and tables of the stage */

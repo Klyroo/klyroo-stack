@@ -1,4 +1,5 @@
 using Klyroo.Agent;
+using Klyroo.Charts;
 using Klyroo.Dashboard;
 using Klyroo.Display;
 using Klyroo.Form;
@@ -16,7 +17,7 @@ public static class KlyrooStackServiceCollectionExtensions
     /// <summary>
     /// Registers the entire Klyroo ecosystem in one call:
     /// <c>Klyroo.UI</c>, <c>Klyroo.Query</c>, <c>Klyroo.Table</c>, <c>Klyroo.Form</c>,
-    /// <c>Klyroo.Dashboard</c>, <c>Klyroo.Display</c>, <c>Klyroo.Spreadsheet</c>, and <c>Klyroo.Agent</c>.
+    /// <c>Klyroo.Charts</c>, <c>Klyroo.Dashboard</c>, <c>Klyroo.Display</c>, <c>Klyroo.Spreadsheet</c>, and <c>Klyroo.Agent</c>.
     /// Works in Blazor Web App (SSR / Interactive Server / WebAssembly) and .NET MAUI Blazor Hybrid. In an app with a WebAssembly client,
     /// call it in the server and in the client <c>Program.cs</c> with the same configuration.
     /// </summary>
@@ -51,6 +52,7 @@ public static class KlyrooStackServiceCollectionExtensions
         services.AddKlyrooQuery();
         services.AddKlyrooTable(configureTable);
         services.AddKlyrooForm();
+        services.AddKlyrooCharts();
         services.AddKlyrooDashboard();
         services.AddKlyrooDisplay();
         services.AddKlyrooSpreadsheet();

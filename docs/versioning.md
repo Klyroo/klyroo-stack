@@ -47,7 +47,7 @@ One exception: a security problem that cannot be fixed without breaking an API i
 
 ## Preview libraries
 
-Klyroo.UI, Klyroo.Query, Klyroo.Table and Klyroo.Form reach `1.0.0` first. Klyroo.Dashboard, Klyroo.Display, Klyroo.Spreadsheet, Klyroo.Agent, Klyroo.Hotkey and Klyroo.Stack stay in preview after that: they work with each release of the four, but their own API can still change between two previews. The [roadmap](https://github.com/Klyroo/klyroo-stack/issues/26) has the dates, and says when a preview library is promoted.
+Klyroo.UI, Klyroo.Query, Klyroo.Table and Klyroo.Form reach `1.0.0` first. Klyroo.Charts, Klyroo.Dashboard, Klyroo.Display, Klyroo.Spreadsheet, Klyroo.Agent, Klyroo.Hotkey and Klyroo.Stack stay in preview after that: they work with each release of the four, but their own API can still change between two previews. The [roadmap](https://github.com/Klyroo/klyroo-stack/issues/26) has the dates, and says when a preview library is promoted.
 
 ## Supported .NET versions
 
@@ -70,6 +70,6 @@ One API is obsolete. In a WebAssembly client, replace `ApplyCultureCookieAsync` 
 await host.Services.ApplyServerCultureAsync();
 ```
 
-What behaves differently, with the same API, is in the **Changed** and **Fixed** sections of each changelog: [UI](https://github.com/Klyroo/klyroo-ui/blob/main/CHANGELOG.md), [Query](https://github.com/Klyroo/klyroo-query/blob/main/CHANGELOG.md), [Table](https://github.com/Klyroo/klyroo-table/blob/main/CHANGELOG.md), [Form](https://github.com/Klyroo/klyroo-form/blob/main/CHANGELOG.md), [Dashboard](https://github.com/Klyroo/klyroo-dashboard/blob/main/CHANGELOG.md), [Display](https://github.com/Klyroo/klyroo-display/blob/main/CHANGELOG.md), [Spreadsheet](https://github.com/Klyroo/klyroo-spreadsheet/blob/main/CHANGELOG.md), [Agent](https://github.com/Klyroo/klyroo-agent/blob/main/CHANGELOG.md), [Hotkey](https://github.com/Klyroo/klyroo-hotkey/blob/main/CHANGELOG.md) and [DB](https://github.com/Klyroo/klyroo-db/blob/main/CHANGELOG.md).
+What behaves differently, with the same API, is in the **Changed** and **Fixed** sections of each changelog: [UI](https://github.com/Klyroo/klyroo-ui/blob/main/CHANGELOG.md), [Query](https://github.com/Klyroo/klyroo-query/blob/main/CHANGELOG.md), [Table](https://github.com/Klyroo/klyroo-table/blob/main/CHANGELOG.md), [Form](https://github.com/Klyroo/klyroo-form/blob/main/CHANGELOG.md), [Charts](https://github.com/Klyroo/klyroo-charts/blob/main/CHANGELOG.md), [Dashboard](https://github.com/Klyroo/klyroo-dashboard/blob/main/CHANGELOG.md), [Display](https://github.com/Klyroo/klyroo-display/blob/main/CHANGELOG.md), [Spreadsheet](https://github.com/Klyroo/klyroo-spreadsheet/blob/main/CHANGELOG.md), [Agent](https://github.com/Klyroo/klyroo-agent/blob/main/CHANGELOG.md), [Hotkey](https://github.com/Klyroo/klyroo-hotkey/blob/main/CHANGELOG.md) and [DB](https://github.com/Klyroo/klyroo-db/blob/main/CHANGELOG.md).
 
 Each later version that breaks an API gets a section here, with the code before and after.

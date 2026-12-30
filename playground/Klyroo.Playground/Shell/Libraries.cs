@@ -32,6 +32,8 @@ public static class Libraries
             "A KlyDataList over 200 rows: search, filters, multi-sort, three paging modes, grouping, a tree, selection with a bulk action, column choice, CSV export."),
         new("form", "Klyroo.Form", "klyroo-form", "#f59e0b", "baseline-grid", "Typed forms from a C# model",
             "Pick a model, turn rules, conditions and DataAnnotations on and off, fill the form and read the typed model and the errors it produces."),
+        new("charts", "Klyroo.Charts", "klyroo-charts", "#3b82f6", "plot-grid", "Charts composed from marks and scales",
+            "Bars, lines, a histogram, a heatmap and a donut from the same few marks: change the arrangement, the curve, the scale or the transform, and read what the scene tells a screen reader."),
         new("dashboard", "Klyroo.Dashboard", "klyroo-dashboard", "#8b5cf6", "chart-ticks", "Dashboards that load in stages",
             "A dashboard with a filter bar, statistics, charts and a table, staged loading you can slow down, drill-down and the filters in the address."),
         new("display", "Klyroo.Display", "klyroo-display", "#ec4899", "halftone", "Code, secrets, files and media",

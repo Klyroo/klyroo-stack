@@ -1,7 +1,7 @@
 namespace Klyroo.Docs.Site.Components.Showcase;
 
-/// <summary>The directions a leg of a line can take from the interchange: the eight compass directions, plus NNW and SSE for the ninth and tenth lines.</summary>
-public enum Heading { N, NE, E, SE, S, SW, W, NW, NNW, SSE }
+/// <summary>The directions a leg of a line can take from the interchange: the eight compass directions, plus NNW, SSE and SSW for the lines after the eighth.</summary>
+public enum Heading { N, NE, E, SE, S, SW, W, NW, NNW, SSE, SSW }
 
 /// <summary>Which side of the line its station labels sit on, as seen on the page (not along the direction of travel).</summary>
 public enum LabelSide { Above, Below, Left, Right }
@@ -38,7 +38,7 @@ public sealed record Pillar(string Title, string Short, string Scope, string Rul
 public sealed record TemplateInfo(string ShortName, string Kind, string Creates);
 
 /// <summary>
-/// What the showcase says, as data: the ten lines with their stations, the four principles and the templates. Every line is a library of
+/// What the showcase says, as data: the eleven lines with their stations, the four principles and the templates. Every line is a library of
 /// <c>libraries.yml</c>; every station is a bullet of the README of its library. Nothing here is a number the repositories do not state.
 /// </summary>
 public static class NetworkData
@@ -87,7 +87,7 @@ public static class NetworkData
                 new("Stages", "Staged loading", "A resource is Essential, Background or Deferred, and a new load cancels the one it supersedes."),
                 new("Block states", "Per-block states", "Every block shows a skeleton while loading, the error with a retry button, and an empty state, so one failing query leaves the rest of the page intact."),
                 new("Drill-down", "Drill-down", "OnSelect on bars and charts and OnRowClick on tables and lists hand the pick to your code, with real buttons the keyboard reaches."),
-                new("Blocks", "Ten blocks on a grid of 12 columns by default", "Stat, stats, gauge, bars, chart, list, table, details, feed and alerts, wrapped by a page, a grid and a card."),
+                new("Blocks", "Eleven blocks on a grid of 12 columns by default", "Stat, stats, gauge, bars, chart, plot, list, table, details, feed and alerts, wrapped by a page, a grid and a card."),
             ]),
         new("klyroo-agent", [new(Heading.W, 290)], LabelSide.Below,
             "A semantic bridge that lets AI agents read and operate Klyroo forms, dashboards and spreadsheet imports", "Klyroo.Agent",
@@ -97,13 +97,21 @@ public static class NetworkData
                 new("Act", "Act", "Runs named actions such as setValue, toggle, submit and nextStep by reference or label, and reports why a step failed."),
                 new("Permissions", "Permission gate", "AllowPolicy and a per-call allow callback can refuse any step, and steps that need confirmation are refused when no policy is set."),
             ]),
-        new("klyroo-spreadsheet", [new(Heading.SW, 90), new(Heading.S, 240)], LabelSide.Left,
+        new("klyroo-spreadsheet", [new(Heading.SW, 110), new(Heading.W, 170)], LabelSide.Below,
             "Import CSV, TSV, Excel and pasted spreadsheet data into a .NET application", "Klyroo.Spreadsheet",
             [
                 new("Header detection", "Header and sheet detection", "Scans the first 20 rows of a sheet and picks the row where most schema columns match, so title rows above the header are skipped."),
                 new("Column matching", "Forgiving column matching", "Compares headers ignoring case, accents, extra spaces and a trailing asterisk, against the column key, its label and its aliases."),
                 new("Typed rules", "Typed parsing and rules", "Text, number, date, boolean and select columns, with built-in Email, Pattern, Min, Max and Between rules and custom rules."),
                 new("Review", "Inline correction", "Edits cells, discards and restores rows, and filters the review by tab, severity, issue and text, without touching the source file."),
+            ]),
+        new("klyroo-charts", [new(Heading.SSW, 80), new(Heading.SW, 75), new(Heading.S, 180)], LabelSide.Left,
+            "Composable charts for .NET developers", "Klyroo.Charts",
+            [
+                new("Marks", "A grammar, not a list of kinds", "21 mark factories over shared scales. Each mark has its own rows and typed lambdas, so marks over different data share one chart."),
+                new("Renderers", "One definition, three renderers", "SVG in Blazor, a native canvas in .NET MAUI without a web view, and a standalone SVG file for a report, an e-mail or a test."),
+                new("Access", "Accessible by default", "A generated description, a data table, keyboard navigation with announcements, and series that differ by dash, symbol and texture as well as by color."),
+                new("Scales", "Scales that read well", "Linear, log, square root, symlog, time, band and point, with round ticks in the culture of the page and labels that never overlap."),
             ]),
         new("klyroo-display", [new(Heading.S, 260)], LabelSide.Left,
             "Code highlighting, file preview and media players for Blazor", "Klyroo.Display",
@@ -136,15 +144,15 @@ public static class NetworkData
         new("Headless first", "Headless first",
             "Domain engines & backend client (Klyroo.UI is the component layer)",
             "Business logic and backend clients carry no UI dependency; Blazor and MAUI packages stay thin shells over them.",
-            "Klyroo.Stack.Core bundles the seven .Core engines with no Razor or ASP.NET Core dependency (IsAotCompatible and IsTrimmable), and Klyroo.Hotkey runs purely on the server."),
+            "Klyroo.Stack.Core bundles the eight .Core engines with no Razor or ASP.NET Core dependency (IsAotCompatible and IsTrimmable), and Klyroo.Hotkey runs purely on the server."),
         new("Typed end to end", "Typed end to end",
-            "All 10 libraries",
+            "All 11 libraries",
             "Schemas, component parameters and API contracts are typed C#, so a name or shape you mistype does not compile.",
             "Klyroo.Form and Klyroo.Query bind fields with C# expressions such as c => c.Country!.Name, Klyroo.Agent exchanges typed AgentValue records, and Klyroo.Hotkey types every browser, handoff and webhook contract."),
         new("Every render mode", "Every render mode",
             "UI & Blazor libraries (Klyroo.Hotkey stays server-side)",
             "UI libraries target Static SSR, Interactive Server, WebAssembly, Auto, MAUI Blazor Hybrid and native .NET MAUI.",
-            "This page is rendered once as static HTML with no circuit and no WebAssembly. Six libraries also ship native C# MAUI views with no WebView, while Klyroo.Hotkey stays behind your backend API."),
+            "This page is rendered once as static HTML with no circuit and no WebAssembly. Seven libraries also ship native C# MAUI views with no WebView, while Klyroo.Hotkey stays behind your backend API."),
         new("Operable by AI", "Operable by AI",
             "Klyroo.Agent · Klyroo.Hotkey · Klyroo.Stack.Mcp",
             "Coding agents read machine-readable docs, UI agents drive typed controllers, and Hotkey hands external browser steps to a human.",

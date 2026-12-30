@@ -36,6 +36,7 @@
     <Using Include="Klyroo.Query" />
     <Using Include="Klyroo.Table" />
     <Using Include="Klyroo.Form" />
+    <Using Include="Klyroo.Charts" />
     <Using Include="Klyroo.Dashboard" />
     <Using Include="Klyroo.Display" />
     <Using Include="Klyroo.Spreadsheet" />

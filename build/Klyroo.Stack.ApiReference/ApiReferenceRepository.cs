@@ -14,7 +14,7 @@ public sealed record ApiReferenceRepository(string Name, string Title, IReadOnly
     /// <summary>The path of the page in a repository.</summary>
     public const string RelativePath = "docs/api-reference.md";
 
-    /// <summary>The eleven repositories, each with its documented projects.</summary>
+    /// <summary>The twelve repositories, each with its documented projects.</summary>
     public static IReadOnlyList<ApiReferenceRepository> All { get; } =
     [
         new("klyroo-ui", "Klyroo.UI", ["Klyroo.UI", "Klyroo.UI.Server", "Klyroo.UI.Images", "Klyroo.UI.Images.Local"]),
@@ -23,6 +23,7 @@ public sealed record ApiReferenceRepository(string Name, string Title, IReadOnly
         new("klyroo-db", "Klyroo.DB", ["Klyroo.DB.Core", "Klyroo.DB", "Klyroo.DB.Sqlite"]),
         new("klyroo-table", "Klyroo.Table", ["Klyroo.Table.Core", "Klyroo.Table"]),
         new("klyroo-form", "Klyroo.Form", ["Klyroo.Form.Core", "Klyroo.Form", "Klyroo.Form.DataAnnotations"]),
+        new("klyroo-charts", "Klyroo.Charts", ["Klyroo.Charts.Core", "Klyroo.Charts"]),
         new("klyroo-dashboard", "Klyroo.Dashboard", ["Klyroo.Dashboard.Core", "Klyroo.Dashboard"]),
         new("klyroo-display", "Klyroo.Display", ["Klyroo.Display.Core", "Klyroo.Display"]),
         new("klyroo-spreadsheet", "Klyroo.Spreadsheet", ["Klyroo.Spreadsheet.Core", "Klyroo.Spreadsheet"]),

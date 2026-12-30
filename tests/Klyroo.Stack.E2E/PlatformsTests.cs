@@ -10,7 +10,7 @@ public class PlatformsTests(PlaygroundServer server) : PlaygroundTest(server)
 
     private async Task OpenHome()
     {
-        // The section moved from the home page, which is the hub of the nine libraries now, to the page of Klyroo.UI.
+        // The section moved from the home page, which is the hub of the libraries now, to the page of Klyroo.UI.
         await Page.GotoAsync("/ui");
         // The page turns interactive after the first render, and its elements are replaced when it does: wait for that before scrolling to one.
         await Assertions.Expect(Page.Locator("main#main")).ToHaveAttributeAsync("data-interactive", "true", new() { Timeout = 30_000 });

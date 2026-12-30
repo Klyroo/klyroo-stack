@@ -62,6 +62,13 @@
     linear-gradient(var(--tx) 1px, transparent 1px) 0 0 / 100% 24px;
 }
 
+/* charts: the grid of a plot, wide columns crossed by a line at each tick. */
+.tex-plot-grid .ground::before {
+  background:
+    linear-gradient(90deg, var(--tx-major) 1px, transparent 1px) 0 0 / 144px 100%,
+    linear-gradient(var(--tx) 1px, transparent 1px) 0 0 / 100% 36px;
+}
+
 /* dashboard: chart ticks, short marks along an axis every 72px. */
 .tex-chart-ticks .ground::before {
   background: repeating-linear-gradient(90deg, var(--tx-major) 0 1px, transparent 1px 24px) 0 0 / 100% 72px;

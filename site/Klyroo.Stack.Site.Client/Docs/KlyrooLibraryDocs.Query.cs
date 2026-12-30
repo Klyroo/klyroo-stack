@@ -100,7 +100,7 @@ public static partial class KlyrooLibraryDocs
                             new("Program.cs (Or via full Klyroo)", """
                                 using Klyroo.Stack;
 
-                                builder.Services.AddKlyrooStack(); // Includes Klyroo.Query, Klyroo.Table, Klyroo.Form, Klyroo.Dashboard, Klyroo.Display, Klyroo.Spreadsheet, Klyroo.Agent & Klyroo.UI
+                                builder.Services.AddKlyrooStack(); // Includes Klyroo.Query, Klyroo.Table, Klyroo.Form, Klyroo.Charts, Klyroo.Dashboard, Klyroo.Display, Klyroo.Spreadsheet, Klyroo.Agent & Klyroo.UI
                                 """)
                         ]),
                     new("usings", "3. Import Namespaces",

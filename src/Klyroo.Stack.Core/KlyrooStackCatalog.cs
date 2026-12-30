@@ -33,12 +33,12 @@ public sealed record KlyrooStackModule(
     string LandingPagePath = "");
 
 /// <summary>
-/// The registry of the nine libraries of the Klyroo ecosystem. It maps a component or controller name to the library, packages,
+/// The registry of the ten libraries of the Klyroo ecosystem. It maps a component or controller name to the library, packages,
 /// <c>dotnet new</c> short name and agent skill that own it.
 /// </summary>
 public static class KlyrooStackCatalog
 {
-    /// <summary>One entry for each of the nine libraries of the Klyroo ecosystem.</summary>
+    /// <summary>One entry for each of the ten libraries of the Klyroo ecosystem.</summary>
     public static IReadOnlyList<KlyrooStackModule> Modules { get; } =
     [
         new(
@@ -102,6 +102,20 @@ public static class KlyrooStackCatalog
             LandingPagePath: "/form"),
 
         new(
+            Id: "klyroo-charts",
+            Name: "Klyroo.Charts",
+            RepositoryPath: "klyroo-charts",
+            SolutionFile: "klyroo-charts/Klyroo.Charts.slnx",
+            CorePackage: "Klyroo.Charts.Core",
+            UiPackage: "Klyroo.Charts",
+            TemplateShortName: "klyroo-admin",
+            SkillPath: "klyroo-charts/skills/klyroo-charts/SKILL.md",
+            Summary: "Charts composed from marks, scales and transforms in C#: one typed definition that Blazor draws as SVG, .NET MAUI draws natively and a server writes to an SVG file, with a data table, keyboard reading and themes.",
+            KeyComponents: ["KlyPlot", "ChartDefinition", "Mark", "ChartTransform", "ChartScene", "ChartSvg", "ChartTheme"],
+            AccentHex: "#3b82f6",
+            LandingPagePath: "/charts"),
+
+        new(
             Id: "klyroo-dashboard",
             Name: "Klyroo.Dashboard",
             RepositoryPath: "klyroo-dashboard",
@@ -111,7 +125,7 @@ public static class KlyrooStackCatalog
             TemplateShortName: "klyroo-admin",
             SkillPath: "klyroo-dashboard/skills/klyroo-dashboard/SKILL.md",
             Summary: "Analytical Dashboard Engine (staged Essential/Background/Deferred queries, filters & presets, views, comparison date ranges, CSV export, KPI & chart cards).",
-            KeyComponents: ["DashboardController", "DashboardResource", "DashboardFilterControl", "DashboardFormat", "KlyDashboardPage", "KlyDashboardGrid", "KlyDashboardCard", "KlyDashboardStat", "KlyDashboardStats", "KlyDashboardGauge", "KlyDashboardTable", "KlyDashboardChart", "KlyDashboardBars", "KlyDashboardList", "KlyDashboardAlerts", "KlyDashboardFeed"],
+            KeyComponents: ["DashboardController", "DashboardResource", "DashboardFilterControl", "DashboardFormat", "KlyDashboardPage", "KlyDashboardGrid", "KlyDashboardCard", "KlyDashboardStat", "KlyDashboardStats", "KlyDashboardGauge", "KlyDashboardTable", "KlyDashboardChart", "KlyDashboardPlot", "KlyDashboardBars", "KlyDashboardList", "KlyDashboardAlerts", "KlyDashboardFeed"],
             AccentHex: "#8b5cf6",
             LandingPagePath: "/dashboard"),
 
