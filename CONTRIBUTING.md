@@ -14,7 +14,7 @@ You do not need to write C# to make a difference, a contribution to any reposito
 | Try a template on a platform | `templates/Klyroo.Templates/content/klyroo-maui` | The template declares Android, iOS, Mac Catalyst and Windows; the generated app has been built for Android but never run on a device or an emulator, and the other targets have not been built. A report of what happens on another platform is useful even without a fix. |
 | Improve a playground page | `playground/Klyroo.Playground/Pages` | One page per library. A real parameter of the library that has no knob yet, or generated code that differs from what the page renders, is a good issue to open, then fix. |
 | Add a test | `tests/` | A test that pins down a behavior the docs promise (an MCP tool answer, a catalog entry, a link the docs site resolves) but no test checks is always welcome. |
-| Help someone else | [Discussions](https://github.com/Klyroo/klyroo-stack/discussions) and open issues | Reproducing a reported bug, or answering a question you know the answer to, saves a maintainer time. |
+| Help someone else | [Discord](https://klyroo.xyz/discord/), [Discussions](https://github.com/Klyroo/klyroo-stack/discussions) and open issues | Reproducing a reported bug, or answering a question you know the answer to, saves a maintainer time. |
 
 For anything larger than a bug fix (a new template, a new MCP tool, a change of behavior), open an issue or a discussion first so the design is agreed before you write code. That conversation avoids a pull request that cannot be merged as written.
 
@@ -267,7 +267,7 @@ Klyroo.Stack follows [Semantic Versioning](https://semver.org/). While the versi
 - **Feature**: use the feature template and describe the problem before the solution.
 - **Documentation**: use the documentation template, with the page and what is wrong or missing.
 - **Security**: never in a public issue; follow [SECURITY.md](./SECURITY.md).
-- **Question**: use [GitHub Discussions](https://github.com/Klyroo/klyroo-stack/discussions).
+- **Question**: ask on [Discord](https://klyroo.xyz/discord/) for a quick answer, or in [GitHub Discussions](https://github.com/Klyroo/klyroo-stack/discussions) when the answer should stay findable.
 
 ## Recognition
 

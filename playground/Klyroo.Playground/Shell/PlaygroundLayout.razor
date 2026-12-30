@@ -22,6 +22,9 @@
             {
                 <span class="hidden sm:inline-flex"><KlyButton Href="@_library.DocsUrl" Label="@($"{_library.Name} docs")" Variant="ButtonVariant.Ghost" Color="KlyColor.Neutral" Size="KlySize.Sm" Target="KlyLinkTarget.Blank" /></span>
             }
+            <KlyButton Href="@DiscordUrl" Target="KlyLinkTarget.Blank" Variant="ButtonVariant.Ghost" Color="KlyColor.Neutral" Square="true" aria-label="Klyroo on Discord">
+                <LeadingIcon><KlyIcon Name="ph:discord-logo" /></LeadingIcon>
+            </KlyButton>
             <KlyButton Href="https://github.com/klyroo/klyroo-stack" Target="KlyLinkTarget.Blank" Variant="ButtonVariant.Ghost" Color="KlyColor.Neutral" Square="true" aria-label="klyroo-stack on GitHub">
                 <LeadingIcon><KlyIcon Name="ph:github-logo" /></LeadingIcon>
             </KlyButton>
@@ -54,6 +57,9 @@
 </KlyApp>
 
 @code {
+    // The page of the hub that redirects to the current invite (discord in docs-site/Klyroo.Docs.Site/libraries.yml).
+    private const string DiscordUrl = "https://klyroo.xyz/discord/";
+
     private LibraryInfo? _library;
     private string _accentCss = "";
 

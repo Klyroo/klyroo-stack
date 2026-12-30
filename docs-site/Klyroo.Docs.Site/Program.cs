@@ -112,6 +112,12 @@ app.UseAntiforgery();
 
 app.MapStaticAssets();
 app.MapSearchIndex();
+// The hub has the page every Discord link of the family leads to. Nothing on the site links to it by a relative address, so the export is told about it below.
+var discordInvite = site.Settings.RepoName.Equals(Libraries.HubRepo, StringComparison.OrdinalIgnoreCase) ? libraries.DiscordInvite : null;
+if (discordInvite is not null)
+{
+    app.MapGet("/" + DiscordRedirect.Route, () => Results.Content(DiscordRedirect.Html(discordInvite), "text/html; charset=utf-8"));
+}
 app.MapRazorComponents<App>();
 
 if (!export)
@@ -125,7 +131,7 @@ try
 {
     var address = app.Urls.First();
     using var http = new HttpClient { BaseAddress = new Uri(address) };
-    var exporter = new StaticExporter(http, exportBasePath, outFolder!, site);
+    var exporter = new StaticExporter(http, exportBasePath, outFolder!, site, discordInvite is not null ? [DiscordRedirect.Route] : []);
     var ok = await exporter.RunAsync(Console.Out);
     if (ok && libraries.CustomDomain(site.Settings.RepoName) is { } cname)
     {

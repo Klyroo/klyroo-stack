@@ -57,8 +57,8 @@
 .sc-nav .sc-menu-btn, .sc-nav .sc-net-btn { color: #ffffff; }
 .sc-nav .sc-net-btn { font: 700 0.9375rem/1 var(--sc-font); font-variation-settings: "wdth" 112; }
 .sc-nav .sc-menu-btn:hover, .sc-nav .sc-net-btn:hover { background: #26292f; }
-.sc-nav .sc-search, .sc-nav .sc-mode { color: #ffffff; }
-.sc-nav .sc-search:hover, .sc-nav .sc-mode:hover { background: #26292f; }
+.sc-nav .sc-search, .sc-nav .sc-mode, .sc-nav .sc-discord { color: #ffffff; }
+.sc-nav .sc-search:hover, .sc-nav .sc-mode:hover, .sc-nav .sc-discord:hover { background: #26292f; }
 .sc-nav .sc-search kbd { background: #1d2026; color: #ece8dc; border-color: #4a4f5b; }
 .sc-nav .sc-search-wide { display: none; border: 2px solid #4a4f5b; font-weight: 600; min-width: 11rem; justify-content: flex-start; }
 .sc-nav .sc-search-wide:hover { border-color: var(--sc-sys); }
@@ -69,7 +69,7 @@
 .sc-nav [role="menuitem"] { text-decoration: none; }
 .sc-nav [data-slot="content"] { box-shadow: 0 12px 32px rgb(0 0 0 / 0.45); }
 
-@media (min-width: 1180px) {
+@media (min-width: 1280px) {
   .sc-nav .sc-search-wide { display: inline-flex; }
   .sc-nav .sc-search-icon { display: none; }
 }
@@ -182,8 +182,12 @@ a:hover > .sc-pill { filter: none; }
 .sc-foot-meta a { text-decoration: underline; text-decoration-thickness: 2px; text-underline-offset: 0.2em; }
 :root.dark .sc-foot { border-bottom: 0; }
 
-@media (max-width: 1000px) {
-  .sc-links, .sc-net { display: none; }
+/* Between the menu and the wide band, the hub has its seven places and tools on one line: tighter links leave the wordmark its room. */
+@media (max-width: 1279px) {
+  .sc-links { gap: 1.25rem; margin-right: 0; }
+}
+@media (max-width: 1060px) {
+  .sc-links, .sc-net, .sc-nav .sc-discord { display: none; }
   .sc-menu { display: block; }
 }
 @media (max-width: 520px) {

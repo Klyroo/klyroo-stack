@@ -13,6 +13,7 @@ The format is based on [Keep a Changelog](https://keepachangelog.com/en/1.1.0/),
 - `build/Klyroo.Stack.ApiReference --coverage` lists the public types that no guide or component page explains, and a test keeps that list empty in the ten repositories.
 - An example of `KlyDashboardSidebarToggle` in a header of your own.
 - The component index lists `KlyAgentChat` of Klyroo.Agent.
+- The [Klyroo Discord server](https://klyroo.xyz/discord/), linked from every documentation site, the playground, the README and the issue templates.
 - The playground explains its features. Each page lists those of its library, 76 in all: choosing one sets the knobs, says what the feature is for and what to try, names the types behind it and links to its guide. The page also gives the install command, lists what the library does beyond the playground, and has a link to copy, a hint on the options of a knob and, for Klyroo.UI, every variant, color, size and layout side by side.
 
 ### Changed

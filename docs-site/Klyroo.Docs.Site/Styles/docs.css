@@ -264,7 +264,7 @@
 
 .doc-body { margin-top: 2rem; padding-bottom: 2.5rem; }
 
-.doc-foot { margin-top: 1rem; }
+.doc-foot { display: flex; flex-wrap: wrap; gap: 0.25rem 1.5rem; margin-top: 1rem; }
 .edit-link {
   display: inline-flex;
   align-items: center;

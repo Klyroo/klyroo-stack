@@ -3,7 +3,7 @@
 @inject NavigationManager Navigation
 
 @* The black station-sign band of every page: the wordmark klyroo/<name> with the plate of its line, the places of the page, the docs, the API, the playground, the
-   menu of the network (the other lines), the search and the color mode of the whole site, and GitHub. The home page of the showcase has its own places (the
+   menu of the network (the other lines), the search and the color mode of the whole site, Discord and GitHub. The home page of the showcase has its own places (the
    sections it scrolls to); every other page links to them. *@
 <header class="sc-nav">
     <div class="sc-nav-inner">
@@ -34,6 +34,10 @@
             <KlyContentSearchButton Collapsed="false" Label="Search" Variant="ButtonVariant.Ghost" Size="KlySize.Sm" Class="sc-search sc-search-wide" />
             <KlyContentSearchButton Variant="ButtonVariant.Ghost" Size="KlySize.Sm" Class="sc-search sc-search-icon" />
             <KlyColorModeButton Variant="ButtonVariant.Ghost" Size="KlySize.Sm" Class="sc-mode" />
+            @if (Libraries.DiscordUrl is { } discord)
+            {
+                <KlyButton Href="@discord" Target="KlyLinkTarget.Blank" Variant="ButtonVariant.Ghost" Size="KlySize.Sm" Square="true" Class="sc-discord" aria-label="Klyroo on Discord" LeadingIcon="@DiscordIcon" />
+            }
             <KlyButton Href="@GithubUrl" Target="KlyLinkTarget.Blank" Size="KlySize.Sm" Color="KlyColor.Primary" Class="sc-gh" LeadingIcon="@GithubIcon">GitHub</KlyButton>
         </div>
     </div>
@@ -50,6 +54,7 @@
 
     private RenderFragment MenuIcon => @<KlyIcon Name="ph:list" />;
     private RenderFragment GithubIcon => @<KlyIcon Name="ph:github-logo" />;
+    private RenderFragment DiscordIcon => @<KlyIcon Name="ph:discord-logo" />;
     private RenderFragment CaretIcon => @<KlyIcon Name="ph:caret-down" />;
 
     private string GithubUrl => Site.Settings.IsShowcase ? _urls.Organization : Site.Settings.GithubUrl;
@@ -106,7 +111,9 @@
         network.Add(KlyMenuItem.Separator());
         network.Add(new KlyMenuItem { Label = "Klyroo.Stack, the interchange", Href = Libraries.SiteUrl("klyroo-stack"), Icon = Dot("var(--sc-sys)") });
         _network = network;
-        _menu = [.. links.Select(l => new KlyMenuItem { Label = l.Label, Href = l.Href }), .. (_showcaseHome ? [] : new[] { KlyMenuItem.Separator() }), .. (_showcaseHome ? [] : network)];
+        // The menu of narrow screens also has Discord, whose button leaves the band there.
+        var menu = Libraries.DiscordUrl is { } discord ? links.Append(new("Discord", discord)) : links;
+        _menu = [.. menu.Select(l => new KlyMenuItem { Label = l.Label, Href = l.Href }), .. (_showcaseHome ? [] : new[] { KlyMenuItem.Separator() }), .. (_showcaseHome ? [] : network)];
     }
 
     private static RenderFragment Dot(string fill) => @<i class="sc-net-dot" aria-hidden="true" style="background: @fill"></i>;

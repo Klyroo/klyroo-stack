@@ -23,3 +23,8 @@ The documentation of the Klyroo hub, grouped by the kind of help each page gives
 ## Explanation
 
 - [Concepts](concepts.md): how the hub, the `.Core` and Blazor packages and the registration call fit together, how the MCP bundle is built, and the design decisions behind them.
+
+## Community
+
+- [Discord](https://klyroo.xyz/discord/): quick help, what others build with Klyroo, and news of the releases.
+- [GitHub Discussions](https://github.com/Klyroo/klyroo-stack/discussions): questions and ideas whose answers should stay findable.

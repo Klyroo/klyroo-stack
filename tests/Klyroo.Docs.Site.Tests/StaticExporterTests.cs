@@ -75,6 +75,17 @@ public class StaticExporterTests : IDisposable
     }
 
     [Fact]
+    public async Task Writes_an_extra_route_that_no_page_links_to()
+    {
+        var files = Files("<p>Home</p>");
+        files["/klyroo-demo/discord/"] = (HttpStatusCode.OK, "text/html", DiscordRedirect.Html("https://discord.gg/abc"));
+        using var http = new HttpClient(new FakeServer(files)) { BaseAddress = new Uri("http://localhost:5000") };
+        var log = new StringWriter();
+        Assert.True(await new StaticExporter(http, "/klyroo-demo/", _out, Site(), [DiscordRedirect.Route]).RunAsync(log), log.ToString());
+        Assert.Contains("https://discord.gg/abc", File.ReadAllText(Path.Combine(_out, "discord", "index.html")));
+    }
+
+    [Fact]
     public async Task Fails_on_a_link_to_a_page_that_does_not_exist()
     {
         var (ok, log) = await ExportAsync(Files("<a href=\"nowhere/\">x</a>"));

@@ -174,6 +174,8 @@ Heading ids follow GitHub (`## Install the CLI` is `#install-the-cli`, a repeat 
 
 `Klyroo.Docs.Site/libraries.yml` lists the libraries every site links to in its header (`Klyroo` menu). To add a library, add it there and add its own `docs.yml` workflow (copy one from another repository).
 
+`discord` in the same file is the invite of the Discord server, and the only place it is written. Every link (header, footer, home page, foot of each page, playground, READMEs) goes to `https://klyroo.xyz/discord/`, a page that only the site of klyroo-stack has and that redirects to the invite (`DiscordRedirect`). To change the invite, edit `discord` and let the `Docs` workflow of klyroo-stack deploy: the sites of the libraries and the READMEs on NuGet need nothing. Without `discord`, the sites have no Discord link.
+
 ## Publishing
 
 `.github/workflows/docs-pages.yml` is a reusable workflow: it checks out the calling repository, `klyroo-stack` and `klyroo-ui` side by side, installs .NET 11, runs the export and publishes it with `actions/upload-pages-artifact` and `actions/deploy-pages`. Each library calls it from `.github/workflows/docs.yml` on a push to `main` that touches `docs/**` or `README.md`, or by hand:

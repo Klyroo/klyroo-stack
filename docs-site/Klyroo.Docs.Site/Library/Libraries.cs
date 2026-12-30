@@ -25,6 +25,15 @@ public sealed class Libraries
     /// <summary>The address of the playground app (<c>https://klyroo.xyz/playground/</c>), with a trailing slash. Null when there is none.</summary>
     public string? PlaygroundUrl { get; init; }
 
+    /// <summary>The invite of the Discord server (<c>https://discord.gg/...</c>), or null when there is no server. Links use <see cref="DiscordUrl"/>, which outlives an invite.</summary>
+    public string? DiscordInvite { get; init; }
+
+    /// <summary>The address every link to the Discord server has (<c>https://klyroo.xyz/discord/</c>): the page of the klyroo-stack site that redirects to <see cref="DiscordInvite"/>. Null when there is no server.</summary>
+    public string? DiscordUrl => DiscordInvite is null ? null : SiteUrl(HubRepo) + DiscordRedirect.Route;
+
+    /// <summary>The repository of the hub, whose site is at the root of <see cref="Domain"/>.</summary>
+    public const string HubRepo = "klyroo-stack";
+
     public required IReadOnlyList<LibraryInfo> Items { get; init; }
 
     /// <summary>The address of the playground of a library (<c>.../playground/table/</c>), or null when the library has none or no playground is configured.</summary>
@@ -39,7 +48,7 @@ public sealed class Libraries
         {
             return null;
         }
-        if (repo.Equals("klyroo-stack", StringComparison.OrdinalIgnoreCase))
+        if (repo.Equals(HubRepo, StringComparison.OrdinalIgnoreCase))
         {
             return domain;
         }
@@ -69,6 +78,9 @@ public sealed class Libraries
             Domain = file.Domain is { Length: > 0 } domain ? domain.Trim().TrimEnd('/') : null,
             PagesUrl = (file.Pages ?? "https://klyroo.github.io").TrimEnd('/'),
             PlaygroundUrl = file.Playground is { Length: > 0 } playground ? playground.TrimEnd('/') + "/" : null,
+            DiscordInvite = file.Discord is not { Length: > 0 } discord ? null
+                : Uri.TryCreate(discord, UriKind.Absolute, out var invite) && invite.Scheme == Uri.UriSchemeHttps ? invite.AbsoluteUri
+                : throw new ContentException($"{path}: discord is '{discord}', which is not an https address."),
             Items = [.. (file.Libraries ?? []).Select(l => new LibraryInfo(l.Repo ?? throw new ContentException($"{path}: a library has no repo."), l.Name ?? l.Repo, l.Accent, l.Playground, l.Mark))],
         };
     }
@@ -79,6 +91,7 @@ public sealed class Libraries
         public string? Domain { get; set; }
         public string? Pages { get; set; }
         public string? Playground { get; set; }
+        public string? Discord { get; set; }
         public List<LibraryEntry>? Libraries { get; set; }
     }
 

@@ -97,6 +97,13 @@
                     <KlyIcon Name="ph:pencil-simple" />
                     Edit this page on GitHub
                 </a>
+                @if (Libraries.DiscordUrl is { } discord)
+                {
+                    <a href="@discord" target="_blank" rel="noopener noreferrer" class="edit-link">
+                        <KlyIcon Name="ph:discord-logo" />
+                        Ask a question on Discord
+                    </a>
+                }
             </div>
 
             @if (_previous is not null || _next is not null)
