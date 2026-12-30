@@ -48,11 +48,11 @@
       "type": "parameter",
       "datatype": "choice",
       "defaultValue": "Server",
-      "description": "A Blazor Web App for a back office: a sidebar shell, a dashboard, a customer list with selection and a form drawer, a customer page, and a spreadsheet import, on all eight Klyroo libraries.",
+      "description": "How the pages run: on the server over SignalR, in the browser with WebAssembly, or on the server first and in the browser once it is downloaded.",
       "choices": [
-        { "choice": "Server", "description": "A Blazor Web App for a back office: a sidebar shell, a dashboard, a customer list with selection and a form drawer, a customer page, and a spreadsheet import, on all eight Klyroo libraries." },
-        { "choice": "WebAssembly", "description": "A Blazor Web App for a back office: a sidebar shell, a dashboard, a customer list with selection and a form drawer, a customer page, and a spreadsheet import, on all eight Klyroo libraries." },
-        { "choice": "Auto", "description": "A Blazor Web App for a back office: a sidebar shell, a dashboard, a customer list with selection and a form drawer, a customer page, and a spreadsheet import, on all eight Klyroo libraries." }
+        { "choice": "Server", "description": "Interactive Server: one project, the pages run on the server." },
+        { "choice": "WebAssembly", "description": "Interactive WebAssembly: a server project and a .Client project, the pages run in the browser." },
+        { "choice": "Auto", "description": "Interactive Auto: a server project and a .Client project, the pages run on the server first, then in the browser." }
       ]
     },
     "UseClient": {
@@ -63,7 +63,7 @@
       "type": "parameter",
       "datatype": "text",
       "defaultValue": "",
-      "description": "A Blazor Web App for a back office: a sidebar shell, a dashboard, a customer list with selection and a form drawer, a customer page, and a spreadsheet import, on all eight Klyroo libraries."
+      "description": "The name the pages show for the product. By default the project name written as words."
     },
     "DerivedProductName": {
       "type": "derived",

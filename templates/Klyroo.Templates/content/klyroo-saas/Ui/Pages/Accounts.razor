@@ -71,7 +71,7 @@
                 Confirm = new DataListActionConfirm<Account>
                 {
                     Title = "Delete accounts",
-                    Description = c => $"{c.TargetCount} accounts will be deleted.",
+                    Description = c => c.TargetCount == 1 ? "One account will be deleted." : $"{c.TargetCount} accounts will be deleted.",
                     ConfirmLabel = "Delete",
                 },
                 ClearSelection = DataListSelectionClear.Success,

@@ -46,6 +46,26 @@ public sealed partial class TemplateContentTests
 
     [Theory]
     [MemberData(nameof(Templates))]
+    public void Each_option_of_a_template_has_a_description_of_its_own(string template)
+    {
+        // What dotnet new --help prints. klyroo-admin once showed the description of the template for every option and every choice.
+        using var json = JsonDocument.Parse(File.ReadAllText(Path.Combine(ContentDirectory, template, ".template.config", "template.json")));
+        var root = json.RootElement;
+        var descriptions = new List<string?>();
+        if (root.TryGetProperty("description", out var own)) descriptions.Add(own.GetString());
+        foreach (var symbol in root.GetProperty("symbols").EnumerateObject().Where(s => s.Value.GetProperty("type").GetString() == "parameter"))
+        {
+            descriptions.Add(symbol.Value.GetProperty("description").GetString());
+            if (!symbol.Value.TryGetProperty("choices", out var choices)) continue;
+            descriptions.AddRange(choices.EnumerateArray().Select(c => c.GetProperty("description").GetString()));
+        }
+
+        Assert.DoesNotContain(descriptions, string.IsNullOrWhiteSpace);
+        Assert.Equal(descriptions.Distinct(), descriptions);
+    }
+
+    [Theory]
+    [MemberData(nameof(Templates))]
     public void No_template_file_has_a_hard_coded_package_version(string template)
     {
         foreach (var file in Directory.EnumerateFiles(Path.Combine(ContentDirectory, template), "*", SearchOption.AllDirectories))

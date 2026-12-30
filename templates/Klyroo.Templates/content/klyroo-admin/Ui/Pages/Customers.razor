@@ -1,4 +1,5 @@
 @page "/customers"
+@using System.Globalization
 @inject CustomerStore Store
 @inject FormService Forms
 @inject FilePreviewService Preview
@@ -87,7 +88,9 @@
                         Src = "customers.csv",
                         Name = "customers.csv",
                         Mime = "text/csv",
-                        Content = "Name,Region,Tier,Annual revenue\n" + string.Join("\n", c.SelectedItems.Select(x => $"{x.Name},{x.Region},{x.Tier},{x.Arr}")),
+                        // DataListCsv quotes a name that holds a comma, and keeps a spreadsheet from running one that starts with "=".
+                        Content = DataListCsv.Write(["Name", "Region", "Tier", "Annual revenue"], c.SelectedItems.Select(x => (IReadOnlyList<DataListCsvCell>)
+                            [x.Name, x.Region, x.Tier, new DataListCsvCell(x.Arr.ToString(CultureInfo.CurrentCulture), Trusted: true)])),
                     });
                     return Task.CompletedTask;
                 },
@@ -101,7 +104,7 @@
                 Confirm = new DataListActionConfirm<Customer>
                 {
                     Title = "Delete customers",
-                    Description = c => $"{c.TargetCount} customers will be deleted.",
+                    Description = c => c.TargetCount == 1 ? "One customer will be deleted." : $"{c.TargetCount} customers will be deleted.",
                     ConfirmLabel = "Delete",
                 },
                 ClearSelection = DataListSelectionClear.Success,
