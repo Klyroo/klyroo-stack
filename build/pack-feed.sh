@@ -1,5 +1,5 @@
 #!/usr/bin/env bash
-# Packs the twelve Klyroo repositories into one local NuGet feed, in dependency order, so that a generated app can restore
+# Packs the thirteen Klyroo repositories into one local NuGet feed, in dependency order, so that a generated app can restore
 # every Klyroo.* package from it. The repositories are siblings of klyroo-stack (the layout the projects already need).
 #
 #   build/pack-feed.sh <feed-folder> [Release|Debug]
@@ -12,7 +12,7 @@ mkdir -p "$feed"
 feed="$(cd "$feed" && pwd)"
 
 # ui first: every Blazor library references it. stack last: it references all of them.
-for repo in ui hotkey query db table form charts dashboard display spreadsheet agent stack; do
+for repo in ui hotkey query db table form charts dashboard display spreadsheet guides agent stack; do
   dir="$root/klyroo-$repo"
   slnx="$(ls "$dir"/*.slnx | head -n 1)"
   echo "::group::pack klyroo-$repo"

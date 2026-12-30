@@ -263,6 +263,7 @@ public class BundleTests
     [InlineData("klyroo-dashboard", "Klyroo.Dashboard")]
     [InlineData("klyroo-display", "Klyroo.Display")]
     [InlineData("klyroo-spreadsheet", "Klyroo.Spreadsheet")]
+    [InlineData("klyroo-guides", "Klyroo.Guides")]
     [InlineData("klyroo-agent", "Klyroo.Agent.Chat")]
     public void The_component_pages_of_the_docs_site_are_up_to_date(string repository, string? package)
     {

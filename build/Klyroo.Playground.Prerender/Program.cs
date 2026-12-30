@@ -1,6 +1,8 @@
 using System.Reflection;
 using System.Text;
+using Klyroo.Guides;
 using Klyroo.Playground;
+using Klyroo.Playground.Data;
 using Klyroo.Playground.Prerender;
 using Klyroo.Playground.Shell;
 using Klyroo.Stack;
@@ -50,6 +52,10 @@ async Task<(string Head, string Body)> RenderAsync(string route)
     // The services a component finds in a static render (no JavaScript, no form post), then what Program.cs of the playground adds.
     services.AddRazorComponents();
     services.AddKlyrooStack();
+    services.AddKlyrooGuides(guides =>
+    {
+        foreach (var guide in SampleGuides.All) guides.Add(guide);
+    });
     services.AddScoped<Knobs>();
     services.Replace(ServiceDescriptor.Scoped<NavigationManager>(_ => new FixedNavigation(baseUri, baseUri + (route.Length == 0 ? "" : route + "/"))));
     services.AddScoped(_ => new HttpClient(new PublishedFiles(folder, baseUri)) { BaseAddress = new Uri(baseUri) });

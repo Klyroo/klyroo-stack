@@ -7,7 +7,7 @@ using Klyroo.Stack.Mcp.Model;
 //
 //   --out              writes the docs bundle (the build of src/Klyroo.Stack.Mcp.Core does this and embeds the result).
 //   --skill-reference  rewrites skills/klyroo-ui/references/components.md, the generated part of the agent skill.
-//   --component-pages  rewrites docs/components.md, docs/components/*.md and the generated part of the nav in docs/site.yml of klyroo-ui and of the libraries that have components in the bundle (table, form, dashboard, display, spreadsheet),
+//   --component-pages  rewrites docs/components.md, docs/components/*.md and the generated part of the nav in docs/site.yml of klyroo-ui and of the libraries that have components in the bundle (table, form, dashboard, display, spreadsheet, guides),
 //                      the component pages of their documentation sites, and docs/components.md of this repository, the index of the hub site.
 var repo = Arg("--repo") ?? FindRepoRoot();
 var output = Arg("--out");
@@ -41,7 +41,7 @@ if (pages)
     foreach (var (repository, package) in new (string, string?)[]
     {
         ("klyroo-ui", null), ("klyroo-table", "Klyroo.Table"), ("klyroo-form", "Klyroo.Form"), ("klyroo-dashboard", "Klyroo.Dashboard"),
-        ("klyroo-display", "Klyroo.Display"), ("klyroo-spreadsheet", "Klyroo.Spreadsheet"), ("klyroo-agent", "Klyroo.Agent.Chat"),
+        ("klyroo-display", "Klyroo.Display"), ("klyroo-spreadsheet", "Klyroo.Spreadsheet"), ("klyroo-guides", "Klyroo.Guides"), ("klyroo-agent", "Klyroo.Agent.Chat"),
     })
     {
         var root = Path.GetFullPath(Path.Combine(repo, "..", repository));

@@ -24,7 +24,7 @@ else
     @if (_doc.Api.Select(t => t.Assembly.GetName().Name).FirstOrDefault(name => name != "Klyroo.UI") is { } package)
     {
         @* A component of a sister package: say which one to add. *@
-        <p class="mt-2 text-sm text-(--klyroo-text-muted)" data-testid="package-note">Part of the <code>@package</code> package: <code>dotnet add package @package --prerelease</code>, then <code>services.@("AddKlyrooUi" + package["Klyroo.UI.".Length..].Replace(".", ""))()</code>. It needs Tailwind compiled by your app (<code>&lt;KlyrooTailwind&gt;true&lt;/KlyrooTailwind&gt;</code> does it without Node): see the <a href="/docs/installation">Installation</a> guide.</p>
+        <p class="mt-2 text-sm text-(--klyroo-text-muted)" data-testid="package-note">Part of the <code>@package</code> package: <code>dotnet add package @package --prerelease</code>, then <code>services.@(RegistrationMethod(package))()</code>. It needs Tailwind compiled by your app (<code>&lt;KlyrooTailwind&gt;true&lt;/KlyrooTailwind&gt;</code> does it without Node): see the <a href="/docs/installation">Installation</a> guide.</p>
     }
 
     <div class="mt-6 flex flex-wrap items-center justify-between gap-3 rounded-xl border border-(--klyroo-border) bg-(--klyroo-bg-muted) px-4 py-3">
@@ -81,6 +81,9 @@ else
         // The links keep the render mode of the page.
         (_previous, _next) = DocsNavigation.Surround(Slug, CurrentMode is null ? "" : "/" + CurrentMode);
     }
+
+    // Klyroo.Table has AddKlyrooTable, and an add-on such as Klyroo.UI.Charts has AddKlyrooUiCharts.
+    private static string RegistrationMethod(string package) => "Add" + package.Replace("Klyroo.UI.", "Klyroo.Ui.", StringComparison.Ordinal).Replace(".", "", StringComparison.Ordinal);
 
     private static string ApiName(Type type) => ApiReader.TypeName(type).Replace("<object>", "<TItem>").Replace("<string>", "<TValue>");
 }

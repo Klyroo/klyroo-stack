@@ -1,5 +1,6 @@
 using Klyroo.Dashboard;
 using Klyroo.Display;
+using Klyroo.Guides;
 using Klyroo.Table;
 using Klyroo.UI;
 using Microsoft.Extensions.DependencyInjection;
@@ -52,6 +53,19 @@ public sealed class StackOptionsTests
         // The Display options are an extension of the Klyroo.UI options, so there is one instance whatever the number of calls.
         Assert.NotNull(seen);
         Assert.Same(seen, provider.GetRequiredService<KlyrooOptions>().Extension<KlyrooDisplayOptions>());
+    }
+
+    [Fact]
+    public void A_later_AddKlyrooGuides_adds_its_guides_to_the_catalog_that_AddKlyrooStack_registered()
+    {
+        var services = new ServiceCollection();
+        services.AddKlyrooGuides(g => g.Add(new Guide("before") { Title = "Before", Steps = [new("one") { Title = "One" }] }));
+        services.AddKlyrooStack();
+        services.AddKlyrooGuides(g => g.Add(new Guide("after") { Title = "After", Steps = [new("one") { Title = "One" }] }));
+
+        using var provider = services.BuildServiceProvider();
+
+        Assert.Equal(["before", "after"], provider.GetRequiredService<KlyrooOptions>().Extension<KlyrooGuidesOptions>().Catalog.All.Select(g => g.Id));
     }
 
     [Fact]

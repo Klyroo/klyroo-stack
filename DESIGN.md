@@ -9,6 +9,7 @@ colors:
   library-dashboard: "#8b5cf6"
   library-display: "#ec4899"
   library-spreadsheet: "#14b8a6"
+  library-guides: "#84cc16"
   library-agent: "#6366f1"
   library-hotkey: "#c85b37"
   on-accent: "#090c11"
@@ -371,26 +372,26 @@ components:
     padding: "0.35rem 0.6rem"
 ---
 
-This file holds two separate design systems that share the docs-site build and the eight `library-*` colors and nothing else.
+This file holds two separate design systems that share the docs-site build and the `library-*` colors and nothing else.
 
-- **Docs family** (the first system, unprefixed tokens): every page of the eight library docs sites and the doc pages of klyroo-stack.
+- **Docs family** (the first system, unprefixed tokens): every page of the library docs sites and the doc pages of klyroo-stack.
 - **Organisation showcase** (the second system, `showcase-` tokens): the home page of a site with `home: showcase` in its `docs/site.yml`, today the klyroo-stack home at https://klyroo.xyz/.
 
 When building a surface, follow the one system that governs it and do not borrow rules across.
 
 # Design System: Klyroo library documentation sites
 
-Scope: the static docs sites built by `docs-site/Klyroo.Docs.Site` for klyroo-ui, -query, -table, -form, -dashboard, -display, -spreadsheet and -agent, and the doc pages of the klyroo-stack site. They are the same world as the showcase home page (the system below): the earlier docs family (Geist on a cool off-white ground with hairline rules, a centered search pill and accent-colored text) is superseded and its tokens are removed. The Klyroo.Stack app under `site/` is a separate surface and is not covered here.
+Scope: the static docs sites built by `docs-site/Klyroo.Docs.Site` for klyroo-ui, -query, -table, -form, -dashboard, -display, -spreadsheet, -guides, -agent and -hotkey, and the doc pages of the klyroo-stack site. They are the same world as the showcase home page (the system below): the earlier docs family (Geist on a cool off-white ground with hairline rules, a centered search pill and accent-colored text) is superseded and its tokens are removed. The Klyroo.Stack app under `site/` is a separate surface and is not covered here.
 
 ## What a docs site is
 
-Every site is one line of the network. The library accent is its line color and is used only for lines, plates, strips, lit stations, the dots of the demonstration board and the underline of a link, never for text on the ground. The stack, being the interchange, draws its rails as the eight lines side by side.
+Every site is one line of the network. The library accent is its line color and is used only for lines, plates, strips, lit stations, the dots of the demonstration board and the underline of a link, never for text on the ground. The stack, being the interchange, draws its rails as the lines of the network side by side.
 
 **Typography.** Archivo with its width axis sets titles, signs, badges, navigation and chips (wider is louder); **Public Sans** is the reading face for the lead, body text, lists, table cells, callouts, board captions and feature descriptions, because it comes from road-sign lettering and stays calm over a long page; JetBrains Mono sets only code, file names, line counts and install commands. Prose is held to about 70 characters of Public Sans (a `32em` column at 17px), checked on a real paragraph.
 
-**Frame.** Nav band (black, yellow rule) with the wordmark `klyroo/<name>` and the plate of its line, the search, Docs, API, Playground, the Network menu listing the other lines, GitHub and color mode. The footer is a black band with the eight line plates.
+**Frame.** Nav band (black, yellow rule) with the wordmark `klyroo/<name>` and the plate of its line, the search, Docs, API, Playground, the Network menu listing the other lines, GitHub and color mode. The footer is a black band with the line plates.
 
-**Library home.** A black sign (two-line headline with the second line marked by a strip of the line color, lead, Get started, Try it in the playground, the platform sign with the install command) beside the library's own line drawn from `NetworkData` (stations are README features, linked to the feature rows below; the interchange disc and a "Change here for" board of the other seven plates lead to the other sites). Below it, inside the first viewport at 1440x900, the demonstration board: code on a black sign with a line-color gutter, results on signage white with a heavy outline, chips as station buttons (yellow when lit), dotted leaders as track. Features are the stations of the line on a rail, packages a departure board, the close a black sign and the legend of the other lines.
+**Library home.** A black sign (two-line headline with the second line marked by a strip of the line color, lead, Get started, Try it in the playground, the platform sign with the install command) beside the library's own line drawn from `NetworkData` (stations are README features, linked to the feature rows below; the interchange disc and a "Change here for" board of the other plates lead to the other sites). Below it, inside the first viewport at 1440x900, the demonstration board: code on a black sign with a line-color gutter, results on signage white with a heavy outline, chips as station buttons (yellow when lit), dotted leaders as track. Features are the stations of the line on a rail, packages a departure board, the close a black sign and the legend of the other lines.
 
 **Doc pages.** The left navigation is the library's line diagram (`LineNav`: pages are stations on one rail under black section signs; the current page is the lit station ringed in ink and in the line color, earlier pages are filled with the line color, later ones white). The breadcrumb is a platform sign led by the same lit station. The title is Archivo wide. "On this page" is a compact stop list (entries wrap). Previous and next are "Previous stop" and "Next stop" signs. Code is a black sign panel with the line color as gutter, tables have a black head over a strip of the line, callouts are signs with a strip of their kind. Below 1024px the diagram becomes a compact strip with a menu and only that strip says where you are; below 560px the home line becomes a vertical strip.
 
@@ -402,20 +403,20 @@ The system below governs the showcase home and, with the docs sites section abov
 
 # Design System: Klyroo organisation showcase
 
-Scope: the map, the journey and the sections of the home page of a site whose `docs/site.yml` sets `home: showcase`, today only the klyroo-stack site (https://klyroo.xyz/). It is built by `docs-site/Klyroo.Docs.Site/Components/Showcase` and styled by `Styles/showcase.css`, where every rule sits under `.is-showcase` so the effects of the map stay on that page; the tokens, nav band, platform sign, code panel and footer are shared with the documentation sites (`Styles/tokens.css`, `Styles/signage.css`). Its tokens carry the `showcase-` prefix in the frontmatter; the eight library colors are the shared `library-*` tokens. 
+Scope: the map, the journey and the sections of the home page of a site whose `docs/site.yml` sets `home: showcase`, today only the klyroo-stack site (https://klyroo.xyz/). It is built by `docs-site/Klyroo.Docs.Site/Components/Showcase` and styled by `Styles/showcase.css`, where every rule sits under `.is-showcase` so the effects of the map stay on that page; the tokens, nav band, platform sign, code panel and footer are shared with the documentation sites (`Styles/tokens.css`, `Styles/signage.css`). Its tokens carry the `showcase-` prefix in the frontmatter; the library colors are the shared `library-*` tokens. 
 
 ## Overview
 
 **Creative North Star: "The Network Diagram"**
 
-Klyroo is drawn as a transit network in the Beck and Vignelli grammar: each library is a colored line whose stations are features its README really lists, and Klyroo.Stack is the interchange where all eight meet. The page is signage rather than marketing: black sign panels in both modes, the system yellow on the warm signage-white ground in light and a station-night ground in dark, a condensed grotesk whose width axis sets how loud a sign is, and JetBrains Mono for anything a developer types.
+Klyroo is drawn as a transit network in the Beck and Vignelli grammar: each library is a colored line whose stations are features its README really lists, and Klyroo.Stack is the interchange where they all meet. The page is signage rather than marketing: black sign panels in both modes, the system yellow on the warm signage-white ground in light and a station-night ground in dark, a condensed grotesk whose width axis sets how loud a sign is, and JetBrains Mono for anything a developer types.
 
-The map is the page. It fills the right of the first viewport beside a black "Choose your line." sign and a platform sign holding the install command, then stays sticky while eight chapter cards scroll past on the left and the camera rides each line in turn, lighting its stations as the chapter is read. After the journey the page keeps the grammar for everything else: the four rules are four parallel tracks, the templates a departure board, the close the whole network pulled back above a legend of strips. Motion is strong and scroll-driven, and every effect has a still equivalent.
+The map is the page. It fills the right of the first viewport beside a black "Choose your line." sign and a platform sign holding the install command, then stays sticky while one chapter card per line scrolls past on the left and the camera rides each line in turn, lighting its stations as the chapter is read. After the journey the page keeps the grammar for everything else: the four rules are four parallel tracks, the templates a departure board, the close the whole network pulled back above a legend of strips. Motion is strong and scroll-driven, and every effect has a still equivalent.
 
 The geometry is data. `NetworkData.cs` holds the lines, legs and stations, `NetworkLayout.cs` computes paths, labels, badges, cameras and the journey keyframes in C#, and no coordinate is written by hand.
 
 **Key Characteristics:**
-- One system color (the yellow) for the network itself; the eight library colors only for lines.
+- One system color (the yellow) for the network itself; the library colors only for lines.
 - Black signage panels with white Archivo, identical in both modes.
 - Lines at 0, 45 and 90 degrees with rounded bends, white station ticks ringed in ink, an interchange disc.
 - Width axis as the hierarchy: wider is louder.
@@ -424,13 +425,13 @@ The geometry is data. `NetworkData.cs` holds the lines, legs and stations, `Netw
 
 ## Colors
 
-A warm, near-achromatic signage palette carrying one system yellow and eight line colors that belong to the libraries.
+A warm, near-achromatic signage palette carrying one system yellow and one line color per library, which belong to the libraries.
 
 ### Primary
 - **System Yellow** (`showcase-system-yellow`): the color of the network, never of a line. The interchange disc, the 6px band under the nav, the full stop of the hero, the platform number, the platform edge of a chapter card, the head of the "Change here for" board and the departure board, template kind tags, the GitHub and "Read the docs" buttons, lit stations, the train's nose and the rider, link underlines on hover, text selection, and the focus ring on black panels and in dark mode.
 
 ### Secondary
-- **The Eight Line Colors** (`library-*`, the same tokens as the docs sites): the routes, line badges, the color strip of a chapter card, the rail of its stops, the hero bar under the headline, the philosophy tracks and the legend strips. The fill on a badge and the text on it come from `AccentColor.Compute`, so a dark accent such as indigo carries white text and a light one carries ink.
+- **The Line Colors** (`library-*`, the same tokens as the docs sites): the routes, line badges, the color strip of a chapter card, the rail of its stops, the hero bar under the headline, the philosophy tracks and the legend strips. The fill on a badge and the text on it come from `AccentColor.Compute`, so a dark accent such as indigo carries white text and a light one carries ink.
 
 ### Neutral
 - **Signage Ink** (`showcase-ink`): every sign panel in light mode, the nav band in both modes, station and badge outlines in light mode, the outline of the train body.
@@ -475,12 +476,12 @@ A warm, near-achromatic signage palette carrying one system yellow and eight lin
 
 ## Layout
 
-The page has no centered container at the top: the journey is a full-bleed 5fr / 7fr grid under a sticky 62px nav band (56px of band plus the 6px yellow rule), with a gutter of `showcase-gutter`. The opening (the sign, two lines of copy with the hint, the platform sign pinned to the bottom) holds the left column for one screen. The stage, the map plus the pillars panel at its top right, is sticky across the whole journey and spans the page; the map itself occupies the right 58.3%. Each of the eight chapters is one screen tall in the left column, card vertically centered. After the journey, sections use `showcase-section` top padding and a 78rem wrap: the philosophy tracks as a 16rem board / text / 30rem demo grid, the templates as 4fr / 8fr on a full-bleed black band, the close as 4fr / 7fr copy and map above the legend.
+The page has no centered container at the top: the journey is a full-bleed 5fr / 7fr grid under a sticky 62px nav band (56px of band plus the 6px yellow rule), with a gutter of `showcase-gutter`. The opening (the sign, two lines of copy with the hint, the platform sign pinned to the bottom) holds the left column for one screen. The stage, the map plus the pillars panel at its top right, is sticky across the whole journey and spans the page; the map itself occupies the right 58.3%. Each chapter is one screen tall in the left column, card vertically centered. After the journey, sections use `showcase-section` top padding and a 78rem wrap: the philosophy tracks as a 16rem board / text / 30rem demo grid, the templates as 4fr / 8fr on a full-bleed black band, the close as 4fr / 7fr copy and map above the legend.
 
 **Responsive.**
 - Below 1100px the tracks, templates and close stack to one column.
 - Below 1000px the nav links fold into a menu button.
-- At 820px and below the journey is switched off: opening, then a compact interchange (the disc and eight stubs ending in badges) and a vertical line diagram (one rail per line, stations stacked) in place of the map, the pillars panel in the flow, chapters as plain full-width cards with every stop lit; the close map is hidden and search leaves the nav.
+- At 820px and below the journey is switched off: opening, then a compact interchange (the disc and one stub per line, each ending in a badge) and a vertical line diagram (one rail per line, stations stacked) in place of the map, the pillars panel in the flow, chapters as plain full-width cards with every stop lit; the close map is hidden and search leaves the nav.
 - Below 700px legend rows stack and the departure board's type column narrows to 5rem.
 - Below 520px and 360px the wordmark shrinks, and at 360px GitHub becomes icon only with its label kept for screen readers.
 
@@ -516,7 +517,7 @@ Panels round by size: 18px (`showcase-sign`) for the hero sign and chapter cards
 - **Mobile:** links fold into a ghost menu button below 1000px; search leaves at 820px.
 
 ### Signs and panels
-- **Hero sign:** black panel, the display headline with its yellow full stop, and a 10px bar of the eight line colors in map order.
+- **Hero sign:** black panel, the display headline with its yellow full stop, and a 10px bar of the line colors in map order.
 - **Platform sign:** a yellow square holding the platform number, a black body with the install command in white mono and a yellow copy button whose icon turns to a check; the closing copy reuses it with an "All packages" popover.
 - **Pillars panel:** a small black panel at the top right of the stage, four rules each with a yellow dot, hairlines between, yellow on hover, each linking to its track with the rule in a tooltip. It fades out as the journey starts.
 
@@ -559,7 +560,7 @@ Klyroo.UI buttons re-tokened by the showcase: primary is the yellow fill with in
 
 ### Do:
 - **Do** derive lines, stations, badges, cameras and journey keyframes from `NetworkData` and `NetworkLayout`; every station on the showcase is a feature listed in its library's README.
-- **Do** keep the yellow for the network (interchange, platforms, signs, lit states, primary actions) and the eight library colors for lines on the showcase.
+- **Do** keep the yellow for the network (interchange, platforms, signs, lit states, primary actions) and the library colors for lines on the showcase.
 - **Do** set showcase signs in Archivo with the width axis, wider for louder, and keep JetBrains Mono for commands and template names.
 - **Do** keep showcase signs black in both modes, with a 1px panel-line outline in dark.
 - **Do** give every showcase motion a still state under reduced motion, without scroll timelines, and at 820px and below.

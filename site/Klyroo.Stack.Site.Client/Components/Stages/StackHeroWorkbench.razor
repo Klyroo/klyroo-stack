@@ -3,12 +3,12 @@
 
 @* Drizzle-Resource inspired Klyroo Interactive Workbench: click any line in Program.cs or any library pill below to trace animated signal wires into Packages, Code, Targets, and a real live UI preview. *@
 <div class="grid gap-6 xl:grid-cols-[minmax(0,0.96fr)_40px_minmax(0,1.24fr)] xl:items-stretch">
-    @* Left: Interactive 14-Line Program.cs Definition *@
+    @* Left: Interactive Program.cs Definition *@
     <div class="flex min-w-0 flex-col overflow-hidden rounded-2xl border border-(--klyroo-border) bg-(--klyroo-bg-overlay) dark:bg-(--klyroo-bg)">
         <div class="flex items-center justify-between gap-3 border-b border-(--klyroo-border) bg-(--klyroo-bg-muted)/50 px-4 py-3">
             <span class="font-mono text-xs font-medium text-(--klyroo-text-highlighted)">Program.cs</span>
             <span class="flex items-baseline gap-1.5 font-mono text-[11px] uppercase tracking-wider text-(--klyroo-text-muted)">
-                <span class="font-pixel text-lg font-bold text-(--klyroo-primary-text)">15</span> lines
+                <span class="font-pixel text-lg font-bold text-(--klyroo-primary-text)">@ProgramLines.Length</span> lines
             </span>
         </div>
 
@@ -238,6 +238,20 @@
                         </div>
                         break;
 
+                    case "guides":
+                        <div class="space-y-2 text-xs">
+                            <div class="rounded-lg border-2 border-(--klyroo-primary) px-3 py-2 font-medium text-(--klyroo-text-highlighted)">New invoice</div>
+                            <div class="rounded-lg border border-(--klyroo-border) bg-(--klyroo-bg-muted)/50 px-3 py-2">
+                                <p class="m-0 font-mono text-[11px] text-(--klyroo-text-muted)">Step @_guideStep of 3</p>
+                                <p class="m-0 font-medium text-(--klyroo-text-highlighted)">@(_guideStep switch { 1 => "Create it here", 2 => "Name the customer", _ => "Send it" })</p>
+                            </div>
+                            <button type="button" class="inline-flex min-h-7 items-center rounded-md border border-(--klyroo-border-accented) bg-(--klyroo-bg-muted)/50 px-2.5 py-1 text-[11px] font-medium text-(--klyroo-text-highlighted) hover:border-(--klyroo-primary-text)"
+                                    @onclick="@(() => _guideStep = _guideStep % 3 + 1)">
+                                @(_guideStep == 3 ? "Start again" : "Next")
+                            </button>
+                        </div>
+                        break;
+
                     case "agent":
                         <div class="space-y-2 font-mono text-[11.5px]">
                             <div class="flex items-center justify-between gap-2">
@@ -312,6 +326,7 @@
         ("  .UseAgent(a => a.ConfirmSubmit = true)", "agent"),
         (");", null),
         ("builder.Services.AddKlyrooHotkey(sp => cfg[\"Hotkey:ApiKey\"]!);", "hotkey"),
+        ("builder.Services.AddKlyrooGuides(g => g.Add(firstInvoice));", "guides"),
         ("var app = builder.Build();", null),
         ("app.MapKlyrooAi(); // llms.txt + MCP docs", "agent"),
         ("app.Run();", null),
@@ -347,6 +362,10 @@
             "var importer = new SpreadsheetImporter<RateRow>(schema);\nimporter.LoadText(csv, \"tarifs.csv\");\n// 20-row header scan + NFD + 80% auto-map",
             ["Blazor Server", "WebAssembly", ".NET MAUI Hybrid", "NativeAOT API", "MCP / AI Agents"],
             "Turns dirty European CSVs into validated batches."),
+        new("guides", 330, "Klyroo.Guides.Core", "Klyroo.Guides", "klyroo-guides.css", "Tours + checklist",
+            "new Guide(\"first-invoice\")\n{\n  Title = \"Send your first invoice\",\n  Steps = [new(\"create\") {\n    Title = \"Create it here\", Target = \"new-invoice\" }],\n}",
+            ["Blazor Server", "WebAssembly", ".NET MAUI Hybrid"],
+            "Shows people the app on its real screens."),
         new("agent", 258, "Klyroo.Agent.Core", "Klyroo.Agent", "klyroo-agent.js (WebMCP)", "AllowPolicy + [redacted]",
             "agent.RegisterForm(form, confirmSubmit: true);\nagent.RegisterDashboard(dashboard);\nawait agent.ActAsync([new(\"Project\", \"setValue\", [\"Atlas\"])]);",
             ["Blazor Server", "WebAssembly", ".NET MAUI Hybrid", "NativeAOT API", "MCP / AI Agents"],
@@ -372,6 +391,7 @@
     private bool _euVat = true;
     private bool _revealSecret;
     private string _agentProject = "Apollo";
+    private int _guideStep = 1;
 
     private CapabilitySpec ActiveCap => Capabilities.First(c => c.Key == _activeKey);
 

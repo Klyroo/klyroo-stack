@@ -16,11 +16,11 @@ public partial class SkillTests
     private static readonly Dictionary<string, Type> LibraryTypes = new[]
         {
             typeof(KlyButton).Assembly, typeof(Klyroo.Table.KlyDataListEmpty).Assembly, typeof(Klyroo.Form.KlyFormProvider).Assembly, typeof(Klyroo.Dashboard.KlyDashboardPage).Assembly,
-            typeof(Klyroo.Display.KlyCodeBlock).Assembly, typeof(Klyroo.Spreadsheet.KlySpreadsheetImport).Assembly,
+            typeof(Klyroo.Display.KlyCodeBlock).Assembly, typeof(Klyroo.Spreadsheet.KlySpreadsheetImport).Assembly, typeof(Klyroo.Guides.KlyGuideProvider).Assembly,
             typeof(Klyroo.Agent.Chat.KlyAgentChat).Assembly,
         }
         .SelectMany(a => a.GetTypes())
-        .Where(t => t.IsPublic && t.Namespace is "Klyroo.UI" or "Klyroo.UI.Theming" or "Klyroo.Table" or "Klyroo.Form" or "Klyroo.Form.Dynamic" or "Klyroo.Dashboard" or "Klyroo.Display" or "Klyroo.Spreadsheet" or "Klyroo.Agent.Chat")
+        .Where(t => t.IsPublic && t.Namespace is "Klyroo.UI" or "Klyroo.UI.Theming" or "Klyroo.Table" or "Klyroo.Form" or "Klyroo.Form.Dynamic" or "Klyroo.Dashboard" or "Klyroo.Display" or "Klyroo.Spreadsheet" or "Klyroo.Guides" or "Klyroo.Agent.Chat")
         .GroupBy(t => t.Name.Split('`')[0])
         .ToDictionary(g => g.Key, g => g.First());
 

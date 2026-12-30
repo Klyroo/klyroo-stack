@@ -1,0 +1,48 @@
+@inject GuideService Guides
+
+<div class="grid w-full max-w-md gap-4">
+    <KlyButton Label="@(_open ? "Close the form" : "New customer")" data-guide="action-open" OnClick="@(() => _open = !_open)" />
+    @if (_open)
+    {
+        <form class="flex items-end gap-2" data-guide="action-form" @onsubmit="SaveAsync">
+            <div class="min-w-0 flex-1"><KlyInput @bind-Value="_name" Placeholder="Name" aria-label="Name of the customer" /></div>
+            <KlyButton Type="ButtonType.Submit" Label="Save" />
+        </form>
+    }
+    @if (_saved is not null)
+    {
+        <p class="m-0 text-sm" role="status">@_saved is saved.</p>
+    }
+    <KlyButton Label="Teach me" Variant="ButtonVariant.Outline" OnClick="StartAsync" />
+</div>
+
+@code {
+    private bool _open;
+    private string _name = "";
+    private string? _saved;
+
+    private static readonly Guide _guide = new("first-customer")
+    {
+        Title = "Add your first customer",
+        Steps =
+        [
+            // The click of the user moves the guide on: the card has no Next button.
+            new("open") { Title = "Open the form", Target = "action-open", Advance = GuideAdvance.TargetClick },
+            // The page says when this one is done.
+            new("save") { Title = "Name the customer and save", Target = "action-form", Advance = GuideAdvance.App },
+        ],
+    };
+
+    private Task StartAsync()
+    {
+        _open = false;
+        return Guides.StartAsync(_guide);
+    }
+
+    private async Task SaveAsync()
+    {
+        if (string.IsNullOrWhiteSpace(_name)) return;
+        (_saved, _name) = (_name, "");
+        await Guides.CompleteStepAsync("first-customer", "save");
+    }
+}

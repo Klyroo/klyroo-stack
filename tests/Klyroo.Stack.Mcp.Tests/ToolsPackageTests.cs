@@ -28,7 +28,7 @@ public class ToolsPackageTests
     public void Components_of_Klyroo_UI_have_no_package()
     {
         // The data list (Klyroo.Table) and the families of the other libraries (the agent chat included) come from their own packages.
-        string[] libraryGroups = ["Form engine", "Dashboard engine", "Display", "Import", "Agent"];
+        string[] libraryGroups = ["Form engine", "Dashboard engine", "Display", "Import", "Guides", "Agent"];
         Assert.All(
             TestSupport.Bundle.Components.Where(c => !c.Slug.StartsWith("data-list", StringComparison.Ordinal) && !libraryGroups.Contains(c.Group)),
             c => Assert.Null(c.Package));

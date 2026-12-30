@@ -46,7 +46,7 @@
     {
         var theme = AccentColor.Compute(Site.Settings.Accent);
         _accentCss = $":root{{--accent:{theme.Fill};--on-accent:{theme.OnFill}}}";
-        // The stack is the interchange of the network: its rails and plates are the lines side by side, in the order of the map.
+        // The stack is the interchange of the network: its rails and plates are the lines of the network side by side, in the order of the map.
         if (Site.Settings.IsShowcase)
         {
             var colors = NetworkData.Lines.Select(l => Libraries.Find(l.Repo)?.Accent ?? "#888888").ToList();

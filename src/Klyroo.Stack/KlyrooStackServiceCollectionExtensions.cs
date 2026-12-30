@@ -3,6 +3,7 @@ using Klyroo.Charts;
 using Klyroo.Dashboard;
 using Klyroo.Display;
 using Klyroo.Form;
+using Klyroo.Guides;
 using Klyroo.Query;
 using Klyroo.Spreadsheet;
 using Klyroo.Table;
@@ -17,7 +18,7 @@ public static class KlyrooStackServiceCollectionExtensions
     /// <summary>
     /// Registers the entire Klyroo ecosystem in one call:
     /// <c>Klyroo.UI</c>, <c>Klyroo.Query</c>, <c>Klyroo.Table</c>, <c>Klyroo.Form</c>,
-    /// <c>Klyroo.Charts</c>, <c>Klyroo.Dashboard</c>, <c>Klyroo.Display</c>, <c>Klyroo.Spreadsheet</c>, and <c>Klyroo.Agent</c>.
+    /// <c>Klyroo.Charts</c>, <c>Klyroo.Dashboard</c>, <c>Klyroo.Display</c>, <c>Klyroo.Spreadsheet</c>, <c>Klyroo.Guides</c>, and <c>Klyroo.Agent</c>.
     /// Works in Blazor Web App (SSR / Interactive Server / WebAssembly) and .NET MAUI Blazor Hybrid. In an app with a WebAssembly client,
     /// call it in the server and in the client <c>Program.cs</c> with the same configuration.
     /// </summary>
@@ -31,6 +32,7 @@ public static class KlyrooStackServiceCollectionExtensions
     /// builder.Services.AddKlyrooStack(configureUi: ui =&gt; ui.Defaults.Size = KlySize.Sm);
     /// builder.Services.AddKlyrooDashboard(o =&gt; o.PersistMaxBytes = 4096);        // Klyroo.Dashboard.KlyrooDashboardOptions
     /// builder.Services.AddKlyrooDisplay(o =&gt; o.Texts("de", t =&gt; t with { ClosePreview = "Schließen" })); // Klyroo.Display.KlyrooDisplayOptions
+    /// builder.Services.AddKlyrooGuides(g =&gt; g.Add(new Guide("welcome") { Title = "Welcome", Steps = [...] })); // Klyroo.Guides.KlyrooGuidesOptions
     /// </code>
     /// <para>
     /// <c>AddKlyrooForm</c>, <c>AddKlyrooSpreadsheet</c>, <c>AddKlyrooQuery</c> and <c>AddKlyrooAgent</c> take no callback. Options are read when the first
@@ -56,6 +58,7 @@ public static class KlyrooStackServiceCollectionExtensions
         services.AddKlyrooDashboard();
         services.AddKlyrooDisplay();
         services.AddKlyrooSpreadsheet();
+        services.AddKlyrooGuides();
         services.AddKlyrooAgent();
         return services;
     }

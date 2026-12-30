@@ -93,6 +93,15 @@
     linear-gradient(90deg, var(--tx) 1px, transparent 1px) 0 0 / 64px 100%;
 }
 
+/* guides: a route, waypoint rings joined by a dashed line, one row every 72px. */
+.tex-waypoints .ground::before {
+  background:
+    radial-gradient(circle at center, transparent 4px, var(--tx-major) 4.6px 5.6px, transparent 6.2px) 0 0 / 96px 72px,
+    linear-gradient(90deg, transparent 0 12px, var(--tx-major) 12px 18px, transparent 18px 24px, var(--tx-major) 24px 30px, transparent 30px 66px, var(--tx-major) 66px 72px, transparent 72px 78px, var(--tx-major) 78px 84px, transparent 84px) 0 35.5px / 96px 72px;
+  background-size: 96px 72px, 96px 72px;
+  mask-image: radial-gradient(120% 130% at 100% 0%, #000 0, rgb(0 0 0 / 0.6) 50%, rgb(0 0 0 / 0.25) 100%);
+}
+
 /* agent: node dots on the crossings of a sparse graph. */
 .tex-node-dots .ground::before {
   background:

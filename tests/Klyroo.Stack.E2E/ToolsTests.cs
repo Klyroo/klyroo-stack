@@ -20,6 +20,7 @@ public class ToolsTests(PlaygroundServer server) : PlaygroundTest(server)
         await Assertions.Expect(icon.Locator("path").First).ToBeAttachedAsync();
         await Assertions.Expect(icon).Not.ToHaveAttributeAsync("data-kly-missing-icon", new Regex(".*"));
         await Assertions.Expect(Page.GetByTestId("package-note")).ToContainTextAsync("dotnet add package Klyroo.Table --prerelease");
+        await Assertions.Expect(Page.GetByTestId("package-note")).ToContainTextAsync("services.AddKlyrooTable()");
         await Assertions.Expect(Page.GetByTestId("empty-actions").GetByRole(AriaRole.Button, new() { Name = "Clear filters" })).ToBeVisibleAsync();
     }
 

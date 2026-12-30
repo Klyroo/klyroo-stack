@@ -68,7 +68,7 @@ The steps below describe the files that the template generates; your copy may di
 
 ### Register the libraries
 
-`AddKlyrooStack()` registers all nine libraries. Replace `Program.cs`:
+`AddKlyrooStack()` registers the ten libraries of the package. Replace `Program.cs`:
 
 ```csharp
 using Klyroo.Stack;
@@ -144,6 +144,7 @@ Add these lines to `Components/_Imports.razor`:
 @using Klyroo.Dashboard
 @using Klyroo.Display
 @using Klyroo.Spreadsheet
+@using Klyroo.Guides
 @using Klyroo.Agent
 @using Klyroo.Stack
 ```

@@ -13,6 +13,7 @@
 @source "../../../../klyroo-dashboard/src/Klyroo.Dashboard";
 @source "../../../../klyroo-display/src/Klyroo.Display";
 @source "../../../../klyroo-spreadsheet/src/Klyroo.Spreadsheet";
+@source "../../../../klyroo-guides/src/Klyroo.Guides";
 @source "../../../../klyroo-agent/src/Klyroo.Agent";
 @source "../../../src/Klyroo.Stack";
 

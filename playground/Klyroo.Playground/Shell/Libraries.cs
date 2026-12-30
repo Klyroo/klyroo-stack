@@ -40,6 +40,8 @@ public static class Libraries
             "A code block with 13 languages, line numbers and emphasized lines, a masked secret, a list of files that opens in the preview, and audio and video players with clip and play-limit rules."),
         new("spreadsheet", "Klyroo.Spreadsheet", "klyroo-spreadsheet", "#14b8a6", "cell-grid", "A guided import for messy files",
             "Load a sample CSV or Excel file or your own, map the columns, answer the value questions, review the bad rows and read the typed result."),
+        new("guides", "Klyroo.Guides", "klyroo-guides", "#84cc16", "waypoints", "Tours and checklists that show people your app",
+            "Start a tour that points at the elements of a page, make a step wait for a click or for your code, leave steps out, and list the guides in a checklist that keeps the progress."),
         new("agent", "Klyroo.Agent", "klyroo-agent", "#6366f1", "node-dots", "A bridge between a model and your UI",
             "A simulated console, with no model and no network: send snapshot, query and act calls as JSON and see the results, the refusals and the confirmation policy."),
         new("hotkey", "Klyroo.Hotkey", "klyroo-hotkey", "#c85b37", "signal-bars", "Cloud browsers, human handoffs and signed webhooks",

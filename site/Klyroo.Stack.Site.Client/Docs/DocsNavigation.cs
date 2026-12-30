@@ -121,7 +121,7 @@ public static class DocsNavigation
                     pages =
                     [
                         new KlyContentSearchPage("Klyroo Hub", "/") { Group = "Klyroo", Description = "Ecosystem overview & interactive AddKlyrooStack workbench", Keywords = "klyroo hub libraries" },
-                        new KlyContentSearchPage("Live 8-Library Showcase", "/showcase") { Group = "Klyroo", Description = "Interactive Revenue Ops backoffice combining all 8 libraries", Keywords = "showcase demo crm backoffice copilot" },
+                        new KlyContentSearchPage("Live 9-Library Showcase", "/showcase") { Group = "Klyroo", Description = "Interactive Revenue Ops backoffice combining the 9 libraries of Klyroo.Stack", Keywords = "showcase demo crm backoffice copilot" },
                         new KlyContentSearchPage("Why Klyroo?", "/why") { Group = "Klyroo", Description = "Honest Blazor comparison, benchmarks & MCP setup", Keywords = "why compare mudblazor radzen fluentui quickgrid benchmarks mcp" },
                         new KlyContentSearchPage("Templates", "/templates") { Group = "Klyroo", Description = "9 live runnable apps & dotnet new Klyroo.Templates", Keywords = "templates starter dashboard saas chat editor" },
                         .. KlyrooStackProducts.All.Select(p => new KlyContentSearchPage($"{p.Name} Overview", $"/{p.Slug}") { Group = "Libraries", Description = p.Tagline, Keywords = $"{p.RepoName} {p.CorePackage} {p.UiPackage} {p.Tagline}" }),

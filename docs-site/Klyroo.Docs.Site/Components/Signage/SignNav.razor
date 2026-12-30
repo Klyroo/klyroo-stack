@@ -59,7 +59,7 @@
 
     private string GithubUrl => Site.Settings.IsShowcase ? _urls.Organization : Site.Settings.GithubUrl;
 
-    // A library is one line of the network, so its plate is its color; the stack is the interchange, so its plate is the lines side by side.
+    // A library is one line of the network, so its plate is its color; the stack is the interchange, so its plate is the lines of the network side by side.
     private string PlateFill => Site.Settings.IsShowcase ? "var(--rail-h)" : "var(--accent)";
 
     protected override void OnParametersSet()

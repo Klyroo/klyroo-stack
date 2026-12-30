@@ -1,7 +1,7 @@
 namespace Klyroo.Docs.Site.Components.Showcase;
 
-/// <summary>The directions a leg of a line can take from the interchange: the eight compass directions, plus NNW, SSE and SSW for the lines after the eighth.</summary>
-public enum Heading { N, NE, E, SE, S, SW, W, NW, NNW, SSE, SSW }
+/// <summary>The directions a leg of a line can take from the interchange: the eight compass directions, plus NNW, NNE, SSE and SSW between them.</summary>
+public enum Heading { N, NE, E, SE, S, SW, W, NW, NNW, NNE, SSE, SSW }
 
 /// <summary>Which side of the line its station labels sit on, as seen on the page (not along the direction of travel).</summary>
 public enum LabelSide { Above, Below, Left, Right }
@@ -38,7 +38,7 @@ public sealed record Pillar(string Title, string Short, string Scope, string Rul
 public sealed record TemplateInfo(string ShortName, string Kind, string Creates);
 
 /// <summary>
-/// What the showcase says, as data: the eleven lines with their stations, the four principles and the templates. Every line is a library of
+/// What the showcase says, as data: the twelve lines with their stations, the four principles and the templates. Every line is a library of
 /// <c>libraries.yml</c>; every station is a bullet of the README of its library. Nothing here is a number the repositories do not state.
 /// </summary>
 public static class NetworkData
@@ -65,14 +65,22 @@ public static class NetworkData
                 new("Facets", "Paging and facets", "Offset paging, keyset cursor paging with a stable sort, and option counts per filter."),
                 new("Validation", "Request validation", "Sanitize drops unknown keys, operators the filter does not allow, malformed values and oversized pages before a request reaches your data."),
             ], Start: 75),
-        new("klyroo-form", [new(Heading.N, 250), new(Heading.NE, 60), new(Heading.N, 30)], LabelSide.Right,
+        new("klyroo-form", [new(Heading.N, 280), new(Heading.NE, 50), new(Heading.N, 16)], LabelSide.Right,
             "Schema-driven forms, validation and wizards for .NET developers, with a headless engine and Blazor components", "Klyroo.Form",
             [
-                new("Typed fields", "Typed schema", "Fields are declared from the members of a C# class, and a field of the wrong kind does not compile."),
+                new("Fields", "Typed schema", "Fields are declared from the members of a C# class, and a field of the wrong kind does not compile."),
                 new("Rules", "Validation", "Required and required-when checks, number bounds, typed Rule and RuleAsync rules with a pending state, four validation modes and three triggers."),
                 new("Steps", "Wizards and pages", "Multi-step forms with skippable steps and async before-next hooks, and sectioned pages that show a completion status per section."),
                 new("Drafts", "Unsaved changes", "KlyFormNavigationGuard blocks navigation while the form is dirty, and ExportDraft() and RestoreDraft() keep a draft across a reload."),
-            ], Start: 108),
+            ], Start: 155),
+        new("klyroo-guides", [new(Heading.NNE, 205), new(Heading.E, 185)], LabelSide.Above,
+            "Product tours and getting started checklists for Blazor", "Klyroo.Guides",
+            [
+                new("Tours", "Step-by-step tours", "KlyGuideProvider darkens the page except for the target of the step, scrolls to it, and places a card on the side that has room."),
+                new("Pages", "Pages and automatic starts", "A step goes to its Route, and a guide with AutoStart opens once per user on the page of its first step."),
+                new("Actions", "Learning by doing", "A step moves on with the Next button, a click on its target, or a call from your code when the work is done."),
+                new("Checklist", "Getting started checklist", "KlyGuideChecklist lists the guides with a progress bar and a button to start, continue or see each one again."),
+            ]),
         new("klyroo-hotkey", [new(Heading.NNW, 160), new(Heading.N, 175)], LabelSide.Left,
             "Cloud browsers and human handoffs from .NET", "Klyroo.Hotkey",
             [
@@ -144,9 +152,9 @@ public static class NetworkData
         new("Headless first", "Headless first",
             "Domain engines & backend client (Klyroo.UI is the component layer)",
             "Business logic and backend clients carry no UI dependency; Blazor and MAUI packages stay thin shells over them.",
-            "Klyroo.Stack.Core bundles the eight .Core engines with no Razor or ASP.NET Core dependency (IsAotCompatible and IsTrimmable), and Klyroo.Hotkey runs purely on the server."),
+            "Klyroo.Stack.Core bundles the nine .Core engines with no Razor or ASP.NET Core dependency (IsAotCompatible and IsTrimmable), and Klyroo.Hotkey runs purely on the server."),
         new("Typed end to end", "Typed end to end",
-            "All 11 libraries",
+            "All 12 libraries",
             "Schemas, component parameters and API contracts are typed C#, so a name or shape you mistype does not compile.",
             "Klyroo.Form and Klyroo.Query bind fields with C# expressions such as c => c.Country!.Name, Klyroo.Agent exchanges typed AgentValue records, and Klyroo.Hotkey types every browser, handoff and webhook contract."),
         new("Every render mode", "Every render mode",
