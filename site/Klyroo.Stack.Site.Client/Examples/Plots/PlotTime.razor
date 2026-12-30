@@ -1,0 +1,14 @@
+<KlyPlot Definition="_chart" AriaLabel="Requests per second over six hours" Width="420" Height="260" />
+
+@code {
+    // Ten thousand measures, of which the chart draws the 300 that keep the shape of the line.
+    private static readonly (DateTime At, double Rate)[] Measures = Enumerable.Range(0, 10_000)
+        .Select(i => (new DateTime(2026, 12, 1, 8, 0, 0).AddSeconds(i * 2.16), 420 + 130 * Math.Sin(i / 1300.0) + 40 * Math.Sin(i / 37.0) + (i is > 6200 and < 6260 ? 260 : 0)))
+        .ToArray();
+
+    private readonly ChartDefinition _chart = new()
+    {
+        Marks = [Mark.LineY(ChartTransform.Downsample(Measures, m => m.At, m => m.Rate, 300), m => m.At, m => m.Rate) with { Width = 1.5 }],
+        Y = new() { Label = "Requests per second", Format = "0" },
+    };
+}

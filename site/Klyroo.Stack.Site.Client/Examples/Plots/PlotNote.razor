@@ -1,0 +1,23 @@
+<KlyPlot Definition="_chart" AriaLabel="Downloads by week, with a note on the release" Width="420" Height="280" />
+
+@code {
+    private static readonly (int Week, double Downloads)[] Weeks = Enumerable.Range(1, 20).Select(w => (w, 200 + w * 12 + (w > 11 ? (w - 11) * 95 : 0) + 25 * Math.Sin(w * 1.8))).ToArray();
+
+    // Shapes of your own, placed with the scales of the chart.
+    private static IEnumerable<ChartNode> Note(ChartFrame frame)
+    {
+        if (frame.X(11) is not { } x || frame.Y(Weeks[10].Downloads) is not { } y) yield break;
+        yield return new ChartPathNode(new ChartPath().Arc(x, y, 9, 0, Math.Tau, move: true).Close()) { Style = new() { Stroke = "warning", StrokeWidth = 2.5 } };
+        yield return new ChartLineNode(x, y - 9, x, y - 60) { Style = new() { Stroke = "warning", StrokeWidth = 1.5 } };
+        yield return new ChartRectNode(x - 92, y - 96, 104, 36, 6) { Style = new() { Fill = "warning", FillOpacity = 0.18, Stroke = "warning" } };
+        yield return new ChartTextNode("Version 2.0", x - 40, y - 80) { Strong = true, Color = ChartColor.Text, Size = 12 };
+        yield return new ChartTextNode("released", x - 40, y - 66);
+    }
+
+    private readonly ChartDefinition _chart = new()
+    {
+        Marks = [Mark.LineY(Weeks, w => w.Week, w => w.Downloads) with { Width = 2.5 }, Mark.Custom(Note)],
+        X = new() { Label = "Week", Nice = false },
+        Y = new() { Label = "Downloads", Format = "N0", Zero = true },
+    };
+}

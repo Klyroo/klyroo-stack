@@ -1,0 +1,23 @@
+<KlyPlot Definition="_chart" AriaLabel="Rank of four products by quarter" Width="420" Height="260" />
+
+@code {
+    private static readonly (string Product, int[] Ranks)[] Products =
+        [("Atlas", [1, 1, 2, 3, 3, 2]), ("Borea", [3, 2, 1, 1, 2, 1]), ("Cirrus", [2, 4, 3, 2, 1, 3]), ("Delta", [4, 3, 4, 4, 4, 4])];
+
+    private readonly ChartDefinition _chart = new()
+    {
+        Marks =
+        [
+            Mark.LineY(Products.SelectMany(p => p.Ranks.Select((rank, i) => (p.Product, Quarter: $"Q{i % 4 + 1} {25 + i / 4}", Rank: rank))), r => r.Quarter, r => r.Rank) with
+            {
+                ColorBy = r => r.Product,
+                Curve = ChartCurve.Monotone,
+                Points = true,
+                Width = 3,
+                Dash = [],
+            },
+        ],
+        // The first rank is at the top.
+        Y = new() { Label = "Rank", Reverse = true, Min = 0.7, Max = 4.3, Nice = false, Ticks = 4, Grid = false, Format = "0" },
+    };
+}

@@ -1,0 +1,17 @@
+<KlyPlot Definition="_chart" AriaLabel="Four measures against their target" Width="420" Height="260" />
+
+@code {
+    private static readonly (string Name, double Actual, double Target)[] Measures =
+        [("Revenue", 82, 75), ("Profit", 58, 70), ("New customers", 91, 85), ("Satisfaction", 67, 80)];
+
+    private readonly ChartDefinition _chart = new()
+    {
+        Marks =
+        [
+            Mark.BarX(Measures, _ => 100, m => m.Name) with { Label = "Scale", Color = ChartColor.Border, MaxWidth = 34, Focusable = false },
+            Mark.BarX(Measures, m => m.Actual, m => m.Name) with { Label = "Actual", Color = "chart-1", MaxWidth = 14 },
+            Mark.Dot(Measures, m => m.Target, m => m.Name) with { Label = "Target", Color = "warning", Radius = 6 },
+        ],
+        X = new() { Max = 100, Formatter = (value, culture) => value.ToText("0", culture) + "%" },
+    };
+}

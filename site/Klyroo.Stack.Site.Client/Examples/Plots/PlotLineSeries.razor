@@ -1,0 +1,26 @@
+<KlyPlot Definition="_chart" AriaLabel="Temperature of three cities by month" Width="420" Height="260" />
+
+@code {
+    private static readonly string[] Months = ["Jan", "Feb", "Mar", "Apr", "May", "Jun", "Jul", "Aug", "Sep", "Oct", "Nov", "Dec"];
+
+    private static readonly (string City, double[] Celsius)[] Cities =
+    [
+        ("Paris", [5, 6, 9, 12, 16, 19, 21, 21, 17, 13, 8, 6]),
+        ("Montreal", [-9, -7, -2, 6, 14, 19, 22, 21, 16, 9, 2, -6]),
+        ("Sydney", [23, 23, 22, 19, 16, 13, 12, 14, 16, 19, 20, 22]),
+    ];
+
+    private readonly ChartDefinition _chart = new()
+    {
+        Marks =
+        [
+            Mark.LineY(Cities.SelectMany(c => c.Celsius.Select((t, i) => (c.City, Month: Months[i], Celsius: t))), r => r.Month, r => r.Celsius) with
+            {
+                ColorBy = r => r.City,
+                Points = true,
+                Curve = ChartCurve.Monotone,
+            },
+        ],
+        Y = new() { Formatter = (value, culture) => value.ToText("0", culture) + " °C" },
+    };
+}

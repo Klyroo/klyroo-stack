@@ -1,0 +1,16 @@
+<KlyPlot Definition="_chart" AriaLabel="Wind over a coast" Width="420" Height="280" />
+
+@code {
+    private static readonly (double X, double Y, double Dx, double Dy)[] Wind = Enumerable.Range(0, 48)
+        .Select(i => (X: i % 8 + 0.5, Y: i / 8 + 0.5))
+        .Select(p => (p.X, p.Y, 0.36 * Math.Cos(p.X / 2.6 + p.Y / 3), 0.36 * Math.Sin(p.X / 2.1 - p.Y / 2.4)))
+        .ToArray();
+
+    private readonly ChartDefinition _chart = new()
+    {
+        Marks = [Mark.Link(Wind, w => w.X - w.Dx, w => w.Y - w.Dy, w => w.X + w.Dx, w => w.Y + w.Dy) with { Arrow = true, Width = 2 }],
+        X = new() { Label = "Longitude", Min = 0, Max = 8 },
+        Y = new() { Label = "Latitude", Min = 0, Max = 6 },
+        Focus = ChartFocus.None,
+    };
+}

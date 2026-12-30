@@ -1,0 +1,37 @@
+@* The themes of the chart gallery: the variables of each one, and the bar that picks one for every chart of the page. The bar is native radio buttons, so the arrow keys move between
+   the themes; site.js puts the class of the theme on the charts, keeps the choice for the next page and shows the C# of the theme. Without the script the charts have the first theme. *@
+@foreach (var theme in ChartThemes.All)
+{
+    <KlyThemeStyle Scope="@("." + theme.Class)" Colors="theme.Colors" />
+}
+
+<div class="cg-bar" data-cg-bar>
+    <fieldset class="cg-themes">
+        <legend class="sr-only">Theme of the charts</legend>
+        @foreach (var theme in ChartThemes.All)
+        {
+            <label class="cg-pick">
+                <input type="radio" name="cg-theme" value="@theme.Id" checked="@(theme == ChartThemes.All[0])" autocomplete="off" />
+                <span class="cg-dots @theme.Class" aria-hidden="true"><i data-color="chart-1"></i><i data-color="chart-2"></i><i data-color="chart-3"></i></span>
+                @theme.Name
+            </label>
+        }
+    </fieldset>
+    <KlyColorModeButton Label="Light or dark" Variant="ButtonVariant.Outline" Size="KlySize.Sm" Class="cg-mode" />
+</div>
+
+@if (ShowCode)
+{
+    <details class="cg-setup">
+        <summary>The code of this theme</summary>
+        @foreach (var theme in ChartThemes.All)
+        {
+            <div data-cg-setup="@theme.Id" hidden="@(theme != ChartThemes.All[0])">@((MarkupString)CodeBlockHtml.Render(theme.Code, "csharp", "csharp title=\"Program.cs\""))</div>
+        }
+    </details>
+}
+
+@code {
+    /// <summary>Whether to show the C# that sets the picked theme.</summary>
+    [Parameter] public bool ShowCode { get; set; } = true;
+}

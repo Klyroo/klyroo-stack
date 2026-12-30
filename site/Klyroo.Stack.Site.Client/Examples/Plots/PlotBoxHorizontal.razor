@@ -1,0 +1,16 @@
+<KlyPlot Definition="_chart" AriaLabel="Delivery time by carrier" Width="420" Height="260" />
+
+@code {
+    private static readonly string[] Carriers = ["Express", "Standard", "Pickup point", "Overseas"];
+
+    private static readonly (string Carrier, double Days)[] Parcels = Carriers
+        .SelectMany((c, k) => Enumerable.Range(1, 60).Select(i => (c, 1.6 + k * 1.5 + (0.6 + k * 0.4) * Math.Sin(i * 2.1 + k) + (i % 29 == 0 ? 4 : 0))))
+        .ToArray();
+
+    private readonly ChartDefinition _chart = new()
+    {
+        Marks = [Mark.BoxX(Parcels, p => p.Days, p => p.Carrier) with { ColorBy = p => p.Carrier }],
+        X = new() { Label = "Days", Format = "0.#" },
+        Legend = false,
+    };
+}

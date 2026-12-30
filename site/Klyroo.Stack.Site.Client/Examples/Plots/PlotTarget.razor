@@ -1,0 +1,19 @@
+<KlyPlot Definition="_chart" AriaLabel="Error rate with a limit and an incident" Width="420" Height="260" />
+
+@code {
+    private static readonly (DateTime Day, double Rate)[] Days = Enumerable.Range(0, 40)
+        .Select(i => (new DateTime(2026, 11, 1).AddDays(i), 0.008 + 0.003 * Math.Sin(i / 2.0) + (i is > 17 and < 23 ? 0.016 : 0)))
+        .ToArray();
+
+    private readonly ChartDefinition _chart = new()
+    {
+        Marks =
+        [
+            Mark.BandX(new DateTime(2026, 11, 18), new DateTime(2026, 11, 24), "Incident") with { Color = "error" },
+            Mark.BandY(0, 0.01, "Normal") with { Color = "success" },
+            Mark.LineY(Days, d => d.Day, d => d.Rate),
+            Mark.RuleY(0.02, "Limit"),
+        ],
+        Y = new() { Format = "P1", Min = 0 },
+    };
+}

@@ -1,0 +1,14 @@
+<KlyPlot Definition="_chart" AriaLabel="From the source of a visit to its end" Width="420" Height="300" />
+
+@code {
+    private static readonly (string From, string To, int Visits)[] Flows =
+    [
+        ("Ads", "Home", 40), ("Search", "Home", 60), ("Search", "Docs", 25), ("Social", "Home", 18),
+        ("Home", "Sign up", 62), ("Home", "Leave", 56), ("Docs", "Sign up", 19), ("Docs", "Leave", 6),
+    ];
+
+    private readonly ChartDefinition _chart = new()
+    {
+        Marks = [Mark.Sankey(Flows, f => f.From, f => f.To, f => f.Visits)],
+    };
+}

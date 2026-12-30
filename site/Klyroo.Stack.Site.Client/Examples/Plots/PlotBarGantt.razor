@@ -1,0 +1,18 @@
+<KlyPlot Definition="_chart" AriaLabel="Plan of a release" Width="420" Height="260" />
+
+@code {
+    private sealed record Work(string Name, string Team, DateOnly Start, DateOnly End);
+
+    private static readonly Work[] Plan =
+    [
+        new("Research", "Product", new(2026, 9, 1), new(2026, 9, 18)), new("Design", "Product", new(2026, 9, 14), new(2026, 10, 9)),
+        new("API", "Engineering", new(2026, 9, 28), new(2026, 11, 6)), new("Interface", "Engineering", new(2026, 10, 12), new(2026, 11, 20)),
+        new("Beta", "Support", new(2026, 11, 16), new(2026, 12, 11)),
+    ];
+
+    private readonly ChartDefinition _chart = new()
+    {
+        Marks = [Mark.BarX(Plan, w => w.End, w => w.Name) with { From = w => w.Start, ColorBy = w => w.Team }, Mark.RuleX(new DateOnly(2026, 11, 9), "Today")],
+        X = new() { Scale = ChartScale.Time, Grid = true },
+    };
+}

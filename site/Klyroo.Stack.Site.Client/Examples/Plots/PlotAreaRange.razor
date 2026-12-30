@@ -1,0 +1,19 @@
+<KlyPlot Definition="_chart" AriaLabel="Lowest, mean and highest temperature by day" Width="420" Height="260" />
+
+@code {
+    private sealed record Weather(DateOnly Day, double Low, double High);
+
+    private static readonly Weather[] Days = Enumerable.Range(0, 45)
+        .Select(i => new Weather(new DateOnly(2026, 4, 1).AddDays(i), 5 + i * 0.16 + 2.4 * Math.Sin(i / 3.1), 13 + i * 0.2 + 3.4 * Math.Sin(i / 3.6)))
+        .ToArray();
+
+    private readonly ChartDefinition _chart = new()
+    {
+        Marks =
+        [
+            Mark.AreaY(Days, d => d.Day, d => d.High) with { From = d => d.Low, Label = "Low to high", Curve = ChartCurve.Monotone, Line = false, Opacity = 0.3 },
+            Mark.LineY(Days, d => d.Day, d => (d.Low + d.High) / 2) with { Label = "Mean", Curve = ChartCurve.Monotone, Color = "chart-1", Dash = [] },
+        ],
+        Y = new() { Label = "°C", Format = "0.0" },
+    };
+}

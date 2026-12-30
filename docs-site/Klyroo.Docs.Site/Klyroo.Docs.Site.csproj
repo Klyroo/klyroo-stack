@@ -51,6 +51,7 @@
   <!-- Klyroo.Display and the classes its blocks use: the stylesheet is compiled from the sources of the page and of the libraries it shows. -->
   <ItemGroup>
     <KlyrooTailwindAdditionalInput Include="..\..\..\klyroo-display\src\Klyroo.Display\**\*.razor" />
+    <KlyrooTailwindAdditionalInput Include="..\..\..\klyroo-charts\src\Klyroo.Charts\**\*.razor;..\..\..\klyroo-charts\src\Klyroo.Charts\**\*.cs" Exclude="..\..\..\klyroo-charts\src\Klyroo.Charts\obj\**;..\..\..\klyroo-charts\src\Klyroo.Charts\bin\**" />
     <KlyrooTailwindAdditionalInput Include="..\..\site\Klyroo.Stack.Site.Client\Examples\**\*.razor" />
   </ItemGroup>
 

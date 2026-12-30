@@ -1,0 +1,20 @@
+<KlyPlot Definition="_chart" AriaLabel="Revenue and its forecast" Width="420" Height="260" />
+
+@code {
+    private sealed record Month(DateOnly Day, double Revenue, double Margin);
+
+    private static readonly Month[] All = Enumerable.Range(0, 18)
+        .Select(i => new Month(new DateOnly(2026, 1, 1).AddMonths(i), 40 + i * 2.4 + 4 * Math.Sin(i / 1.8), Math.Max(0, i - 11) * 2.1))
+        .ToArray();
+
+    private readonly ChartDefinition _chart = new()
+    {
+        Marks =
+        [
+            Mark.AreaY(All.Skip(11), m => m.Day, m => m.Revenue + m.Margin) with { From = m => m.Revenue - m.Margin, Label = "Likely range", Color = "chart-1", Line = false },
+            Mark.LineY(All.Take(12), m => m.Day, m => m.Revenue) with { Label = "Actual", Color = "chart-1", Dash = [] },
+            Mark.LineY(All.Skip(11), m => m.Day, m => m.Revenue) with { Label = "Forecast", Color = "chart-1", Dash = [5, 4] },
+        ],
+        Y = new() { Formatter = (value, culture) => value.ToText("C0", culture) + "K" },
+    };
+}

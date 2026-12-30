@@ -1,0 +1,24 @@
+<KlyPlot Definition="_chart" AriaLabel="Two sensors over a day, one with an outage" Width="420" Height="260" />
+
+@code {
+    private sealed record Reading(int Hour, double? Roof, double? Cellar);
+
+    // A null is a missing value: the line stops and starts again.
+    private static readonly Reading[] Readings = Enumerable.Range(0, 25)
+        .Select(h => new Reading(h, h is > 9 and < 14 ? null : 17 + 7 * Math.Sin((h - 8) / 24.0 * Math.Tau), 13 + Math.Sin(h / 5.0)))
+        .ToArray();
+
+    private readonly ChartDefinition _chart = new()
+    {
+        Marks =
+        [
+            Mark.LineY(ChartTransform.Fold(Readings, ("Roof", r => r.Roof), ("Cellar", r => r.Cellar)), f => f.Row.Hour, f => f.Value) with
+            {
+                ColorBy = f => f.Series,
+                Curve = ChartCurve.Monotone,
+            },
+        ],
+        X = new() { Label = "Hour", Nice = false },
+        Y = new() { Label = "°C", Format = "0.0" },
+    };
+}

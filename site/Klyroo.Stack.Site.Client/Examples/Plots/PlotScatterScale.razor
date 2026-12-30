@@ -1,0 +1,16 @@
+<KlyPlot Definition="_chart" AriaLabel="Depth and place of earthquakes, colored by magnitude" Width="420" Height="300" />
+
+@code {
+    private static readonly (double Longitude, double Depth, double Magnitude)[] Quakes = Enumerable.Range(1, 110)
+        .Select(i => (140 + 6 * Math.Sin(i * 1.71), 55 + 45 * Math.Sin(i * 0.93), 5 + 1.6 * Math.Sin(i * 0.93) + 0.8 * Math.Sin(i * 2.7)))
+        .ToArray();
+
+    // A number in ColorBy picks a color along a scale, and the legend shows the scale.
+    private readonly ChartDefinition _chart = new()
+    {
+        Marks = [Mark.Dot(Quakes, q => q.Longitude, q => q.Depth) with { ColorBy = q => q.Magnitude, Radius = 5 }],
+        X = new() { Label = "Longitude", Format = "0.0" },
+        Y = new() { Label = "Depth (km)", Reverse = true, Format = "0" },
+        Color = new() { Label = "Magnitude", Format = "0.0" },
+    };
+}

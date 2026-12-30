@@ -227,4 +227,33 @@
     const fromHash = () => { const name = decodeURIComponent(location.hash.slice(1)); if (name.startsWith("icon-")) pick(name.slice(5)); };
     fromHash();
   }
+
+  // The theme of the chart gallery: a class on each group of charts, which holds the color variables of the theme. The charts are not drawn again. The choice is kept for the next
+  // page, and ?theme=ocean in an address opens the gallery in that theme.
+  const bar = document.querySelector("[data-cg-bar]");
+  if (bar) {
+    const inputs = [...bar.querySelectorAll("input[name='cg-theme']")];
+    const store = { get: () => { try { return localStorage.getItem("klyroo-chart-theme"); } catch { return null; } }, set: (id) => { try { localStorage.setItem("klyroo-chart-theme", id); } catch { /* private browsing: the choice lasts as long as the page */ } } };
+    const apply = (id) => {
+      const input = inputs.find((i) => i.value === id);
+      if (!input) return false;
+      input.checked = true;
+      // On a phone the themes scroll sideways: the picked one stays in sight.
+      const row = input.closest("fieldset").getBoundingClientRect(), pick = input.parentElement.getBoundingClientRect();
+      if (pick.right > row.right || pick.left < row.left) input.closest("fieldset").scrollLeft += pick.left - row.left - 8;
+      for (const group of document.querySelectorAll("[data-cg]")) {
+        for (const { value } of inputs) group.classList.toggle(`cg-theme-${value}`, value === id);
+      }
+      for (const setup of document.querySelectorAll("[data-cg-setup]")) setup.hidden = setup.dataset.cgSetup !== id;
+      return true;
+    };
+    bar.addEventListener("change", (event) => {
+      if (event.target.name !== "cg-theme" || !apply(event.target.value)) return;
+      store.set(event.target.value);
+      const url = new URL(location.href);
+      if (url.searchParams.has("theme")) { url.searchParams.set("theme", event.target.value); history.replaceState(history.state, "", url); }
+    });
+    const asked = new URLSearchParams(location.search).get("theme");
+    if (!(asked && apply(asked))) apply(store.get());
+  }
 })();

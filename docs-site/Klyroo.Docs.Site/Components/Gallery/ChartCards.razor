@@ -1,0 +1,37 @@
+@using Klyroo.Stack.Site.Client.Examples.Plots
+@* A family of charts as cards, each with its code. The charts are the Razor components of the hub site (Examples/Plots), drawn here and shown as their source, so the two are the same. *@
+<div class="cg-grid @ChartThemes.All[0].Class" data-cg>
+    @foreach (var example in Examples)
+    {
+        <article class="cg-card" id="@(ShowCode ? example.Id : null)">
+            <div class="cg-head">
+                @if (ShowCode)
+                {
+                    <h3>@example.Title</h3>
+                }
+                else
+                {
+                    <h3><a href="@($"examples/#{example.Id}")">@example.Title</a></h3>
+                }
+                <p>@example.Description</p>
+            </div>
+            @((MarkupString)"<!--kly-demo-->")
+            <div class="cg-plot" data-chart="@example.Type.Name"><DynamicComponent Type="example.Type" /></div>
+            @((MarkupString)"<!--/kly-demo-->")
+            @if (ShowCode)
+            {
+                <details class="cg-code">
+                    <summary>Code<span class="sr-only"> of @example.Title</span></summary>
+                    @((MarkupString)CodeBlockHtml.Render(example.Source, "razor"))
+                </details>
+            }
+        </article>
+    }
+</div>
+
+@code {
+    [Parameter, EditorRequired] public IReadOnlyList<PlotExample> Examples { get; set; } = [];
+
+    /// <summary>Whether each card has its code and its anchor (the gallery), or a link to the gallery (the home page).</summary>
+    [Parameter] public bool ShowCode { get; set; } = true;
+}

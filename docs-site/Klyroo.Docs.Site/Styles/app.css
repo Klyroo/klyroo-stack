@@ -12,8 +12,11 @@
 @import "./docs.css";
 @import "./prose.css";
 @import "./icons.css";
+@import "./charts.css";
 @import "./home.css";
 @import "./board.css";
 @import "./showcase.css";
 /* The classes of the Klyroo.Display blocks of the showcase home page. */
 @source "../../../../klyroo-display/src/Klyroo.Display";
+/* The classes of KlyPlot, for the chart gallery. */
+@source "../../../../klyroo-charts/src/Klyroo.Charts";

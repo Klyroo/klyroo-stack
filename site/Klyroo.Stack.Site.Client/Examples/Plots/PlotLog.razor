@@ -1,0 +1,16 @@
+<KlyPlot Definition="_chart" AriaLabel="Transistors in a processor since 1971" Width="420" Height="280" />
+
+@code {
+    private static readonly (string Name, int Year, double Count)[] Chips =
+    [
+        ("4004", 1971, 2_300), ("8086", 1978, 29_000), ("80386", 1985, 275_000), ("Pentium", 1993, 3_100_000), ("Pentium 4", 2000, 42_000_000),
+        ("Core 2", 2006, 291_000_000), ("Core i7", 2011, 1_160_000_000), ("M1", 2020, 16_000_000_000), ("M3 Max", 2023, 92_000_000_000),
+    ];
+
+    private readonly ChartDefinition _chart = new()
+    {
+        Marks = [Mark.LineY(Chips, c => c.Year, c => c.Count) with { Focusable = false }, Mark.Dot(Chips, c => c.Year, c => c.Count) with { Detail = c => c.Name, Color = "chart-1" }],
+        X = new() { Format = "0" },
+        Y = new() { Label = "Transistors", Scale = ChartScale.Log, Format = "0.#E+0" },
+    };
+}

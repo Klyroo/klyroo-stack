@@ -1,0 +1,10 @@
+<KlyPlot Definition="_chart" AriaLabel="Visits by browser" Width="420" Height="260" />
+
+@code {
+    private static readonly (string Browser, int Visits)[] Browsers = [("Chrome", 7600), ("Safari", 2730), ("Edge", 1120), ("Firefox", 620), ("Other", 330)];
+
+    private readonly ChartDefinition _chart = new()
+    {
+        Marks = [Mark.Pie(Browsers, b => b.Browser, b => b.Visits) with { InnerRadius = 0.62, Center = "12.4K", CenterLabel = "visits" }],
+    };
+}

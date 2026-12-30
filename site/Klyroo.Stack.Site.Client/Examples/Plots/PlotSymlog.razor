@@ -1,0 +1,14 @@
+<KlyPlot Definition="_chart" AriaLabel="Profit of eight companies, from a large loss to a large gain" Width="420" Height="260" />
+
+@code {
+    private static readonly (string Company, double Profit)[] Companies =
+        [("A", -4200), ("B", -350), ("C", -12), ("D", 3), ("E", 45), ("F", 610), ("G", 2900), ("H", 18500)];
+
+    // Close to linear around zero and logarithmic away from it: small and large values, and both signs, on one axis.
+    private readonly ChartDefinition _chart = new()
+    {
+        Marks = [Mark.BarY(Companies, c => c.Company, c => c.Profit) with { ColorBy = c => c.Profit < 0 ? "Loss" : "Gain" }],
+        Y = new() { Scale = ChartScale.Symlog, Format = "N0" },
+        Color = new() { Domain = ["Gain", "Loss"], Palette = ["chart-1", "error"] },
+    };
+}

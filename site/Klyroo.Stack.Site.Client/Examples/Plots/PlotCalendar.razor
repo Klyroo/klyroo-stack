@@ -1,0 +1,17 @@
+<KlyPlot Definition="_chart" AriaLabel="Commits by day over half a year" Width="420" Height="190" />
+
+@code {
+    private static readonly DateOnly First = new(2026, 1, 5);
+
+    // A column per week and a row per weekday.
+    private static readonly (int Week, string Day, int Commits, DateOnly Date)[] Days = Enumerable.Range(0, 26 * 7)
+        .Select(i => (i / 7, First.AddDays(i).ToString("ddd", System.Globalization.CultureInfo.InvariantCulture), i % 7 > 4 ? 0 : (int)(6 + 6 * Math.Sin(i * 1.7) * Math.Sin(i / 21.0)), First.AddDays(i)))
+        .ToArray();
+
+    private readonly ChartDefinition _chart = new()
+    {
+        Marks = [Mark.Cell(Days, d => d.Week + 1, d => d.Day, d => d.Commits) with { Detail = d => d.Date.ToString("yyyy-MM-dd") }],
+        X = new() { Label = "Week" },
+        Color = new() { Label = "Commits" },
+    };
+}

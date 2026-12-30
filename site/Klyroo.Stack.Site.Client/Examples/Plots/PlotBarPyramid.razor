@@ -1,0 +1,17 @@
+<KlyPlot Definition="_chart" AriaLabel="Population by age and sex" Width="420" Height="300" />
+
+@code {
+    private static readonly (string Age, double Women, double Men)[] Ages =
+    [
+        ("80+", 2.9, 1.7), ("70-79", 3.3, 2.9), ("60-69", 4.2, 3.8), ("50-59", 4.4, 4.3), ("40-49", 4.2, 4.1),
+        ("30-39", 4.1, 3.9), ("20-29", 3.7, 3.8), ("10-19", 4.0, 4.2), ("0-9", 3.4, 3.6),
+    ];
+
+    // One side is negative so that the bars leave the middle, and the formatter writes it without its sign.
+    private readonly ChartDefinition _chart = new()
+    {
+        Marks = [Mark.BarX(Ages, a => -a.Women, a => a.Age) with { Label = "Women" }, Mark.BarX(Ages, a => a.Men, a => a.Age) with { Label = "Men" }],
+        X = new() { Label = "Millions", Min = -5, Max = 5, Formatter = (value, culture) => Math.Abs(value.Number).ToString("0.#", culture) },
+        Y = new() { Label = "Age" },
+    };
+}

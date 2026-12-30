@@ -1,0 +1,13 @@
+<KlyPlot Definition="_chart" AriaLabel="Net result by month" Width="420" Height="260" />
+
+@code {
+    private static readonly (string Month, double Net)[] Months =
+        [("Jan", 12), ("Feb", 7), ("Mar", -5), ("Apr", -11), ("May", 4), ("Jun", 15), ("Jul", 19), ("Aug", -3), ("Sep", 9)];
+
+    private readonly ChartDefinition _chart = new()
+    {
+        Marks = [Mark.BarY(Months, m => m.Month, m => m.Net) with { ColorBy = m => m.Net < 0 ? "Loss" : "Profit" }],
+        Color = new() { Domain = ["Profit", "Loss"], Palette = ["success", "error"] },
+        Y = new() { Formatter = (value, culture) => value.ToText("C0", culture) + "K" },
+    };
+}

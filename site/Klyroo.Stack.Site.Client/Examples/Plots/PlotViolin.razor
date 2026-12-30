@@ -1,0 +1,29 @@
+<KlyPlot Definition="_chart" AriaLabel="Waiting time by desk, as the shape of its spread" Width="420" Height="280" />
+
+@code {
+    private static readonly string[] Desks = ["Desk 1", "Desk 2", "Desk 3"];
+    private static readonly double[][] Minutes =
+        [.. Desks.Select((_, k) => Enumerable.Range(1, 120).Select(i => 14 + k * 4 + (4 + k) * Math.Sin(i * 1.7) + 3 * Math.Sin(i * 0.61)).ToArray())];
+
+    // A density drawn on both sides of the middle of its category.
+    private static IEnumerable<ChartNode> Violins(ChartFrame frame)
+    {
+        for (var k = 0; k < Desks.Length; k++)
+        {
+            var curve = ChartTransform.Density(Minutes[k], 40);
+            var (middle, half) = (frame.X(Desks[k]) ?? 0, frame.BandWidth / 2 / curve.Max(p => p.Y));
+            var shape = new ChartPath().MoveTo(middle, frame.Y(curve[0].X) ?? 0);
+            foreach (var p in curve) shape.LineTo(middle + p.Y * half, frame.Y(p.X) ?? 0);
+            foreach (var p in curve.Reverse()) shape.LineTo(middle - p.Y * half, frame.Y(p.X) ?? 0);
+            var color = ChartColor.Palette[k];
+            yield return new ChartPathNode(shape.Close()) { Style = new() { Fill = color, FillOpacity = 0.3, Stroke = color, StrokeWidth = 2 } };
+        }
+    }
+
+    private readonly ChartDefinition _chart = new()
+    {
+        Marks = [Mark.Custom(Violins) with { XValues = [.. Desks.Select(d => (ChartValue)d)], YValues = [0, 35] }],
+        X = new() { Scale = ChartScale.Band },
+        Y = new() { Label = "Minutes" },
+    };
+}

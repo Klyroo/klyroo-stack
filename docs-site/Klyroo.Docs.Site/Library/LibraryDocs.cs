@@ -1,5 +1,6 @@
 using System.Text.RegularExpressions;
 using Klyroo.Docs.Site.Content;
+using Klyroo.Stack.Site.Client.Examples.Plots;
 using Klyroo.UI;
 
 namespace Klyroo.Docs.Site.Library;
@@ -15,7 +16,7 @@ public static partial class LibraryDocs
     public const string IndexSlug = "documentation";
 
     /// <summary>The authored boards a <c>site.yml</c> can name in <c>demo.board</c>: the components of <c>Components/Boards</c>.</summary>
-    public static readonly IReadOnlyList<string> Boards = ["table", "form", "query", "spreadsheet", "dashboard", "display", "guides", "agent", "hotkey", "ui"];
+    public static readonly IReadOnlyList<string> Boards = ["table", "form", "query", "spreadsheet", "dashboard", "display", "guides", "agent", "hotkey", "ui", "charts"];
 
     /// <summary>The authored previews a simple hero can show as its result (<c>demo.result.preview</c>): drawn components of <c>Components/Boards/QuickBoard.razor</c>.</summary>
     public static readonly IReadOnlyList<string> Previews = ["ui-settings", "display-stat", "spreadsheet-rows"];
@@ -135,7 +136,11 @@ public static partial class LibraryDocs
             {
                 throw new ContentException(Demos.Missing(path, unknown));
             }
-            return new DocPage(slug, path, pageTitle, entry?.NavTitle ?? NavTitle(pageTitle, title), entry?.Description, meta, body, result.Headings, result.Text,
+            if (Demos.ChartFamilies(body).FirstOrDefault(family => PlotCatalog.Find(family) is null) is { } noFamily)
+            {
+                throw new ContentException($"{path}: the block asks for the charts '{noFamily}', which is not a family of the gallery. The families are: {string.Join(", ", PlotCatalog.Families.Select(f => f.Id))}.");
+            }
+            return new DocPage(slug, path, pageTitle, entry?.NavTitle ?? NavTitle(pageTitle, title), entry?.Description, meta, body, Demos.WithCharts(body, result.Headings), result.Text,
                 entry?.TocDepth ?? 3, entry?.IndexText ?? true, group, lead);
         }
 

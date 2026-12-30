@@ -1,0 +1,20 @@
+<KlyPlot Definition="_chart" AriaLabel="Wealth, life expectancy and population of countries" Width="420" Height="300" />
+
+@code {
+    private sealed record Country(string Name, string Continent, double Income, double Life, double Millions);
+
+    private static readonly Country[] Countries =
+    [
+        new("France", "Europe", 55.2, 82.9, 68), new("Germany", "Europe", 63.1, 81.0, 84), new("Poland", "Europe", 43.3, 77.3, 37), new("Türkiye", "Europe", 37.4, 78.5, 85),
+        new("United States", "Americas", 76.4, 77.4, 334), new("Brazil", "Americas", 17.8, 75.8, 211), new("Mexico", "Americas", 22.4, 75.1, 129),
+        new("Japan", "Asia", 45.6, 84.0, 124), new("India", "Asia", 9.1, 72.0, 1430), new("Indonesia", "Asia", 14.1, 71.1, 278),
+        new("Nigeria", "Africa", 5.9, 54.5, 224), new("Egypt", "Africa", 15.1, 71.6, 113), new("South Africa", "Africa", 15.9, 66.1, 60),
+    ];
+
+    private readonly ChartDefinition _chart = new()
+    {
+        Marks = [Mark.Dot(Countries, c => c.Income, c => c.Life) with { Size = c => c.Millions, SizeLabel = "Millions of people", ColorBy = c => c.Continent, Detail = c => c.Name }],
+        X = new() { Label = "Income per person", Scale = ChartScale.Log, Grid = true, Formatter = (value, culture) => value.ToText("C0", culture) + "K" },
+        Y = new() { Label = "Life expectancy" },
+    };
+}

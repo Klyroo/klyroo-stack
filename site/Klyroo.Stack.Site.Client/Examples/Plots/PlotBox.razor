@@ -1,0 +1,15 @@
+<KlyPlot Definition="_chart" AriaLabel="Response time by service" Width="420" Height="280" />
+
+@code {
+    private static readonly string[] Services = ["Login", "Search", "Cart", "Checkout"];
+
+    private static readonly (string Service, double Ms)[] Requests = Services
+        .SelectMany((s, k) => Enumerable.Range(1, 80).Select(i => (s, 90 + k * 34 + (24 + k * 7) * Math.Sin(i * 1.7 + k) + (i % 27 == 0 ? 130 : 0))))
+        .ToArray();
+
+    private readonly ChartDefinition _chart = new()
+    {
+        Marks = [Mark.BoxY(Requests, r => r.Service, r => r.Ms)],
+        Y = new() { Label = "Response time (ms)", Format = "0" },
+    };
+}

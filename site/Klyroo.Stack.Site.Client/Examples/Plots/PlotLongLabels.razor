@@ -1,0 +1,11 @@
+<KlyPlot Definition="_chart" AriaLabel="Open positions by department" Width="420" Height="300" />
+
+@code {
+    private static readonly (string Department, int Open)[] Departments =
+        [("Customer support", 7), ("Engineering", 14), ("Human resources", 3), ("Legal and compliance", 2), ("Marketing", 6), ("Operations", 9), ("Research", 5), ("Sales", 11)];
+
+    private readonly ChartDefinition _chart = new()
+    {
+        Marks = [Mark.BarY(Departments, d => d.Department, d => d.Open)],
+    };
+}

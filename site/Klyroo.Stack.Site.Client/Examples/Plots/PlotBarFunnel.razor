@@ -1,0 +1,18 @@
+<KlyPlot Definition="_chart" AriaLabel="Steps of a checkout" Width="420" Height="260" />
+
+@code {
+    private static readonly (string Step, int People)[] Steps = [("Visits", 9400), ("Product", 5200), ("Cart", 2300), ("Payment", 1450), ("Order", 1180)];
+
+    // Each bar goes from minus half to plus half of its value, so the steps share their middle.
+    private readonly ChartDefinition _chart = new()
+    {
+        Marks =
+        [
+            Mark.BarX(Steps, s => s.People / 2.0, s => s.Step) with { From = s => -s.People / 2.0, Radius = 4, Focusable = false },
+            Mark.Text(Steps, _ => 0, s => s.Step, s => s.People.ToString("N0")) with { Strong = true, Color = "background", Dy = 4 },
+        ],
+        X = new() { Visible = false, Grid = false },
+        Y = new() { Padding = 0.12 },
+        Legend = false,
+    };
+}

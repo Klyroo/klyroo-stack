@@ -568,6 +568,12 @@ public sealed partial class MarkdownRenderer
                 renderer.Write(gallery);
                 return;
             }
+            // charts="lines" is a family of the chart gallery, and charts="themes" the bar that picks their theme.
+            if (info is not null && Demos.ChartsMarker(info) is { } charts)
+            {
+                renderer.Write(charts);
+                return;
+            }
             if (info is not null && Demos.Marker(info) is { } marker) renderer.Write(marker);
             renderer.Write(CodeBlockHtml.Render(code, language, info));
         }

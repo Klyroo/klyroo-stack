@@ -1,0 +1,15 @@
+<KlyPlot Definition="_chart" AriaLabel="Revenue by quarter and region" Width="420" Height="260" />
+
+@code {
+    private static readonly (string Region, int[] Revenue)[] Regions = [("Europe", [24, 28, 31, 36]), ("Americas", [17, 19, 24, 27]), ("Asia", [9, 14, 16, 22])];
+
+    private readonly ChartDefinition _chart = new()
+    {
+        Marks =
+        [
+            Mark.BarY(Regions.SelectMany(r => r.Revenue.Select((v, i) => (r.Region, Quarter: $"Q{i + 1}", Revenue: v))), r => r.Quarter, r => r.Revenue) with { ColorBy = r => r.Region },
+            Mark.RuleY(75, "Target"),
+        ],
+        Y = new() { Formatter = (value, culture) => value.ToText("C0", culture) + "K" },
+    };
+}

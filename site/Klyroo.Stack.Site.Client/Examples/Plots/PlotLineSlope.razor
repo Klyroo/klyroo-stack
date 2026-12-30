@@ -1,0 +1,24 @@
+<KlyPlot Definition="_chart" AriaLabel="Satisfaction of five teams, before and after" Width="420" Height="300" />
+
+@code {
+    private sealed record Score(string Team, string When, int Value);
+
+    private static readonly Score[] Scores =
+    [
+        new("Support", "Before", 52), new("Support", "After", 81), new("Sales", "Before", 74), new("Sales", "After", 70),
+        new("Design", "Before", 66), new("Design", "After", 88), new("Finance", "Before", 45), new("Finance", "After", 58),
+    ];
+
+    private readonly ChartDefinition _chart = new()
+    {
+        Marks =
+        [
+            Mark.LineY(Scores, s => s.When, s => s.Value) with { ColorBy = s => s.Team, Points = true, Dash = [] },
+            Mark.Text(Scores.Where(s => s.When == "Before"), s => s.When, s => s.Value, s => $"{s.Team} {s.Value}") with { Anchor = ChartAnchor.End, Dx = -10, Dy = 4 },
+            Mark.Text(Scores.Where(s => s.When == "After"), s => s.When, s => s.Value, s => $"{s.Value}") with { Anchor = ChartAnchor.Start, Dx = 10, Dy = 4, Strong = true },
+        ],
+        Y = new() { Visible = false, Grid = false },
+        Legend = false,
+        Margin = new() { Left = 90, Right = 50 },
+    };
+}

@@ -1,0 +1,19 @@
+<KlyPlot Definition="_chart" AriaLabel="Recurring revenue, from January to December" Width="420" Height="260" />
+
+@code {
+    private static readonly (string Name, double Change)[] Changes = [("January", 120), ("New", 64), ("Upsell", 28), ("Downgrade", -17), ("Churn", -38)];
+
+    private readonly ChartDefinition _chart = new()
+    {
+        Marks =
+        [
+            Mark.BarY(ChartTransform.Waterfall(Changes, c => c.Name, c => c.Change, "December"), s => s.Name, s => s.To) with
+            {
+                From = s => s.From,
+                ColorBy = s => s.Kind.ToString(),
+            },
+        ],
+        Color = new() { Domain = ["Increase", "Decrease", "Total"], Palette = ["success", "error", "chart-1"] },
+        Y = new() { Formatter = (value, culture) => value.ToText("C0", culture) + "K" },
+    };
+}

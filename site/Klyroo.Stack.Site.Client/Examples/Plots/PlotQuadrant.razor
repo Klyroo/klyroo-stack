@@ -1,0 +1,19 @@
+<KlyPlot Definition="_chart" AriaLabel="Effort and value of six ideas" Width="420" Height="300" />
+
+@code {
+    private static readonly (string Idea, double Effort, double Value)[] Ideas =
+        [("Search", 3, 8.6), ("Dark mode", 2, 5.8), ("Offline", 8.2, 7.4), ("Export", 3.6, 4.1), ("Plugins", 9, 3.2), ("Sharing", 6, 8.9)];
+
+    private readonly ChartDefinition _chart = new()
+    {
+        Marks =
+        [
+            Mark.RuleX(5),
+            Mark.RuleY(5),
+            Mark.Dot(Ideas, i => i.Effort, i => i.Value) with { Detail = i => i.Idea, Radius = 6 },
+            Mark.Text(Ideas, i => i.Effort, i => i.Value, i => i.Idea) with { Dy = -12, Strong = true },
+        ],
+        X = new() { Label = "Effort", Min = 0, Max = 10 },
+        Y = new() { Label = "Value", Min = 0, Max = 10, Grid = false },
+    };
+}

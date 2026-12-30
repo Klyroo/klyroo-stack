@@ -1,0 +1,16 @@
+<KlyPlot Definition="_chart" AriaLabel="Change of sales against last year" Width="420" Height="260" />
+
+@code {
+    private static readonly string[] Shops = ["Lyon", "Nantes", "Lille", "Bordeaux"];
+    private static readonly string[] Months = ["Jan", "Feb", "Mar", "Apr", "May", "Jun", "Jul", "Aug"];
+
+    private readonly ChartDefinition _chart = new()
+    {
+        Marks =
+        [
+            Mark.Cell(Shops.SelectMany((shop, s) => Months.Select((month, m) => (shop, month, Change: 0.22 * Math.Sin(s * 1.9 + m * 0.8)))), c => c.month, c => c.shop, c => c.Change),
+        ],
+        // The colors part from zero: one for a rise, another for a fall.
+        Color = new() { Middle = 0, High = "success", Low = "error", Label = "Change", Format = "P0" },
+    };
+}

@@ -1,0 +1,18 @@
+<KlyPlot Definition="_chart" AriaLabel="Two phones on six criteria" Width="420" Height="300" />
+
+@code {
+    private static readonly string[] Criteria = ["Screen", "Battery", "Camera", "Speed", "Price", "Weight"];
+    private static readonly (string Phone, int[] Marks)[] Phones = [("Nova", [9, 6, 8, 9, 4, 6]), ("Terra", [7, 9, 6, 6, 8, 7])];
+
+    private readonly ChartDefinition _chart = new()
+    {
+        Marks =
+        [
+            Mark.Radar(Phones.SelectMany(p => p.Marks.Select((mark, i) => (p.Phone, Criterion: Criteria[i], Mark: mark))), r => r.Criterion, r => r.Mark) with
+            {
+                ColorBy = r => r.Phone,
+                Max = 10,
+            },
+        ],
+    };
+}

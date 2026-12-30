@@ -1,0 +1,17 @@
+<KlyPlot Definition="_chart" AriaLabel="Hours of sun in seven cities" Width="420" Height="280" />
+
+@code {
+    private static readonly (string Name, double Hours)[] Cities =
+        [("Nice", 2.7), ("Bordeaux", 2.1), ("Lyon", 2.0), ("Nantes", 1.8), ("Paris", 1.7), ("Lille", 1.6), ("Brest", 1.5)];
+
+    private readonly ChartDefinition _chart = new()
+    {
+        Marks =
+        [
+            Mark.Link(Cities, _ => 0, r => r.Name, r => r.Hours, r => r.Name) with { Width = 2, Focusable = false, Color = ChartColor.BorderAccented },
+            Mark.Dot(Cities, r => r.Hours, r => r.Name) with { Radius = 7 },
+        ],
+        X = new() { Zero = true, Grid = true, Formatter = (value, culture) => value.ToText("0.#", culture) + "K" },
+        Y = new() { Grid = false },
+    };
+}

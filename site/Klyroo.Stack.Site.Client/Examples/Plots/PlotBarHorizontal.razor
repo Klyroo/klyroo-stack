@@ -1,0 +1,12 @@
+<KlyPlot Definition="_chart" AriaLabel="Spend by department" Width="420" Height="280" />
+
+@code {
+    private static readonly (string Name, double Spend)[] Departments =
+        [("Engineering", 88), ("Customer support", 64), ("Marketing", 52), ("Legal and compliance", 31), ("Human resources", 24), ("Facilities", 18)];
+
+    private readonly ChartDefinition _chart = new()
+    {
+        Marks = [Mark.BarX(Departments, d => d.Spend, d => d.Name), Mark.RuleX(60, "Budget")],
+        X = new() { Formatter = (value, culture) => value.ToText("C0", culture) + "K" },
+    };
+}

@@ -1,0 +1,22 @@
+<KlyPlot Definition="_chart" AriaLabel="Plays by genre over a year" Width="420" Height="260" />
+
+@code {
+    private static readonly string[] Genres = ["Pop", "Rock", "Jazz", "Electro", "Folk"];
+
+    private readonly ChartDefinition _chart = new()
+    {
+        Marks =
+        [
+            Mark.AreaY(Genres.SelectMany((g, k) => Enumerable.Range(1, 52).Select(week => (Genre: g, Week: week, Plays: 14 + k * 3 + 11 * Math.Sin(week / 7.0 + k * 1.7)))),
+                r => r.Week, r => r.Plays) with
+            {
+                ColorBy = r => r.Genre,
+                Arrange = ChartArrange.Center,
+                Curve = ChartCurve.Monotone,
+                Opacity = 0.55,
+            },
+        ],
+        X = new() { Label = "Week", Nice = false },
+        Y = new() { Visible = false, Grid = false, Format = "0" },
+    };
+}

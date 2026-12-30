@@ -1,0 +1,25 @@
+<KlyPlot Definition="_chart" AriaLabel="Every score, by class" Width="420" Height="260" />
+
+@code {
+    private static readonly string[] Classes = ["Class A", "Class B", "Class C"];
+
+    private static readonly (string Class, double Score)[] Scores = Classes
+        .SelectMany((c, k) => Enumerable.Range(1, 34).Select(i => (c, 11 + k * 1.4 + 4.2 * Math.Sin(i * 2.3 + k) + 1.4 * Math.Sin(i * 0.9))))
+        .ToArray();
+
+    private static readonly (string Class, double Median)[] Medians = Scores.GroupBy(s => s.Class)
+        .Select(g => (g.Key, ChartTransform.Quantile(g.Select(s => s.Score).Order().ToList(), 0.5)))
+        .ToArray();
+
+    private readonly ChartDefinition _chart = new()
+    {
+        Marks =
+        [
+            Mark.Dot(Scores, s => s.Score, s => s.Class) with { ColorBy = s => s.Class, Radius = 4 },
+            Mark.Text(Medians, m => m.Median, m => m.Class, m => $"median {m.Median:0.0}") with { Dy = -14, Strong = true },
+        ],
+        X = new() { Label = "Score out of 20", Format = "0.0" },
+        Y = new() { Scale = ChartScale.Band },
+        Legend = false,
+    };
+}

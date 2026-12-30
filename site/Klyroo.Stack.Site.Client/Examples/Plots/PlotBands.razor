@@ -1,0 +1,24 @@
+<KlyPlot Definition="_chart" AriaLabel="Price between its Bollinger bands" Width="420" Height="280" />
+
+@code {
+    private sealed record Day(DateTime Date, double Price, double? Mean, double? Spread);
+
+    private static readonly double[] Prices = Enumerable.Range(0, 100).Select(i => 80 + i * 0.15 + 6 * Math.Sin(i / 8.0) + 3 * Math.Sin(i * 1.6)).ToArray();
+
+    // Two standard deviations around the mean of 20 days.
+    private static readonly Day[] Days = ChartTransform.MovingAverage(Prices, p => p, 20)
+        .Select((m, i) => new Day(new DateTime(2026, 8, 1).AddDays(i), m.Row, m.Mean,
+            m.Mean is { } mean ? 2 * Math.Sqrt(Prices.Skip(i - 19).Take(20).Average(p => (p - mean) * (p - mean))) : null))
+        .ToArray();
+
+    private readonly ChartDefinition _chart = new()
+    {
+        Marks =
+        [
+            Mark.AreaY(Days, d => d.Date, d => d.Mean + d.Spread) with { From = d => d.Mean - d.Spread, Label = "Bands", Color = "chart-2", Opacity = 0.18 },
+            Mark.LineY(Days, d => d.Date, d => d.Mean) with { Label = "20-day mean", Color = "chart-2", Dash = [4, 3] },
+            Mark.LineY(Days, d => d.Date, d => d.Price) with { Label = "Price", Color = "chart-1", Dash = [] },
+        ],
+        Y = new() { Format = "C0", Zero = false },
+    };
+}

@@ -1,0 +1,19 @@
+<KlyPlot Definition="_chart" AriaLabel="Weight and consumption of cars, by engine" Width="420" Height="280" />
+
+@code {
+    private sealed record Car(string Name, string Engine, double Weight, double Litres);
+
+    private static readonly string[] Engines = ["Petrol", "Diesel", "Hybrid"];
+
+    private static readonly Car[] Cars = Enumerable.Range(1, 60)
+        .Select(i => (i, Engine: i % 3, Weight: 1350 + 330 * Math.Sin(i * 1.9)))
+        .Select(c => new Car($"Model {c.i}", Engines[c.Engine], c.Weight, 1.2 + c.Weight / 250 - c.Engine * 0.9 + 0.5 * Math.Sin(c.i * 3.1)))
+        .ToArray();
+
+    private readonly ChartDefinition _chart = new()
+    {
+        Marks = [Mark.Dot(Cars, c => c.Weight, c => c.Litres) with { ColorBy = c => c.Engine, Detail = c => c.Name }],
+        X = new() { Label = "Weight (kg)", Format = "N0", Grid = true },
+        Y = new() { Label = "L per 100 km", Format = "0.0" },
+    };
+}

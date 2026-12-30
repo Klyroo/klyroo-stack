@@ -1,0 +1,16 @@
+<KlyPlot Definition="_chart" AriaLabel="Calls by day and hour, as the size of a dot" Width="420" Height="280" />
+
+@code {
+    private static readonly string[] Days = ["Mon", "Tue", "Wed", "Thu", "Fri", "Sat"];
+
+    private readonly ChartDefinition _chart = new()
+    {
+        Marks =
+        [
+            Mark.Dot(Days.SelectMany((day, d) => Enumerable.Range(8, 11).Select(hour => (day, hour, Calls: Math.Max(0, 20 + 18 * Math.Sin((hour - 6) / 3.2) - d * 3)))),
+                c => $"{c.hour}h", c => c.day) with { Size = c => c.Calls, SizeLabel = "Calls", Radius = 13 },
+        ],
+        X = new() { Scale = ChartScale.Point },
+        Y = new() { Scale = ChartScale.Point },
+    };
+}
