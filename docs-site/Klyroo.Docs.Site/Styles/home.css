@@ -48,12 +48,22 @@
 
 /* ---------- The line of the library ---------- */
 .ls-wrap { container-type: inline-size; min-width: 0; align-self: center; }
-.ls { position: relative; margin: 0; aspect-ratio: 700 / 240; font-family: var(--sc-font); }
-.ls-svg { position: absolute; inset: 0; width: 100%; height: 100%; overflow: visible; }
+/* The drawing is 700 by 240 and scales with the width of the box. The list of the other lines starts below the rail and grows down: the more libraries, the taller the box. */
+.ls {
+  --ls-rail: calc(100 / 700 * 100cqi);
+  --ls-height: calc(240 / 700 * 100cqi);
+  position: relative;
+  box-sizing: border-box;
+  margin: 0;
+  min-height: var(--ls-height);
+  padding-top: calc(var(--ls-rail) + 1.75rem);
+  font-family: var(--sc-font);
+}
+.ls-svg { position: absolute; left: 0; top: 0; width: 100%; height: var(--ls-height); overflow: visible; }
 .ls-route { fill: none; stroke: var(--c); stroke-width: 14; stroke-linecap: round; stroke-linejoin: round; }
-.ls-badge { position: absolute; left: 0; top: calc(100 / 240 * 100%); transform: translateY(-50%); }
+.ls-badge { position: absolute; left: 0; top: var(--ls-rail); transform: translateY(-50%); }
 .ls-badge .sc-pill { font-size: clamp(0.8125rem, 2.1cqi, 1rem); outline: 3.5px solid var(--sc-edge); outline-offset: -1px; }
-.ls-stops { position: absolute; inset: 0; list-style: none; margin: 0; padding: 0; }
+.ls-stops { position: absolute; left: 0; right: 0; top: 0; list-style: none; margin: 0; padding: 0; }
 .ls-stops > li { position: absolute; left: var(--x); top: var(--y); width: 0; height: 0; }
 .ls-stop { position: absolute; left: 0; top: 0; display: block; text-decoration: none; color: var(--sc-label); }
 .ls-dot {
@@ -110,7 +120,7 @@ a.ls-stop:hover .ls-dot, a.ls-stop:focus-visible .ls-dot, .ls-stop:focus-visible
 .ls-hub:focus-visible .ls-disc { outline: 3px solid var(--sc-focus); outline-offset: 3px; }
 :root.dark .ls-hub:focus-visible .ls-disc { outline-color: var(--sc-sys); }
 /* The other lines: the "Change here for" list of the network, each line a plate that leads to its site. */
-.ls-change { position: absolute; left: 0; bottom: 0; width: 72cqi; box-sizing: border-box; border-radius: 0.75rem; background: var(--sc-panel); overflow: hidden; }
+.ls-change { width: 72cqi; box-sizing: border-box; border-radius: 0.75rem; background: var(--sc-panel); overflow: hidden; }
 :root.dark .ls-change { outline: 1px solid var(--sc-panel-line); }
 .ls-change-title { margin: 0; padding: 0.3125rem 0.75rem; background: var(--sc-sys); color: var(--sc-ink); font: 900 clamp(0.75rem, 1.9cqi, 0.9375rem)/1.1 var(--sc-font); font-variation-settings: "wdth" 118; }
 .ls-change ul { display: flex; flex-wrap: wrap; gap: 0.375rem; margin: 0; padding: 0.5rem 0.625rem 0.625rem; list-style: none; }
@@ -121,7 +131,7 @@ a.ls-stop:hover .ls-dot, a.ls-stop:focus-visible .ls-dot, .ls-stop:focus-visible
 /* A narrow box: the line becomes a vertical strip with the same stations. */
 @container (max-width: 559px) {
   /* The line runs down the middle of the interchange disc: the rail, the dots and the disc share one axis, and the rail ends under the disc. */
-  .ls { --disc: 5rem; aspect-ratio: auto; display: grid; gap: 0.75rem; justify-items: start; }
+  .ls { --disc: 5rem; min-height: 0; padding-top: 0; display: grid; gap: 0.75rem; justify-items: start; }
   .ls-svg { display: none; }
   .ls-badge { position: static; transform: none; margin: 3.5px 0 0 3.5px; }
   .ls-badge .sc-pill { font-size: 0.9375rem; }
@@ -137,7 +147,7 @@ a.ls-stop:hover .ls-dot, a.ls-stop:focus-visible .ls-dot, .ls-stop:focus-visible
   .ls-disc { position: static; width: var(--disc); height: var(--disc); border-width: 4px; transform: none; flex: none; }
   .ls-disc b { font-size: 0.75rem; }
   .ls-hub:hover .ls-disc, .ls-hub:focus-visible .ls-disc { transform: scale(1.06); }
-  .ls-change { position: static; width: 100%; }
+  .ls-change { width: 100%; }
   .ls-change .sc-pill { font-size: 0.8125rem; }
 }
 
