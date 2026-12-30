@@ -1,3 +1,4 @@
+using System.Globalization;
 using Klyroo.Docs.Site;
 using Klyroo.Docs.Site.Components;
 using Klyroo.Docs.Site.Content;
@@ -18,6 +19,10 @@ using Klyroo.Stack;
 // keeps in PWD; without it (Windows) the paths are relative to the project, so give absolute ones there.
 static string FromShell(string path) =>
     Path.IsPathRooted(path) ? path : Path.GetFullPath(path, Environment.GetEnvironmentVariable("PWD") is { Length: > 0 } pwd && Directory.Exists(pwd) ? pwd : Directory.GetCurrentDirectory());
+
+// The pages are written in English, so numbers, dates and money are too, whatever the machine. The runner that exports the sites has no language: without this, .NET
+// writes "¤100K" there for "$100K".
+CultureInfo.DefaultThreadCurrentCulture = CultureInfo.DefaultThreadCurrentUICulture = CultureInfo.CurrentCulture = CultureInfo.CurrentUICulture = CultureInfo.GetCultureInfo("en-US");
 
 const string Usage = "Usage: dotnet run --project docs-site/Klyroo.Docs.Site -- [export --out <folder>] --repo <library repository> [--name <repository name>]";
 
