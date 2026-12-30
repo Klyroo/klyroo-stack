@@ -13,7 +13,7 @@
 </HeadContent>
 
 <div class="sc">
-    @* The journey: the map stays behind the opening and the nine chapters, which scroll past on the left. *@
+    @* The journey: the map stays behind the opening and the ten chapters, which scroll past on the left. *@
     <section class="journey" id="libraries" aria-labelledby="hero-title">
         <div class="rail">
             <div class="opening">
@@ -153,7 +153,7 @@
             <div class="close-top">
                 <div class="close-copy">
                     <h2 id="close-title" class="sc-h2">One network. Take the stack or one line.</h2>
-                    <p class="sc-lede">Install <code>Klyroo.Stack</code> for the eight Blazor and core libraries with one registration call, pick individual libraries, or add <code>Klyroo.Hotkey</code> on your server.</p>
+                    <p class="sc-lede">Install <code>Klyroo.Stack</code> for the eight Blazor and core libraries with one registration call, pick individual libraries, or add <code>Klyroo.DB</code> for live data on the client and <code>Klyroo.Hotkey</code> on your server.</p>
                     <PlatformSign Command="@InstallCommand" Packages="Site.HomeContent.Packages" Urls="_urls" ShowPackages="true" />
                     <div class="close-actions" id="packages">
                         <KlyButton Href="@_urls.Repository" Target="KlyLinkTarget.Blank" Color="KlyColor.Primary" Size="KlySize.Lg" LeadingIcon="@GithubIcon">GitHub</KlyButton>
@@ -197,7 +197,7 @@
                                 <KlyLink Href="hotkey/" Raw="true" Class="lib-link">Integration guide</KlyLink>
                             }
                         </span>
-                        <p class="legend-tag">@line.Line.Tagline@if (line.Line.Repo == NetworkData.HotkeyRepo) { <span class="legend-note"> · Optional server-side add-on (not bundled in <code>Klyroo.Stack</code>)</span> }</p>
+                        <p class="legend-tag">@line.Line.Tagline@if (line.Line.Repo == NetworkData.HotkeyRepo) { <span class="legend-note"> · Optional server-side add-on (not bundled in <code>Klyroo.Stack</code>)</span> }@if (line.Line.Repo == NetworkData.DbRepo) { <span class="legend-note"> · Optional add-on (not bundled in <code>Klyroo.Stack</code>)</span> }</p>
                     </li>
                 }
             </ul>

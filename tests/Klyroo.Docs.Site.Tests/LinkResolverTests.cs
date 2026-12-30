@@ -71,7 +71,7 @@ public class LinkResolverTests
 public sealed class PlaygroundLinkTests
 {
     [Fact]
-    public void LibrariesYmlLinksEveryLibraryToItsPlaygroundAndCustomDomain()
+    public void LibrariesYmlLinksTheLibrariesToTheirPlaygroundAndCustomDomain()
     {
         var libraries = Klyroo.Docs.Site.Library.Libraries.Load(Path.Combine(AppContext.BaseDirectory, "libraries.yml"));
         Assert.Equal("https://klyroo.xyz/", libraries.SiteUrl("klyroo-stack"));
@@ -84,6 +84,8 @@ public sealed class PlaygroundLinkTests
         Assert.Equal("https://klyroo.xyz/playground/ui/", libraries.PlaygroundOf("klyroo-ui"));
         Assert.Equal("https://klyroo.xyz/playground/hotkey/", libraries.PlaygroundOf(NetworkData.HotkeyRepo));
         Assert.Null(libraries.PlaygroundOf("klyroo-stack"));
-        Assert.All(NetworkData.Lines, l => Assert.NotNull(libraries.PlaygroundOf(l.Repo)));
+        // Klyroo.DB has no playground yet.
+        Assert.Null(libraries.PlaygroundOf(NetworkData.DbRepo));
+        Assert.All(NetworkData.Lines.Where(l => l.Repo != NetworkData.DbRepo), l => Assert.NotNull(libraries.PlaygroundOf(l.Repo)));
     }
 }

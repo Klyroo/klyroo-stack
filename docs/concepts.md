@@ -4,7 +4,7 @@ This page explains how the hub is built and why. It assumes you have read [Getti
 
 ## The ecosystem and the hub
 
-Klyroo is nine independent libraries, each in its own repository with its own tests, versions and releases: the eight UI and core libraries bundled by `Klyroo.Stack` (Klyroo.UI, Query, Table, Form, Dashboard, Display, Spreadsheet and Agent), plus [`Klyroo.Hotkey`](hotkey.md), an optional server-side library for cloud browsers, human handoffs and signed webhooks. This repository, `klyroo-stack`, does not add a tenth library with features of its own. It contains four things that sit on top of the ecosystem:
+Klyroo is ten independent libraries, each in its own repository with its own tests, versions and releases: the eight UI and core libraries bundled by `Klyroo.Stack` (Klyroo.UI, Query, Table, Form, Dashboard, Display, Spreadsheet and Agent), plus two optional ones: [`Klyroo.Hotkey`](hotkey.md), a server-side library for cloud browsers, human handoffs and signed webhooks, and [`Klyroo.DB`](https://github.com/klyroo/klyroo-db), a client database with live LINQ queries. This repository, `klyroo-stack`, does not add another library with features of its own. It contains four things that sit on top of the ecosystem:
 
 - **Two meta-packages**, `Klyroo.Stack` and `Klyroo.Stack.Core`, that reference the other libraries and register them together.
 - **The MCP server**, `Klyroo.Stack.Mcp`, a `dotnet` tool that serves documentation to coding agents.

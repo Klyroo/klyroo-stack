@@ -9,7 +9,7 @@ public class ShowcaseTests
 {
     private static Libraries RealLibraries() => Libraries.Load(Path.Combine(AppContext.BaseDirectory, "libraries.yml"));
 
-    // The folder that holds the nine repositories side by side, when the tests run from a workspace checkout.
+    // The folder that holds the repositories side by side, when the tests run from a workspace checkout.
     private static string? Workspace()
     {
         for (var dir = new DirectoryInfo(AppContext.BaseDirectory); dir is not null; dir = dir.Parent)

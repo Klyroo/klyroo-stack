@@ -72,7 +72,7 @@ public sealed class NetworkLayout
     /// <summary>The visible area of the compact interchange of a narrow screen.</summary>
     public const string CompactViewBox = "-180 -168 360 336";
 
-    /// <summary>The nine stubs of the compact interchange: each line leaves the disc in its own direction and ends in its badge, so the thesis (nine lines, one interchange) fits a phone.</summary>
+    /// <summary>The ten stubs of the compact interchange: each line leaves the disc in its own direction and ends in its badge, so the thesis (ten lines, one interchange) fits a phone.</summary>
     public IReadOnlyList<CompactStub> CompactStubs()
     {
         const double badgeHeight = 28;
@@ -81,7 +81,7 @@ public sealed class NetworkLayout
         {
             var heading = line.Line.Legs[0].Heading;
             var (vx, vy) = Vector(heading);
-            var reach = heading == Heading.NNW ? 104 : IsDiagonal(heading) ? 74 : 112;
+            var reach = heading is Heading.NNW or Heading.SSE ? 104 : IsDiagonal(heading) ? 74 : 112;
             var end = new Pt(vx * reach, vy * reach);
             var name = line.Library.Name.Replace("Klyroo.", "", StringComparison.Ordinal);
             var width = Math.Round(22 + name.Length * 7.6);
@@ -90,6 +90,7 @@ public sealed class NetworkLayout
                 Heading.N => (end.X - width / 2, end.Y - badgeHeight),
                 Heading.NNW => (end.X - width, end.Y - badgeHeight),
                 Heading.S => (end.X - width / 2, end.Y),
+                Heading.SSE => (end.X - 8, end.Y),
                 _ when vx > 0 => (end.X, end.Y - badgeHeight / 2),
                 _ => (end.X - width, end.Y - badgeHeight / 2),
             };
@@ -145,6 +146,7 @@ public sealed class NetworkLayout
         Heading.W => (-1, 0),
         Heading.NW => (-1, -1),
         Heading.NNW => (-0.5, -1),
+        Heading.SSE => (0.5, 1),
         _ => (-1, -1),
     };
 
@@ -268,7 +270,7 @@ public sealed class NetworkLayout
 
     /// <summary>
     /// The CSS of the scroll journey, as keyframes computed from the camera of each line: the stage rides line after line while the page scrolls through the chapters
-    /// (the page is ten screens: the first one is the opening, then one per chapter). <c>--journey</c> is the view timeline of the whole journey, declared on the section.
+    /// (the page is eleven screens: the first one is the opening, then one per chapter). <c>--journey</c> is the view timeline of the whole journey, declared on the section.
     /// </summary>
     public string JourneyCss()
     {

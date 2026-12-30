@@ -73,6 +73,7 @@ Install the hub when you want every library with one registration call, or when 
 | The agent bridge as `Microsoft.Extensions.AI` functions for an `IChatClient` | `Klyroo.Agent.AI`, which `Klyroo.Stack` does not include |
 | A streaming chat for any `IChatClient`, with approvals of the agent bridge | `Klyroo.Agent.Chat`, which `Klyroo.Stack` does not include |
 | Cloud browsers, human handoffs and signed webhooks from a .NET backend | [`Klyroo.Hotkey`](https://github.com/klyroo/klyroo-hotkey) (optional server-side library; see the [Hotkey integration guide](docs/hotkey.md)) |
+| Live queries over client data, optimistic writes and offline storage in a Blazor, .NET MAUI or desktop app | [`Klyroo.DB`](https://github.com/klyroo/klyroo-db), or `Klyroo.DB.Core` without Blazor, which `Klyroo.Stack` does not include |
 | Your coding agent to know the Klyroo.UI API | `Klyroo.Stack.Mcp` |
 
 ## Prerequisites
@@ -87,7 +88,7 @@ To use the library in an app:
 - **For the MCP server**: the .NET 10 runtime or newer, to run the `Klyroo.Stack.Mcp` .NET tool, and an MCP client (Claude Code, VS Code, Cursor...).
 - **For the project templates**: `dotnet new install Klyroo.Templates`; the `klyroo-maui` template also needs the .NET MAUI workload (`dotnet workload install maui`) and the SDKs of the platforms you target.
 
-To build this repository you need the .NET 11 SDK (a newer SDK works too, see `global.json`) and clones of `klyroo-agent`, `klyroo-dashboard`, `klyroo-display`, `klyroo-form`, `klyroo-hotkey`, `klyroo-query`, `klyroo-spreadsheet`, `klyroo-table` and `klyroo-ui` in the same parent folder: some projects reference them by relative path (`../klyroo-agent/...`). See [Contributing](https://github.com/klyroo/klyroo-stack/blob/main/CONTRIBUTING.md).
+To build this repository you need the .NET 11 SDK (a newer SDK works too, see `global.json`) and clones of `klyroo-agent`, `klyroo-dashboard`, `klyroo-db`, `klyroo-display`, `klyroo-form`, `klyroo-hotkey`, `klyroo-query`, `klyroo-spreadsheet`, `klyroo-table` and `klyroo-ui` in the same parent folder: some projects reference them by relative path (`../klyroo-agent/...`). See [Contributing](https://github.com/klyroo/klyroo-stack/blob/main/CONTRIBUTING.md).
 
 ## Installation
 
@@ -280,6 +281,7 @@ Klyroo is a family of independent .NET libraries that compose. Each one has its 
 | :--- | :--- |
 | [Klyroo.UI](https://github.com/klyroo/klyroo-ui) | Accessible Blazor components for the web and .NET MAUI Blazor Hybrid, styled with Tailwind CSS v4 |
 | [Klyroo.Query](https://github.com/klyroo/klyroo-query) | Typed query model, URL state sync, and IQueryable / EF Core execution |
+| [Klyroo.DB](https://github.com/klyroo/klyroo-db) | Client database: live LINQ queries, optimistic writes and offline storage |
 | [Klyroo.Table](https://github.com/klyroo/klyroo-table) | Data lists with table and card-grid layouts, filters, selection and actions |
 | [Klyroo.Form](https://github.com/klyroo/klyroo-form) | Forms bound to a C# model (or described as data), validation and wizards |
 | [Klyroo.Dashboard](https://github.com/klyroo/klyroo-dashboard) | Dashboard controller, filters and Blazor blocks: stats, gauges, charts, tables and feeds |
