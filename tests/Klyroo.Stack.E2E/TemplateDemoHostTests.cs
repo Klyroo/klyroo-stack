@@ -64,7 +64,7 @@ public class TemplatesPathBaseTests(DemosPathBaseFixture demos, PathBaseFixture 
 
         await Assertions.Expect(_page.GetByTestId("renderer")).ToHaveTextAsync(new Regex("Running on (Server|WebAssembly)"), new() { Timeout = 30_000 });
         await _page.GetByTestId("counter-button").ClickAsync();
-        await Assertions.Expect(_page.GetByTestId("counter")).ToHaveTextAsync("Clicked 1 times", new() { Timeout = 30_000 });
+        await Assertions.Expect(_page.GetByTestId("counter")).ToHaveTextAsync("Clicked 1 time", new() { Timeout = 30_000 });
 
         var prefix = demos.Instance.Host + "/sub/templates/starter/demo/";
         lock (requests)
