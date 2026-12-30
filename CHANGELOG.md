@@ -44,6 +44,7 @@ The format is based on [Keep a Changelog](https://keepachangelog.com/en/1.1.0/),
 - The examples of the agent page of the playground work: the password can be written once it is allowed, a cell of the import can be fixed, the countries can be listed, and the open questions show their choices.
 - In the playground, Reset resets the spreadsheet page, a shared link restores the name of an avatar, Compare with 2025 changes the chart at once, and a bulk action of the table says what it did.
 - The title of a page of the `klyroo-maui` template no longer shows a focus ring when the page opens.
+- On Android, a page of the `klyroo-maui` template stays between the system bars, and gets smaller when the keyboard opens. It went under the status bar, and the keyboard covered the fields at the bottom.
 
 ## [0.1.0-preview.4]
 

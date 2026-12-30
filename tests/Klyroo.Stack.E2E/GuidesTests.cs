@@ -124,6 +124,37 @@ public class GuidesTests(PlaygroundServer server) : PlaygroundTest(server)
         await Assertions.Expect(Page.GetByText("Ada is saved.")).ToBeVisibleAsync();
     }
 
+    [Fact]
+    public async Task A_page_that_moves_the_focus_when_a_step_opens_does_not_keep_it()
+    {
+        await Open("server", "guide-provider");
+        await Button("Teach me").ClickAsync();
+        await ExpectStep("Open the form");
+        await Assertions.Expect(Card).ToBeFocusedAsync();
+
+        // What FocusOnNavigate does after the guide led to another page.
+        await Page.Locator("h1").First.EvaluateAsync("h1 => { h1.tabIndex = -1; h1.focus(); }");
+        await Assertions.Expect(Card).ToBeFocusedAsync();
+    }
+
+    [Fact]
+    public async Task The_target_comes_back_into_view_when_the_window_gets_smaller()
+    {
+        await Open("server", "guide-provider");
+        await Button("Show me around").ClickAsync();
+        await ExpectStep("Welcome");
+        await Next.ClickAsync();
+        await ExpectStep("Create an invoice");
+        await ExpectAround("tour-new");
+
+        // A phone that turns, with the target at the bottom of the screen: in landscape, that place is below the window.
+        await Page.SetViewportSizeAsync(412, 915);
+        await Target("tour-new").EvaluateAsync("e => e.scrollIntoView({ block: 'end', behavior: 'instant' })");
+        await ExpectAround("tour-new");
+        await Page.SetViewportSizeAsync(915, 412);
+        await Assertions.Expect(Target("tour-new")).ToBeInViewportAsync(new() { Ratio = 1 });
+    }
+
     [Theory, MemberData(nameof(InteractiveModes))]
     public async Task The_checklist_remembers_what_is_done_after_a_reload(string mode)
     {

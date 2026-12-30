@@ -152,6 +152,15 @@ public sealed partial class TemplateContentTests
         Assert.True(missing.Count == 0, "Classes that no stylesheet of the template defines:\n" + string.Join('\n', missing));
     }
 
+    [Fact]
+    public void The_maui_app_keeps_its_page_between_the_system_bars_and_above_the_keyboard()
+    {
+        // One without the other leaves the fields at the bottom behind the keyboard of Android, and no build says so.
+        var app = Path.Combine(ContentDirectory, "klyroo-maui");
+        Assert.Equal("All", (string?)XDocument.Load(Path.Combine(app, "MainPage.xaml")).Root!.Attribute("SafeAreaEdges"));
+        Assert.Contains("UseWindowSoftInputModeAdjust(WindowSoftInputModeAdjust.Resize)", File.ReadAllText(Path.Combine(app, "App.xaml.cs")));
+    }
+
     private static bool IsText(string file) => Path.GetExtension(file) is not (".png" or ".ico" or ".jpg" or ".svg");
 
     private static HashSet<string> ClassesOf(string cssFile)
