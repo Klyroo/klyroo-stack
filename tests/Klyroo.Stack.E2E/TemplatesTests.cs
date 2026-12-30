@@ -137,7 +137,7 @@ public class TemplatesTests(PlaygroundServer server) : PlaygroundTest(server)
         await Assertions.Expect(Page).ToHaveTitleAsync("Starter");
         await Assertions.Expect(Page.GetByTestId("renderer")).ToHaveTextAsync(new Regex("Running on (Server|WebAssembly)"), new() { Timeout = 30_000 });
         await Page.GetByTestId("counter-button").ClickAsync();
-        await Assertions.Expect(Page.GetByTestId("counter")).ToHaveTextAsync("Clicked 1 times", new() { Timeout = 30_000 });
+        await Assertions.Expect(Page.GetByTestId("counter")).ToHaveTextAsync("Clicked 1 time", new() { Timeout = 30_000 });
         await Page.GetByTestId("counter-button").ClickAsync();
         await Assertions.Expect(Page.GetByTestId("counter")).ToHaveTextAsync("Clicked 2 times", new() { Timeout = 30_000 });
 
