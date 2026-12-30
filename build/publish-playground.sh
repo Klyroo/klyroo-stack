@@ -5,7 +5,8 @@
 #
 # base-path is where the files will be served (default /playground/, which is https://klyroo.xyz/playground/).
 # Use / for a server that serves the playground at its root. The script writes:
-#   - the app (index.html, _framework/, app.css, the self-hosted fonts, the sample files) with <base href> set to base-path;
+#   - the app (index.html, _framework/, app.css, the self-hosted fonts, the sample files) with <base href> set to base-path and, when App.razor of
+#     the docs site has a token, the Cloudflare Web Analytics snippet;
 #   - <route>/index.html for every page of the app; these files and index.html hold the HTML of their page, which shows while the app starts;
 #   - 404.html, the GitHub Pages fallback: Pages has no server routes, so an address such as <base-path>table/ lands on 404.html, which sends the
 #     route to index.html as ?/table/ and index.html puts the address back before Blazor starts (a reload or a deep link then works);
@@ -54,6 +55,15 @@ touch "$out/.nojekyll"
 for file in index.html 404.html; do
   sed -i "s#${default_base}#${base}#g" "$out/$file"
 done
+
+# Cloudflare Web Analytics, with the token of the docs sites (AnalyticsToken in App.razor, the only place it is written). Empty: no analytics.
+app_razor="$here/docs-site/Klyroo.Docs.Site/Components/App.razor"
+token_line="$(grep -E 'const string AnalyticsToken = "[A-Za-z0-9]*";' "$app_razor")" || { echo "$app_razor has no AnalyticsToken constant made of letters and digits." >&2; exit 1; }
+token="$(sed 's/.*"\(.*\)".*/\1/' <<<"$token_line")"
+if [[ -n "$token" ]]; then
+  sed -i "s#^</body>#    <script type=\"module\" src=\"https://static.cloudflareinsights.com/beacon.min.js\" data-cf-beacon='{\"token\": \"${token}\"}'></script>\n</body>#" "$out/index.html"
+  grep -q 'data-cf-beacon' "$out/index.html" || { echo "the analytics snippet was not added: $out/index.html has no </body> line." >&2; exit 1; }
+fi
 
 # The HTML of each page, drawn by the same components: index.html for the home page and <route>/index.html for the others (<base-path>table/index.html, ...).
 # A visitor reads the page while WebAssembly starts behind it, and Pages serves a deep link with a 200, so a shared address is a real page for

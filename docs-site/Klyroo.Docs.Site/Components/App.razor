@@ -30,6 +30,11 @@
     <script>@((MarkupString)CodeCopy.Script)</script>
     <script src="@Assets["site.js"]" defer></script>
     <script src="@Assets["_framework/blazor.web.js"]"></script>
+    @* Cloudflare Web Analytics: page views without cookies. The domain is DNS only on Cloudflare (GitHub Pages serves it), so Cloudflare cannot count or inject anything itself. *@
+    @if (AnalyticsToken.Length > 0)
+    {
+        <script type="module" src="https://static.cloudflareinsights.com/beacon.min.js" data-cf-beacon="@($"{{\"token\": \"{AnalyticsToken}\"}}")"></script>
+    }
 </body>
 
 </html>
@@ -38,6 +43,9 @@
     [Inject] private IConfiguration Configuration { get; set; } = default!;
     [Inject] private DocsSite Site { get; set; } = default!;
     [Inject] private Libraries Libraries { get; set; } = default!;
+
+    // The site token of klyroo.xyz in Cloudflare Web Analytics, for every site of the family and the playground (build/publish-playground.sh reads it here). It is public (it is in every page). Empty: no analytics.
+    private const string AnalyticsToken = "8dd4485fd9ed4f8fa35b7464aef42249";
 
     private string _accentCss = "";
     private string _favicon = "";
