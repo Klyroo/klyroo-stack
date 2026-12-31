@@ -77,7 +77,6 @@ public static class Tours
             new("Icons by name", "Any Iconify icon, bundled when the app is built.", "guides/#use-and-replace-icons"),
             new("Self-hosted fonts", "Downloaded by the build and served from your own origin.", "guides/#self-host-fonts"),
             new("Responsive images", "The sizes of an image from a CDN or from your own server.", "guides/#serve-responsive-images"),
-            new("Charts", "Lines, bars, areas and scatter plots that answer a click.", "guides/#react-to-a-click-on-a-chart"),
             new("Options from a server", "A select that searches a service while the user types.", "guides/#load-options-from-a-server"),
             new("Every component", "The full list, with live examples and parameters.", "components/"),
         ]),
@@ -307,6 +306,7 @@ public static class Tours
                 "KlyPlot, KlyPlotUi", "concepts/#accessibility", "component=donut&table=Visible"),
         ],
         [
+            new("One component for a list", "A preset that maps a list of rows to a line, bar, area, donut, funnel or scatter chart.", "guides/#one-chart-from-a-list-of-rows"),
             new("Native .NET MAUI", "The same definition on a native canvas, without a web view.", "platforms/"),
             new("A chart in a file", "Write an SVG for an email or a report, with your colors.", "guides/#export-a-chart"),
             new("Flows and tiles", "Sankey diagrams and treemaps.", "guides/#follow-a-flow"),

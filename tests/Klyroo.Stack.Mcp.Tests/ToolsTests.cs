@@ -360,12 +360,12 @@ public class ToolsTests
     [Fact]
     public void Resolve_module_never_tells_to_install_a_package_that_is_not_published()
     {
-        // The build tasks ship inside the Klyroo.UI package (IsPackable is false): there is no Klyroo.UI.Build.Tasks on NuGet.
+        // The build tasks ship inside the Klyroo.UI package (IsPackable is false): there is no Klyroo.UI.Build.Tasks on NuGet. The tokens are a package of their own.
         var answer = Tools.ResolveModule("KlyButton");
 
         Assert.StartsWith("# Klyroo.UI (", answer);
         Assert.DoesNotContain("Build.Tasks", answer);
-        Assert.Contains("- Headless: none", answer);
+        Assert.Contains("Klyroo.UI.Tokens", answer);
     }
 
     [Fact]

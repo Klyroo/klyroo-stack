@@ -131,7 +131,7 @@ public class BundleTests
     [Fact]
     public void Building_the_bundle_again_gives_the_embedded_one()
     {
-        var rebuilt = BundleBuilder.Build(TestSupport.RepoRoot, [typeof(Klyroo.Table.KlyrooTableOptions)]);
+        var rebuilt = BundleBuilder.Build(TestSupport.RepoRoot, [typeof(Klyroo.Table.KlyrooTableOptions), typeof(Klyroo.Charts.KlyrooChartsOptions)]);
 
         Assert.Equal(
             JsonSerializer.Serialize(TestSupport.Bundle, DocsBundle.JsonOptions),
@@ -141,7 +141,7 @@ public class BundleTests
     [Fact]
     public void An_unrelated_extension_given_to_the_builder_does_not_change_the_bundle()
     {
-        var withExtension = BundleBuilder.Build(TestSupport.RepoRoot, [typeof(Klyroo.Table.KlyrooTableOptions), typeof(SisterOptions)]);
+        var withExtension = BundleBuilder.Build(TestSupport.RepoRoot, [typeof(Klyroo.Table.KlyrooTableOptions), typeof(Klyroo.Charts.KlyrooChartsOptions), typeof(SisterOptions)]);
 
         Assert.Equal(
             JsonSerializer.Serialize(TestSupport.Bundle, DocsBundle.JsonOptions),

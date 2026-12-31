@@ -27,6 +27,7 @@ public static class PlotOptions
             OfMark<OptionLineDash>("Dashes", "Dash sets the lengths of the dashes and the gaps, for a forecast or a target. A line is solid without it."),
             OfMark<OptionLineSort>("Order of the points", "Values are joined along the x axis. Sort = false joins them in the order of the rows, for a path between two measures."),
             OfMark<OptionLineMissing>("Missing values in a line", "A null or a NaN breaks the line. Leave the row out instead, and the line goes straight over the hole."),
+            OfMark<OptionTimeGap>("Holes in time", "TimeGap breaks a line or an area where two rows are farther apart than it, so an outage shows as a hole without a row for it."),
         ]),
         new("area-options",
         [

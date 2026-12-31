@@ -41,7 +41,7 @@ Describes one repository/module in the Klyroo ecosystem. `KlyrooStackModule.Repo
 | `AddOnPackages` (init) | `IReadOnlyList<string>?` | Optional packages of the library that `Klyroo.Stack` does not include (for example `Klyroo.UI.Server`); add them to an app that needs them. |
 | `CorePackage` (init) | `string?` | The headless package of the library, or null when it has none. |
 | `Id` (init) | `string` | The repository name, such as `klyroo-table`. |
-| `InMetaPackage` (init) | `bool` | Whether the library is included in the `Klyroo.Stack` meta-package and registered by `AddKlyrooStack()`. |
+| `InMetaPackage` (init) | `bool` | Whether the `Klyroo.Stack` meta-package references the library. |
 | `KeyComponents` (init) | `IReadOnlyList<string>` | The main public types and components of the library, used by `KlyrooStackCatalog.ResolveComponentModule`. |
 | `LandingPagePath` (init) | `string` | The path of the library page on the documentation site, such as `/table`. |
 | `MauiPackage` (init) | `string?` | The native .NET MAUI package of the library (for example `Klyroo.UI.Maui`), or null when it has none. |

@@ -1,6 +1,6 @@
 # Components
 
-182 components in 8 libraries. A card opens the page of the component on the site of its library, with the live examples above their code, then its parameters, events and slots. Each library also has its own index: [Klyroo.UI](https://ui.klyroo.xyz/components/), [Klyroo.Table](https://table.klyroo.xyz/components/), [Klyroo.Form](https://form.klyroo.xyz/components/), [Klyroo.Dashboard](https://dashboard.klyroo.xyz/components/), [Klyroo.Display](https://display.klyroo.xyz/components/), [Klyroo.Spreadsheet](https://spreadsheet.klyroo.xyz/components/), [Klyroo.Guides](https://guides.klyroo.xyz/components/), [Klyroo.Agent](https://agent.klyroo.xyz/components/).
+182 components in 9 libraries. A card opens the page of the component on the site of its library, with the live examples above their code, then its parameters, events and slots. Each library also has its own index: [Klyroo.UI](https://ui.klyroo.xyz/components/), [Klyroo.Table](https://table.klyroo.xyz/components/), [Klyroo.Form](https://form.klyroo.xyz/components/), [Klyroo.Dashboard](https://dashboard.klyroo.xyz/components/), [Klyroo.Display](https://display.klyroo.xyz/components/), [Klyroo.Spreadsheet](https://spreadsheet.klyroo.xyz/components/), [Klyroo.Charts](https://charts.klyroo.xyz/components/), [Klyroo.Guides](https://guides.klyroo.xyz/components/), [Klyroo.Agent](https://agent.klyroo.xyz/components/).
 
 ## Klyroo.UI: Elements
 
@@ -172,8 +172,6 @@
   A data table with sortable columns.
 - [Carousel](https://ui.klyroo.xyz/components/carousel/)\
   Slides in a scroll-snap viewport with previous and next buttons, a slide picker and optional autoplay that can be paused.
-- [Chart](https://ui.klyroo.xyz/components/chart/)\
-  A line, area, bar, scatter or donut chart drawn as SVG by the server, with a tooltip, a legend and a data table, on a category, time or number axis, with reference lines and bands.
 
 ## Klyroo.UI: Blocks
 
@@ -407,6 +405,11 @@
 
 - [SpreadsheetImport](https://spreadsheet.klyroo.xyz/components/spreadsheet-import/)\
   A wizard that imports a CSV, TSV, text, .xlsx or .xls file, or pasted rows, in five steps: file, columns, values, review and import (KlySpreadsheetImport).
+
+## Klyroo.Charts
+
+- [Chart](https://charts.klyroo.xyz/components/chart/)\
+  A line, area, bar, scatter or donut chart drawn as SVG by the server, with a tooltip, a legend and a data table, on a category, time or number axis, with reference lines and bands.
 
 ## Klyroo.Guides
 
