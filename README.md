@@ -158,7 +158,7 @@ dotnet new install Klyroo.Templates --prerelease
 | Short name | Creates |
 | :--- | :--- |
 | `klyroo-saas` | Blazor Web App for a SaaS product: a header with navigation and a color mode button, a dashboard, a filterable accounts list with a form drawer, and a usage page of read-only blocks |
-| `klyroo-admin` | Blazor Web App for a back office: a sidebar shell, a dashboard, a customer list with selection and bulk actions, a customer page, and a spreadsheet import |
+| `klyroo-admin` | Blazor Web App for a back office on a database in the browser: a dashboard and reports, customers and orders to edit in place, forms, a spreadsheet import, an assistant, guided tours and changes that wait for the network. [Try it online](https://klyroo.xyz/demo/) |
 | `klyroo-headless` | Console app with `PublishAot` that uses `Klyroo.Stack.Core` only |
 | `klyroo-maui` | .NET MAUI Blazor Hybrid app for Android, iOS, Mac Catalyst and Windows, see [Platforms](https://github.com/klyroo/klyroo-stack/blob/main/docs/platforms.md#net-maui-blazor-hybrid) |
 
@@ -168,7 +168,7 @@ cd MyShop
 dotnet run
 ```
 
-Both web templates take `--interactivity Server|WebAssembly|Auto` (Server by default). `Server` is one project; `WebAssembly` and `Auto` add a `.Client` project that holds the pages, the layout and the sample data, and a solution file. The pages show a product name written from the project name (`MyShop` becomes "My Shop"); `--product-name "Acme Cloud"` sets another. The app loads the three precompiled stylesheets, so it needs neither Node nor a Tailwind build, and its own layout classes live in `wwwroot/app.css`: see [Style a generated app](https://github.com/klyroo/klyroo-stack/blob/main/docs/guides.md#style-a-generated-app) for what that means for the classes you write. [Start a project from a template](https://github.com/klyroo/klyroo-stack/blob/main/docs/guides.md#start-a-project-from-a-template) describes each page.
+Both web templates take `--interactivity Server|WebAssembly|Auto` (Server by default). `Server` is one project; `WebAssembly` and `Auto` add a `.Client` project that holds the pages, the layout and the sample data, and a solution file. The pages show a product name written from the project name (`MyShop` becomes "My Shop"); `--product-name "Acme Cloud"` sets another. The app loads the precompiled stylesheets, so it needs neither Node nor a Tailwind build, and its own layout classes live in `wwwroot/app.css`: see [Style a generated app](https://github.com/klyroo/klyroo-stack/blob/main/docs/guides.md#style-a-generated-app) for what that means for the classes you write. [Start a project from a template](https://github.com/klyroo/klyroo-stack/blob/main/docs/guides.md#start-a-project-from-a-template) describes each page.
 
 The templates reference the Klyroo packages at the version of the `Klyroo.Templates` package that you installed: the version is written into each template when the package is built, so a new release changes it in one place. The CI job `templates-from-local-feed` packs the thirteen repositories into a local feed, installs the templates from it, generates the templates, builds them against that feed alone, runs the web apps and publishes the headless one with NativeAOT; [Verify the templates against local packages](https://github.com/klyroo/klyroo-stack/blob/main/docs/guides.md#verify-the-templates-against-local-packages) shows the two commands that reproduce it.
 
@@ -194,6 +194,14 @@ python3 -m http.server 8000 --directory <parent-of-out-dir>
 ```
 
 The script writes the app, the HTML of each page (`build/Klyroo.Playground.Prerender` draws them once with the same components, so a visitor reads the page while WebAssembly starts behind it), a `404.html` that restores the route on GitHub Pages (a deep link such as `/playground/table/?q=ada` lands on it, since Pages has no server routes) and `.nojekyll`. The documentation sites link to it from their header and from the home page of each library (`playground` in `docs-site/Klyroo.Docs.Site/libraries.yml`).
+
+### The demo of the admin template
+
+`demo/Klyroo.Demo` builds the pages of the `klyroo-admin` template, from the files of the template itself, into a standalone Blazor WebAssembly app: [klyroo.xyz/demo](https://klyroo.xyz/demo/). It adds a bar at the top and nothing else, so a change of the template is a change of the demo. Publish it the way you publish the playground:
+
+```bash
+build/publish-demo.sh <out-dir> [base-path]   # base-path defaults to /demo/
+```
 
 ## Quick start
 

@@ -29,8 +29,11 @@ The format is based on [Keep a Changelog](https://keepachangelog.com/en/1.1.0/),
 - [Migrate to 0.2.0-preview](docs/versioning.md#migrate-to-020-preview): what to change in an app that uses UI, Query, Table, Form or the UI chart, with the code before and after.
 - Examples and option pages for the second axis, panels, zoom and selection of Klyroo.Charts, and for the questions, dialogs and beacons of Klyroo.Guides. The catalog names `Klyroo.Guides.Maui`.
 
+- A live demo of the `klyroo-admin` template at [klyroo.xyz/demo](https://klyroo.xyz/demo/): the same files as the template, compiled to WebAssembly, with its data in the browser. `build/publish-demo.sh` publishes it, and the Docs workflow puts it next to the playground.
+
 ### Changed
 
+- The `klyroo-admin` template is a whole back office that uses every Blazor library of the stack. Its data is a `LiveDb` that keeps its rows in the browser, works with no network, undoes what the API refuses and asks when two people changed the same field. New pages: Reports, Orders, Assistant, Developers and Local data; the shell has a command palette, guided tours and the state of the changes. The address of a customer holds a `Guid`.
 - The playground shows its pages at once. Each published page holds its HTML, drawn when the site is built, with a bar and a note until the live components take over; before, a visitor saw one line of text until the app had started. A page can also be read by search engines and link previews, with a description of its own.
 - The API reference leaves out the types of a namespace named `Internal`, and shows the signature of a delegate.
 - CI runs every benchmark once, and fails on code that `dotnet format` would change. The benchmarks program exits with 1 when a benchmark fails.
@@ -45,6 +48,7 @@ The format is based on [Keep a Changelog](https://keepachangelog.com/en/1.1.0/),
 - On the home page of each library, the "Change here for" list no longer covers the line and its stations on a window between 1180 and 1440 pixels wide.
 - The component pages of the hub site name the registration method of each package: `AddKlyrooTable()` was written `AddKlyrooUile()`.
 - `klyroo-stack.css` has the classes the sister components use today. The file was older than some of them, so an app without its own Tailwind build missed 59 classes, most of them for narrow containers and right-to-left pages.
+- With `klyroo-stack.css` loaded, the soft and subtle colors of Klyroo.UI (badges, alerts) keep their transparency, and a `lg:` or `dark:` variant of `klyroo.css` is no longer covered. The sheet repeated rules that `klyroo.css` already has, in their form for older browsers, and the later sheet wins.
 - `dotnet new klyroo-admin --help` explains `--interactivity`, its values and `--product-name`. It showed the description of the template for each of them.
 - The CSV export of the `klyroo-admin` template quotes a name that holds a comma and neutralizes one that starts like a formula: it uses `DataListCsv` in place of joined text.
 - The delete confirmation of the two web templates reads right for one row.

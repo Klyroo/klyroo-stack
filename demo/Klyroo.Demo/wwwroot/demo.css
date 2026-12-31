@@ -1,0 +1,75 @@
+/* The bar above the app, and the start of the app. The app itself has the styles of the template (template.css). */
+:root {
+  --demo-bar: 2.5rem;
+}
+
+#main {
+  height: calc(100dvh - var(--demo-bar));
+}
+
+.demo-bar {
+  display: flex;
+  align-items: center;
+  gap: 1rem;
+  box-sizing: border-box;
+  height: var(--demo-bar);
+  padding-inline: 1rem;
+  overflow: hidden;
+  white-space: nowrap;
+  font-size: 0.8125rem;
+  background: var(--klyroo-bg-inverted);
+  color: var(--klyroo-text-inverted);
+}
+
+.demo-bar p {
+  margin: 0;
+  overflow: hidden;
+  text-overflow: ellipsis;
+}
+
+.demo-bar code {
+  font-family: ui-monospace, monospace;
+}
+
+.demo-bar nav {
+  display: flex;
+  gap: 1rem;
+  margin-inline-start: auto;
+}
+
+.demo-bar a {
+  color: inherit;
+  text-underline-offset: 0.2em;
+}
+
+.demo-bar a:focus-visible {
+  outline: 2px solid currentColor;
+  outline-offset: 2px;
+}
+
+@media (max-width: 48rem) {
+  .demo-bar code {
+    display: none;
+  }
+}
+
+@media (max-width: 30rem) {
+  .demo-bar nav a:last-child {
+    display: none;
+  }
+}
+
+.demo-boot {
+  display: grid;
+  place-content: center;
+  gap: 0.75rem;
+  min-height: 100dvh;
+  padding: 1rem;
+  text-align: center;
+  color: var(--klyroo-text-muted);
+}
+
+.demo-boot progress {
+  width: 14rem;
+  accent-color: var(--klyroo-primary);
+}

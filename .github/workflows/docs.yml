@@ -1,8 +1,8 @@
 name: Docs
 
 # Publishes https://klyroo.xyz/: the Klyroo showcase (the home page), the docs of Klyroo.Stack from
-# README.md and docs/ (settings in docs/site.yml), and the playgrounds of every library below /playground/.
-# The build is docs-site/ and playground/ of this repository: see their READMEs.
+# README.md and docs/ (settings in docs/site.yml), the playgrounds of every library below /playground/, and the live
+# demo of the klyroo-admin template below /demo/. The build is docs-site/, playground/ and demo/ of this repository.
 
 on:
   push:
@@ -12,6 +12,10 @@ on:
       - README.md
       - docs-site/**
       - playground/**
+      - demo/**
+      - templates/Klyroo.Templates/content/klyroo-admin/**
+      - build/pages-app.sh
+      - build/publish-demo.sh
       - build/publish-playground.sh
       - .github/workflows/docs-pages.yml
       - .github/workflows/docs.yml
@@ -32,3 +36,4 @@ jobs:
     with:
       repo: klyroo-stack
       playground: true
+      demo: true

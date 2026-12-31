@@ -93,6 +93,10 @@
         {
             links.Add(new("Playground", playground));
         }
+        if (Site.Settings.IsShowcase)
+        {
+            links.Add(new("Demo", _urls.Demo()));
+        }
         _links = links;
 
         // The other lines: where a reader changes. The interchange (the stack) closes the list.
