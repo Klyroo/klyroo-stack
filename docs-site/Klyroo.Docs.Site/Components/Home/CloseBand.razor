@@ -11,10 +11,10 @@
                 {
                     <KlyButton Href="@Start.Href" Color="KlyColor.Primary" Size="KlySize.Lg" TrailingIcon="@ArrowIcon">@(Start.Slug == "getting-started" ? "Get started" : "Read the docs")</KlyButton>
                 }
-                <KlyButton Href="@Site.Settings.GithubUrl" Target="KlyLinkTarget.Blank" Variant="ButtonVariant.Outline" Size="KlySize.Lg" LeadingIcon="@GithubIcon">GitHub</KlyButton>
+                <KlyButton Href="@Site.Settings.GithubUrl" Target="KlyLinkTarget.Blank" Variant="KlyButtonVariant.Outline" Size="KlySize.Lg" LeadingIcon="@GithubIcon">GitHub</KlyButton>
                 @if (Libraries.DiscordUrl is { } discord)
                 {
-                    <KlyButton Href="@discord" Target="KlyLinkTarget.Blank" Variant="ButtonVariant.Outline" Size="KlySize.Lg" LeadingIcon="@DiscordIcon">Join the Discord</KlyButton>
+                    <KlyButton Href="@discord" Target="KlyLinkTarget.Blank" Variant="KlyButtonVariant.Outline" Size="KlySize.Lg" LeadingIcon="@DiscordIcon">Join the Discord</KlyButton>
                 }
             </div>
         </div>

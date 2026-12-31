@@ -57,8 +57,8 @@ public class BundleTests
         var button = TestSupport.Service.FindComponent("button")!.Api[0];
 
         var variant = Assert.Single(button.Parameters, p => p.Name == "Variant");
-        Assert.Equal("ButtonVariant", variant.Type);
-        Assert.Equal("ButtonVariant.Solid", variant.Default);
+        Assert.Equal("KlyButtonVariant", variant.Type);
+        Assert.Equal("KlyButtonVariant.Solid", variant.Default);
         Assert.Equal(["Solid", "Outline", "Soft", "Subtle", "Ghost", "Link"], variant.Values);
 
         var color = Assert.Single(button.Parameters, p => p.Name == "Color");
@@ -263,6 +263,7 @@ public class BundleTests
     [InlineData("klyroo-dashboard", "Klyroo.Dashboard")]
     [InlineData("klyroo-display", "Klyroo.Display")]
     [InlineData("klyroo-spreadsheet", "Klyroo.Spreadsheet")]
+    [InlineData("klyroo-charts", "Klyroo.Charts")]
     [InlineData("klyroo-guides", "Klyroo.Guides")]
     [InlineData("klyroo-agent", "Klyroo.Agent.Chat")]
     public void The_component_pages_of_the_docs_site_are_up_to_date(string repository, string? package)

@@ -10,6 +10,14 @@ What a Klyroo version number promises, how an API is removed, and what to change
 - [How the promise is checked](#how-the-promise-is-checked)
 - [Migrate from 0.1.0-preview](#migrate-from-010-preview)
 
+## Migrating to the 0.2 preview
+
+- **UI** — `Color` and `Size` are nullable inputs. A null value inherits the component or application default at render time. Replace `IToastService` with `IKlyToastService`, `ISlotOverrides` with `IKlySlotOverrides`, and `ButtonVariant` with `KlyButtonVariant`. Extensions implement `IKlyThemeExtension.AllThemes` so the class extractor can discover their themes without reflection. Shared tokens ship as a transitive dependency.
+- **Selection** — Use `KlySelectMenu<TValue>` for one value and `KlyMultiSelectMenu<TValue>` for multiple values. Specify the value type on remote providers, results and `KlyRemoteOptions<TValue>`.
+- **Query and Table** — Replace `new FilterValue.Range(new FilterValue.Number(1), null)` with `new FilterValue.NumberRange(1, null)`. Use `DateRange` or `MomentRange` for temporal bounds. Move field formatting, comparisons and numeric reads to `schema.Rows`. Cursor paging skips the total count unless you pass `includeCount: true` to `ToRequest`.
+- **Charts and Dashboard** — Add `Klyroo.Charts`, register `AddKlyrooCharts()` and import `Klyroo.Charts` where you used the UI chart. Dashboard registers Charts automatically. The Blazor chart now uses `kly-plot`. Use the selection callback for source rows because a focus group can omit missing values.
+- **Form** — Static forms omit one-time code values from rendered inputs. Custom submit buttons that construct field actions must percent-encode each key separately before joining the parts with a pipe.
+
 ## The version number
 
 Klyroo follows [Semantic Versioning](https://semver.org/). From `1.0.0`:

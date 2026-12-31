@@ -5,13 +5,13 @@
         <p>Output: 3 results</p>
     </KlyChatTool>
     <KlyChatTool Text="Reading a file" Suffix="notes.txt" Loading Streaming data-testid="chat-tool-running" />
-    <KlyChatTool Text="Calling the weather API" Error Variant="ChatToolVariant.Card" data-testid="chat-tool-failed">
+    <KlyChatTool Text="Calling the weather API" Error Variant="KlyChatToolVariant.Card" data-testid="chat-tool-failed">
         <p>Error: the service did not answer in time.</p>
     </KlyChatTool>
-    <KlyChatTool Text="Delete the draft" Suffix="draft.md" Variant="ChatToolVariant.Card" Icon="@KlyIcons.Named("trash", "size-4")" data-testid="chat-tool-approval">
+    <KlyChatTool Text="Delete the draft" Suffix="draft.md" Variant="KlyChatToolVariant.Card" Icon="@KlyIcons.Named("trash", "size-4")" data-testid="chat-tool-approval">
         <Actions>
             <KlyButton Label="Allow" Size="KlySize.Xs" OnClick="Allow" data-testid="chat-tool-allow" />
-            <KlyButton Label="Deny" Size="KlySize.Xs" Variant="ButtonVariant.Outline" Color="KlyColor.Neutral" OnClick="Deny" data-testid="chat-tool-deny" />
+            <KlyButton Label="Deny" Size="KlySize.Xs" Variant="KlyButtonVariant.Outline" Color="KlyColor.Neutral" OnClick="Deny" data-testid="chat-tool-deny" />
         </Actions>
         <ChildContent><p>Arguments: {"path": "draft.md"}</p></ChildContent>
     </KlyChatTool>

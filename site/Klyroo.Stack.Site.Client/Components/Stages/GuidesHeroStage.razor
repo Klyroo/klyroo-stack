@@ -35,7 +35,7 @@
             {
                 <form class="flex flex-wrap items-end gap-2" data-guide="stage-form" @onsubmit="SaveAsync">
                     <div class="min-w-0 flex-1"><KlyInput @bind-Value="_customer" Placeholder="Customer" aria-label="Customer of the invoice" /></div>
-                    <KlyButton Type="ButtonType.Submit" Label="Save" Size="KlySize.Sm" />
+                    <KlyButton Type="KlyButtonType.Submit" Label="Save" Size="KlySize.Sm" />
                 </form>
             }
             <ul class="m-0 grid list-none divide-y divide-(--klyroo-border) rounded-xl border border-(--klyroo-border) p-0 text-sm" data-guide="stage-list" aria-label="Invoices">

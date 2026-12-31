@@ -2,7 +2,7 @@
     @foreach (var color in Colors)
     {
         <div class="flex flex-wrap gap-2">
-            @foreach (var variant in Enum.GetValues<ButtonVariant>())
+            @foreach (var variant in Enum.GetValues<KlyButtonVariant>())
             {
                 <KlyButton Color="color" Variant="variant" Label="@($"{color} {variant}")" />
             }

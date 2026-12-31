@@ -27,7 +27,7 @@
                     <ul class="lib-features" aria-label="@($"Features of {library.Name}")">
                         @foreach (var feature in library.Features)
                         {
-                            <li><KlyButton Href="@feature.Href(library.Slug)" Label="@feature.Title" Variant="ButtonVariant.Soft" Color="KlyColor.Neutral" Size="KlySize.Xs" Class="max-sm:min-h-8" /></li>
+                            <li><KlyButton Href="@feature.Href(library.Slug)" Label="@feature.Title" Variant="KlyButtonVariant.Soft" Color="KlyColor.Neutral" Size="KlySize.Xs" Class="max-sm:min-h-8" /></li>
                         }
                     </ul>
                 </div>

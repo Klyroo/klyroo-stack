@@ -18,7 +18,7 @@
                     </form>
                     <KlyModal Title="Inside the sidebar" Description="Declared in the sidebar: it opens in place and the panel stays open." data-testid="sidebar-inner-modal">
                         <ChildContent>
-                            <KlyButton Label="Open inner modal" Variant="ButtonVariant.Outline" Color="KlyColor.Neutral" data-testid="sidebar-inner-open" />
+                            <KlyButton Label="Open inner modal" Variant="KlyButtonVariant.Outline" Color="KlyColor.Neutral" data-testid="sidebar-inner-open" />
                         </ChildContent>
                         <Body>
                             <KlyInput Placeholder="Inner field" aria-label="Inner field" data-testid="sidebar-inner-field" />
@@ -27,8 +27,8 @@
                             <KlyButton Label="Done" data-kly-close data-testid="sidebar-inner-done" />
                         </Footer>
                     </KlyModal>
-                    <KlyButton Label="Open outer modal" Variant="ButtonVariant.Outline" Color="KlyColor.Neutral" OnClick="@(() => _outer = true)" data-testid="sidebar-outer-open" />
-                    <KlyButton Label="Go to the home page" Variant="ButtonVariant.Outline" Color="KlyColor.Neutral" OnClick="@(() => Navigation.NavigateTo("/"))" data-testid="sidebar-navigate" />
+                    <KlyButton Label="Open outer modal" Variant="KlyButtonVariant.Outline" Color="KlyColor.Neutral" OnClick="@(() => _outer = true)" data-testid="sidebar-outer-open" />
+                    <KlyButton Label="Go to the home page" Variant="KlyButtonVariant.Outline" Color="KlyColor.Neutral" OnClick="@(() => Navigation.NavigateTo("/"))" data-testid="sidebar-navigate" />
                 </ChildContent>
             </KlySidebar>
             <div class="flex min-w-0 flex-1 flex-col gap-3 overflow-y-auto p-4">

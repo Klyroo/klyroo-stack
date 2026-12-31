@@ -17,7 +17,7 @@ namespace Klyroo.Stack;
 /// <param name="AddOnPackages">Optional packages of the library that <c>Klyroo.Stack</c> does not include (for example <c>Klyroo.UI.Server</c>); add them to an app that needs them.</param>
 /// <param name="AccentHex">The accent color of the library, as a hex string.</param>
 /// <param name="LandingPagePath">The path of the library page on the documentation site, such as <c>/table</c>.</param>
-/// <param name="InMetaPackage">Whether the library is included in the <c>Klyroo.Stack</c> meta-package and registered by <c>AddKlyrooStack()</c>.</param>
+/// <param name="InMetaPackage">Whether the <c>Klyroo.Stack</c> meta-package references the library.</param>
 /// <param name="MauiPackage">The native .NET MAUI package of the library (for example <c>Klyroo.UI.Maui</c>), or null when it has none.</param>
 public sealed record KlyrooStackModule(
     string Id,
@@ -51,12 +51,12 @@ public static class KlyrooStackCatalog
             RepositoryPath: "klyroo-ui",
             SolutionFile: "klyroo-ui/Klyroo.UI.slnx",
             // The build tasks ship inside the Klyroo.UI package; they are not a package of their own.
-            CorePackage: null,
+            CorePackage: "Klyroo.UI.Tokens",
             UiPackage: "Klyroo.UI",
             TemplateShortName: "klyroo-saas",
             SkillPath: "klyroo-ui/skills/klyroo-ui/SKILL.md",
             Summary: "Foundation Design System (100+ Blazor components, Tailwind v4 engine, 12 locales, SSR/WASM/MAUI Hybrid, Images & Server cookies).",
-            KeyComponents: ["KlyApp", "KlyButton", "KlyInput", "KlySelect", "KlyModal", "KlyDrawer", "KlyTabs", "KlyCard", "KlyCalendar", "KlyChart", "KlyChat", "KlyEditor", "KlyStat", "KlyStatGroup", "KlyFacts", "KlyBreakdown", "KlyMeter", "KlyDiff", "KlyRecordList", "KlyList", "KlyTimeline", "KlyHeading", "KlyText", "KlyDateTile", "KlyImageGallery"],
+            KeyComponents: ["KlyApp", "KlyButton", "KlyInput", "KlySelect", "KlyModal", "KlyDrawer", "KlyTabs", "KlyCard", "KlyCalendar", "KlyChat", "KlyEditor", "KlyStat", "KlyStatGroup", "KlyFacts", "KlyBreakdown", "KlyMeter", "KlyDiff", "KlyRecordList", "KlyList", "KlyTimeline", "KlyHeading", "KlyText", "KlyDateTile", "KlyImageGallery"],
             AddOnPackages: ["Klyroo.UI.Server", "Klyroo.UI.Images", "Klyroo.UI.Images.Local"],
             AccentHex: "#10b981",
             LandingPagePath: "/ui",
@@ -137,7 +137,7 @@ public static class KlyrooStackCatalog
             TemplateShortName: "klyroo-admin",
             SkillPath: "klyroo-charts/skills/klyroo-charts/SKILL.md",
             Summary: "Charts composed from marks, scales and transforms in C#: one typed definition that Blazor draws as SVG, .NET MAUI draws natively and a server writes to an SVG file, with a data table, keyboard reading and themes.",
-            KeyComponents: ["KlyPlot", "ChartDefinition", "Mark", "ChartTransform", "ChartScene", "ChartSvg", "ChartTheme"],
+            KeyComponents: ["KlyChart", "KlyPlot", "ChartDefinition", "Mark", "ChartTransform", "ChartScene", "ChartSvg", "ChartTheme"],
             AccentHex: "#3b82f6",
             LandingPagePath: "/charts",
             InMetaPackage: true,
@@ -221,22 +221,6 @@ public static class KlyrooStackCatalog
             AccentHex: "#6366f1",
             LandingPagePath: "/agent",
             InMetaPackage: true),
-
-        new(
-            Id: "klyroo-db",
-            Name: "Klyroo.DB",
-            RepositoryPath: "klyroo-db",
-            SolutionFile: "klyroo-db/Klyroo.DB.slnx",
-            CorePackage: "Klyroo.DB.Core",
-            UiPackage: "Klyroo.DB",
-            TemplateShortName: "klyroo-headless",
-            SkillPath: "klyroo-db/skills/klyroo-db/SKILL.md",
-            Summary: "Client database for .NET with typed collections, live LINQ queries, optimistic writes, transactions, and offline persistence (IndexedDB in Blazor, SQLite in .NET MAUI and desktop).",
-            KeyComponents: ["LiveDb", "LiveCollection", "LiveQuery", "LiveView", "LiveTransaction", "KlyLive", "LiveComponentBase", "SqliteLiveStorage"],
-            AddOnPackages: ["Klyroo.DB.Sqlite"],
-            AccentHex: "#2563eb",
-            LandingPagePath: "/db",
-            InMetaPackage: false),
 
         new(
             Id: "klyroo-hotkey",

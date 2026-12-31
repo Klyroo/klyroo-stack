@@ -29,6 +29,7 @@ public static class ComponentPages
     [
         ("ui", null, "Klyroo.UI"), ("table", "Klyroo.Table", "Klyroo.Table"), ("form", "Klyroo.Form", "Klyroo.Form"),
         ("dashboard", "Klyroo.Dashboard", "Klyroo.Dashboard"), ("display", "Klyroo.Display", "Klyroo.Display"), ("spreadsheet", "Klyroo.Spreadsheet", "Klyroo.Spreadsheet"),
+        ("charts", "Klyroo.Charts", "Klyroo.Charts"),
         ("guides", "Klyroo.Guides", "Klyroo.Guides"),
         ("agent", "Klyroo.Agent.Chat", "Klyroo.Agent"),
     ];

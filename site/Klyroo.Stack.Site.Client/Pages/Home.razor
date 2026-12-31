@@ -35,7 +35,7 @@
                     <span><span class="text-(--klyroo-text-muted)">$</span> dotnet add package Klyroo.Stack</span>
                     <span class="text-[11px] uppercase tracking-wider text-(--klyroo-text-muted) group-hover:text-(--klyroo-primary-text)" data-copy-label>Copy</span>
                 </button>
-                <KlyButton Label="Why Klyroo?" Href="/why" Size="KlySize.Lg" Color="KlyColor.Neutral" Variant="ButtonVariant.Ghost" Class="rounded-lg px-3" />
+                <KlyButton Label="Why Klyroo?" Href="/why" Size="KlySize.Lg" Color="KlyColor.Neutral" Variant="KlyButtonVariant.Ghost" Class="rounded-lg px-3" />
             </div>
         </div>
     </div>
@@ -122,7 +122,7 @@
                         <KlyButton Label="Overview"
                                   Href="@($"/{product.Slug}")"
                                   Color="KlyColor.Neutral"
-                                  Variant="ButtonVariant.Outline"
+                                  Variant="KlyButtonVariant.Outline"
                                   Size="KlySize.Sm"
                                   Class="justify-center rounded-lg" />
                         <KlyButton Label="Docs"
@@ -201,7 +201,7 @@
                 <div class="flex flex-col items-center justify-center gap-3 px-6 py-14 text-center">
                     <p class="text-base font-medium text-(--klyroo-text-highlighted)">No components match “@_filter”</p>
                     <p class="text-sm text-(--klyroo-text-muted)">Try searching for a package name like <code>Klyroo.Query</code>, a component like <code>KlyDataList</code>, or clear the filter.</p>
-                    <KlyButton Label="Clear filter" Size="KlySize.Sm" Color="KlyColor.Neutral" Variant="ButtonVariant.Outline" OnClick="@(() => _filter = "")" />
+                    <KlyButton Label="Clear filter" Size="KlySize.Sm" Color="KlyColor.Neutral" Variant="KlyButtonVariant.Outline" OnClick="@(() => _filter = "")" />
                 </div>
             }
             else
@@ -255,7 +255,7 @@
                 {
                     <div class="flex flex-wrap items-center justify-between gap-3 border-t border-(--klyroo-border) bg-(--klyroo-bg-muted)/40 px-4 py-3 text-xs text-(--klyroo-text-muted)">
                         <span class="font-mono tabular-nums">Showing @visibleRows.Count of @rows.Count components &amp; services</span>
-                        <KlyButton Label="@($"Show all {rows.Count}")" Size="KlySize.Sm" Color="KlyColor.Neutral" Variant="ButtonVariant.Outline" OnClick="@(() => _showAllComponents = true)" />
+                        <KlyButton Label="@($"Show all {rows.Count}")" Size="KlySize.Sm" Color="KlyColor.Neutral" Variant="KlyButtonVariant.Outline" OnClick="@(() => _showAllComponents = true)" />
                     </div>
                 }
             }

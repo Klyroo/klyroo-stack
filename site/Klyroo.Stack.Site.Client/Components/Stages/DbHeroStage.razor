@@ -19,8 +19,8 @@
                             <KlyBadge Label="Waiting" Variant="KlyVariant.Soft" Color="KlyColor.Warning" Size="KlySize.Sm" />
                         }
                         <span class="font-mono text-xs text-(--klyroo-text-muted)">@task.Owner, @task.Hours h</span>
-                        <KlyButton Label="+1 h" aria-label="@($"+1 h, {task.Title}")" Size="KlySize.Xs" Variant="ButtonVariant.Outline" Color="KlyColor.Neutral" OnClick="() => Save(task.Id, t => t with { Hours = t.Hours + 1 })" />
-                        <KlyButton Label="Done" aria-label="@($"Done, {task.Title}")" Size="KlySize.Xs" Variant="ButtonVariant.Outline" OnClick="() => Save(task.Id, t => t with { Done = true })" />
+                        <KlyButton Label="+1 h" aria-label="@($"+1 h, {task.Title}")" Size="KlySize.Xs" Variant="KlyButtonVariant.Outline" Color="KlyColor.Neutral" OnClick="() => Save(task.Id, t => t with { Hours = t.Hours + 1 })" />
+                        <KlyButton Label="Done" aria-label="@($"Done, {task.Title}")" Size="KlySize.Xs" Variant="KlyButtonVariant.Outline" OnClick="() => Save(task.Id, t => t with { Done = true })" />
                     </li>
                 }
             </ul>

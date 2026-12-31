@@ -4,12 +4,12 @@
    The site's layout already has a toaster, so this one turns it off. *@
 <KlyApp Toaster="false" Lang="en" Dir="KlyDirection.Ltr" Overrides="_overrides" Class="flex flex-wrap items-center gap-3" data-testid="app">
     <KlyButton Label="Save" />
-    <KlyButton Label="Cancel" Variant="ButtonVariant.Outline" Color="KlyColor.Neutral" />
+    <KlyButton Label="Cancel" Variant="KlyButtonVariant.Outline" Color="KlyColor.Neutral" />
     <KlyBadge Label="Every button is rounded" Variant="KlyVariant.Subtle" />
 </KlyApp>
 
 @code {
-    private readonly Dictionary<Type, ISlotOverrides> _overrides = new()
+    private readonly Dictionary<Type, IKlySlotOverrides> _overrides = new()
     {
         [typeof(KlyButton)] = new ButtonUi { Base = "rounded-full" },
     };

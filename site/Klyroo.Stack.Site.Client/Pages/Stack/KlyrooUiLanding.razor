@@ -90,7 +90,7 @@
         </ul>
 
         <div class="mt-8 flex flex-wrap items-center gap-x-6 gap-y-3">
-            <KlyButton Label="Read the MAUI guide" Href="/docs/maui" Color="KlyColor.Neutral" Variant="ButtonVariant.Outline" Class="rounded-lg">
+            <KlyButton Label="Read the MAUI guide" Href="/docs/maui" Color="KlyColor.Neutral" Variant="KlyButtonVariant.Outline" Class="rounded-lg">
                 <TrailingIcon><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><path d="M5 12h14m-6-6 6 6-6 6" /></svg></TrailingIcon>
             </KlyButton>
             <p class="text-sm text-(--klyroo-text-muted)">44 px touch hit areas on controls, safe areas, and an experimental TV mode.</p>
@@ -115,8 +115,8 @@
             <Tile Title="Button" Text="Seven colors, six variants, loading and link states." Href="/components/button">
                 <div class="flex flex-wrap justify-center gap-2">
                     <KlyButton Label="Deploy" Size="KlySize.Sm" />
-                    <KlyButton Label="Cancel" Size="KlySize.Sm" Color="KlyColor.Neutral" Variant="ButtonVariant.Outline" />
-                    <KlyButton Label="Saving" Size="KlySize.Sm" Loading Color="KlyColor.Neutral" Variant="ButtonVariant.Soft" />
+                    <KlyButton Label="Cancel" Size="KlySize.Sm" Color="KlyColor.Neutral" Variant="KlyButtonVariant.Outline" />
+                    <KlyButton Label="Saving" Size="KlySize.Sm" Loading Color="KlyColor.Neutral" Variant="KlyButtonVariant.Soft" />
                 </div>
             </Tile>
             <Tile Title="Select" Text="Keyboard, typeahead, and a hidden input that posts in plain forms." Href="/components/select">
@@ -124,8 +124,8 @@
             </Tile>
             <Tile Title="Modal" Text="The native dialog: inert page, focus kept inside, Escape." Href="/components/modal">
                 <KlyModal Title="Invite people" Description="They get an email with a link." Size="KlySize.Sm">
-                    <ChildContent><KlyButton Label="Open dialog" Size="KlySize.Sm" Color="KlyColor.Neutral" Variant="ButtonVariant.Subtle" /></ChildContent>
-                    <Body><KlyFormField Label="Email"><KlyInput Type="InputType.Email" Placeholder="ada@example.com" /></KlyFormField></Body>
+                    <ChildContent><KlyButton Label="Open dialog" Size="KlySize.Sm" Color="KlyColor.Neutral" Variant="KlyButtonVariant.Subtle" /></ChildContent>
+                    <Body><KlyFormField Label="Email"><KlyInput Type="KlyInputType.Email" Placeholder="ada@example.com" /></KlyFormField></Body>
                     <Footer><KlyButton Label="Send invite" data-kly-close /></Footer>
                 </KlyModal>
             </Tile>
@@ -153,7 +153,7 @@
             </Tile>
             <Tile Title="Tooltip" Text="Hover after a delay, focus at once, Escape to dismiss." Href="/components/tooltip">
                 <KlyTooltip Text="Copied to clipboard">
-                    <KlyButton Label="Hover or focus me" Size="KlySize.Sm" Color="KlyColor.Neutral" Variant="ButtonVariant.Outline" />
+                    <KlyButton Label="Hover or focus me" Size="KlySize.Sm" Color="KlyColor.Neutral" Variant="KlyButtonVariant.Outline" />
                 </KlyTooltip>
             </Tile>
         </div>
@@ -211,8 +211,8 @@
         </div>
         <div class="mt-8 flex flex-wrap justify-center gap-3">
             <KlyButton Label="Read the docs" Href="/ui/docs" Size="KlySize.Lg" Class="rounded-lg" />
-            <KlyButton Label="Browse components" Href="/components/button" Size="KlySize.Lg" Color="KlyColor.Neutral" Variant="ButtonVariant.Outline" Class="rounded-lg" />
-            <KlyButton Label="All Klyroo libraries" Href="/" Size="KlySize.Lg" Color="KlyColor.Neutral" Variant="ButtonVariant.Ghost" Class="rounded-lg" />
+            <KlyButton Label="Browse components" Href="/components/button" Size="KlySize.Lg" Color="KlyColor.Neutral" Variant="KlyButtonVariant.Outline" Class="rounded-lg" />
+            <KlyButton Label="All Klyroo libraries" Href="/" Size="KlySize.Lg" Color="KlyColor.Neutral" Variant="KlyButtonVariant.Ghost" Class="rounded-lg" />
         </div>
     </div>
 </section>

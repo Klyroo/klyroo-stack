@@ -103,7 +103,7 @@ public class ServerTests
             new Dictionary<string, object?> { ["component"] = "button", ["requirements"] = "a ghost submit button" });
         var implementText = string.Concat(implement.Messages.Select(m => (m.Content as TextContentBlock)?.Text));
         Assert.Contains("a ghost submit button", implementText);
-        Assert.Contains("Variant: ButtonVariant", implementText);
+        Assert.Contains("Variant: KlyButtonVariant", implementText);
     }
 
     [Fact]

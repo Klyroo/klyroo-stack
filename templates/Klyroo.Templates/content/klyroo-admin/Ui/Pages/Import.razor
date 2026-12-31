@@ -1,14 +1,14 @@
 @page "/import"
 @inject CustomerStore Store
 @inject FilePreviewService Preview
-@inject IToastService Toasts
+@inject IKlyToastService Toasts
 
 <PageTitle>Import - @AppInfo.Name</PageTitle>
 
 <AppPage Title="Import customers">
     <Actions>
-        <KlyButton Label="Preview the template" Variant="ButtonVariant.Ghost" Color="KlyColor.Neutral" OnClick="OpenTemplate" />
-        <KlyButton Label="Try a sample file" Variant="ButtonVariant.Outline" OnClick="LoadSample" />
+        <KlyButton Label="Preview the template" Variant="KlyButtonVariant.Ghost" Color="KlyColor.Neutral" OnClick="OpenTemplate" />
+        <KlyButton Label="Try a sample file" Variant="KlyButtonVariant.Outline" OnClick="LoadSample" />
     </Actions>
     <ChildContent>
         <p class="page-lead">Choose or drop a CSV, TSV or Excel file, or paste rows copied from a spreadsheet. The columns are matched by their header, and every row is checked before anything is imported.</p>

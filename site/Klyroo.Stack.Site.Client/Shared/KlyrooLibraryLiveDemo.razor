@@ -19,8 +19,8 @@
                         <div class="w-60">
                             <KlyInput Value="@_qSearch" ValueChanged="@OnQuerySearch" Placeholder="Search products (e.g. M)..." aria-label="Search products" />
                         </div>
-                        <KlyButton Label="@(_qDesc ? "Sort: Price DESC" : "Sort: Price ASC")" Size="KlySize.Sm" Color="KlyColor.Neutral" Variant="ButtonVariant.Outline" OnClick="@ToggleQuerySort" />
-                        <KlyButton Label="@(_qActiveOnly ? "Active only: ON" : "Active only: OFF")" Size="KlySize.Sm" Color="@(_qActiveOnly ? KlyColor.Success : KlyColor.Neutral)" Variant="ButtonVariant.Soft" OnClick="@ToggleQueryActive" />
+                        <KlyButton Label="@(_qDesc ? "Sort: Price DESC" : "Sort: Price ASC")" Size="KlySize.Sm" Color="KlyColor.Neutral" Variant="KlyButtonVariant.Outline" OnClick="@ToggleQuerySort" />
+                        <KlyButton Label="@(_qActiveOnly ? "Active only: ON" : "Active only: OFF")" Size="KlySize.Sm" Color="@(_qActiveOnly ? KlyColor.Success : KlyColor.Neutral)" Variant="KlyButtonVariant.Soft" OnClick="@ToggleQueryActive" />
                     </div>
                     <p class="font-mono text-xs text-(--klyroo-text-muted)">
                         Matched <strong class="text-(--klyroo-text-highlighted)">@_qResult.TotalCount</strong> items via <code>DataListSchema.ExecuteInMemory</code>
@@ -47,7 +47,7 @@
                         @foreach (var cat in new[] { "Displays", "Input", "Audio" })
                         {
                             var selected = _qCats.Contains(cat);
-                            <KlyButton Label="@cat" Size="KlySize.Sm" Color="@(selected ? KlyColor.Primary : KlyColor.Neutral)" Variant="@(selected ? ButtonVariant.Solid : ButtonVariant.Outline)" OnClick="@(() => ToggleCategory(cat))" />
+                            <KlyButton Label="@cat" Size="KlySize.Sm" Color="@(selected ? KlyColor.Primary : KlyColor.Neutral)" Variant="@(selected ? KlyButtonVariant.Solid : KlyButtonVariant.Outline)" OnClick="@(() => ToggleCategory(cat))" />
                         }
                     </div>
                     <div class="grid gap-3 lg:grid-cols-2">
@@ -71,13 +71,13 @@
             case "query-paging":
                 <div class="flex flex-col gap-4">
                     <div class="flex flex-wrap items-center gap-2">
-                        <KlyButton Label="Previous" Size="KlySize.Sm" Color="KlyColor.Neutral" Variant="ButtonVariant.Outline" Disabled="@(_qPage <= 1)" OnClick="@(() => SetPage(_qPage - 1))" />
+                        <KlyButton Label="Previous" Size="KlySize.Sm" Color="KlyColor.Neutral" Variant="KlyButtonVariant.Outline" Disabled="@(_qPage <= 1)" OnClick="@(() => SetPage(_qPage - 1))" />
                         <span class="px-2 font-mono text-xs text-(--klyroo-text-highlighted)">Page @_qPage / @_qTotalPages</span>
-                        <KlyButton Label="Next" Size="KlySize.Sm" Color="KlyColor.Neutral" Variant="ButtonVariant.Outline" Disabled="@(_qPage >= _qTotalPages)" OnClick="@(() => SetPage(_qPage + 1))" />
+                        <KlyButton Label="Next" Size="KlySize.Sm" Color="KlyColor.Neutral" Variant="KlyButtonVariant.Outline" Disabled="@(_qPage >= _qTotalPages)" OnClick="@(() => SetPage(_qPage + 1))" />
                         <span class="ms-2 font-mono text-xs text-(--klyroo-text-muted)">PageSize:</span>
                         @foreach (var sz in new[] { 2, 3, 5 })
                         {
-                            <KlyButton Label="@sz.ToString()" Size="KlySize.Sm" Color="@(_qPageSize == sz ? KlyColor.Primary : KlyColor.Neutral)" Variant="ButtonVariant.Soft" OnClick="@(() => SetPageSize(sz))" />
+                            <KlyButton Label="@sz.ToString()" Size="KlySize.Sm" Color="@(_qPageSize == sz ? KlyColor.Primary : KlyColor.Neutral)" Variant="KlyButtonVariant.Soft" OnClick="@(() => SetPageSize(sz))" />
                         }
                     </div>
                     <div class="grid gap-2 sm:grid-cols-3">
@@ -96,10 +96,10 @@
                 <div class="flex flex-col gap-4">
                     <div class="flex flex-wrap items-center gap-2">
                         <span class="font-mono text-xs text-(--klyroo-text-muted)">FacetMode:</span>
-                        <KlyButton Label="ExcludeSelf (multi-select UX)" Size="KlySize.Sm" Color="@(_qFacetMode == FacetMode.ExcludeSelf ? KlyColor.Primary : KlyColor.Neutral)" Variant="ButtonVariant.Soft" OnClick="@(() => SetFacetMode(FacetMode.ExcludeSelf))" />
-                        <KlyButton Label="IncludeSelf (strict intersection)" Size="KlySize.Sm" Color="@(_qFacetMode == FacetMode.IncludeSelf ? KlyColor.Primary : KlyColor.Neutral)" Variant="ButtonVariant.Soft" OnClick="@(() => SetFacetMode(FacetMode.IncludeSelf))" />
-                        <KlyButton Label="Next Cursor Page" Size="KlySize.Sm" Color="KlyColor.Neutral" Variant="ButtonVariant.Outline" Disabled="@(_qCursorResult.NextCursor is null)" OnClick="@NextCursorPage" />
-                        <KlyButton Label="Reset Cursor" Size="KlySize.Sm" Color="KlyColor.Neutral" Variant="ButtonVariant.Ghost" Disabled="@(_qCursor is null)" OnClick="@ResetCursorPage" />
+                        <KlyButton Label="ExcludeSelf (multi-select UX)" Size="KlySize.Sm" Color="@(_qFacetMode == FacetMode.ExcludeSelf ? KlyColor.Primary : KlyColor.Neutral)" Variant="KlyButtonVariant.Soft" OnClick="@(() => SetFacetMode(FacetMode.ExcludeSelf))" />
+                        <KlyButton Label="IncludeSelf (strict intersection)" Size="KlySize.Sm" Color="@(_qFacetMode == FacetMode.IncludeSelf ? KlyColor.Primary : KlyColor.Neutral)" Variant="KlyButtonVariant.Soft" OnClick="@(() => SetFacetMode(FacetMode.IncludeSelf))" />
+                        <KlyButton Label="Next Cursor Page" Size="KlySize.Sm" Color="KlyColor.Neutral" Variant="KlyButtonVariant.Outline" Disabled="@(_qCursorResult.NextCursor is null)" OnClick="@NextCursorPage" />
+                        <KlyButton Label="Reset Cursor" Size="KlySize.Sm" Color="KlyColor.Neutral" Variant="KlyButtonVariant.Ghost" Disabled="@(_qCursor is null)" OnClick="@ResetCursorPage" />
                     </div>
                     <div class="grid gap-3 lg:grid-cols-2">
                         <div class="rounded-xl border border-(--klyroo-border) bg-(--klyroo-bg-muted)/40 p-3">
@@ -110,7 +110,7 @@
                                     @foreach (var opt in facets[0].Options)
                                     {
                                         var active = _qFacetCat == opt.Value;
-                                        <KlyButton Label="@($"{opt.Value} ({opt.Count})")" Size="KlySize.Sm" Color="@(active ? KlyColor.Primary : KlyColor.Neutral)" Variant="@(active ? ButtonVariant.Solid : ButtonVariant.Outline)" OnClick="@(() => ToggleFacetCat(opt.Value))" />
+                                        <KlyButton Label="@($"{opt.Value} ({opt.Count})")" Size="KlySize.Sm" Color="@(active ? KlyColor.Primary : KlyColor.Neutral)" Variant="@(active ? KlyButtonVariant.Solid : KlyButtonVariant.Outline)" OnClick="@(() => ToggleFacetCat(opt.Value))" />
                                     }
                                 }
                             </div>
@@ -139,10 +139,10 @@
                 <div class="flex flex-col gap-4">
                     <div class="flex flex-wrap items-center gap-2">
                         <div class="w-48"><KlyInput Value="@_uSearch" ValueChanged="@OnUrlSearch" Placeholder="Search term (q)..." aria-label="URL search" /></div>
-                        <KlyButton Label="@($"Prefix: {(_uPrefix ?? "(none)")}")" Size="KlySize.Sm" Color="KlyColor.Neutral" Variant="ButtonVariant.Outline" OnClick="@ToggleUrlPrefix" />
-                        <KlyButton Label="@($"Layout: {_uLayout}")" Size="KlySize.Sm" Color="KlyColor.Neutral" Variant="ButtonVariant.Outline" OnClick="@ToggleUrlLayout" />
-                        <KlyButton Label="@($"Page: {_uPage}")" Size="KlySize.Sm" Color="KlyColor.Primary" Variant="ButtonVariant.Soft" OnClick="@NextUrlPage" />
-                        <KlyButton Label="@(_uOnlyAudio ? "Category: Audio" : "Category: All")" Size="KlySize.Sm" Color="@(_uOnlyAudio ? KlyColor.Success : KlyColor.Neutral)" Variant="ButtonVariant.Soft" OnClick="@ToggleUrlAudio" />
+                        <KlyButton Label="@($"Prefix: {(_uPrefix ?? "(none)")}")" Size="KlySize.Sm" Color="KlyColor.Neutral" Variant="KlyButtonVariant.Outline" OnClick="@ToggleUrlPrefix" />
+                        <KlyButton Label="@($"Layout: {_uLayout}")" Size="KlySize.Sm" Color="KlyColor.Neutral" Variant="KlyButtonVariant.Outline" OnClick="@ToggleUrlLayout" />
+                        <KlyButton Label="@($"Page: {_uPage}")" Size="KlySize.Sm" Color="KlyColor.Primary" Variant="KlyButtonVariant.Soft" OnClick="@NextUrlPage" />
+                        <KlyButton Label="@(_uOnlyAudio ? "Category: Audio" : "Category: All")" Size="KlySize.Sm" Color="@(_uOnlyAudio ? KlyColor.Success : KlyColor.Neutral)" Variant="KlyButtonVariant.Soft" OnClick="@ToggleUrlAudio" />
                     </div>
                     <div class="rounded-xl border border-(--klyroo-border) bg-(--pg-code-bg) p-3 font-mono text-xs text-[#d7dcde]">
                         <p class="mb-1 text-[#94a3b8]">1. DataListStateQuery.ToQuery(state, schema, prefix) → URL Query String</p>
@@ -182,7 +182,7 @@
                         <span class="font-mono text-xs text-(--klyroo-text-muted)">Density:</span>
                         @foreach (var d in Enum.GetValues<DataListDensity>())
                         {
-                            <KlyButton Label="@d.ToString()" Size="KlySize.Sm" Color="@(_tableDensity == d ? KlyColor.Primary : KlyColor.Neutral)" Variant="ButtonVariant.Soft" OnClick="@(() => _tableDensity = d)" />
+                            <KlyButton Label="@d.ToString()" Size="KlySize.Sm" Color="@(_tableDensity == d ? KlyColor.Primary : KlyColor.Neutral)" Variant="KlyButtonVariant.Soft" OnClick="@(() => _tableDensity = d)" />
                         }
                     </div>
                     <KlyDataList TItem="TableDemoRow" Schema="@TableSchema" Items="@TableRows" UrlSync="false">
@@ -201,9 +201,9 @@
                         <span class="font-mono text-xs text-(--klyroo-text-muted)">Summary Kind:</span>
                         @foreach (var kind in new[] { DataListSummaryKind.Sum, DataListSummaryKind.Average, DataListSummaryKind.Min, DataListSummaryKind.Max, DataListSummaryKind.Count })
                         {
-                            <KlyButton Label="@kind.ToString()" Size="KlySize.Sm" Color="@(_tableSummaryKind == kind ? KlyColor.Primary : KlyColor.Neutral)" Variant="ButtonVariant.Soft" OnClick="@(() => _tableSummaryKind = kind)" />
+                            <KlyButton Label="@kind.ToString()" Size="KlySize.Sm" Color="@(_tableSummaryKind == kind ? KlyColor.Primary : KlyColor.Neutral)" Variant="KlyButtonVariant.Soft" OnClick="@(() => _tableSummaryKind = kind)" />
                         }
-                        <KlyButton Label="@(_tableMobileSummary ? "View: Compact Mobile Summary" : "View: Standard Table")" Size="KlySize.Sm" Color="KlyColor.Neutral" Variant="ButtonVariant.Outline" OnClick="@(() => _tableMobileSummary = !_tableMobileSummary)" />
+                        <KlyButton Label="@(_tableMobileSummary ? "View: Compact Mobile Summary" : "View: Standard Table")" Size="KlySize.Sm" Color="KlyColor.Neutral" Variant="KlyButtonVariant.Outline" OnClick="@(() => _tableMobileSummary = !_tableMobileSummary)" />
                     </div>
                     <KlyDataList TItem="TableDemoRow" Schema="@TableSchema" Items="@TableRows" UrlSync="false">
                         <KlyDataListTable TItem="TableDemoRow"
@@ -221,7 +221,7 @@
                 <div class="flex flex-col gap-4">
                     <div class="flex flex-wrap items-center gap-2">
                         <KlyButton Label="Inspect Headless BuildTree()" Size="KlySize.Sm" OnClick="@InspectHeadlessTree" />
-                        <KlyButton Label="@($"Expand Depth: {_treeDepth}")" Size="KlySize.Sm" Color="KlyColor.Neutral" Variant="ButtonVariant.Outline" OnClick="@CycleTreeDepth" />
+                        <KlyButton Label="@($"Expand Depth: {_treeDepth}")" Size="KlySize.Sm" Color="KlyColor.Neutral" Variant="KlyButtonVariant.Outline" OnClick="@CycleTreeDepth" />
                     </div>
                     <div class="grid gap-2 sm:grid-cols-2 font-mono text-xs">
                         @foreach (var node in _headlessNodes)
@@ -272,9 +272,9 @@
                 <div class="flex flex-col gap-4">
                     <div class="flex flex-wrap items-center gap-2">
                         <KlyButton Label="Mutate Name -> 'Claire'" Size="KlySize.Sm" OnClick="@(() => { _dirtyCtrl.Set(WorkspaceName, "Claire", markTouched: true); RefreshDirtyJson(); })" />
-                        <KlyButton Label="Mutate Plan -> 'enterprise'" Size="KlySize.Sm" Color="KlyColor.Neutral" Variant="ButtonVariant.Outline" OnClick="@(() => { _dirtyCtrl.Set(WorkspacePlan, "enterprise", markTouched: true); RefreshDirtyJson(); })" />
-                        <KlyButton Label="ResetField(Name)" Size="KlySize.Sm" Color="KlyColor.Neutral" Variant="ButtonVariant.Soft" OnClick="@(() => { _dirtyCtrl.ResetField(WorkspaceName); RefreshDirtyJson(); })" />
-                        <KlyButton Label="SubmitAsync() (Re-baseline)" Size="KlySize.Sm" Color="KlyColor.Success" Variant="ButtonVariant.Soft" OnClick="@SubmitDirtyDemoAsync" />
+                        <KlyButton Label="Mutate Plan -> 'enterprise'" Size="KlySize.Sm" Color="KlyColor.Neutral" Variant="KlyButtonVariant.Outline" OnClick="@(() => { _dirtyCtrl.Set(WorkspacePlan, "enterprise", markTouched: true); RefreshDirtyJson(); })" />
+                        <KlyButton Label="ResetField(Name)" Size="KlySize.Sm" Color="KlyColor.Neutral" Variant="KlyButtonVariant.Soft" OnClick="@(() => { _dirtyCtrl.ResetField(WorkspaceName); RefreshDirtyJson(); })" />
+                        <KlyButton Label="SubmitAsync() (Re-baseline)" Size="KlySize.Sm" Color="KlyColor.Success" Variant="KlyButtonVariant.Soft" OnClick="@SubmitDirtyDemoAsync" />
                     </div>
                     <div class="grid gap-3 lg:grid-cols-2 font-mono text-xs">
                         <div class="rounded-xl border border-(--klyroo-border) bg-(--klyroo-bg-muted)/40 p-3 space-y-1">
@@ -293,9 +293,9 @@
             case "form-sections-errors":
                 <div class="flex flex-col gap-4">
                     <div class="flex flex-wrap items-center gap-2">
-                        <KlyButton Label="Inject Server Blocking Error on Email" Size="KlySize.Sm" Color="KlyColor.Error" Variant="ButtonVariant.Soft" OnClick="@(() => _sectionCtrl.SetError(SetupEmail, "Email already registered on server", blocking: true))" />
-                        <KlyButton Label="ClearErrors(Email)" Size="KlySize.Sm" Color="KlyColor.Neutral" Variant="ButtonVariant.Outline" OnClick="@(() => _sectionCtrl.ClearErrors(SetupEmail))" />
-                        <KlyButton Label="Fill All Required" Size="KlySize.Sm" Color="KlyColor.Success" Variant="ButtonVariant.Soft" OnClick="@(() => { _sectionCtrl.Set(SetupEmail, "team@klyroo.dev"); _sectionCtrl.Set(SetupVat, "FR99123456789"); _sectionCtrl.ClearErrors(SetupEmail); })" />
+                        <KlyButton Label="Inject Server Blocking Error on Email" Size="KlySize.Sm" Color="KlyColor.Error" Variant="KlyButtonVariant.Soft" OnClick="@(() => _sectionCtrl.SetError(SetupEmail, "Email already registered on server", blocking: true))" />
+                        <KlyButton Label="ClearErrors(Email)" Size="KlySize.Sm" Color="KlyColor.Neutral" Variant="KlyButtonVariant.Outline" OnClick="@(() => _sectionCtrl.ClearErrors(SetupEmail))" />
+                        <KlyButton Label="Fill All Required" Size="KlySize.Sm" Color="KlyColor.Success" Variant="KlyButtonVariant.Soft" OnClick="@(() => { _sectionCtrl.Set(SetupEmail, "team@klyroo.dev"); _sectionCtrl.Set(SetupVat, "FR99123456789"); _sectionCtrl.ClearErrors(SetupEmail); })" />
                     </div>
                     <div class="grid gap-3 sm:grid-cols-3 font-mono text-xs">
                         @foreach (var sec in _sectionCtrl.GetSectionStates())
@@ -326,7 +326,7 @@
                 <div class="flex flex-col gap-4">
                     <div class="flex flex-wrap items-center gap-2">
                         <KlyButton Label="Run Staged RefreshAsync()" Size="KlySize.Sm" OnClick="@RunDashWavesAsync" />
-                        <KlyButton Label="Activate Deferred Resource" Size="KlySize.Sm" Color="KlyColor.Neutral" Variant="ButtonVariant.Outline" OnClick="@ActivateDeferredAsync" />
+                        <KlyButton Label="Activate Deferred Resource" Size="KlySize.Sm" Color="KlyColor.Neutral" Variant="KlyButtonVariant.Outline" OnClick="@ActivateDeferredAsync" />
                     </div>
                     <div class="grid gap-3 sm:grid-cols-3 font-mono text-xs">
                         <div class="rounded-xl border border-(--klyroo-border) bg-(--klyroo-bg-muted)/40 p-3">
@@ -356,7 +356,7 @@
                         <div class="rounded-xl border border-(--klyroo-border) bg-(--klyroo-bg-muted)/40 p-4">
                             <div class="flex items-center justify-between gap-2">
                                 <span class="font-mono text-xs uppercase text-(--klyroo-text-muted)">DashboardFormat.ExportCsv (fr-FR BOM)</span>
-                                <KlyButton Label="Generate CSV" Size="KlySize.Sm" Color="KlyColor.Neutral" Variant="ButtonVariant.Outline" OnClick="@GenerateSampleCsv" />
+                                <KlyButton Label="Generate CSV" Size="KlySize.Sm" Color="KlyColor.Neutral" Variant="KlyButtonVariant.Outline" OnClick="@GenerateSampleCsv" />
                             </div>
                             <pre class="mt-3 overflow-x-auto font-mono text-xs text-(--klyroo-text-highlighted)">@_dashCsvPreview</pre>
                         </div>
@@ -370,15 +370,15 @@
                         <span class="font-mono text-xs text-(--klyroo-text-muted)">Views:</span>
                         @foreach (var v in _dashFilterCtrl.Views)
                         {
-                            <KlyButton Label="@(v.Badge is null ? v.Label : $"{v.Label} ({v.Badge})")" Size="KlySize.Sm" Color="@(_dashFilterCtrl.CurrentView == v.Key ? KlyColor.Primary : KlyColor.Neutral)" Variant="ButtonVariant.Soft" OnClick="@(() => _dashFilterCtrl.CurrentView = v.Key)" />
+                            <KlyButton Label="@(v.Badge is null ? v.Label : $"{v.Label} ({v.Badge})")" Size="KlySize.Sm" Color="@(_dashFilterCtrl.CurrentView == v.Key ? KlyColor.Primary : KlyColor.Neutral)" Variant="KlyButtonVariant.Soft" OnClick="@(() => _dashFilterCtrl.CurrentView = v.Key)" />
                         }
                         <span class="ms-2 font-mono text-xs text-(--klyroo-text-muted)">Regions:</span>
                         @foreach (var r in new[] { "eu", "us", "ap" })
                         {
                             var active = _dashRegionFilter.Values.Contains(r);
-                            <KlyButton Label="@r.ToUpperInvariant()" Size="KlySize.Sm" Color="@(active ? KlyColor.Primary : KlyColor.Neutral)" Variant="@(active ? ButtonVariant.Solid : ButtonVariant.Outline)" OnClick="@(() => _dashRegionFilter.Toggle(r))" />
+                            <KlyButton Label="@r.ToUpperInvariant()" Size="KlySize.Sm" Color="@(active ? KlyColor.Primary : KlyColor.Neutral)" Variant="@(active ? KlyButtonVariant.Solid : KlyButtonVariant.Outline)" OnClick="@(() => _dashRegionFilter.Toggle(r))" />
                         }
-                        <KlyButton Label="ResetFilters()" Size="KlySize.Sm" Color="KlyColor.Neutral" Variant="ButtonVariant.Ghost" Disabled="@(!_dashFilterCtrl.Filtered)" OnClick="@(() => _dashFilterCtrl.ResetFilters())" />
+                        <KlyButton Label="ResetFilters()" Size="KlySize.Sm" Color="KlyColor.Neutral" Variant="KlyButtonVariant.Ghost" Disabled="@(!_dashFilterCtrl.Filtered)" OnClick="@(() => _dashFilterCtrl.ResetFilters())" />
                     </div>
                     <div class="rounded-xl border border-(--klyroo-border) bg-(--klyroo-bg-muted)/40 p-3 font-mono text-xs">
                         CurrentView: <strong>@_dashFilterCtrl.CurrentView</strong> ·
@@ -393,7 +393,7 @@
                     <div class="flex flex-wrap items-center gap-2">
                         @foreach (var mode in new[] { DashboardComparisonMode.Previous, DashboardComparisonMode.Year })
                         {
-                            <KlyButton Label="@($"Compare: {mode}")" Size="KlySize.Sm" Color="@(_dashCompMode == mode ? KlyColor.Primary : KlyColor.Neutral)" Variant="ButtonVariant.Soft" OnClick="@(() => _dashCompMode = mode)" />
+                            <KlyButton Label="@($"Compare: {mode}")" Size="KlySize.Sm" Color="@(_dashCompMode == mode ? KlyColor.Primary : KlyColor.Neutral)" Variant="KlyButtonVariant.Soft" OnClick="@(() => _dashCompMode = mode)" />
                         }
                     </div>
                     <div class="grid gap-3 lg:grid-cols-2 font-mono text-xs">
@@ -421,9 +421,9 @@
                 <div class="flex flex-col gap-4">
                     <div class="flex flex-wrap items-center gap-2 font-mono text-xs">
                         <span class="text-(--klyroo-text-muted)">Emphasized lines of the query:</span>
-                        <KlyButton Label="WHERE clause" Size="KlySize.Sm" Color="KlyColor.Neutral" Variant="@(_codeFocus == "where" ? ButtonVariant.Solid : ButtonVariant.Soft)" OnClick="@(() => _codeFocus = "where")" />
-                        <KlyButton Label="SELECT list" Size="KlySize.Sm" Color="KlyColor.Neutral" Variant="@(_codeFocus == "select" ? ButtonVariant.Solid : ButtonVariant.Soft)" OnClick="@(() => _codeFocus = "select")" />
-                        <KlyButton Label="None" Size="KlySize.Sm" Color="KlyColor.Neutral" Variant="@(_codeFocus == "none" ? ButtonVariant.Solid : ButtonVariant.Soft)" OnClick="@(() => _codeFocus = "none")" />
+                        <KlyButton Label="WHERE clause" Size="KlySize.Sm" Color="KlyColor.Neutral" Variant="@(_codeFocus == "where" ? KlyButtonVariant.Solid : KlyButtonVariant.Soft)" OnClick="@(() => _codeFocus = "where")" />
+                        <KlyButton Label="SELECT list" Size="KlySize.Sm" Color="KlyColor.Neutral" Variant="@(_codeFocus == "select" ? KlyButtonVariant.Solid : KlyButtonVariant.Soft)" OnClick="@(() => _codeFocus = "select")" />
+                        <KlyButton Label="None" Size="KlySize.Sm" Color="KlyColor.Neutral" Variant="@(_codeFocus == "none" ? KlyButtonVariant.Solid : KlyButtonVariant.Soft)" OnClick="@(() => _codeFocus = "none")" />
                     </div>
                     <div class="grid gap-4 lg:grid-cols-2">
                         <KlyCodeBlock Label="Orders.sql" Code="@_demoQuery" Language="CodeLanguage.Sql" LineNumbers
@@ -512,8 +512,8 @@
                 <div class="flex flex-col gap-4">
                     <div class="flex flex-wrap items-center gap-2">
                         <KlyButton Label="Answer Unknown ('C1-Advanced' -> 'B2')" Size="KlySize.Sm" Disabled="@(_reconcileImporter.OpenQuestions.Count == 0)" OnClick="@AnswerUnknownDemo" />
-                        <KlyButton Label="Fix Duplicate Email (Row 1)" Size="KlySize.Sm" Color="KlyColor.Neutral" Variant="ButtonVariant.Outline" OnClick="@FixDuplicateDemo" />
-                        <KlyButton Label="Reset Sample" Size="KlySize.Sm" Color="KlyColor.Neutral" Variant="ButtonVariant.Ghost" OnClick="@ResetReconcileDemo" />
+                        <KlyButton Label="Fix Duplicate Email (Row 1)" Size="KlySize.Sm" Color="KlyColor.Neutral" Variant="KlyButtonVariant.Outline" OnClick="@FixDuplicateDemo" />
+                        <KlyButton Label="Reset Sample" Size="KlySize.Sm" Color="KlyColor.Neutral" Variant="KlyButtonVariant.Ghost" OnClick="@ResetReconcileDemo" />
                     </div>
                     <div class="grid gap-3 sm:grid-cols-4 font-mono text-xs">
                         <div class="rounded-xl border border-(--klyroo-border) bg-(--klyroo-bg-muted)/40 p-3">OpenQuestions: <strong>@_reconcileImporter.OpenQuestions.Count</strong></div>
@@ -546,9 +546,9 @@
                 <div class="flex flex-col gap-4">
                     <div class="flex flex-wrap items-center gap-2">
                         <KlyButton Label="EditCell(Row 0, 'price', '49,90')" Size="KlySize.Sm" OnClick="@(() => _editImporter.EditCell(0, "Price", "49,90"))" />
-                        <KlyButton Label="RevertCell(Row 0, 'price')" Size="KlySize.Sm" Color="KlyColor.Neutral" Variant="ButtonVariant.Outline" OnClick="@(() => _editImporter.RevertCell(0, "Price"))" />
-                        <KlyButton Label="DiscardRow(1)" Size="KlySize.Sm" Color="KlyColor.Neutral" Variant="ButtonVariant.Soft" OnClick="@(() => _editImporter.DiscardRows([1]))" />
-                        <KlyButton Label="RestoreRow(1)" Size="KlySize.Sm" Color="KlyColor.Neutral" Variant="ButtonVariant.Ghost" OnClick="@(() => _editImporter.RestoreRows([1]))" />
+                        <KlyButton Label="RevertCell(Row 0, 'price')" Size="KlySize.Sm" Color="KlyColor.Neutral" Variant="KlyButtonVariant.Outline" OnClick="@(() => _editImporter.RevertCell(0, "Price"))" />
+                        <KlyButton Label="DiscardRow(1)" Size="KlySize.Sm" Color="KlyColor.Neutral" Variant="KlyButtonVariant.Soft" OnClick="@(() => _editImporter.DiscardRows([1]))" />
+                        <KlyButton Label="RestoreRow(1)" Size="KlySize.Sm" Color="KlyColor.Neutral" Variant="KlyButtonVariant.Ghost" OnClick="@(() => _editImporter.RestoreRows([1]))" />
                     </div>
                     <div class="grid gap-3 sm:grid-cols-3 font-mono text-xs">
                         <div class="rounded-xl border border-(--klyroo-border) bg-(--klyroo-bg-muted)/40 p-3">InvalidRows: <strong>@_editImporter.InvalidRows.Count</strong></div>
@@ -566,8 +566,8 @@
                 <div class="flex flex-col gap-4">
                     <div class="flex flex-wrap items-center gap-2">
                         <KlyButton Label="1. SubmitAsync() (Row 1 rejected by API)" Size="KlySize.Sm" OnClick="@RunBatchSubmitDemoAsync" />
-                        <KlyButton Label="2. Fix Row 1 & RetryRejectedAsync()" Size="KlySize.Sm" Color="KlyColor.Success" Variant="ButtonVariant.Soft" Disabled="@(_batchImporter.RejectedCount == 0)" OnClick="@RetryRejectedDemoAsync" />
-                        <KlyButton Label="Reset" Size="KlySize.Sm" Color="KlyColor.Neutral" Variant="ButtonVariant.Ghost" OnClick="@InitBatchImporter" />
+                        <KlyButton Label="2. Fix Row 1 & RetryRejectedAsync()" Size="KlySize.Sm" Color="KlyColor.Success" Variant="KlyButtonVariant.Soft" Disabled="@(_batchImporter.RejectedCount == 0)" OnClick="@RetryRejectedDemoAsync" />
+                        <KlyButton Label="Reset" Size="KlySize.Sm" Color="KlyColor.Neutral" Variant="KlyButtonVariant.Ghost" OnClick="@InitBatchImporter" />
                     </div>
                     <div class="grid gap-3 sm:grid-cols-4 font-mono text-xs">
                         <div class="rounded-xl border border-(--klyroo-border) bg-(--klyroo-bg-muted)/40 p-3">Status: <strong>@_batchImporter.SubmitStatus</strong></div>
@@ -584,7 +584,7 @@
                         <p class="font-mono text-xs uppercase text-(--klyroo-text-muted)">Semantic Actions &amp; Query("region", "Europe")</p>
                         <div class="flex flex-wrap gap-2">
                             <KlyButton Label="Act: setValue(Project)" Size="KlySize.Sm" OnClick="@RunAgentStep" />
-                            <KlyButton Label="Query('region', 'Europe')" Size="KlySize.Sm" Color="KlyColor.Neutral" Variant="ButtonVariant.Outline" OnClick="@RunAgentQueryDemo" />
+                            <KlyButton Label="Query('region', 'Europe')" Size="KlySize.Sm" Color="KlyColor.Neutral" Variant="KlyButtonVariant.Outline" OnClick="@RunAgentQueryDemo" />
                         </div>
                         @if (_agentQueryNote is not null)
                         {
@@ -613,7 +613,7 @@
             case "agent-policy":
                 <div class="flex flex-col gap-3">
                     <div class="flex flex-wrap items-center gap-2">
-                        <KlyButton Label="@(_allowConfirm ? "AllowPolicy: Approve Submit" : "AllowPolicy: Block ConfirmRequired")" Size="KlySize.Sm" Color="@(_allowConfirm ? KlyColor.Success : KlyColor.Warning)" Variant="ButtonVariant.Soft" OnClick="@(() => _allowConfirm = !_allowConfirm)" />
+                        <KlyButton Label="@(_allowConfirm ? "AllowPolicy: Approve Submit" : "AllowPolicy: Block ConfirmRequired")" Size="KlySize.Sm" Color="@(_allowConfirm ? KlyColor.Success : KlyColor.Warning)" Variant="KlyButtonVariant.Soft" OnClick="@(() => _allowConfirm = !_allowConfirm)" />
                         <KlyButton Label="Run ActAsync([submit])" Size="KlySize.Sm" OnClick="@RunPolicySubmitDemo" />
                     </div>
                     <p class="font-mono text-xs text-(--klyroo-text-highlighted)">@_policyResultText</p>
@@ -624,9 +624,9 @@
                 <div class="flex flex-col gap-3">
                     <div class="flex flex-wrap items-center gap-2">
                         <KlyButton Label="Record Next State" Size="KlySize.Sm" OnClick="@RecordUndoStep" />
-                        <KlyButton Label="Undo" Size="KlySize.Sm" Color="KlyColor.Neutral" Variant="ButtonVariant.Outline" Disabled="@(!_undo.CanUndo)" OnClick="@(() => _undo.Undo())" />
-                        <KlyButton Label="Redo" Size="KlySize.Sm" Color="KlyColor.Neutral" Variant="ButtonVariant.Outline" Disabled="@(!_undo.CanRedo)" OnClick="@(() => _undo.Redo())" />
-                        <KlyButton Label="Clear History" Size="KlySize.Sm" Color="KlyColor.Neutral" Variant="ButtonVariant.Ghost" OnClick="@(() => _undo.Clear())" />
+                        <KlyButton Label="Undo" Size="KlySize.Sm" Color="KlyColor.Neutral" Variant="KlyButtonVariant.Outline" Disabled="@(!_undo.CanUndo)" OnClick="@(() => _undo.Undo())" />
+                        <KlyButton Label="Redo" Size="KlySize.Sm" Color="KlyColor.Neutral" Variant="KlyButtonVariant.Outline" Disabled="@(!_undo.CanRedo)" OnClick="@(() => _undo.Redo())" />
+                        <KlyButton Label="Clear History" Size="KlySize.Sm" Color="KlyColor.Neutral" Variant="KlyButtonVariant.Ghost" OnClick="@(() => _undo.Clear())" />
                     </div>
                     <div class="rounded-xl border border-(--klyroo-border) bg-(--klyroo-bg-muted)/40 p-3 font-mono text-xs">
                         Current: <strong class="text-(--klyroo-text-highlighted)">"@_undo.Current"</strong> · CanUndo: <strong>@_undo.CanUndo</strong> · CanRedo: <strong>@_undo.CanRedo</strong>
@@ -638,7 +638,7 @@
                 <div class="flex flex-col gap-4">
                     <div class="flex flex-wrap items-center gap-2">
                         <KlyButton Label="Run Cross-Controller Plan (Form + Dashboard)" Size="KlySize.Sm" OnClick="@RunMultiControllerPlanAsync" />
-                        <KlyButton Label="Reset Dashboard Filters via Agent" Size="KlySize.Sm" Color="KlyColor.Neutral" Variant="ButtonVariant.Outline" OnClick="@ResetMultiDashboardAsync" />
+                        <KlyButton Label="Reset Dashboard Filters via Agent" Size="KlySize.Sm" Color="KlyColor.Neutral" Variant="KlyButtonVariant.Outline" OnClick="@ResetMultiDashboardAsync" />
                     </div>
                     <div class="grid gap-3 lg:grid-cols-2 font-mono text-xs">
                         <div class="rounded-xl border border-(--klyroo-border) bg-(--klyroo-bg-muted)/40 p-3 space-y-1">
@@ -659,9 +659,9 @@
             case "agent-tools-diagnostics":
                 <div class="flex flex-col gap-4">
                     <div class="flex flex-wrap items-center gap-2">
-                        <KlyButton Label="Trigger: Not Found" Size="KlySize.Sm" Color="KlyColor.Neutral" Variant="ButtonVariant.Outline" OnClick="@(() => RunDiagStepAsync("unknown-control", "setValue", ["x"]))" />
-                        <KlyButton Label="Trigger: Unsupported Action" Size="KlySize.Sm" Color="KlyColor.Neutral" Variant="ButtonVariant.Outline" OnClick="@(() => RunDiagStepAsync("Project", "submit", null))" />
-                        <KlyButton Label="Trigger: Policy Refusal" Size="KlySize.Sm" Color="KlyColor.Error" Variant="ButtonVariant.Soft" OnClick="@(() => RunDiagStepAsync("Project Settings", "submit", null))" />
+                        <KlyButton Label="Trigger: Not Found" Size="KlySize.Sm" Color="KlyColor.Neutral" Variant="KlyButtonVariant.Outline" OnClick="@(() => RunDiagStepAsync("unknown-control", "setValue", ["x"]))" />
+                        <KlyButton Label="Trigger: Unsupported Action" Size="KlySize.Sm" Color="KlyColor.Neutral" Variant="KlyButtonVariant.Outline" OnClick="@(() => RunDiagStepAsync("Project", "submit", null))" />
+                        <KlyButton Label="Trigger: Policy Refusal" Size="KlySize.Sm" Color="KlyColor.Error" Variant="KlyButtonVariant.Soft" OnClick="@(() => RunDiagStepAsync("Project Settings", "submit", null))" />
                     </div>
                     <div class="grid gap-3 lg:grid-cols-2 font-mono text-xs">
                         <div class="rounded-xl border border-(--klyroo-border) bg-(--klyroo-bg-muted)/40 p-3 space-y-1">
@@ -742,7 +742,7 @@
     {
         var rules = new List<DataListFilterNode>
         {
-            new FilterRule("price", FilterOperator.Between, new FilterValue.Range(new FilterValue.Number(_qMin), new FilterValue.Number(_qMax)))
+            new FilterRule("price", FilterOperator.Between, new FilterValue.NumberRange(_qMin, _qMax))
         };
         if (_qCats.Count > 0) rules.Add(new FilterRule("category", FilterOperator.IsAnyOf, new FilterValue.List([.. _qCats])));
         var req = new DataListRequest(new DataListPaging.Offset(0, 10), [new DataListSort("price", Descending: true)], new DataListFilterGroup(FilterCombinator.And, rules), null);
@@ -795,8 +795,8 @@
     private void RunUrlCodecDemo()
     {
         IReadOnlyList<FilterRule> filters = _uOnlyAudio
-            ? [new FilterRule("category", FilterOperator.IsAnyOf, new FilterValue.List(["Audio"])), new FilterRule("price", FilterOperator.Between, new FilterValue.Range(new FilterValue.Number(50m), new FilterValue.Number(900m)))]
-            : [new FilterRule("price", FilterOperator.Between, new FilterValue.Range(new FilterValue.Number(50m), new FilterValue.Number(900m)))];
+            ? [new FilterRule("category", FilterOperator.IsAnyOf, new FilterValue.List(["Audio"])), new FilterRule("price", FilterOperator.Between, new FilterValue.NumberRange(50m, 900m))]
+            : [new FilterRule("price", FilterOperator.Between, new FilterValue.NumberRange(50m, 900m))];
         var state = new DataListState(_uSearch, filters, [new DataListSort("price", Descending: true)], _uPage, 25, _uLayout);
         var pairs = DataListStateQuery.ToQuery(state, QuerySchema, _uPrefix);
         _uQueryString = pairs.Count == 0 ? "(empty — all values match schema defaults)" : "?" + string.Join("&", pairs.Select(kv => $"{kv.Key}={kv.Value}"));

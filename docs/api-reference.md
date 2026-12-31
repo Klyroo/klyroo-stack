@@ -20,7 +20,7 @@ The registry of the twelve libraries of the Klyroo ecosystem. It maps a componen
 
 | Method | Returns | Description |
 | :--- | :--- | :--- |
-| `static GetModule(string idOrName)` | `KlyrooStackModule?` | Finds a module by its repository ID (e.g. `"klyroo-table"`) or package name (e.g. `"Klyroo.Table"`, or an add-on such as `"Klyroo.Form.DataAnnotations"`). |
+| `static GetModule(string idOrName)` | `KlyrooStackModule?` | Finds a module by its repository ID (e.g. `"klyroo-table"`) or package name (e.g. `"Klyroo.Table"`, a MAUI package such as `"Klyroo.Table.Maui"`, or an add-on such as `"Klyroo.Form.DataAnnotations"`). |
 | `static ResolveComponentModule(string componentOrControllerName)` | `KlyrooStackModule?` | Finds the owning `KlyrooStackModule` for a given component or controller name (case-insensitive). |
 
 ### Records
@@ -33,7 +33,7 @@ Describes one repository/module in the Klyroo ecosystem. `KlyrooStackModule.Repo
 
 | Constructor | Description |
 | :--- | :--- |
-| `KlyrooStackModule(string Id, string Name, string RepositoryPath, string SolutionFile, string? CorePackage, string UiPackage, string TemplateShortName, string SkillPath, string Summary, IReadOnlyList<string> KeyComponents, IReadOnlyList<string>? AddOnPackages = null, string AccentHex = "#ffd23f", string LandingPagePath = "")` | Describes one repository/module in the Klyroo ecosystem. `KlyrooStackModule.RepositoryPath`, `KlyrooStackModule.SolutionFile` and `KlyrooStackModule.SkillPath` are relative to the folder that holds the sibling Klyroo clones (for example `klyroo-ui/Klyroo.UI.slnx`). |
+| `KlyrooStackModule(string Id, string Name, string RepositoryPath, string SolutionFile, string? CorePackage, string UiPackage, string TemplateShortName, string SkillPath, string Summary, IReadOnlyList<string> KeyComponents, IReadOnlyList<string>? AddOnPackages = null, string AccentHex = "#ffd23f", string LandingPagePath = "", bool InMetaPackage = true, string? MauiPackage = null)` | Describes one repository/module in the Klyroo ecosystem. `KlyrooStackModule.RepositoryPath`, `KlyrooStackModule.SolutionFile` and `KlyrooStackModule.SkillPath` are relative to the folder that holds the sibling Klyroo clones (for example `klyroo-ui/Klyroo.UI.slnx`). |
 
 | Property | Type | Description |
 | :--- | :--- | :--- |
@@ -41,8 +41,10 @@ Describes one repository/module in the Klyroo ecosystem. `KlyrooStackModule.Repo
 | `AddOnPackages` (init) | `IReadOnlyList<string>?` | Optional packages of the library that `Klyroo.Stack` does not include (for example `Klyroo.UI.Server`); add them to an app that needs them. |
 | `CorePackage` (init) | `string?` | The headless package of the library, or null when it has none. |
 | `Id` (init) | `string` | The repository name, such as `klyroo-table`. |
+| `InMetaPackage` (init) | `bool` | Whether the library is included in the `Klyroo.Stack` meta-package and registered by `AddKlyrooStack()`. |
 | `KeyComponents` (init) | `IReadOnlyList<string>` | The main public types and components of the library, used by `KlyrooStackCatalog.ResolveComponentModule`. |
 | `LandingPagePath` (init) | `string` | The path of the library page on the documentation site, such as `/table`. |
+| `MauiPackage` (init) | `string?` | The native .NET MAUI package of the library (for example `Klyroo.UI.Maui`), or null when it has none. |
 | `Name` (init) | `string` | The library name, such as `Klyroo.Table`. |
 | `RepositoryPath` (init) | `string` | The repository folder, relative to the folder that holds the sibling clones. |
 | `SkillPath` (init) | `string` | The agent skill file of the repository, relative to the folder that holds the sibling clones. |

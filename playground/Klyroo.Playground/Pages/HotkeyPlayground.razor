@@ -17,8 +17,8 @@
             <PgSwitch Key="conflict" Label="Simulate 409 browser_exists" Hint="POST /v1/browsers returns 409 Conflict once; GetOrCreateBrowserAsync fetches existing_browser_id and checks ExternalId." @bind-Value="_simulateConflict" />
             <div class="flex flex-wrap gap-1.5 pt-1">
                 <KlyButton Label="Get or create" Size="KlySize.Xs" Color="KlyColor.Primary" OnClick="ProvisionBrowserAsync" Loading="_busy" />
-                <KlyButton Label="Wake" Size="KlySize.Xs" Variant="ButtonVariant.Outline" Color="KlyColor.Neutral" OnClick="WakeAsync" Disabled="@(_browser is null || _browser.State == "awake" || _busy)" />
-                <KlyButton Label="Sleep" Size="KlySize.Xs" Variant="ButtonVariant.Outline" Color="KlyColor.Neutral" OnClick="SleepAsync" Disabled="@(_browser is null || _browser.State == "asleep" || _busy)" />
+                <KlyButton Label="Wake" Size="KlySize.Xs" Variant="KlyButtonVariant.Outline" Color="KlyColor.Neutral" OnClick="WakeAsync" Disabled="@(_browser is null || _browser.State == "awake" || _busy)" />
+                <KlyButton Label="Sleep" Size="KlySize.Xs" Variant="KlyButtonVariant.Outline" Color="KlyColor.Neutral" OnClick="SleepAsync" Disabled="@(_browser is null || _browser.State == "asleep" || _busy)" />
             </div>
         </PgGroup>
 
@@ -29,9 +29,9 @@
             <PgSwitch Key="saveSignIn" Label="Save sign-in" Hint="Reuse the authenticated session in future runs." @bind-Value="_saveSignIn" />
             <div class="flex flex-wrap gap-1.5 pt-1">
                 <KlyButton Label="Create ask" Size="KlySize.Xs" Color="KlyColor.Primary" OnClick="CreateAskAsync" Disabled="@(_browser is null || _busy)" />
-                <KlyButton Label="Renew link" Size="KlySize.Xs" Variant="ButtonVariant.Outline" Color="KlyColor.Neutral" OnClick="RenewAskLinkAsync" Disabled="@(_ask is null || _ask.Status != "waiting" || _busy)" />
-                <KlyButton Label="Complete (user)" Size="KlySize.Xs" Variant="ButtonVariant.Outline" Color="KlyColor.Success" OnClick="SimulateUserCompletedAskAsync" Disabled="@(_ask is null || _ask.Status != "waiting" || _busy)" />
-                <KlyButton Label="Cancel ask" Size="KlySize.Xs" Variant="ButtonVariant.Outline" Color="KlyColor.Error" OnClick="CancelAskAsync" Disabled="@(_ask is null || _ask.Status != "waiting" || _busy)" />
+                <KlyButton Label="Renew link" Size="KlySize.Xs" Variant="KlyButtonVariant.Outline" Color="KlyColor.Neutral" OnClick="RenewAskLinkAsync" Disabled="@(_ask is null || _ask.Status != "waiting" || _busy)" />
+                <KlyButton Label="Complete (user)" Size="KlySize.Xs" Variant="KlyButtonVariant.Outline" Color="KlyColor.Success" OnClick="SimulateUserCompletedAskAsync" Disabled="@(_ask is null || _ask.Status != "waiting" || _busy)" />
+                <KlyButton Label="Cancel ask" Size="KlySize.Xs" Variant="KlyButtonVariant.Outline" Color="KlyColor.Error" OnClick="CancelAskAsync" Disabled="@(_ask is null || _ask.Status != "waiting" || _busy)" />
             </div>
         </PgGroup>
 
@@ -39,9 +39,9 @@
             <PgSelect Key="embedMode" Label="Embed mode" T="string" Options="_embedModes" @bind-Value="_embedMode" />
             <PgSelect Key="embedTtl" Label="Embed lifetime" Hint="The embed stops working after this time." T="string" Options="_embedTtls" @bind-Value="_embedExpiresIn" />
             <div class="flex flex-wrap gap-1.5 pt-1">
-                <KlyButton Label="Mint embed" Size="KlySize.Xs" Variant="ButtonVariant.Outline" Color="KlyColor.Neutral" OnClick="CreateEmbedAsync" Disabled="@(_browser is null || _busy)" />
-                <KlyButton Label="Revoke embed" Size="KlySize.Xs" Variant="ButtonVariant.Ghost" Color="KlyColor.Neutral" OnClick="RevokeEmbedAsync" Disabled="@(_embed is null || _busy)" />
-                <KlyButton Label="Mint scoped key" Size="KlySize.Xs" Variant="ButtonVariant.Outline" Color="KlyColor.Neutral" OnClick="CreateAgentKeyAsync" Disabled="@(_browser is null || _busy)" />
+                <KlyButton Label="Mint embed" Size="KlySize.Xs" Variant="KlyButtonVariant.Outline" Color="KlyColor.Neutral" OnClick="CreateEmbedAsync" Disabled="@(_browser is null || _busy)" />
+                <KlyButton Label="Revoke embed" Size="KlySize.Xs" Variant="KlyButtonVariant.Ghost" Color="KlyColor.Neutral" OnClick="RevokeEmbedAsync" Disabled="@(_embed is null || _busy)" />
+                <KlyButton Label="Mint scoped key" Size="KlySize.Xs" Variant="KlyButtonVariant.Outline" Color="KlyColor.Neutral" OnClick="CreateAgentKeyAsync" Disabled="@(_browser is null || _busy)" />
             </div>
         </PgGroup>
 
@@ -50,7 +50,7 @@
             <PgSelect Key="webhookCase" Label="Delivery scenario" T="string" Options="_webhookCases" @bind-Value="_webhookScenario" />
             <div class="flex flex-wrap gap-1.5 pt-1">
                 <KlyButton Label="Deliver &amp; verify" Size="KlySize.Xs" Color="KlyColor.Primary" OnClick="VerifyWebhookDelivery" />
-                <KlyButton Label="Clear dedupe set" Size="KlySize.Xs" Variant="ButtonVariant.Ghost" Color="KlyColor.Neutral" OnClick="ClearDedupe" Disabled="@(_processedEventIds.Count == 0)" />
+                <KlyButton Label="Clear dedupe set" Size="KlySize.Xs" Variant="KlyButtonVariant.Ghost" Color="KlyColor.Neutral" OnClick="ClearDedupe" Disabled="@(_processedEventIds.Count == 0)" />
             </div>
         </PgGroup>
     </Knobs>
@@ -92,7 +92,7 @@
                     <div class="min-w-0 border-t border-(--klyroo-border) pt-3">
                         <div class="mb-2 flex flex-wrap items-center justify-between gap-2">
                             <p class="m-0 text-xs font-semibold uppercase tracking-wide text-(--klyroo-text-dimmed)">Scoped browser agent key (@_agentKey.Id)</p>
-                            <KlyButton Label="Revoke key" Size="KlySize.Xs" Variant="ButtonVariant.Ghost" Color="KlyColor.Error" OnClick="RevokeAgentKeyAsync" />
+                            <KlyButton Label="Revoke key" Size="KlySize.Xs" Variant="KlyButtonVariant.Ghost" Color="KlyColor.Error" OnClick="RevokeAgentKeyAsync" />
                         </div>
                         <KlySecretBlock Label="@($"Scoped to {_agentKey.Browser} · shown once")" Value="@(_agentKey.Secret ?? "revoked")" />
                     </div>

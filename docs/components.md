@@ -109,7 +109,7 @@
 - [DropdownMenu](https://ui.klyroo.xyz/components/dropdown-menu/)\
   A menu of actions and links, navigable with the keyboard.
 - [Toast](https://ui.klyroo.xyz/components/toast/)\
-  Brief notifications, raised from .NET through IToastService.
+  Brief notifications, raised from .NET through IKlyToastService.
 - [Drawer](https://ui.klyroo.xyz/components/drawer/)\
   A sheet docked to the bottom, top, left or right edge, on the native modal dialog.
 - [Slideover](https://ui.klyroo.xyz/components/slideover/)\

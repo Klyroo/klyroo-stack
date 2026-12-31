@@ -1,16 +1,16 @@
 @page "/customers/{Id:int}"
 @inject CustomerStore Store
 @inject FormService Forms
-@inject IToastService Toasts
+@inject IKlyToastService Toasts
 
 <PageTitle>@(_customer?.Name ?? "Customer") - @AppInfo.Name</PageTitle>
 
 <AppPage Title="@(_customer?.Name ?? "Customer not found")">
     <Actions>
-        <KlyButton Label="All customers" Href="customers" Variant="ButtonVariant.Ghost" Color="KlyColor.Neutral" />
+        <KlyButton Label="All customers" Href="customers" Variant="KlyButtonVariant.Ghost" Color="KlyColor.Neutral" />
         @if (_customer is not null)
         {
-            <KlyButton Label="Edit" Variant="ButtonVariant.Outline" OnClick="EditAsync">
+            <KlyButton Label="Edit" Variant="KlyButtonVariant.Outline" OnClick="EditAsync">
                 <LeadingIcon>@KlyIcons.Named("pencil")</LeadingIcon>
             </KlyButton>
         }
@@ -51,7 +51,7 @@
     private Customer? _customer;
     private IReadOnlyList<KlyFact> _facts = [];
     private IReadOnlyList<KlyTimelineItem> _history = [];
-    private IReadOnlyList<KlyActionItem> _backActions = [new KlyActionItem("All customers") { Href = "customers", Variant = ButtonVariant.Solid, Color = KlyColor.Primary }];
+    private IReadOnlyList<KlyActionItem> _backActions = [new KlyActionItem("All customers") { Href = "customers", Variant = KlyButtonVariant.Solid, Color = KlyColor.Primary }];
 
     private string HealthText => _customer is { Health: < 50 } ? "Usage dropped for two months: call the owner of the account." : "Usage is steady: nothing to do.";
 

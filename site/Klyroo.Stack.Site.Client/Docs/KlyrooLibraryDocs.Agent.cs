@@ -208,7 +208,7 @@ public static partial class KlyrooLibraryDocs
                                 <KlyModal @bind-Open="_askOpen" Title="Approve AI Action?">
                                     <p>Allow assistant to run <code>@_pendingStep?.Action</code> on <strong>@_pendingStep?.Ref</strong>?</p>
                                     <div class="mt-4 flex justify-end gap-2">
-                                        <KlyButton Label="Reject" Variant="ButtonVariant.Outline" OnClick="@(() => Resolve(false))" />
+                                        <KlyButton Label="Reject" Variant="KlyButtonVariant.Outline" OnClick="@(() => Resolve(false))" />
                                         <KlyButton Label="Approve" Color="KlyColor.Primary" OnClick="@(() => Resolve(true))" />
                                     </div>
                                 </KlyModal>

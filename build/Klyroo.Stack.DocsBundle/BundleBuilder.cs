@@ -43,7 +43,7 @@ public static class BundleBuilder
 
     /// <summary>The NuGet package of a component when it is not Klyroo.UI: the assembly of its first type from a sister package (<c>Klyroo.Table</c>).</summary>
     private static string? PackageOf(ComponentDoc component) =>
-        component.Api.Select(t => t.Assembly.GetName().Name).FirstOrDefault(name => name != typeof(KlyButton).Assembly.GetName().Name);
+        component.Api.Select(t => t.Assembly.GetName().Name).FirstOrDefault(name => name is not ("Klyroo.UI" or "Klyroo.UI.Tokens"));
 
     private static string Version()
     {
@@ -205,10 +205,21 @@ public static class BundleBuilder
 
     private static List<ThemeEntry> ThemesOf(KlyrooOptions options, IEnumerable<Type>? extensions)
     {
-        var themes = KlyrooOptions.NamedThemesOf(options).Select(p => new ThemeEntry(p.Key, p.Value, null)).ToList();
+        // Only this build-time generator needs property names. Runtime theme discovery stays reflection-free.
+        static IEnumerable<ThemeEntry> Read(object instance, Type? owner)
+        {
+            foreach (var property in instance.GetType().GetProperties(BindingFlags.Instance | BindingFlags.Public))
+            {
+                if (property.PropertyType == typeof(ComponentTheme) && property.GetValue(instance) is ComponentTheme theme)
+                    yield return new ThemeEntry(property.Name, theme, owner);
+            }
+        }
+
+        var themes = Read(options, null).ToList();
         foreach (var extension in extensions ?? [])
         {
-            themes.AddRange(KlyrooOptions.NamedThemesOf(options.Extension(extension)).Select(p => new ThemeEntry(p.Key, p.Value, extension)));
+            var instance = Activator.CreateInstance(extension) ?? throw new InvalidOperationException($"Cannot create {extension}.");
+            themes.AddRange(Read(instance, extension));
         }
         return themes;
     }

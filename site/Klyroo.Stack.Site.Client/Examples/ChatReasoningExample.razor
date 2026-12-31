@@ -5,7 +5,7 @@
         The question is about streaming, so an <code>IAsyncEnumerable</code> fits. I will describe appending tokens, then rendering again.
     </KlyChatReasoning>
     <div class="flex flex-col items-start gap-2">
-        <KlyButton Label="Think out loud" Size="KlySize.Sm" Variant="ButtonVariant.Outline" Color="KlyColor.Neutral" Loading="_thinking" OnClick="Think" data-testid="chat-reasoning-run" />
+        <KlyButton Label="Think out loud" Size="KlySize.Sm" Variant="KlyButtonVariant.Outline" Color="KlyColor.Neutral" Loading="_thinking" OnClick="Think" data-testid="chat-reasoning-run" />
         <KlyChatReasoning Streaming="_thinking" AutoCloseDelay="800" data-testid="chat-reasoning-live">
             @_thought
         </KlyChatReasoning>

@@ -1,7 +1,7 @@
 <div class="flex w-full max-w-xs flex-col gap-3">
     <KlySwitch @bind-Value="_failing" Label="The source is down" data-testid="remote-input-fail" />
     <KlyFormField Label="Look up a country">
-        <KlyInputMenu OptionsProvider="_source.ByPage" PageSize="20" MinLength="2" Placeholder="Type two letters" @bind-Value="_text" data-testid="remote-input-error" />
+        <KlyInputMenu TValue="string" OptionsProvider="_source.ByPage" PageSize="20" MinLength="2" Placeholder="Type two letters" Value="@_text" ValueChanged="@(v => _text = v)" data-testid="remote-input-error" />
     </KlyFormField>
     <p class="text-sm text-(--klyroo-text-muted)" data-testid="remote-input-error-state">Text: @(_text ?? "none")</p>
     <p class="text-sm text-(--klyroo-text-muted)" data-testid="remote-input-error-requests">Source calls: @_source.Requests</p>

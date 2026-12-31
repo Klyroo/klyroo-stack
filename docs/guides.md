@@ -364,7 +364,7 @@ The providers have to sit in the layout, inside `KlyApp`, because the services o
 
 ```razor
 @inject FormService Forms
-@inject IToastService Toasts
+@inject IKlyToastService Toasts
 
 <KlyButton Label="Add a note" OnClick="AddNoteAsync" />
 

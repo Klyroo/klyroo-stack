@@ -177,7 +177,7 @@
                 @switch (_component)
                 {
                     case "button":
-                        <KlyButton Label="@_label" Variant="Enum.Parse<ButtonVariant>(_variant)" Color="new KlyColor(_color)" Size="_size" Disabled="_disabled" Loading="_loading" Block="_block" LeadingIcon="@(_leading ? _check : null)" TrailingIcon="@(_trailing ? _arrow : null)" />
+                        <KlyButton Label="@_label" Variant="Enum.Parse<KlyButtonVariant>(_variant)" Color="new KlyColor(_color)" Size="_size" Disabled="_disabled" Loading="_loading" Block="_block" LeadingIcon="@(_leading ? _check : null)" TrailingIcon="@(_trailing ? _arrow : null)" />
                         break;
                     case "badge":
                         <KlyBadge Label="@_label" Variant="Enum.Parse<KlyVariant>(_variant)" Color="new KlyColor(_color)" Size="_size" LeadingIcon="@(_leading ? _check : null)" TrailingIcon="@(_trailing ? _arrow : null)" />
@@ -186,7 +186,7 @@
                         <div class="w-full max-w-xl"><KlyAlert Title="@_label" Description="@_description" Variant="Enum.Parse<KlyVariant>(_variant)" Color="new KlyColor(_color)" Close="_close" /></div>
                         break;
                     case "input":
-                        <div class="w-full max-w-sm"><KlyInput Placeholder="@_placeholder" Variant="Enum.Parse<FieldVariant>(_variant)" Size="_size" Disabled="_disabled" aria-label="Sample field" /></div>
+                        <div class="w-full max-w-sm"><KlyInput Placeholder="@_placeholder" Variant="Enum.Parse<KlyFieldVariant>(_variant)" Size="_size" Disabled="_disabled" aria-label="Sample field" /></div>
                         break;
                     case "switch":
                         <KlySwitch Label="@_label" Color="new KlyColor(_color)" Size="_size" Disabled="_disabled" Value="_on" ValueChanged="v => _on = v" />
@@ -197,7 +197,7 @@
                     case "loading":
                         <div class="flex w-full max-w-md flex-col items-center gap-6">
                             <Loaders Kind="@_loader" Loading="_loading" Color="new KlyColor(_color)" Animation="_animation" />
-                            <KlyButton Label="Load it again" Size="KlySize.Xs" Variant="ButtonVariant.Outline" Color="KlyColor.Neutral" OnClick="LoadAgainAsync" Disabled="_reloading" />
+                            <KlyButton Label="Load it again" Size="KlySize.Xs" Variant="KlyButtonVariant.Outline" Color="KlyColor.Neutral" OnClick="LoadAgainAsync" Disabled="_reloading" />
                         </div>
                         break;
                     case "avatar":
@@ -207,7 +207,7 @@
                         <div class="w-full max-w-md">@Block(_component, Look)</div>
                         break;
                     default:
-                        <div class="w-full max-w-xl"><KlyTabs Items="_tabItems" Variant="Enum.Parse<TabsVariant>(_variant)" Color="new KlyColor(_color)" Orientation="_orientation" AriaLabel="Sample tabs" /></div>
+                        <div class="w-full max-w-xl"><KlyTabs Items="_tabItems" Variant="Enum.Parse<KlyTabsVariant>(_variant)" Color="new KlyColor(_color)" Orientation="_orientation" AriaLabel="Sample tabs" /></div>
                         break;
                 }
             </div>
@@ -411,14 +411,14 @@
     private RenderFragment BlockSample((string Value, string Column) look) => Block(_component, look.Value);
 
     private RenderFragment LookSample((string Value, string Column) look) => _component == "button"
-        ? @<KlyButton Label="Save" Size="KlySize.Sm" Color="new KlyColor(look.Value)" Variant="Enum.Parse<ButtonVariant>(look.Column)" />
+        ? @<KlyButton Label="Save" Size="KlySize.Sm" Color="new KlyColor(look.Value)" Variant="Enum.Parse<KlyButtonVariant>(look.Column)" />
         : @<KlyBadge Label="@(_label.Length is 0 or > 12 ? "New" : _label)" Color="new KlyColor(look.Value)" Variant="Enum.Parse<KlyVariant>(look.Column)" />;
 
     private RenderFragment VariantSample((string Value, string Column) look) => _component switch
     {
         "alert" => @<KlyAlert Title="@_label" Description="@_description" Variant="Enum.Parse<KlyVariant>(look.Value)" Color="new KlyColor(_color)" />,
-        "input" => @<KlyInput Placeholder="@_placeholder" Variant="Enum.Parse<FieldVariant>(look.Value)" Size="_size" aria-label="@look.Value" />,
-        _ => @<KlyTabs Items="_tabItems" Variant="Enum.Parse<TabsVariant>(look.Value)" Color="new KlyColor(_color)" Orientation="_orientation" AriaLabel="@look.Value" />,
+        "input" => @<KlyInput Placeholder="@_placeholder" Variant="Enum.Parse<KlyFieldVariant>(look.Value)" Size="_size" aria-label="@look.Value" />,
+        _ => @<KlyTabs Items="_tabItems" Variant="Enum.Parse<KlyTabsVariant>(look.Value)" Color="new KlyColor(_color)" Orientation="_orientation" AriaLabel="@look.Value" />,
     };
 
     private RenderFragment ColorSample((string Value, string Column) look) => _component == "switch"
@@ -427,7 +427,7 @@
 
     private RenderFragment SizeSample((string Value, string Column) look) => _component switch
     {
-        "button" => @<KlyButton Label="Save" Size="Enum.Parse<KlySize>(look.Value)" Color="new KlyColor(_color)" Variant="Enum.Parse<ButtonVariant>(_variant)" />,
+        "button" => @<KlyButton Label="Save" Size="Enum.Parse<KlySize>(look.Value)" Color="new KlyColor(_color)" Variant="Enum.Parse<KlyButtonVariant>(_variant)" />,
         "badge" => @<KlyBadge Label="@(_label.Length is 0 or > 12 ? "New" : _label)" Size="Enum.Parse<KlySize>(look.Value)" Color="new KlyColor(_color)" Variant="Enum.Parse<KlyVariant>(_variant)" />,
         _ => @<KlyAvatar Alt="@_label" Size="Enum.Parse<KlySize>(look.Value)" />,
     };
@@ -489,9 +489,9 @@
 
     private IReadOnlyList<PgOption<string>> VariantOptions => _component switch
     {
-        "button" => PgOptions.Of<ButtonVariant>().Select(o => new PgOption<string>(o.Value.ToString(), o.Label, o.Token)).ToList(),
-        "input" => PgOptions.Of<FieldVariant>().Select(o => new PgOption<string>(o.Value.ToString(), o.Label, o.Token)).ToList(),
-        "tabs" => PgOptions.Of<TabsVariant>().Select(o => new PgOption<string>(o.Value.ToString(), o.Label, o.Token)).ToList(),
+        "button" => PgOptions.Of<KlyButtonVariant>().Select(o => new PgOption<string>(o.Value.ToString(), o.Label, o.Token)).ToList(),
+        "input" => PgOptions.Of<KlyFieldVariant>().Select(o => new PgOption<string>(o.Value.ToString(), o.Label, o.Token)).ToList(),
+        "tabs" => PgOptions.Of<KlyTabsVariant>().Select(o => new PgOption<string>(o.Value.ToString(), o.Label, o.Token)).ToList(),
         _ => PgOptions.Of<KlyVariant>().Select(o => new PgOption<string>(o.Value.ToString(), o.Label, o.Token)).ToList(),
     };
 
@@ -609,7 +609,7 @@
         switch (_component)
         {
             case "button":
-                sb.Append($"<KlyButton Label=\"{_label}\"{(_variant == "Solid" ? "" : $" Variant=\"ButtonVariant.{_variant}\"")}{color}{size}{(_disabled ? " Disabled=\"true\"" : "")}{(_loading ? " Loading=\"true\"" : "")}{(_block ? " Block=\"true\"" : "")}");
+                sb.Append($"<KlyButton Label=\"{_label}\"{(_variant == "Solid" ? "" : $" Variant=\"KlyButtonVariant.{_variant}\"")}{color}{size}{(_disabled ? " Disabled=\"true\"" : "")}{(_loading ? " Loading=\"true\"" : "")}{(_block ? " Block=\"true\"" : "")}");
                 AppendIcons(sb, "KlyButton");
                 break;
             case "badge":
@@ -620,7 +620,7 @@
                 sb.Append($"<KlyAlert Title=\"{_label}\" Description=\"{_description}\"{(_variant == "Soft" ? "" : $" Variant=\"KlyVariant.{_variant}\"")}{color}{(_close ? " Close=\"true\"" : "")} />\n");
                 break;
             case "input":
-                sb.Append($"<KlyInput Placeholder=\"{_placeholder}\"{(_variant == "Outline" ? "" : $" Variant=\"FieldVariant.{_variant}\"")}{size}{(_disabled ? " Disabled=\"true\"" : "")} />\n");
+                sb.Append($"<KlyInput Placeholder=\"{_placeholder}\"{(_variant == "Outline" ? "" : $" Variant=\"KlyFieldVariant.{_variant}\"")}{size}{(_disabled ? " Disabled=\"true\"" : "")} />\n");
                 break;
             case "switch":
                 sb.Append($"<KlySwitch Label=\"{_label}\"{color}{size}{(_disabled ? " Disabled=\"true\"" : "")} @bind-Value=\"_on\" />\n");
@@ -682,7 +682,7 @@
                 sb.Append("@code {\n    private static readonly TimeSpan Paris = TimeSpan.FromHours(1);\n    private readonly DateTimeOffset _now = new(2026, 3, 12, 9, 30, 0, Paris);\n    private readonly KlyTimelineItem[] _events =\n    [\n        new(\"Standup\") { At = new(2026, 3, 12, 9, 0, 0, Paris), EndAt = new(2026, 3, 12, 9, 30, 0, Paris), State = KlyTimelineState.Done },\n        new(\"Design review\") { At = new(2026, 3, 12, 14, 0, 0, Paris), EndAt = new(2026, 3, 12, 15, 30, 0, Paris), Actor = \"Alice\" },\n        new(\"Conference\") { At = new(2026, 3, 14, 0, 0, 0, Paris), EndAt = new(2026, 3, 16, 0, 0, 0, Paris) },\n        new(\"Book the venue\"),\n    ];\n}\n");
                 break;
             default:
-                sb.Append("<KlyTabs Items=\"_tabs\"" + (_variant == "Pill" ? "" : $" Variant=\"TabsVariant.{_variant}\"") + color + (_orientation == KlyOrientation.Vertical ? " Orientation=\"KlyOrientation.Vertical\"" : "") + " />\n\n");
+                sb.Append("<KlyTabs Items=\"_tabs\"" + (_variant == "Pill" ? "" : $" Variant=\"KlyTabsVariant.{_variant}\"") + color + (_orientation == KlyOrientation.Vertical ? " Orientation=\"KlyOrientation.Vertical\"" : "") + " />\n\n");
                 sb.Append(TabsCode);
                 break;
         }

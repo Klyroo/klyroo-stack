@@ -74,7 +74,7 @@ public static partial class Catalog
             [new("Dropdown menu", typeof(Examples.DropdownMenuExample), "An item is an action or a link. KlyMenuItem.Heading titles a group and KlyMenuItem.Separator draws a line; the Kind of an item (KlyMenuItemKind) tells them apart."),
              new("Submenus", typeof(Examples.DropdownMenuSubmenuExample), "An item with Children opens a nested menu: right arrow, Enter, a click or a pause of the pointer opens it, left arrow or Escape closes it.")],
             [typeof(KlyDropdownMenu)]),
-        new("toast", "Toast", "Overlay", "Brief notifications, raised from .NET through IToastService.",
+        new("toast", "Toast", "Overlay", "Brief notifications, raised from .NET through IKlyToastService.",
             [new("Toasts", typeof(Examples.ToastExample))], [typeof(KlyToaster)]),
 
         new("tabs", "Tabs", "Navigation", "WAI-ARIA tabs with automatic activation.",

@@ -4,8 +4,8 @@
 <div class="flex w-full max-w-xl flex-col gap-3" data-testid="chat-prompt-example">
     @foreach (var (text, reply) in _exchanges)
     {
-        <KlyChatMessage Role="ChatRole.User" Text="@text" data-testid="chat-prompt-sent" />
-        <KlyChatMessage Role="ChatRole.Assistant" Text="@reply" data-testid="chat-prompt-reply" />
+        <KlyChatMessage Role="KlyChatRole.User" Text="@text" data-testid="chat-prompt-sent" />
+        <KlyChatMessage Role="KlyChatRole.Assistant" Text="@reply" data-testid="chat-prompt-reply" />
     }
     <KlyChatPrompt FormName="chat-prompt-ssr" OnSubmit="Send" Placeholder="Write a message..." data-testid="chat-prompt" />
 </div>

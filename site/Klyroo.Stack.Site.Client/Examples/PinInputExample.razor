@@ -3,7 +3,7 @@
         <KlyPinInput Length="6" @bind-Value="_code" />
     </KlyFormField>
     <KlyFormField Label="Secret PIN">
-        <KlyPinInput Length="4" Mask Type="PinInputType.Alphanumeric" Size="KlySize.Lg" />
+        <KlyPinInput Length="4" Mask Type="KlyPinInputType.Alphanumeric" Size="KlySize.Lg" />
     </KlyFormField>
     <p class="text-sm text-(--klyroo-text-muted)" data-testid="pin-state">Code: @(string.IsNullOrEmpty(_code) ? "none" : _code)</p>
 </div>

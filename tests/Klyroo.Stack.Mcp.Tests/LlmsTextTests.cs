@@ -83,7 +83,7 @@ public partial class LlmsTextTests
             Assert.All(component.Api, api => Assert.Contains($"### {api.Name}", full));
         }
         foreach (var guide in TestSupport.Bundle.Guides) Assert.Contains($"## {guide.Title}", full);
-        Assert.Contains("`Variant`: `ButtonVariant` = `ButtonVariant.Solid`", full);
+        Assert.Contains("`Variant`: `KlyButtonVariant` = `KlyButtonVariant.Solid`", full);
     }
 
     [Fact]

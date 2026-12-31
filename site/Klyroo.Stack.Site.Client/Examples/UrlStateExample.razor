@@ -10,7 +10,7 @@
        Without interactivity the same field is a GET form that carries the other keys as hidden fields. *@
     @if (RendererInfo.IsInteractive)
     {
-        <KlyInput Value="@State.Q" ValueChanged="OnSearch" Debounce="300" ClearOnEscape Type="InputType.Search" Placeholder="Search tasks" aria-label="Search" data-testid="url-q" />
+        <KlyInput Value="@State.Q" ValueChanged="OnSearch" Debounce="300" ClearOnEscape Type="KlyInputType.Search" Placeholder="Search tasks" aria-label="Search" data-testid="url-q" />
     }
     else
     {
@@ -19,8 +19,8 @@
             {
                 <input type="hidden" name="@key" value="@value" />
             }
-            <KlyInput Value="@State.Q" Name="q" Type="InputType.Search" Placeholder="Search tasks" aria-label="Search" data-testid="url-q" />
-            <KlyButton Type="ButtonType.Submit" Label="Search" />
+            <KlyInput Value="@State.Q" Name="q" Type="KlyInputType.Search" Placeholder="Search tasks" aria-label="Search" data-testid="url-q" />
+            <KlyButton Type="KlyButtonType.Submit" Label="Search" />
         </form>
     }
 
@@ -30,21 +30,21 @@
         {
             var active = State.Status == status;
             <KlyButton Href="@Group.HrefWith(State with { Status = status, Page = 1 })" Label="@status.ToString()"
-                      Variant="@(active ? ButtonVariant.Solid : ButtonVariant.Outline)" Color="KlyColor.Neutral"
+                      Variant="@(active ? KlyButtonVariant.Solid : KlyButtonVariant.Outline)" Color="KlyColor.Neutral"
                       aria-current="@(active ? "true" : null)" data-testid="@($"url-status-{status.ToString().ToLowerInvariant()}")" />
         }
-        <KlyButton Href="@Group.HrefWith(new DemoState())" Label="Clear" Variant="ButtonVariant.Ghost" Color="KlyColor.Neutral" data-testid="url-clear" />
+        <KlyButton Href="@Group.HrefWith(new DemoState())" Label="Clear" Variant="KlyButtonVariant.Ghost" Color="KlyColor.Neutral" data-testid="url-clear" />
         @* Writes the state, then leaves for another page in the same handler: the write must not bring the user back. *@
-        <KlyButton Label="Write and leave" Variant="ButtonVariant.Ghost" Color="KlyColor.Neutral" OnClick="WriteAndLeave" data-testid="url-leave" />
+        <KlyButton Label="Write and leave" Variant="KlyButtonVariant.Ghost" Color="KlyColor.Neutral" OnClick="WriteAndLeave" data-testid="url-leave" />
     </nav>
 
     @* A button writes the state itself: one write, one history entry. *@
     <div class="flex items-center gap-3">
-        <KlyButton Label="@(State.Desc ? "Z to A" : "A to Z")" Variant="ButtonVariant.Soft" Color="KlyColor.Neutral" OnClick="ToggleSort" data-testid="url-sort" />
+        <KlyButton Label="@(State.Desc ? "Z to A" : "A to Z")" Variant="KlyButtonVariant.Soft" Color="KlyColor.Neutral" OnClick="ToggleSort" data-testid="url-sort" />
         <span class="text-sm text-(--klyroo-text-muted)">Page <span data-testid="url-page">@State.Page</span> of @Pages</span>
-        <KlyButton Href="@Group.HrefWith(State with { Page = Math.Max(1, State.Page - 1) })" Label="Previous" Variant="ButtonVariant.Outline" Color="KlyColor.Neutral"
+        <KlyButton Href="@Group.HrefWith(State with { Page = Math.Max(1, State.Page - 1) })" Label="Previous" Variant="KlyButtonVariant.Outline" Color="KlyColor.Neutral"
                   Disabled="@(State.Page <= 1)" data-testid="url-previous" />
-        <KlyButton Href="@Group.HrefWith(State with { Page = Math.Min(Pages, State.Page + 1) })" Label="Next" Variant="ButtonVariant.Outline" Color="KlyColor.Neutral"
+        <KlyButton Href="@Group.HrefWith(State with { Page = Math.Min(Pages, State.Page + 1) })" Label="Next" Variant="KlyButtonVariant.Outline" Color="KlyColor.Neutral"
                   Disabled="@(State.Page >= Pages)" data-testid="url-next" />
     </div>
 

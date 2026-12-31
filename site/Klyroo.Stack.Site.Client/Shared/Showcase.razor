@@ -75,8 +75,8 @@
         [
             "<KlyTabs Items=\"tabs\"",
             "        @bind-Value=\"tab\"",
-            "        Variant=\"TabsVariant.Link\" />",
-        ], 1, @<div class="w-64"><KlyTabs Variant="TabsVariant.Link" AriaLabel="Project" Value="@_tab" ValueChanged="OnTab"
+            "        Variant=\"KlyTabsVariant.Link\" />",
+        ], 1, @<div class="w-64"><KlyTabs Variant="KlyTabsVariant.Link" AriaLabel="Project" Value="@_tab" ValueChanged="OnTab"
                     Items="@([new("Overview") { Value = "overview", Content = TabText("Overview") }, new("Activity") { Value = "activity", Content = TabText("Activity") }, new("Settings") { Value = "settings", Content = TabText("Settings") }])" /></div>)),
 
         Item(new("menu", "DropdownMenu", "RowActions.razor",
@@ -85,7 +85,7 @@
             "                OnSelect=\"Run\">",
             "    <KlyButton Label=\"Actions\" />",
             "</KlyDropdownMenu>",
-        ], 1, @<KlyDropdownMenu Items="Menu" OnSelect="OnMenu"><KlyButton Label="Actions" Color="KlyColor.Neutral" Variant="ButtonVariant.Outline" TrailingIcon='KlyIcons.Named("chevron-down")' /></KlyDropdownMenu>)),
+        ], 1, @<KlyDropdownMenu Items="Menu" OnSelect="OnMenu"><KlyButton Label="Actions" Color="KlyColor.Neutral" Variant="KlyButtonVariant.Outline" TrailingIcon='KlyIcons.Named("chevron-down")' /></KlyDropdownMenu>)),
 
         Item(new("switch", "Switch", "Preferences.razor",
         [

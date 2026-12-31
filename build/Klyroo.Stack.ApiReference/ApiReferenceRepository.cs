@@ -17,7 +17,7 @@ public sealed record ApiReferenceRepository(string Name, string Title, IReadOnly
     /// <summary>The thirteen repositories, each with its documented projects.</summary>
     public static IReadOnlyList<ApiReferenceRepository> All { get; } =
     [
-        new("klyroo-ui", "Klyroo.UI", ["Klyroo.UI", "Klyroo.UI.Server", "Klyroo.UI.Images", "Klyroo.UI.Images.Local"]),
+        new("klyroo-ui", "Klyroo.UI", ["Klyroo.UI", "Klyroo.UI.Tokens", "Klyroo.UI.Server", "Klyroo.UI.Images", "Klyroo.UI.Images.Local"]),
         new("klyroo-hotkey", "Klyroo.Hotkey", ["Klyroo.Hotkey"]),
         new("klyroo-query", "Klyroo.Query", ["Klyroo.Query.Core", "Klyroo.Query.EntityFrameworkCore", "Klyroo.Query"]),
         new("klyroo-db", "Klyroo.DB", ["Klyroo.DB.Core", "Klyroo.DB", "Klyroo.DB.Sqlite"]),

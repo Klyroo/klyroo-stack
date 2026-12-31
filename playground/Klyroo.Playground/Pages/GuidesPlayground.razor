@@ -64,12 +64,12 @@
                         </div>
                         @if (!_missing || _component != "tour")
                         {
-                            <KlyButton Label="Invite" Variant="ButtonVariant.Outline" Color="KlyColor.Neutral" data-guide="invite" OnClick="@(() => _invited++)" />
+                            <KlyButton Label="Invite" Variant="KlyButtonVariant.Outline" Color="KlyColor.Neutral" data-guide="invite" OnClick="@(() => _invited++)" />
                         }
                     </div>
                     <form class="flex flex-wrap items-end gap-2" data-guide="project-form" @onsubmit="AddProjectAsync">
                         <div class="min-w-0 flex-1"><KlyInput @bind-Value="_name" Placeholder="Name of the project" aria-label="Name of the project" /></div>
-                        <KlyButton Type="ButtonType.Submit" Label="Add project" data-guide="add-project" />
+                        <KlyButton Type="KlyButtonType.Submit" Label="Add project" data-guide="add-project" />
                     </form>
                     <ul class="m-0 grid list-none gap-1 p-0" data-guide="project-list" aria-label="Projects">
                         @foreach (var project in _projects.Where(p => p.Contains(_search.Trim(), StringComparison.OrdinalIgnoreCase)))
@@ -86,7 +86,7 @@
         </PgPanel>
         <KlyGuideProvider Dismissible="_dismissible" />
         <PgPanel Title="Progress and events" Note="GuideService in Klyroo.Guides.Core">
-            <Tools><KlyButton Label="Forget the progress" Variant="ButtonVariant.Ghost" Color="KlyColor.Neutral" Size="KlySize.Xs" OnClick="ForgetAsync" /></Tools>
+            <Tools><KlyButton Label="Forget the progress" Variant="KlyButtonVariant.Ghost" Color="KlyColor.Neutral" Size="KlySize.Xs" OnClick="ForgetAsync" /></Tools>
             <ChildContent>
                 <KlyFacts Surface="KlySurface.Plain" Items="Progress()" />
                 <ol class="m-0 mt-3 grid list-none gap-1 p-0 font-mono text-xs text-(--klyroo-text-muted)" aria-label="Events, newest first" data-testid="guides-events">
@@ -249,7 +249,7 @@
         sb.Append($"@* Once, in the layout: {ProviderTag} *@\n\n");
         sb.Append("<KlyButton Label=\"Start the tour\" OnClick=\"@(() => Guides.StartAsync(Tour))\" />\n\n");
         sb.Append("<form data-guide=\"project-form\" @onsubmit=\"AddProjectAsync\">\n    <KlyInput @bind-Value=\"_name\" />\n");
-        sb.Append("    <KlyButton Type=\"ButtonType.Submit\" Label=\"Add project\" data-guide=\"add-project\" />\n</form>\n");
+        sb.Append("    <KlyButton Type=\"KlyButtonType.Submit\" Label=\"Add project\" data-guide=\"add-project\" />\n</form>\n");
         sb.Append("<ul data-guide=\"project-list\">...</ul>\n");
         if (!_missing) sb.Append("<KlyButton Label=\"Invite\" data-guide=\"invite\" />\n");
         sb.Append("\n@code {\n");

@@ -48,7 +48,7 @@ public static class KlyrooStackProducts
             BadgeColor: KlyColor.Success,
             RepoName: "klyroo-ui",
             RepoPath: "klyroo-ui",
-            CorePackage: null,
+            CorePackage: "Klyroo.UI.Tokens",
             UiPackage: "Klyroo.UI",
             DocsHref: "/ui/docs",
             Platforms: ["Blazor Server", "Blazor WASM", "Blazor Auto / SSR", ".NET MAUI Hybrid (iOS, Android, Mac, Win)", "Android TV (D-Pad)"],
