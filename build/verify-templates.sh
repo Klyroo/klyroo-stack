@@ -129,6 +129,39 @@ printf 'namespace KlyrooMobile;\n\n/// <summary>Stands in for the MAUI entry poi
 dotnet build "$work/MauiPages/MauiPages.csproj" -c Release --nologo -warnaserror
 echo "::endgroup::"
 
+# The app references only Klyroo.Stack: the scripts and stylesheets of every library have to come through it.
+for library in UI Table Form Charts Dashboard Display Spreadsheet Guides Stack; do
+  grep -q "_content/Klyroo.$library/" "$work/SaasServer/bin/Release/$framework/SaasServer.staticwebassets.endpoints.json" \
+    || { echo "::error::SaasServer serves no file of Klyroo.$library"; exit 1; }
+done
+echo "SaasServer serves the static files of every library"
+
+# An app that compiles Tailwind gets the classes of Klyroo.Form and Klyroo.Table in its own stylesheet, from the themes their packages copy to obj/klyroo.
+echo "::group::compile Tailwind with the themes of Klyroo.Form and Klyroo.Table"
+rm -rf "${work:?}/TailwindApp"
+mkdir -p "$work/TailwindApp/Styles"
+cat > "$work/TailwindApp/TailwindApp.csproj" <<XML
+<Project Sdk="Microsoft.NET.Sdk.Razor">
+  <PropertyGroup>
+    <TargetFramework>$framework</TargetFramework>
+    <KlyrooTailwind>true</KlyrooTailwind>
+    <KlyrooTailwindMinify>false</KlyrooTailwindMinify>
+  </PropertyGroup>
+  <ItemGroup>
+    <PackageReference Include="Klyroo.Form" Version="$version" />
+    <PackageReference Include="Klyroo.Table" Version="$version" />
+  </ItemGroup>
+</Project>
+XML
+printf '@import "tailwindcss";\n@import "../obj/klyroo/klyroo.theme.css";\n' > "$work/TailwindApp/Styles/app.css"
+dotnet build "$work/TailwindApp/TailwindApp.csproj" -c Release --nologo -warnaserror
+app_css="$(find "$work/TailwindApp/obj/Release" -path '*klyroo/tailwind/app.css')"
+# A class of the form sections, and one of the table that neither Klyroo.UI nor the form uses.
+for class in 'kly-section-span' 'max-h-56'; do
+  grep -q -- "$class" "$app_css" || { echo "::error::$app_css has no $class: a theme was not imported"; exit 1; }
+done
+echo "::endgroup::"
+
 workloads="$(dotnet workload list 2>/dev/null || true)"
 if [[ "${SKIP_MAUI_BUILD:-}" != 1 ]] && grep -Eq '^maui(-android)? ' <<<"$workloads"; then
   build KlyrooMobile KlyrooMobile.csproj -f "$framework-android"

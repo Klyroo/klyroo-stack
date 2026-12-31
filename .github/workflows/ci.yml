@@ -97,6 +97,9 @@ jobs:
         run: dotnet restore Klyroo.Stack.slnx
       - name: Build
         run: dotnet build Klyroo.Stack.slnx -c Release --no-restore --nologo
+      # The build of the playground has put the Tailwind binary in the cache that the script reads.
+      - name: klyroo-stack.css is up to date
+        run: bash build/build-stack-css.sh --check
       - name: Test
         # The browser tests (tests/Klyroo.Stack.E2E) are in the solution but have a job of their own: they need a browser and a feed of packed repositories, and take minutes.
         # Exit code 8 is "no test ran", which is what that project reports with its tests filtered out.
