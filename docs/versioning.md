@@ -105,6 +105,13 @@ A `KlySelectMenu` without `Multiple` was bound to a list of one value. Bind it t
 
 A theme extension implements `IKlyThemeExtension`, whose `AllThemes` returns its themes, so the class extractor finds them without reflection.
 
+In a native MAUI app, the types that the web components also have (`KlyColor`, `KlySize`, `KlyVariant` and the other enums) moved from the namespace `Klyroo.UI.Maui` to `Klyroo.UI`, and the theme class `KlyTheme` is now `KlyMauiTheme`:
+
+```csharp
+using Klyroo.UI;
+using Klyroo.UI.Maui;
+```
+
 ### Charts
 
 The chart moved from Klyroo.UI to Klyroo.Charts. Its parameters do not change.
