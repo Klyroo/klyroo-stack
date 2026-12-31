@@ -418,10 +418,12 @@
 .departures { list-style: none; margin: 0; padding: 0; }
 .departure { display: grid; grid-template-columns: 6.5rem minmax(0, 1fr); gap: 0.35rem 0; padding: 1.1rem 1.1rem 1.25rem; border-top: 1px solid #23262d; align-items: baseline; }
 .departure:first-child { border-top: 0; }
-.kind { grid-row: 1 / span 3; align-self: start; justify-self: start; padding: 0.35rem 0.6rem; border-radius: 0.375rem; background: var(--sc-sys); color: #111111; font: 900 0.9375rem/1.1 var(--sc-font); font-variation-settings: "wdth" 112; }
+.kind { grid-row: 1 / span 4; align-self: start; justify-self: start; padding: 0.35rem 0.6rem; border-radius: 0.375rem; background: var(--sc-sys); color: #111111; font: 900 0.9375rem/1.1 var(--sc-font); font-variation-settings: "wdth" 112; }
 .departure h3 { margin: 0; color: var(--sc-sys); font: 800 1.375rem/1.1 var(--sc-mono); letter-spacing: -0.01em; }
 .creates { margin: 0.1rem 0 0.6rem; font: 400 0.9375rem/1.5 var(--sc-font); color: var(--sc-panel-muted); text-wrap: pretty; }
 .departure-cmd { min-width: 0; }
+/* The board is dark in both themes: the color of a link of the page would not be seen on it. */
+.departure .departure-demo { justify-self: start; margin-top: 0.6rem; color: var(--sc-sys); }
 
 .sc-close .close-top { display: grid; grid-template-columns: minmax(0, 4fr) minmax(0, 7fr); gap: 2rem clamp(2rem, 5vw, 5rem); align-items: center; }
 .close-copy { display: grid; gap: 1.25rem; justify-items: start; }
@@ -502,6 +504,7 @@
   .legend-line { grid-template-columns: minmax(0, 1fr); gap: 0.6rem; }
   .legend-strip span { font-size: 0.75rem; }
   .departure { grid-template-columns: 5rem minmax(0, 1fr); }
+  .kind { padding-inline: 0.45rem; font-size: 0.75rem; }
   .board-head { grid-template-columns: 5rem minmax(0, 1fr); }
 }
 

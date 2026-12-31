@@ -6,14 +6,14 @@
     {
         <form class="flex items-end gap-2" data-guide="action-form" @onsubmit="SaveAsync">
             <div class="min-w-0 flex-1"><KlyInput @bind-Value="_name" Placeholder="Name" aria-label="Name of the customer" /></div>
-            <KlyButton Type="ButtonType.Submit" Label="Save" />
+            <KlyButton Type="KlyButtonType.Submit" Label="Save" />
         </form>
     }
     @if (_saved is not null)
     {
         <p class="m-0 text-sm" role="status">@_saved is saved.</p>
     }
-    <KlyButton Label="Teach me" Variant="ButtonVariant.Outline" OnClick="StartAsync" />
+    <KlyButton Label="Teach me" Variant="KlyButtonVariant.Outline" OnClick="StartAsync" />
 </div>
 
 @code {

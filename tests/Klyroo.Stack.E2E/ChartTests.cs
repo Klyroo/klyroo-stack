@@ -2,7 +2,7 @@ using System.Text.RegularExpressions;
 
 namespace Klyroo.Stack.E2E;
 
-/// <summary>The "Chart" family: KlyChart, drawn as SVG on the server with a tooltip and keyboard exploration in the browser.</summary>
+/// <summary>The "Chart" family: KlyChart, a preset over KlyPlot, drawn as SVG on the server with a tooltip and keyboard exploration in the browser.</summary>
 public class ChartTests(PlaygroundServer server) : PlaygroundTest(server)
 {
     private static readonly string[] Slugs = ["chart"];
@@ -32,13 +32,28 @@ public class ChartTests(PlaygroundServer server) : PlaygroundTest(server)
         await Open("ssr", "chart");
         await Page.GetByRole(AriaRole.Button, new() { Name = "Toggle dark mode" }).ClickAsync();
         await Assertions.Expect(Page.Locator("html")).ToHaveClassAsync(new Regex("dark"));
-        await Page.GetByTestId("chart-line").Locator("g[data-hit][data-index='1'] rect").HoverAsync();
+        await Hover(Chart("chart-line"), 1);
         await Assertions.Expect(Page.GetByTestId("chart-line").Locator("[data-slot=tooltip]")).ToHaveAttributeAsync("data-state", "open");
 
         await AssertNoAccessibilityViolations();
     }
 
     private ILocator Chart(string testId) => Page.GetByTestId(testId);
+
+    /// <summary>Puts the pointer on a group of the chart, in the middle of the plot area. The places are those the chart gives its own script.</summary>
+    private async Task Hover(ILocator chart, int group, float offset = 0)
+    {
+        await chart.ScrollIntoViewIfNeededAsync();
+        var point = await chart.EvaluateAsync<float[]>("""
+            (e, index) => {
+                const plot = JSON.parse((e.closest('[data-plot]') ?? e.querySelector('[data-plot]')).dataset.plot), group = plot.g[index], [left, top, right, bottom] = plot.b;
+                const [x, y] = plot.f === 'x' ? [group.x, (top + bottom) / 2] : plot.f === 'y' ? [(left + right) / 2, group.y] : [group.p[0].x, group.p[0].y];
+                const m = e.querySelector('[data-slot=plot] > svg').getScreenCTM();
+                return [x * m.a + m.e, y * m.d + m.f];
+            }
+            """, group);
+        await Page.Mouse.MoveAsync(point[0] + offset, point[1] + offset);
+    }
 
     // ---- Structure
 
@@ -70,16 +85,17 @@ public class ChartTests(PlaygroundServer server) : PlaygroundTest(server)
         await Open("ssr", "chart");
         var chart = Chart("chart-bar");
 
-        await Assertions.Expect(chart.Locator("g[data-series]")).ToHaveCountAsync(2);
-        Assert.Equal("chart-1", await chart.Locator("g[data-series='0']").GetAttributeAsync("data-color"));
-        Assert.Equal("info", await chart.Locator("g[data-series='1']").GetAttributeAsync("data-color"));
-        // The color is applied through the variable of data-color: the stroke of the first bar is the primary text color.
-        var stroke = await chart.Locator("g[data-series='0'] rect").First.EvaluateAsync<string>("e => getComputedStyle(e).stroke");
-        var expected = await chart.Locator("g[data-series='0']").EvaluateAsync<string>("e => { const s = document.createElement('i'); s.style.color = 'var(--kly-color-text)'; e.appendChild(s); const c = getComputedStyle(s).color; s.remove(); return c; }");
-        Assert.Equal(expected, stroke);
+        var first = chart.Locator("[data-mark] [data-point][data-color='chart-1']");
+        var second = chart.Locator("[data-mark] [data-point][data-color='info']");
+        await Assertions.Expect(first).ToHaveCountAsync(4);
+        await Assertions.Expect(second).ToHaveCountAsync(4);
+        // The color comes from the variable of data-color, and the mark in the legend has the same one.
+        var fill = await Fill(first.First);
+        Assert.NotEqual(fill, await Fill(second.First));
+        Assert.Equal(fill, await Fill(chart.Locator("[data-slot=legend] [data-color='chart-1']")));
         await Assertions.Expect(chart.GetByRole(AriaRole.List, new() { Name = "Legend" }).GetByRole(AriaRole.Listitem)).ToHaveCountAsync(2);
-        // Series differ without color: the second series is filled with a pattern, the first is plain.
-        Assert.True(await chart.Locator("defs pattern").Nth(1).Locator("path").CountAsync() > 0);
+
+        static Task<string> Fill(ILocator mark) => mark.EvaluateAsync<string>("e => getComputedStyle(e).fill");
     }
 
     [Fact]
@@ -110,8 +126,7 @@ public class ChartTests(PlaygroundServer server) : PlaygroundTest(server)
         var tooltip = chart.Locator("[data-slot=tooltip]");
         await Assertions.Expect(tooltip).Not.ToBeVisibleAsync();
 
-        var hit = chart.Locator("g[data-hit][data-index='1']");
-        await hit.Locator("rect").HoverAsync();
+        await Hover(chart, 1);
 
         await Assertions.Expect(tooltip).ToBeVisibleAsync();
         await Assertions.Expect(tooltip).ToContainTextAsync("Feb");
@@ -119,7 +134,10 @@ public class ChartTests(PlaygroundServer server) : PlaygroundTest(server)
         await Assertions.Expect(tooltip).ToContainTextAsync("305");
         await Assertions.Expect(tooltip).ToContainTextAsync("Mobile");
         await Assertions.Expect(tooltip).ToContainTextAsync("200");
-        await Assertions.Expect(hit).ToHaveAttributeAsync("data-active", "");
+        // A marker on the point of each series, on the line of the group.
+        var markers = chart.Locator("[data-slot=focus] circle[data-color]");
+        await Assertions.Expect(chart.Locator("[data-slot=focus] line")).ToHaveCountAsync(1);
+        Assert.True(await markers.CountAsync() >= 2);
         // The tooltip stays inside the chart.
         var plot = (await chart.Locator("[data-slot=plot]").BoundingBoxAsync())!;
         var box = (await tooltip.BoundingBoxAsync())!;
@@ -128,7 +146,7 @@ public class ChartTests(PlaygroundServer server) : PlaygroundTest(server)
         await Page.Mouse.MoveAsync(5, 5);
 
         await Assertions.Expect(tooltip).Not.ToBeVisibleAsync();
-        await Assertions.Expect(hit).Not.ToHaveAttributeAsync("data-active", "");
+        await Assertions.Expect(markers).ToHaveCountAsync(0);
     }
 
     [Fact]
@@ -138,15 +156,15 @@ public class ChartTests(PlaygroundServer server) : PlaygroundTest(server)
         var chart = Chart("chart-bar");
         var tooltip = chart.Locator("[data-slot=tooltip]");
 
-        await chart.Locator("g[data-hit][data-index='0'] rect").HoverAsync();
+        await Hover(chart, 0);
         await Assertions.Expect(tooltip).ToContainTextAsync("Q1");
-        await chart.Locator("g[data-hit][data-index='3'] rect").HoverAsync();
+        await Hover(chart, 3);
 
         await Assertions.Expect(tooltip).ToContainTextAsync("Q4");
         await Assertions.Expect(tooltip).ToContainTextAsync("$6,900");
         await Assertions.Expect(tooltip).Not.ToContainTextAsync("Q1");
-        // Only one row is marked at a time.
-        await Assertions.Expect(chart.Locator("g[data-hit][data-active]")).ToHaveCountAsync(1);
+        // Only one row is marked at a time: a bar of each series.
+        await Assertions.Expect(chart.Locator("[data-point][data-active]")).ToHaveCountAsync(2);
     }
 
     [Fact]
@@ -156,22 +174,13 @@ public class ChartTests(PlaygroundServer server) : PlaygroundTest(server)
         var chart = Chart("chart-donut");
         var tooltip = chart.Locator("[data-slot=tooltip]");
 
-        await chart.ScrollIntoViewIfNeededAsync();
-        // A point in the middle of the ring, on the first slice.
-        var point = await chart.Locator("path[data-hit][data-index='0']").EvaluateAsync<double[]>(@"e => {
-            const svg = e.ownerSVGElement, box = svg.getBoundingClientRect(), m = svg.getScreenCTM();
-            const p = e.getPointAtLength(e.getTotalLength() * 0.1);
-            const x = p.x * m.a + m.e, y = p.y * m.d + m.f, cx = box.left + box.width / 2, cy = box.top + box.height / 2;
-            const d = Math.hypot(x - cx, y - cy), r = d - 18 * m.a;
-            return [cx + (x - cx) * r / d, cy + (y - cy) * r / d];
-        }");
-        await Page.Mouse.MoveAsync((float)point[0], (float)point[1]);
+        await Hover(chart, 0);
 
         await Assertions.Expect(tooltip).ToBeVisibleAsync();
         await Assertions.Expect(tooltip).ToContainTextAsync("Chrome");
         await Assertions.Expect(tooltip).ToContainTextAsync("54");
         await Assertions.Expect(tooltip).ToContainTextAsync("%");
-        await Assertions.Expect(chart.Locator("path[data-hit][data-index='0']")).ToHaveAttributeAsync("data-active", "");
+        await Assertions.Expect(chart.Locator("path[data-point='0']")).ToHaveAttributeAsync("data-active", "");
     }
 
     // ---- Keyboard
@@ -202,7 +211,7 @@ public class ChartTests(PlaygroundServer server) : PlaygroundTest(server)
         await Page.Keyboard.PressAsync("ArrowRight");
         await Assertions.Expect(status).ToHaveTextAsync("Feb: Desktop 305, Mobile 200");
         await Assertions.Expect(tooltip).ToContainTextAsync("305");
-        await Assertions.Expect(chart.Locator("g[data-hit][data-index='1']")).ToHaveAttributeAsync("data-active", "");
+        await Assertions.Expect(chart.Locator("[data-slot=focus] line")).ToHaveCountAsync(1);
 
         await Page.Keyboard.PressAsync("ArrowLeft");
         await Assertions.Expect(status).ToHaveTextAsync("Jan: Desktop 186, Mobile 80");
@@ -228,14 +237,14 @@ public class ChartTests(PlaygroundServer server) : PlaygroundTest(server)
 
         await plot.FocusAsync();
         await Page.Keyboard.PressAsync("ArrowRight");
-        await Assertions.Expect(chart.GetByRole(AriaRole.Status)).ToHaveTextAsync(new Regex(@"^Chrome: 54 \(5\d%\)$"));
+        await Assertions.Expect(chart.GetByRole(AriaRole.Status)).ToHaveTextAsync(new Regex(@"^Chrome: 54, 5\d%$"));
         await Page.Keyboard.PressAsync("ArrowRight");
-        await Assertions.Expect(chart.GetByRole(AriaRole.Status)).ToHaveTextAsync(new Regex(@"^Safari: 24 "));
+        await Assertions.Expect(chart.GetByRole(AriaRole.Status)).ToHaveTextAsync(new Regex(@"^Safari: 24, "));
 
         await Page.Keyboard.PressAsync("Tab");
 
         await Assertions.Expect(chart.Locator("[data-slot=tooltip]")).Not.ToBeVisibleAsync();
-        await Assertions.Expect(chart.Locator("path[data-hit][data-active]")).ToHaveCountAsync(0);
+        await Assertions.Expect(chart.Locator("[data-point][data-active]")).ToHaveCountAsync(0);
     }
 
     [Fact]
@@ -243,7 +252,7 @@ public class ChartTests(PlaygroundServer server) : PlaygroundTest(server)
     {
         await Open("ssr", "chart");
         var chart = Chart("chart-line");
-        await chart.Locator("g[data-hit][data-index='2'] rect").HoverAsync();
+        await Hover(chart, 2);
         await Assertions.Expect(chart.Locator("[data-slot=tooltip]")).ToBeVisibleAsync();
 
         await Page.EvaluateAsync("() => { window.__enhanced = new Promise((r) => Blazor.addEventListener('enhancedload', () => setTimeout(r, 50), { once: true })); }");
@@ -251,7 +260,7 @@ public class ChartTests(PlaygroundServer server) : PlaygroundTest(server)
         await Page.EvaluateAsync("() => window.__enhanced");
 
         await Assertions.Expect(chart.Locator("[data-slot=tooltip]")).Not.ToBeVisibleAsync();
-        await chart.Locator("g[data-hit][data-index='4'] rect").HoverAsync();
+        await Hover(chart, 4);
         await Assertions.Expect(chart.Locator("[data-slot=tooltip]")).ToContainTextAsync("May");
     }
 
@@ -268,26 +277,23 @@ public class ChartTests(PlaygroundServer server) : PlaygroundTest(server)
         await Page.EmulateMediaAsync(new() { ReducedMotion = ReducedMotion.Reduce });
 
         Assert.Equal("0s", await tooltip.EvaluateAsync<string>("e => getComputedStyle(e).transitionDuration"));
-        Assert.Equal("0s", await Chart("chart-line").Locator("g[data-hit] path").First.EvaluateAsync<string>("e => getComputedStyle(e).transitionDuration"));
+        Assert.Equal("0s", await Chart("chart-bar").Locator("[data-mark] [data-point]").First.EvaluateAsync<string>("e => getComputedStyle(e).transitionDuration"));
     }
 
 
     // ---- Review findings (waves C and D)
 
     [Fact]
-    public async Task Tooltip_shows_the_new_values_when_the_tip_of_the_active_row_changes()
+    public async Task Tooltip_shows_the_new_values_when_the_values_of_the_active_row_change()
     {
         await Open("ssr", "chart");
         var chart = Chart("chart-line");
         var tooltip = chart.Locator("[data-slot=tooltip]");
-        var hit = chart.Locator("g[data-hit][data-index='1'] rect");
-        await hit.HoverAsync();
+        await Hover(chart, 1);
         await Assertions.Expect(tooltip).ToHaveAttributeAsync("data-state", "open");
 
-        // What a Blazor render does to the hidden tips while the pointer stays on the row.
-        await chart.Locator("[data-slot=tips] [data-tip='1'] p:last-child span:last-child").EvaluateAsync("e => { e.textContent = 'NEW-999'; }");
-        var box = (await hit.BoundingBoxAsync())!;
-        await Page.Mouse.MoveAsync(box.X + box.Width / 2 + 2, box.Y + box.Height / 2 + 2);
+        // What a Blazor render does to the values while the pointer stays on the row: the open tooltip follows, without another move.
+        await chart.Locator("[data-plot]").EvaluateAsync("e => { const plot = JSON.parse(e.dataset.plot); plot.g[1].r[0][1] = 'NEW-999'; e.dataset.plot = JSON.stringify(plot); }");
 
         await Assertions.Expect(tooltip).ToContainTextAsync("NEW-999");
     }

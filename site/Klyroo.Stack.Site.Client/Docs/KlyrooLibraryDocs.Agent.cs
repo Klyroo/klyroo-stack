@@ -57,7 +57,7 @@ public static partial class KlyrooLibraryDocs
                             new("_Imports.razor", "@using Klyroo.Agent")
                         ]),
                     new("assets", "3. Static Web Assets (Optional Browser Bridge)",
-                        Paragraphs: ["Klyroo.Agent serves a dependency-free ES module at _content/Klyroo.Agent/klyroo-agent.js for browser-side snapshot, query and act, and WebMCP registration (navigator.modelContext). Custom widgets defined with Klyroo.definePrimitive from the Klyroo.UI script are discovered through their data-kly-primitive attribute."])
+                        Paragraphs: ["Klyroo.Agent serves a dependency-free ES module at _content/Klyroo.Agent/klyroo-agent.js for browser-side snapshot, query and act, and WebMCP registration (navigator.modelContext). Custom widgets defined with Klyroo.definePrimitive from the Klyroo.UI script (after await Klyroo.loadAgent()) are discovered through their data-kly-primitive attribute."])
                 ]),
 
             // =========================================================================
@@ -138,7 +138,7 @@ public static partial class KlyrooLibraryDocs
                                 var next = history.Redo(); // "Published v3"
                                 """)
                         ]),
-                    new("behaviors", "Klyroo.behaviors (Klyroo.UI script) & WebMCP",
+                    new("behaviors", "Klyroo.behaviors (Klyroo.UI script, after Klyroo.loadAgent()) & WebMCP",
                         TableHeaders: ["Exported Function", "Module", "Purpose"],
                         TableRows:
                         [
@@ -208,7 +208,7 @@ public static partial class KlyrooLibraryDocs
                                 <KlyModal @bind-Open="_askOpen" Title="Approve AI Action?">
                                     <p>Allow assistant to run <code>@_pendingStep?.Action</code> on <strong>@_pendingStep?.Ref</strong>?</p>
                                     <div class="mt-4 flex justify-end gap-2">
-                                        <KlyButton Label="Reject" Variant="ButtonVariant.Outline" OnClick="@(() => Resolve(false))" />
+                                        <KlyButton Label="Reject" Variant="KlyButtonVariant.Outline" OnClick="@(() => Resolve(false))" />
                                         <KlyButton Label="Approve" Color="KlyColor.Primary" OnClick="@(() => Resolve(true))" />
                                     </div>
                                 </KlyModal>

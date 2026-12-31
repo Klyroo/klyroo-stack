@@ -1,6 +1,6 @@
 <div class="flex flex-col items-start gap-4">
     <KlyToggleGroup Items="Alignments" AriaLabel="Text alignment" @bind-Value="_alignment" />
-    <KlyToggleGroup Items="Styles" AriaLabel="Text style" Multiple Variant="ToggleVariant.Soft" Value="@(["bold"])" />
+    <KlyToggleGroup Items="Styles" AriaLabel="Text style" Multiple Variant="KlyToggleVariant.Soft" Value="@(["bold"])" />
     <p class="text-sm text-(--klyroo-text-muted)" data-testid="toggle-group-state">Alignment: @(_alignment.Count > 0 ? _alignment[0] : "none")</p>
 </div>
 

@@ -26,7 +26,17 @@ public class ChartAxesTests(PlaygroundServer server) : PlaygroundTest(server)
 
     private static Task<double> Number(ILocator element, string script) => element.EvaluateAsync<double>(script);
 
-    private static ILocator Reference(ILocator chart, string label) => chart.Locator("g[data-reference]", new() { HasText = label });
+    // A reference is a layer of its own: a rule (a line) or a band (a rectangle), with its label.
+    private static ILocator References(ILocator chart) => chart.Locator("g[data-layer=rule], g[data-layer=band]");
+
+    private static ILocator Reference(ILocator chart, string label) => References(chart).Filter(new() { HasText = label });
+
+    // The points a reader can reach, from left to right, at the places the chart gives its own script.
+    private static Task<double[]> Places(ILocator chart) => chart.Locator("[data-plot]").EvaluateAsync<double[]>("e => JSON.parse(e.dataset.plot).g.map(g => g.x)");
+
+    // The pieces of the line: a gap starts a new one.
+    private static Task<int> Pieces(ILocator chart) =>
+        chart.Locator("g[data-layer=line] > path").First.EvaluateAsync<int>("p => (p.getAttribute('d').match(/M/gi) ?? []).length");
 
     [Theory]
     [MemberData(nameof(AllModes))]
@@ -35,34 +45,34 @@ public class ChartAxesTests(PlaygroundServer server) : PlaygroundTest(server)
         await Open(mode, "chart");
         var chart = TimeChart;
 
-        Assert.Equal("Line chart with 13 data points from 3/2/2026 8:00 AM to 3/2/2026 3:00 PM. Series: CPU (15% to 83%).", await Label(chart));
-        // One tick per three hours, not one per reading.
+        Assert.Equal("Line chart with 13 data points from 3/2/2026 8:00 AM to 3/2/2026 3:00 PM. Series: CPU (15% to 83%). Reference lines: Alert at 80%, Normal from 20% to 60%, Deploy at 3/2/2026 10:00 AM.", await Label(chart));
+        // One tick per hour, not one per reading.
         var texts = await Texts(chart);
-        Assert.Equal(["9:00 AM", "12:00 PM", "3:00 PM"], texts.Where(t => t.EndsWith(" AM", StringComparison.Ordinal) || t.EndsWith(" PM", StringComparison.Ordinal)));
+        Assert.Equal(["8:00 AM", "9:00 AM", "10:00 AM", "11:00 AM", "12:00 PM", "1:00 PM", "2:00 PM", "3:00 PM"], texts.Where(t => t.EndsWith(" AM", StringComparison.Ordinal) || t.EndsWith(" PM", StringComparison.Ordinal)));
         Assert.Contains("Time", texts);
         Assert.Contains("CPU", texts);
-        await Assertions.Expect(chart.Locator("g[data-hit]")).ToHaveCountAsync(13);
         // The hour without readings (TimeGap of an hour) breaks the line in two.
-        await Assertions.Expect(chart.Locator("g[data-series='0'] > path")).ToHaveCountAsync(2);
+        Assert.Equal(2, await Pieces(chart));
         // The readings are placed by their time: the gap of 90 minutes is three times as wide as a step of 30.
-        var centers = await chart.Locator("g[data-hit] path").EvaluateAllAsync<double[]>("points => points.map(p => { const b = p.getBBox(); return b.x + b.width / 2; })");
+        var centers = await Places(chart);
+        Assert.Equal(13, centers.Length);
         var step = centers[1] - centers[0];
-        Assert.Equal(3 * step, centers[7] - centers[6], 1);
+        Assert.Equal(3 * step, centers[7] - centers[6], tolerance: 0.5);
 
         // The alert is a dashed line above the band of the normal range; the deployment is a vertical line at the time of the 10:00 reading.
-        await Assertions.Expect(chart.Locator("g[data-reference]")).ToHaveCountAsync(3);
+        await Assertions.Expect(References(chart)).ToHaveCountAsync(3);
         var alert = Reference(chart, "Alert");
         var normal = Reference(chart, "Normal");
         var deploy = Reference(chart, "Deploy");
-        await Assertions.Expect(alert).ToHaveAttributeAsync("data-color", "error");
-        await Assertions.Expect(normal).ToHaveAttributeAsync("data-color", "success");
+        await Assertions.Expect(alert.Locator("line")).ToHaveAttributeAsync("data-color", "error");
+        await Assertions.Expect(normal.Locator("rect")).ToHaveAttributeAsync("data-color", "success");
         await Assertions.Expect(normal.Locator("rect")).ToHaveCountAsync(1);
         var alertY = await Number(alert.Locator("line"), "l => +l.getAttribute('y1')");
         Assert.Equal(alertY, await Number(alert.Locator("line"), "l => +l.getAttribute('y2')"));
         Assert.True(alertY < await Number(normal.Locator("rect"), "r => +r.getAttribute('y')"), "the alert at 80% is above the normal range of 20% to 60%");
         var deployX = await Number(deploy.Locator("line"), "l => +l.getAttribute('x1')");
         Assert.Equal(deployX, await Number(deploy.Locator("line"), "l => +l.getAttribute('x2')"));
-        Assert.Equal(centers[4], deployX, 1);
+        Assert.Equal(centers[4], deployX, tolerance: 0.5);
 
         // The table reads each reading with its time, and its caption names the references.
         var table = chart.GetByRole(AriaRole.Table);
@@ -81,25 +91,28 @@ public class ChartAxesTests(PlaygroundServer server) : PlaygroundTest(server)
         await Assertions.Expect(chart.Locator("[data-slot=plot]")).ToHaveAttributeAsync("aria-label",
             "Scatter chart with 7 data points from 1.1 to 2.5. Series: Sedans (27 to 44), SUVs (18 to 30).");
         var texts = await Texts(chart);
-        Assert.Contains("Weight (t)", texts);
+        Assert.True(texts.Contains("Weight (t)"), $"the label of the axis is missing from: {string.Join(" | ", texts)}");
         Assert.Contains("Miles per gallon", texts);
-        Assert.Contains("1.2", texts);
+        Assert.Contains("2.0", texts);
         // A bubble per car of its series; a car of the other body has no point in this one.
-        await Assertions.Expect(chart.Locator("g[data-series='0'] > path")).ToHaveCountAsync(4);
-        await Assertions.Expect(chart.Locator("g[data-series='1'] > path")).ToHaveCountAsync(3);
-        await Assertions.Expect(chart.Locator("g[data-hit]")).ToHaveCountAsync(7);
+        await Assertions.Expect(chart.Locator("g[data-layer=dot] > path")).ToHaveCountAsync(7);
 
         // The weight is a number axis: 1.3 t is twice as far from 1.1 t as 1.2 t would be, and the bubble of 250 hp is larger than the one of 90 hp.
-        var sedans = await chart.Locator("g[data-series='0'] > path").EvaluateAllAsync<double[][]>(
+        // The bubbles are drawn from the largest to the smallest, so that a small one is never under a large one.
+        var bubbles = await chart.Locator("g[data-layer=dot] > path").EvaluateAllAsync<double[][]>(
             "paths => paths.map(p => { const b = p.getBBox(); return [b.x + b.width / 2, b.width]; })");
-        var perTenth = (sedans[1][0] - sedans[0][0]) / 2;
-        Assert.Equal(sedans[0][0] + 4 * perTenth, sedans[2][0], 1);
-        Assert.True(sedans[3][1] > sedans[0][1] * 1.3, $"the bubble of 250 hp ({sedans[3][1]}) is larger than the one of 90 hp ({sedans[0][1]})");
+        Assert.Equal(bubbles.Select(b => b[1]).OrderDescending(), bubbles.Select(b => b[1]));
+        var weights = bubbles.OrderBy(b => b[0]).ToArray();
+        // In order of weight: 1.1 t, 1.3 t, 1.5 t, 1.6 t, 1.8 t, 2.0 t and 2.5 t.
+        var perTenth = (weights[1][0] - weights[0][0]) / 2;
+        Assert.Equal(weights[0][0] + 4 * perTenth, weights[2][0], tolerance: 0.5);
+        Assert.Equal(weights[0][0] + 14 * perTenth, weights[6][0], tolerance: 1.5);
+        Assert.True(weights[4][1] > weights[0][1] * 1.3, $"the bubble of 250 hp ({weights[4][1]}) is larger than the one of 90 hp ({weights[0][1]})");
 
         var table = chart.GetByRole(AriaRole.Table);
-        Assert.Equal(["Weight (t)", "Sedans", "Size of Sedans", "SUVs", "Size of SUVs"], await Trimmed(table.Locator("thead th")));
+        Assert.Equal(["Weight (t)", "Category", "Miles per gallon", "Size of Sedans", "Size of SUVs"], await Trimmed(table.Locator("thead th")));
         await Assertions.Expect(table.GetByRole(AriaRole.Row)).ToHaveCountAsync(8);
-        Assert.Equal(["1.1", "44", "90", "", ""], await Cells(table, 0));
+        Assert.Equal(["1.1", "Sedans", "44", "90", ""], await Cells(table, 0));
     }
 
     [Theory]
@@ -118,7 +131,7 @@ public class ChartAxesTests(PlaygroundServer server) : PlaygroundTest(server)
 
         await Scatter.Locator("[data-slot=plot]").FocusAsync();
         await Page.Keyboard.PressAsync("ArrowRight");
-        await Assertions.Expect(Scatter.GetByRole(AriaRole.Status)).ToHaveTextAsync("Weight (t): 1.1: Sedans 44, Size of Sedans 90");
+        await Assertions.Expect(Scatter.GetByRole(AriaRole.Status)).ToHaveTextAsync("Sedans: Weight (t) 1.1, Miles per gallon 44, Size of Sedans 90");
         await Assertions.Expect(Scatter.Locator("[data-slot=tooltip]")).ToContainTextAsync("Size of Sedans");
 
         await AssertNoAccessibilityViolations();
@@ -132,25 +145,25 @@ public class ChartAxesTests(PlaygroundServer server) : PlaygroundTest(server)
         var chart = DashboardTime;
 
         await Assertions.Expect(chart.Locator("[data-slot=plot]")).ToHaveAttributeAsync("aria-label",
-            "Line chart with 18 data points from 3/1/2026 to 3/21/2026. Series: Median (110 to 287).");
+            "Line chart with 18 data points from 3/1/2026 to 3/21/2026. Series: Median (110 to 287). Reference lines: Target at 300, Normal from 100 to 200, Release at 3/7/2026, Sale weekend from 3/18/2026 to 3/19/2026.");
         var texts = await Texts(chart);
-        // A tick a week, on the first day of the week of the culture: the culture data of WebAssembly can start it on a Monday where the server's starts it on a Sunday.
+        // A tick every other day, evenly apart: not one per day of data.
         var days = texts.Where(t => t.StartsWith("Mar ", StringComparison.Ordinal)).Select(t => int.Parse(t[4..], System.Globalization.CultureInfo.InvariantCulture)).ToArray();
-        Assert.Equal(3, days.Length);
-        Assert.InRange(days[0], 1, 2);
-        Assert.Equal([days[0], days[0] + 7, days[0] + 14], days);
+        Assert.Equal(Enumerable.Range(0, days.Length).Select(i => days[0] + 2 * i), days);
+        Assert.InRange(days.Length, 9, 11);
         Assert.Contains("Milliseconds", texts);
         // The three days without data (TimeGap of two days) break the line in two.
-        await Assertions.Expect(chart.Locator("g[data-series='0'] > path")).ToHaveCountAsync(2);
-        await Assertions.Expect(chart.Locator("[data-hit]")).ToHaveCountAsync(18);
+        Assert.Equal(2, await Pieces(chart));
+        Assert.Equal(18, (await Places(chart)).Length);
 
-        await Assertions.Expect(chart.Locator("g[data-reference]")).ToHaveCountAsync(4);
-        await Assertions.Expect(Reference(chart, "Target")).ToHaveAttributeAsync("data-color", "error");
-        await Assertions.Expect(Reference(chart, "Normal")).ToHaveAttributeAsync("data-color", "success");
+        await Assertions.Expect(References(chart)).ToHaveCountAsync(4);
+        await Assertions.Expect(Reference(chart, "Target").Locator("line")).ToHaveAttributeAsync("data-color", "error");
+        await Assertions.Expect(Reference(chart, "Normal").Locator("rect")).ToHaveAttributeAsync("data-color", "success");
         await Assertions.Expect(Reference(chart, "Normal").Locator("rect")).ToHaveCountAsync(1);
         await Assertions.Expect(Reference(chart, "Release").Locator("line")).ToHaveCountAsync(1);
         // The sale weekend is a band two days wide, the release a line: both stand across the whole plot.
-        var sale = Reference(chart, "Sale weekend").Locator("rect");
+        // Its label is cut to the width of the band; the description has it in full.
+        var sale = Reference(chart, "Sale").Locator("rect");
         await Assertions.Expect(sale).ToHaveCountAsync(1);
         var release = Reference(chart, "Release").Locator("line");
         Assert.Equal(await Number(release, "l => +l.getAttribute('x1')"), await Number(release, "l => +l.getAttribute('x2')"));

@@ -26,7 +26,26 @@ public abstract class GeneratedAppTest(PlaygroundServer server, GeneratedApps ap
 
     public async ValueTask DisposeAsync()
     {
-        if (_context is not null) await _context.DisposeAsync();
+        if (_context is null) return;
+        if (TestContext.Current.TestState?.Result == TestResult.Failed) await WritePageAsync();
+        await _context.DisposeAsync();
+    }
+
+    // What the page showed when the test failed: a missing element says nothing about why it is missing.
+    private async Task WritePageAsync()
+    {
+        string[] errors;
+        lock (_consoleErrors) errors = [.. _consoleErrors];
+        string text;
+        try
+        {
+            text = await Page.Locator("body").InnerTextAsync(new() { Timeout = 2_000 });
+        }
+        catch (PlaywrightException e)
+        {
+            text = e.Message;
+        }
+        TestContext.Current.TestOutputHelper?.WriteLine($"Page {Page.Url}:\n{text}\nConsole errors: {string.Join("\n", errors)}\nLog of the app:\n{App.Log}");
     }
 
     /// <summary>Opens a page of the app and waits until the Klyroo script has defined its elements.</summary>
@@ -51,7 +70,7 @@ public abstract class GeneratedAppTest(PlaygroundServer server, GeneratedApps ap
                 await dialog.WaitForAsync(new() { State = WaitForSelectorState.Visible, Timeout = attempt == 0 ? 6_000 : 3_000 });
                 return dialog;
             }
-            catch (PlaywrightException)
+            catch (TimeoutException)
             {
                 // Not interactive yet: click again.
             }

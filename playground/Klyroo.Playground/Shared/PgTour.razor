@@ -10,7 +10,7 @@
             var current = feature == _feature;
             <li>
                 <KlyButton Href="@feature.Href(Library.Slug)" Label="@feature.Title" Size="KlySize.Sm" Class="max-sm:min-h-9"
-                           Variant="@(current ? ButtonVariant.Solid : ButtonVariant.Soft)" Color="@(current ? KlyColor.Primary : KlyColor.Neutral)"
+                           Variant="@(current ? KlyButtonVariant.Solid : KlyButtonVariant.Soft)" Color="@(current ? KlyColor.Primary : KlyColor.Neutral)"
                            aria-current="@(current ? "true" : null)" />
             </li>
         }
@@ -46,14 +46,14 @@
                     <span class="pg-tour-actions">
                         @if (!_feature.IsSetUp(K))
                         {
-                            <KlyButton OnClick="OnSetUp" Label="Set the knobs again" Variant="ButtonVariant.Ghost" Color="KlyColor.Neutral" Size="KlySize.Sm" Class="max-sm:min-h-9" />
+                            <KlyButton OnClick="OnSetUp" Label="Set the knobs again" Variant="KlyButtonVariant.Ghost" Color="KlyColor.Neutral" Size="KlySize.Sm" Class="max-sm:min-h-9" />
                         }
-                        <KlyButton Href="@(Library.DocsUrl + _feature.Page)" Label="Read the docs" Variant="ButtonVariant.Ghost" Color="KlyColor.Neutral" Size="KlySize.Sm" Class="max-sm:min-h-9" Target="KlyLinkTarget.Blank" aria-label="@($"Read the docs: {_feature.Title}")">
+                        <KlyButton Href="@(Library.DocsUrl + _feature.Page)" Label="Read the docs" Variant="KlyButtonVariant.Ghost" Color="KlyColor.Neutral" Size="KlySize.Sm" Class="max-sm:min-h-9" Target="KlyLinkTarget.Blank" aria-label="@($"Read the docs: {_feature.Title}")">
                             <TrailingIcon><KlyIcon Name="ph:arrow-up-right" /></TrailingIcon>
                         </KlyButton>
                         @if (_next is not null)
                         {
-                            <KlyButton Href="@_next.Href(Library.Slug)" Label="@($"Next: {_next.Title}")" Variant="ButtonVariant.Outline" Color="KlyColor.Neutral" Size="KlySize.Sm" Class="max-sm:min-h-9">
+                            <KlyButton Href="@_next.Href(Library.Slug)" Label="@($"Next: {_next.Title}")" Variant="KlyButtonVariant.Outline" Color="KlyColor.Neutral" Size="KlySize.Sm" Class="max-sm:min-h-9">
                                 <TrailingIcon><KlyIcon Name="ph:arrow-right" /></TrailingIcon>
                             </KlyButton>
                         }

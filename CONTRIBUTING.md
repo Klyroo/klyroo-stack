@@ -20,7 +20,7 @@ For anything larger than a bug fix (a new template, a new MCP tool, a change of 
 
 ## Your first pull request
 
-1. **Clone the repository next to its siblings.** The meta-packages, the sites, the playground and the tests reference every library by relative path (`../klyroo-ui`, `../klyroo-hotkey`, ...), and CI checks out every sibling the same way, so the hub needs the whole family in one folder:
+1. **Clone the repository next to its siblings.** The meta-packages, the sites, the playground and the tests reference every library by relative path (`../klyroo-ui`, `../klyroo-hotkey`, ...), and CI checks out every sibling the same way (on the branch of the same name as yours when it exists there, otherwise on `main`), so the hub needs the whole family in one folder:
 
    ```bash
    mkdir klyroo && cd klyroo
@@ -85,7 +85,7 @@ flowchart TB
     end
     UI["Klyroo.UI<br/>(klyroo-ui)"]
     UIMaui["Klyroo.UI.Maui<br/>(klyroo-ui)"]
-    Maui["Klyroo.Table.Maui, Form.Maui, Charts.Maui, Dashboard.Maui,<br/>Display.Maui, Spreadsheet.Maui"]
+    Maui["Klyroo.Table.Maui, Form.Maui, Charts.Maui, Dashboard.Maui,<br/>Display.Maui, Spreadsheet.Maui, Guides.Maui"]
     Hotkey["Klyroo.Hotkey<br/>(klyroo-hotkey)"]
 
     Stack --> StackCore
@@ -127,9 +127,10 @@ flowchart TB
 | `templates/Klyroo.Templates/content` | One folder per template: `klyroo-saas`, `klyroo-admin`, `klyroo-headless`, `klyroo-maui`. The template pack is not in `Klyroo.Stack.slnx`. |
 | `docs-site/Klyroo.Docs.Site` | The site that renders the README and `docs/` of every library (see [Documentation sites](#documentation-sites)): `Library` reads a repository, `Content` renders Markdown, `Export` writes the static site, `Components/Showcase` is the home page of klyroo.xyz. |
 | `playground/Klyroo.Playground` | The playground (see [The playground](#the-playground)): `Pages` has one page per library, `Shared/Pg*.razor` the knobs, `Shell/Knobs.cs` keeps them in the address. |
+| `demo/Klyroo.Demo` | The live demo of the `klyroo-admin` template at [klyroo.xyz/demo](https://klyroo.xyz/demo/): a standalone WebAssembly app that compiles the files of `templates/Klyroo.Templates/content/klyroo-admin/Ui`. Change the pages there, and only the bar at the top here. |
 | `site/` | The hub site, a Blazor Web App that runs locally (`Klyroo.Stack.Site`, `.Client` with the examples, and `DemoWatchdog`, a startup hook for the template demos it hosts). The browser tests drive it. |
 | `benchmarks/Klyroo.Stack.Benchmarks` | The BenchmarkDotNet benchmarks that [docs/benchmarks.md](docs/benchmarks.md) reports, and how to run them. |
-| `build/` | The scripts: `pack-feed.sh`, `verify-templates.sh`, `publish-playground.sh`, `build-stack-css.sh`, `tag-release.sh`, `verify-a11y.mjs`, and `Version.props`; and the programs they run, such as `Klyroo.Playground.Prerender`. |
+| `build/` | The scripts: `pack-feed.sh`, `verify-templates.sh`, `publish-playground.sh`, `publish-demo.sh`, `build-stack-css.sh`, `tag-release.sh`, `verify-a11y.mjs`, and `Version.props`; and the programs they run, such as `Klyroo.Playground.Prerender`. |
 | `skills/klyroo-stack/SKILL.md` | The agent skill that routes a coding agent to the skill of each library. |
 | `tests/` | `Klyroo.Stack.Tests` (meta-packages, catalog, template content), `Klyroo.Stack.Mcp.Tests`, `Klyroo.Docs.Site.Tests`, `Klyroo.Stack.Site.Tests` and the browser tests in `Klyroo.Stack.E2E`. |
 | `docs/` | The pages of [klyroo.xyz](https://klyroo.xyz/). `docs/api-reference.md` is generated (see [API reference](#api-reference)): do not edit it by hand. |

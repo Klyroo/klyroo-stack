@@ -19,7 +19,7 @@ public static partial class Catalog
              new("Create with remote options", typeof(Examples.SelectMenuRemoteCreateExample), "The option that creates the typed text follows the options that came back: it disappears when the source returns that exact option, and a text that is already a value shows no results instead of an empty list."),
              new("OptionsKey: cities of a country", typeof(Examples.SelectMenuRemoteKeyExample), "OptionsKey is what the options depend on besides the text, here the country. When it changes the loaded pages, the search text, the cursor and the resolved labels are forgotten and the list loads again when it opens; a provider that is a new delegate on every render (as here) keeps what was loaded as long as the key is the same."),
              new("Bound to ints", typeof(Examples.SelectMenuTypedExample), "The values of the items have the type of the bound property: a list of ints for a multiple select menu, an int? for an input menu, which is then always strict (only a suggestion is a value). The options of a provider can carry any value type too (KlySelectItem<int>), and ResolveSelected receives the text of the values.")],
-            [typeof(KlySelectMenu<string>)]),
+            [typeof(KlySelectMenu<string>), typeof(KlyMultiSelectMenu<string>)]),
         new("input-menu", "InputMenu", "Form", "A text field with a list of suggestions: free text, or restricted to the suggestions.",
             [new("Free text and strict", typeof(Examples.InputMenuExample)),
              new("Groups, icons and counts", typeof(Examples.InputMenuGroupsExample), "The same Count, Icon and Group of the items as the other menus; a heading disappears with its last suggestion while you type."),

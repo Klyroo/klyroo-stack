@@ -14,6 +14,9 @@ public sealed class ShowcaseUrls(Libraries libraries, SiteSettings settings)
 
     public string Playground() => libraries.PlaygroundUrl ?? libraries.SiteUrl(settings.RepoName) + "playground/";
 
+    /// <summary>The live demo of the klyroo-admin template, a WebAssembly app below the site of the stack.</summary>
+    public string Demo() => libraries.SiteUrl(settings.RepoName) + "demo/";
+
     public string Organization => $"https://github.com/{libraries.Organization}";
 
     public string Repository => settings.GithubUrl;

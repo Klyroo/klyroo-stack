@@ -9,7 +9,7 @@
 # Razor project against the feed (the platform code, XAML and resources are not part of that check). When the maui-android workload is installed the
 # whole app is also built for the Android target of that framework (the .NET SDK of the framework needs the workload); set SKIP_MAUI_BUILD=1 to skip that build.
 #
-# Set DOTNET_CLI_HOME and NUGET_PACKAGES to folders of your own to leave the caches of your user alone (the CI job does). AOT_ARGS adds arguments to
+# The packages go to <work-folder>/packages. Set DOTNET_CLI_HOME to a folder of your own to leave the templates of your user alone (the CI job does). AOT_ARGS adds arguments to
 # the NativeAOT publish, for example -p:CppCompilerAndLinker=gcc on a machine without clang.
 set -euo pipefail
 
@@ -39,6 +39,11 @@ cat > "$work/nuget.config" <<XML
   </packageSourceMapping>
 </configuration>
 XML
+
+# A package folder of its own: a folder that already has this version of a Klyroo package wins over the feed, and packing the repositories puts the
+# version on NuGet.org there, to compare the public API with it.
+export NUGET_PACKAGES="$work/packages"
+rm -rf "${work:?}"/packages/klyroo.*
 
 # The SDK of the framework builds the apps: the MAUI workload of an SDK targets only its own framework.
 if [[ "$framework" == net10.0 ]]; then sdk="10.0.100"; roll="latestFeature"; else sdk="11.0.100"; roll="latestMajor"; fi
@@ -129,6 +134,39 @@ printf 'namespace KlyrooMobile;\n\n/// <summary>Stands in for the MAUI entry poi
 dotnet build "$work/MauiPages/MauiPages.csproj" -c Release --nologo -warnaserror
 echo "::endgroup::"
 
+# The app references only Klyroo.Stack: the scripts and stylesheets of every library have to come through it.
+for library in UI Table Form Charts Dashboard Display Spreadsheet Guides Stack; do
+  grep -q "_content/Klyroo.$library/" "$work/SaasServer/bin/Release/$framework/SaasServer.staticwebassets.endpoints.json" \
+    || { echo "::error::SaasServer serves no file of Klyroo.$library"; exit 1; }
+done
+echo "SaasServer serves the static files of every library"
+
+# An app that compiles Tailwind gets the classes of Klyroo.Form and Klyroo.Table in its own stylesheet, from the themes their packages copy to obj/klyroo.
+echo "::group::compile Tailwind with the themes of Klyroo.Form and Klyroo.Table"
+rm -rf "${work:?}/TailwindApp"
+mkdir -p "$work/TailwindApp/Styles"
+cat > "$work/TailwindApp/TailwindApp.csproj" <<XML
+<Project Sdk="Microsoft.NET.Sdk.Razor">
+  <PropertyGroup>
+    <TargetFramework>$framework</TargetFramework>
+    <KlyrooTailwind>true</KlyrooTailwind>
+    <KlyrooTailwindMinify>false</KlyrooTailwindMinify>
+  </PropertyGroup>
+  <ItemGroup>
+    <PackageReference Include="Klyroo.Form" Version="$version" />
+    <PackageReference Include="Klyroo.Table" Version="$version" />
+  </ItemGroup>
+</Project>
+XML
+printf '@import "tailwindcss";\n@import "../obj/klyroo/klyroo.theme.css";\n' > "$work/TailwindApp/Styles/app.css"
+dotnet build "$work/TailwindApp/TailwindApp.csproj" -c Release --nologo -warnaserror
+app_css="$(find "$work/TailwindApp/obj/Release" -path '*klyroo/tailwind/app.css')"
+# A class of the form sections, and one of the table that neither Klyroo.UI nor the form uses.
+for class in 'kly-section-span' 'max-h-56'; do
+  grep -q -- "$class" "$app_css" || { echo "::error::$app_css has no $class: a theme was not imported"; exit 1; }
+done
+echo "::endgroup::"
+
 workloads="$(dotnet workload list 2>/dev/null || true)"
 if [[ "${SKIP_MAUI_BUILD:-}" != 1 ]] && grep -Eq '^maui(-android)? ' <<<"$workloads"; then
   build KlyrooMobile KlyrooMobile.csproj -f "$framework-android"
@@ -139,9 +177,9 @@ fi
 smoke SaasServer . "" accounts usage
 smoke SaasWasm SaasWasm "" accounts usage
 smoke SaasAuto SaasAuto "" accounts usage
-smoke AdminServer . "" customers import
-smoke AdminWasm AdminWasm "" customers import
-smoke AdminAuto AdminAuto "" customers import
+smoke AdminServer . "" reports customers orders import assistant developers data
+smoke AdminWasm AdminWasm "" reports customers orders import assistant developers data
+smoke AdminAuto AdminAuto "" reports customers orders import assistant developers data
 
 echo "::group::publish Worker with NativeAOT"
 rid="$(dotnet --info | sed -n 's/^ *RID: *//p' | head -n 1)"

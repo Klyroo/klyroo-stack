@@ -123,7 +123,7 @@ public class ToolsTests
         Assert.Contains("## Examples", output);
         Assert.Contains("## API", output);
         Assert.DoesNotContain("## Theme", output);
-        Assert.Contains("`Variant`: `ButtonVariant` = `ButtonVariant.Solid`", output);
+        Assert.Contains("`Variant`: `KlyButtonVariant` = `KlyButtonVariant.Solid`", output);
         Assert.Contains("<KlyButton", output);
         Assert.Contains("/components/button", output);
     }
@@ -193,7 +193,7 @@ public class ToolsTests
 
         Assert.Equal("KlyButton", type.GetProperty("type").GetString());
         var parameters = type.GetProperty("parameters").EnumerateArray().Select(p => p.GetString()).ToList();
-        Assert.Contains("Variant: ButtonVariant = ButtonVariant.Solid", parameters);
+        Assert.Contains("Variant: KlyButtonVariant = KlyButtonVariant.Solid", parameters);
         Assert.Contains("OnClick: EventCallback<MouseEventArgs>", type.GetProperty("events").EnumerateArray().Select(p => p.GetString()));
         Assert.Contains("ChildContent", type.GetProperty("slots").EnumerateArray().Select(p => p.GetString()));
         Assert.Contains("Base", type.GetProperty("ui").GetProperty("slots").EnumerateArray().Select(p => p.GetString()));
@@ -208,7 +208,7 @@ public class ToolsTests
         var type = doc.RootElement.GetProperty("components")[0];
 
         var variant = type.GetProperty("parameters").EnumerateArray().Single(p => p.GetProperty("name").GetString() == "Variant");
-        Assert.Equal("ButtonVariant", variant.GetProperty("type").GetString());
+        Assert.Equal("KlyButtonVariant", variant.GetProperty("type").GetString());
         Assert.Contains("Ghost", variant.GetProperty("values").EnumerateArray().Select(v => v.GetString()));
         Assert.Equal("Button", type.GetProperty("theme").GetProperty("property").GetString());
         Assert.True(type.GetProperty("summary").GetString()!.Length > 10);
@@ -253,7 +253,7 @@ public class ToolsTests
     [Fact]
     public void Get_example_with_an_unknown_name_suggests_close_ones()
     {
-        var error = Assert.Throws<McpException>(() => Tools.GetExample("ButtonVariant"));
+        var error = Assert.Throws<McpException>(() => Tools.GetExample("KlyButtonVariant"));
         Assert.Contains("ButtonVariantsExample", error.Message);
 
         var nothing = Assert.Throws<McpException>(() => Tools.GetExample("Qqqq"));
@@ -360,12 +360,12 @@ public class ToolsTests
     [Fact]
     public void Resolve_module_never_tells_to_install_a_package_that_is_not_published()
     {
-        // The build tasks ship inside the Klyroo.UI package (IsPackable is false): there is no Klyroo.UI.Build.Tasks on NuGet.
+        // The build tasks ship inside the Klyroo.UI package (IsPackable is false): there is no Klyroo.UI.Build.Tasks on NuGet. The tokens are a package of their own.
         var answer = Tools.ResolveModule("KlyButton");
 
         Assert.StartsWith("# Klyroo.UI (", answer);
         Assert.DoesNotContain("Build.Tasks", answer);
-        Assert.Contains("- Headless: none", answer);
+        Assert.Contains("Klyroo.UI.Tokens", answer);
     }
 
     [Fact]

@@ -58,7 +58,7 @@ public class AiTests(PlaygroundServer server)
 
         Assert.StartsWith("# Klyroo.UI", text);
         Assert.Contains("## Button", text);
-        Assert.Contains("`Variant`: `ButtonVariant`", text);
+        Assert.Contains("`Variant`: `KlyButtonVariant`", text);
         Assert.Contains("<KlyButton", text);
     }
 
@@ -91,7 +91,7 @@ public class AiTests(PlaygroundServer server)
 
         var result = await client.CallToolAsync("get-component", new Dictionary<string, object?> { ["name"] = "button", ["sections"] = "api" },
             cancellationToken: TestContext.Current.CancellationToken);
-        Assert.Contains("ButtonVariant", string.Concat(result.Content.OfType<TextContentBlock>().Select(c => c.Text)));
+        Assert.Contains("KlyButtonVariant", string.Concat(result.Content.OfType<TextContentBlock>().Select(c => c.Text)));
     }
 
     [Fact]

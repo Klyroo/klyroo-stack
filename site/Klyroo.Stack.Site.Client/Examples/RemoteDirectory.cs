@@ -59,39 +59,39 @@ public sealed class RemoteDirectory
     }
 
     /// <summary>Pages with Skip and Take.</summary>
-    public async ValueTask<KlyOptionsResult> ByPage(KlyOptionsRequest request, CancellationToken ct)
+    public async ValueTask<KlyOptionsResult<string>> ByPage(KlyOptionsRequest request, CancellationToken ct)
     {
         await Enter($"search \"{request.Search}\", skip {request.Skip}, take {request.Take}", ct);
         var matches = Matches(request.Search);
         var page = matches.Skip(request.Skip).Take(request.Take).ToList();
-        return new KlyOptionsResult(page, HasMore: request.Skip + page.Count < matches.Count);
+        return new KlyOptionsResult<string>(page, HasMore: request.Skip + page.Count < matches.Count);
     }
 
     /// <summary>Pages with a cursor: the index of the next option, as text.</summary>
-    public async ValueTask<KlyOptionsResult> ByCursor(KlyOptionsRequest request, CancellationToken ct)
+    public async ValueTask<KlyOptionsResult<string>> ByCursor(KlyOptionsRequest request, CancellationToken ct)
     {
         await Enter($"search \"{request.Search}\", cursor {request.Cursor ?? "none"}, take {request.Take}", ct);
         var matches = Matches(request.Search);
         var start = request.Cursor is null ? 0 : int.Parse(request.Cursor);
         var page = matches.Skip(start).Take(request.Take).ToList();
         var next = start + page.Count;
-        return new KlyOptionsResult(page, NextCursor: next < matches.Count ? next.ToString() : null);
+        return new KlyOptionsResult<string>(page, NextCursor: next < matches.Count ? next.ToString() : null);
     }
 
     /// <summary>The options of values that were restored (from the address, a saved form) without ever being listed.</summary>
-    public async ValueTask<IReadOnlyList<KlySelectItem>> Resolve(IReadOnlyList<string> values, CancellationToken ct)
+    public async ValueTask<IReadOnlyList<IKlySelectItem<string>>> Resolve(IReadOnlyList<string> values, CancellationToken ct)
     {
         await Enter($"resolve {string.Join(", ", values)}", ct);
         return [.. All.Where(c => values.Contains(c.Value))];
     }
 
     /// <summary>The cities of one country, paged with Skip and Take: what a source whose options depend on another field looks like (see <c>OptionsKey</c>).</summary>
-    public async ValueTask<KlyOptionsResult> CitiesOf(string? country, KlyOptionsRequest request, CancellationToken ct)
+    public async ValueTask<KlyOptionsResult<string>> CitiesOf(string? country, KlyOptionsRequest request, CancellationToken ct)
     {
         await Enter($"cities of {country ?? "nowhere"}, search \"{request.Search}\", skip {request.Skip}, take {request.Take}", ct);
         var cities = (country is not null && Cities.TryGetValue(country, out var list) ? list : [])
             .Where(c => request.Search.Length == 0 || c.Contains(request.Search, StringComparison.OrdinalIgnoreCase)).ToList();
         var page = cities.Skip(request.Skip).Take(request.Take).Select(c => new KlySelectItem(c.ToLowerInvariant(), c)).ToList();
-        return new KlyOptionsResult(page, HasMore: request.Skip + page.Count < cities.Count);
+        return new KlyOptionsResult<string>(page, HasMore: request.Skip + page.Count < cities.Count);
     }
 }

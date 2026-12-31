@@ -1,9 +1,9 @@
 <div @onkeydown="OnKeyDown" class="flex w-full max-w-sm flex-col gap-3">
     <KlyModal @bind-Open="_open" Title="Search" Description="Escape clears the text first, then closes the dialog.">
-        <ChildContent><KlyButton Label="Open search" Variant="ButtonVariant.Outline" data-testid="escape-trigger" /></ChildContent>
+        <ChildContent><KlyButton Label="Open search" Variant="KlyButtonVariant.Outline" data-testid="escape-trigger" /></ChildContent>
         <Body>
             <div class="flex flex-col gap-3">
-                <KlyInput @bind-Value="_text" Debounce="200" ClearOnEscape Type="InputType.Search" aria-label="Search in dialog" data-testid="escape-input" />
+                <KlyInput @bind-Value="_text" Debounce="200" ClearOnEscape Type="KlyInputType.Search" aria-label="Search in dialog" data-testid="escape-input" />
                 <KlyInput Value="locked" ClearOnEscape readonly aria-label="Read-only" data-testid="escape-readonly" />
             </div>
         </Body>

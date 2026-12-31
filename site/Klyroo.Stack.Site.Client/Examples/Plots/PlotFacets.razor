@@ -1,0 +1,12 @@
+<KlyPlot Definition="_chart" AriaLabel="Energy by country" Width="420" Height="320" />
+
+@code {
+    private static readonly (int Month, string Country, double Energy)[] Usage =
+        [.. new[] { "France", "Italy", "Norway", "Spain" }.SelectMany((c, k) => Enumerable.Range(1, 12).Select(m => (m, c, 45 + 8 * k + (18 - 7 * k) * Math.Cos(m / 2.0))))];
+
+    private readonly ChartDefinition _chart = new()
+    {
+        Marks = [Mark.LineY(Usage, u => u.Month, u => u.Energy) with { FacetBy = u => u.Country }, Mark.RuleY(50, "Goal")],
+        Facet = new() { Columns = 2, Label = "Country" },
+    };
+}

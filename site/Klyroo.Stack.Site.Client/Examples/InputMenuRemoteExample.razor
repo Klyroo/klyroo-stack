@@ -1,6 +1,6 @@
 <div class="flex w-full max-w-xs flex-col gap-4">
     <KlyFormField Label="City or country (free text)">
-        <KlyInputMenu OptionsProvider="_free.ByPage" PageSize="20" Placeholder="Type to search" @bind-Value="_text" data-testid="remote-free" />
+        <KlyInputMenu TValue="string" OptionsProvider="_free.ByPage" PageSize="20" Placeholder="Type to search" Value="@_text" ValueChanged="@(v => _text = v)" data-testid="remote-free" />
     </KlyFormField>
     <KlyFormField Label="Country from the source (suggestion required)">
         <KlyInputMenu TValue="string" OptionsProvider="_strict.ByCursor" ResolveSelected="_strict.Resolve" Strict PageSize="20" Debounce="150" Placeholder="Pick a country"

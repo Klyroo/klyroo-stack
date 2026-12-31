@@ -26,7 +26,7 @@
                 @foreach (var example in Examples)
                 {
                     var e = example;
-                    <KlyButton Label="@e.Label" Size="KlySize.Xs" Variant="ButtonVariant.Outline" Color="KlyColor.Neutral" OnClick="() => Choose(e)" aria-pressed="@(e.Key == _call ? "true" : "false")" />
+                    <KlyButton Label="@e.Label" Size="KlySize.Xs" Variant="KlyButtonVariant.Outline" Color="KlyColor.Neutral" OnClick="() => Choose(e)" aria-pressed="@(e.Key == _call ? "true" : "false")" />
                 }
             </div>
         </PgGroup>
@@ -45,7 +45,7 @@
                 </div>
                 <div class="flex flex-wrap items-center gap-2">
                     <KlyButton Label="Send" Color="KlyColor.Primary" OnClick="SendAsync" Loading="_busy" Disabled="@(_jsonError.Length > 0)" />
-                    <KlyButton Label="Clear the log" Variant="ButtonVariant.Ghost" Color="KlyColor.Neutral" OnClick="ClearLog" Disabled="@(_log.Count == 0)" />
+                    <KlyButton Label="Clear the log" Variant="KlyButtonVariant.Ghost" Color="KlyColor.Neutral" OnClick="ClearLog" Disabled="@(_log.Count == 0)" />
                 </div>
             </div>
         </PgPanel>

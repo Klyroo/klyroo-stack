@@ -12,7 +12,7 @@ dotnet run
 | Template | Short name | What you get |
 | --- | --- | --- |
 | Klyroo SaaS Web App | `klyroo-saas` | A Blazor Web App for a SaaS product: a header shell, a dashboard, a filterable accounts list with a form drawer, and a usage page. |
-| Klyroo Admin Backoffice | `klyroo-admin` | A Blazor Web App for a back office: a sidebar shell, a dashboard, a customer list with bulk actions, a customer page and a spreadsheet import. |
+| Klyroo Admin Backoffice | `klyroo-admin` | A Blazor Web App for a back office on a database in the browser: a dashboard and reports, customers and orders to edit in place, forms, a spreadsheet import, an assistant, guided tours and changes that wait for the network. [Try it online](https://klyroo.xyz/demo/). |
 | Klyroo Headless NativeAOT App | `klyroo-headless` | A console app that uses the headless `.Core` engines and publishes with NativeAOT. |
 | Klyroo .NET MAUI Blazor Hybrid App | `klyroo-maui` | A .NET MAUI Blazor Hybrid app for Android, iOS, Mac Catalyst and Windows. |
 

@@ -1,7 +1,7 @@
 @* Attachments are yours to manage: show a chip per file and take it out of the list when it is removed. A message with
    attachments may be sent with no text. Removing needs interactivity. *@
 <div class="w-full max-w-xl" data-testid="chat-prompt-attachments-example">
-    <KlyChatPrompt OnSubmit="Send" Placeholder="Add a note..." Variant="FieldVariant.Subtle" data-testid="chat-prompt-attachments">
+    <KlyChatPrompt OnSubmit="Send" Placeholder="Add a note..." Variant="KlyFieldVariant.Subtle" data-testid="chat-prompt-attachments">
         <Attachments>
             @foreach (var file in _files)
             {

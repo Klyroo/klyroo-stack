@@ -1,0 +1,57 @@
+<!DOCTYPE html>
+<html lang="en">
+
+<head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+    <meta name="referrer" content="strict-origin-when-cross-origin" />
+    <title>Klyroo Admin, a live demo of the klyroo-admin template</title>
+    <meta name="description" content="A back office made with Klyroo, running in your browser: dashboards, tables, forms, imports and an assistant, on a database that works offline." />
+    <!-- The demo is served below /demo/ on https://klyroo.xyz/demo/. build/publish-demo.sh rewrites this line and the one in 404.html. -->
+    <base href="/demo/" />
+    <script>
+        // Color mode before the first paint, from the key Klyroo.UI writes.
+        (function () { try { var m = localStorage.getItem('klyroo-color-mode') || 'system'; var d = m === 'dark' || (m === 'system' && matchMedia('(prefers-color-scheme: dark)').matches); document.documentElement.classList.toggle('dark', d); document.documentElement.style.colorScheme = d ? 'dark' : 'light'; } catch (e) { } })();
+        // GitHub Pages answers an unknown address with 404.html, which sends the route here as ?/route: put the address back before Blazor reads it.
+        (function (l) {
+            if (l.search.slice(0, 2) !== '?/') return;
+            var parts = l.search.slice(2).split('&').map(function (s) { return s.replace(/~and~/g, '&'); });
+            var route = parts.shift();
+            history.replaceState(null, '', l.pathname + route + (parts.length ? '?' + parts.join('&') : '') + l.hash);
+        })(window.location);
+    </script>
+    <link rel="icon" type="image/svg+xml" href="favicon.svg" />
+    <link rel="icon" href="favicon.ico" sizes="any" />
+    <link rel="apple-touch-icon" href="apple-touch-icon.png" />
+    <!-- The four stylesheets of a generated app, then the styles of the template and of this page. -->
+    <link rel="stylesheet" href="_content/Klyroo.UI/klyroo.preflight.css" />
+    <link rel="stylesheet" href="_content/Klyroo.UI/klyroo.css" />
+    <link rel="stylesheet" href="_content/Klyroo.Agent.Chat/klyroo-agent-chat.css" />
+    <link rel="stylesheet" href="_content/Klyroo.Stack/klyroo-stack.css" />
+    <link rel="stylesheet" href="template.css" />
+    <link rel="stylesheet" href="demo.css" />
+    <link rel="preload" id="webassembly" />
+    <script type="importmap"></script>
+</head>
+
+<body>
+    <div id="app">
+        <div class="demo-boot" role="status">
+            <p>Loading the demo. The first visit downloads the app, the next ones start at once.</p>
+            <div><progress max="100" value="0" aria-label="Loading"></progress></div>
+        </div>
+    </div>
+    <script>
+        // The share of the files Blazor has.
+        (function (root) {
+            new MutationObserver(function (_, observer) {
+                var bar = document.querySelector('.demo-boot progress');
+                if (!bar) { observer.disconnect(); return; }
+                bar.value = parseFloat(root.style.getPropertyValue('--blazor-load-percentage')) || 0;
+            }).observe(root, { attributes: true, attributeFilter: ['style'] });
+        })(document.documentElement);
+    </script>
+    <script src="_framework/blazor.webassembly#[.{fingerprint}].js"></script>
+</body>
+
+</html>

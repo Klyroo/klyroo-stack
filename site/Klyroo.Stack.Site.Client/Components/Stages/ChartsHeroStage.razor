@@ -6,7 +6,7 @@
         <div class="min-w-0 p-6">
             <div class="mb-4 flex flex-wrap items-center justify-between gap-2">
                 <h3 class="text-sm font-semibold text-(--klyroo-text-highlighted)">Revenue by region</h3>
-                <KlyButton Label="@(_target ? "Remove the target" : "Add a target")" Size="KlySize.Xs" Variant="ButtonVariant.Outline" OnClick="ToggleTarget" />
+                <KlyButton Label="@(_target ? "Remove the target" : "Add a target")" Size="KlySize.Xs" Variant="KlyButtonVariant.Outline" OnClick="ToggleTarget" />
             </div>
             <KlyPlot Definition="_chart" AriaLabel="Revenue by region" Height="280" Table="KlyChartTable.Toggle" />
         </div>

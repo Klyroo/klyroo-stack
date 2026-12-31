@@ -2,9 +2,9 @@
 
 <EditForm Model="Model" FormName="select-menu-clear" OnValidSubmit="Save" class="flex w-full max-w-sm flex-col items-start gap-4" novalidate>
     <KlyFormField Label="Toolset" Field="FieldIdentifier.Create(() => Model!.Stack)" class="w-full">
-        <KlySelectMenu Items="Stack" Multiple @bind-Value="Model!.Stack" Placeholder="Pick technologies" />
+        <KlyMultiSelectMenu Items="Stack" @bind-Value="Model!.Stack" Placeholder="Pick technologies" />
     </KlyFormField>
-    <KlyButton Type="ButtonType.Submit" Label="Save selection" />
+    <KlyButton Type="KlyButtonType.Submit" Label="Save selection" />
     @if (_saved)
     {
         <p role="status" class="text-sm text-(--klyroo-success-text)" data-testid="clear-saved">Saved: @(Picked.Count == 0 ? "none" : string.Join(", ", Picked))</p>

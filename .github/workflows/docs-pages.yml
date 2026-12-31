@@ -24,6 +24,11 @@ on:
         required: false
         type: boolean
         default: false
+      demo:
+        description: Also publish the live demo of the klyroo-admin template (klyroo-stack/demo) under /demo/. Only klyroo-stack sets it.
+        required: false
+        type: boolean
+        default: false
 
 permissions:
   contents: read
@@ -86,6 +91,9 @@ jobs:
       - name: Publish the playground below /playground/
         if: inputs.playground
         run: klyroo-stack/build/publish-playground.sh "$GITHUB_WORKSPACE/_site/playground" "/playground/" "$GITHUB_WORKSPACE/_site/404.html"
+      - name: Publish the demo of the template below /demo/
+        if: inputs.demo
+        run: klyroo-stack/build/publish-demo.sh "$GITHUB_WORKSPACE/_site/demo" "/demo/" "$GITHUB_WORKSPACE/_site/404.html"
       - uses: actions/upload-pages-artifact@v5
         with:
           path: _site

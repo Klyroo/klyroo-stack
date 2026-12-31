@@ -16,13 +16,15 @@ public sealed class StackStylesheetTests
         return directory?.FullName ?? throw new InvalidOperationException("Klyroo.Stack.slnx was not found above the test output.");
     }
 
-    [Fact]
-    public async Task The_stack_stylesheet_holds_no_utility_rule_that_klyroo_css_already_holds()
+    [Theory]
+    [InlineData("src/Klyroo.Stack/wwwroot/klyroo-stack.css")]
+    [InlineData("../klyroo-agent/src/Klyroo.Agent.Chat/wwwroot/klyroo-agent-chat.css")]
+    public async Task A_stylesheet_loaded_after_klyroo_css_holds_no_utility_rule_that_klyroo_css_already_holds(string sheet)
     {
         var root = RepositoryRoot();
         Assert.SkipUnless(File.Exists(Path.Combine(root, "..", "klyroo-ui", "src", "Klyroo.UI", "wwwroot", "klyroo.css")), "klyroo-ui is not next to this repository.");
 
-        ProcessStartInfo start = new("node", ["build/dedupe-stack-css.mjs", "--check"])
+        ProcessStartInfo start = new("node", ["build/dedupe-stack-css.mjs", "--check", sheet])
         {
             WorkingDirectory = root,
             RedirectStandardOutput = true,

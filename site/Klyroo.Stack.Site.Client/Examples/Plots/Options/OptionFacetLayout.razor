@@ -1,0 +1,25 @@
+<div class="grid gap-6 sm:grid-cols-2">
+    @foreach (var (option, facet) in Layouts)
+    {
+        <div>
+            <p class="mb-2 text-center font-mono text-xs">@option</p>
+            <KlyPlot Definition="Drawn(facet)" AriaLabel="@option" Width="400" Height="280" />
+        </div>
+    }
+</div>
+
+@code {
+    private static readonly (int Day, int Year, double Load)[] Rows =
+        [.. new[] { 2023, 2024, 2025 }.SelectMany((year, k) => Enumerable.Range(1, 10).Select(d => (d, year, 20 + 15 * k + 8 * Math.Cos(d * 0.7))))];
+
+    private static ChartDefinition Drawn(ChartFacet facet) => new() { Marks = [Mark.AreaY(Rows, r => r.Day, r => r.Load) with { FacetBy = r => r.Year }], Facet = facet };
+
+    private static readonly (string Option, ChartFacet Facet)[] Layouts =
+    [
+        ("Columns = 3", new() { Columns = 3 }),
+        ("Columns = 1", new() { Columns = 1 }),
+        ("Domain = 2025, 2024", new() { Domain = [2025, 2024] }),
+        ("Format = \"'Year' 0\"", new() { Format = "'Year' 0", Label = "Year" }),
+        ("Formatter", new() { Formatter = (value, culture) => "FY " + value.ToText("0", culture) }),
+    ];
+}

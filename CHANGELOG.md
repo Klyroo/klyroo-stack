@@ -9,10 +9,13 @@ The format is based on [Keep a Changelog](https://keepachangelog.com/en/1.1.0/),
 
 ### Added
 
+- `build/prepare-release.sh` bumps `build/Version.props` across all 13 Klyroo repositories and `klyroo-agent/packages/agent/package.json` in one step, with `--dry-run` support.
+- `build/tag-release.sh` supports `--wait-nuget` (with `--nuget-timeout` and `--nuget-interval`) to poll the NuGet v3 flat container index between dependency waves before pushing the next wave's tags.
+- `KlyrooStackCatalog` now includes `klyroo-db` (`Klyroo.DB.Core`, `Klyroo.DB`, add-on `Klyroo.DB.Sqlite`) and `KlyrooStackModule` exposes `InMetaPackage` and `MauiPackage` (with `GetModule` also resolving MAUI package names).
 - [Klyroo.Guides](https://github.com/Klyroo/klyroo-guides), product tours and getting started checklists, joins the hub: `AddKlyrooStack()` registers it, `Klyroo.Stack.Core` references `Klyroo.Guides.Core`, `klyroo-stack.css` covers its components, the catalog and the MCP server know it, and it has a playground page, a documentation site and a page on the hub site. Mount `<KlyGuideProvider />` in the layout and add your guides with `AddKlyrooGuides(g => g.Add(...))`.
 - [Klyroo.DB](https://github.com/klyroo/klyroo-db), a client database with live LINQ queries, joins the hub: `Klyroo.Stack` references it and `Klyroo.Stack.Core` references `Klyroo.DB.Core`, the catalog and the MCP server know it, and it has a playground page, a documentation site and a page on the hub site. Your database is a class of your app, so `AddKlyrooStack()` does not register it: call `AddKlyrooDB<AppDb>()` ([the guide](docs/guides.md#keep-live-data-on-the-client)). `Klyroo.DB.Sqlite`, the offline storage for .NET MAUI and desktop apps, stays a package to add.
 - [Klyroo.Charts](https://github.com/klyroo/klyroo-charts) joins the family: `Klyroo.Stack` and `Klyroo.Stack.Core` reference it, `AddKlyrooStack()` registers it, `klyroo-stack.css` holds its styles, and the catalog, the MCP server, the documentation sites and the release scripts know it, and it has a page in the playground.
-- [charts.klyroo.xyz](https://charts.klyroo.xyz/examples/) has a gallery: 68 charts with their code, in eight themes, light and dark, with the C# of the theme. Its home page shows nine of them, its [documentation](https://charts.klyroo.xyz/documentation/) opens on all of them, and 96 more examples draw every option of the marks and of the chart beside its other values.
+- [charts.klyroo.xyz](https://charts.klyroo.xyz/examples/) has a gallery: 73 charts with their code, in eight themes, light and dark, with the C# of the theme. Its home page shows nine of them, its [documentation](https://charts.klyroo.xyz/documentation/) opens on all of them, and 96 more examples draw every option of the marks and of the chart beside its other values.
 - A Markdown page of a documentation site can draw a chart above the code of a guide (`plot="PlotLine"` in the info string of a fence), and a family of charts with their names only (`charts="lines" view="compact"`).
 - The dashboard charts page shows `KlyDashboardPlot`, the block that draws any chart of Klyroo.Charts.
 - A versioning policy, [Versioning and migration](docs/versioning.md): what the version number promises from `1.0.0`, how an API is removed, and what to change when you upgrade.
@@ -23,9 +26,14 @@ The format is based on [Keep a Changelog](https://keepachangelog.com/en/1.1.0/),
 - The playground explains its features. Each page lists those of its library, 100 in all: choosing one sets the knobs, says what the feature is for and what to try, names the types behind it and links to its guide. The page also gives the install command, lists what the library does beyond the playground, and has a link to copy, a hint on the options of a knob and, for Klyroo.UI, every variant, color, size and layout side by side.
 - The playground shows how to wait for data: a "Loading states" feature for Klyroo.UI (a page of skeletons, a spinner, a progress bar, a button, a shimmering text, and the content that takes their place), "Progress", and "Loading rows" for Klyroo.Table, with a server that answers late.
 - Cloudflare Web Analytics, without cookies, on every documentation site and the playground.
+- [Migrate to 0.2.0-preview](docs/versioning.md#migrate-to-020-preview): what to change in an app that uses UI, Query, Table, Form or the UI chart, with the code before and after.
+- Examples and option pages for the second axis, panels, zoom and selection of Klyroo.Charts, and for the questions, dialogs and beacons of Klyroo.Guides. The catalog names `Klyroo.Guides.Maui`.
+
+- A live demo of the `klyroo-admin` template at [klyroo.xyz/demo](https://klyroo.xyz/demo/): the same files as the template, compiled to WebAssembly, with its data in the browser. `build/publish-demo.sh` publishes it, and the Docs workflow puts it next to the playground.
 
 ### Changed
 
+- The `klyroo-admin` template is a whole back office that uses every Blazor library of the stack. Its data is a `LiveDb` that keeps its rows in the browser, works with no network, undoes what the API refuses and asks when two people changed the same field. New pages: Reports, Orders, Assistant, Developers and Local data; the shell has a command palette, guided tours and the state of the changes. The address of a customer holds a `Guid`.
 - The playground shows its pages at once. Each published page holds its HTML, drawn when the site is built, with a bar and a note until the live components take over; before, a visitor saw one line of text until the app had started. A page can also be read by search engines and link previews, with a description of its own.
 - The API reference leaves out the types of a namespace named `Internal`, and shows the signature of a delegate.
 - CI runs every benchmark once, and fails on code that `dotnet format` would change. The benchmarks program exits with 1 when a benchmark fails.
@@ -35,9 +43,12 @@ The format is based on [Keep a Changelog](https://keepachangelog.com/en/1.1.0/),
 
 ### Fixed
 
+- The component pages, the skill reference and the MCP server list the slots of an `Ui` record that groups them, as `Toolbar.ResultCount`, and the page says how to write one.
+- `build/tag-release.sh` now tags and pushes in explicit 5-wave topological dependency order (`Wave 0`: UI/Hotkey/Query/DB, `Wave 1`: Charts/Display/Form/Spreadsheet/Guides/Table, `Wave 2`: Dashboard, `Wave 3`: Agent, `Wave 4`: Stack), fixing the bug where `klyroo-agent` was released before `klyroo-dashboard`.
 - On the home page of each library, the "Change here for" list no longer covers the line and its stations on a window between 1180 and 1440 pixels wide.
 - The component pages of the hub site name the registration method of each package: `AddKlyrooTable()` was written `AddKlyrooUile()`.
 - `klyroo-stack.css` has the classes the sister components use today. The file was older than some of them, so an app without its own Tailwind build missed 59 classes, most of them for narrow containers and right-to-left pages.
+- With `klyroo-stack.css` loaded, the soft and subtle colors of Klyroo.UI (badges, alerts) keep their transparency, and a `lg:` or `dark:` variant of `klyroo.css` is no longer covered. The sheet repeated rules that `klyroo.css` already has, in their form for older browsers, and the later sheet wins.
 - `dotnet new klyroo-admin --help` explains `--interactivity`, its values and `--product-name`. It showed the description of the template for each of them.
 - The CSV export of the `klyroo-admin` template quotes a name that holds a comma and neutralizes one that starts like a formula: it uses `DataListCsv` in place of joined text.
 - The delete confirmation of the two web templates reads right for one row.

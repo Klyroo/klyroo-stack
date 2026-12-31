@@ -1,6 +1,6 @@
 <div class="flex w-full max-w-xs flex-col gap-3">
     <KlyFormField Label="Languages">
-        <KlySelectMenu Items="Languages" Multiple Create @bind-Value="_values" Placeholder="Pick languages" />
+        <KlyMultiSelectMenu Items="Languages" Create @bind-Value="_values" Placeholder="Pick languages" />
     </KlyFormField>
     <p class="text-sm text-(--klyroo-text-muted)" data-testid="multiple-state">Selected: @(_values.Count > 0 ? string.Join(", ", _values) : "none")</p>
 </div>

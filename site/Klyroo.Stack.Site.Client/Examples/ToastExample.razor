@@ -1,8 +1,8 @@
-@inject IToastService Toasts
+@inject IKlyToastService Toasts
 
 <div class="flex flex-wrap gap-2">
     <KlyButton Label="Show toast" OnClick="Saved" data-testid="toast-trigger" />
-    <KlyButton Label="Show error" Color="KlyColor.Error" Variant="ButtonVariant.Soft" OnClick="Failed" />
+    <KlyButton Label="Show error" Color="KlyColor.Error" Variant="KlyButtonVariant.Soft" OnClick="Failed" />
 </div>
 
 @code {

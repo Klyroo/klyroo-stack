@@ -28,7 +28,7 @@ public class QueryBenchmarks
             [new DataListSort("amount", Descending: true)],
             DataListFilterGroup.And(
                 new FilterRule("active", FilterOperator.Is, new FilterValue.Boolean(true)),
-                new FilterRule("amount", FilterOperator.Between, new FilterValue.Range(new FilterValue.Number(50_000m), new FilterValue.Number(200_000m)))),
+                new FilterRule("amount", FilterOperator.Between, new FilterValue.NumberRange(50_000m, 200_000m))),
             facets: [new DataListFacetRequest("region", Mode: FacetMode.ExcludeSelf)]);
     }
 

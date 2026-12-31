@@ -13,9 +13,9 @@
         <PgGroup Title="File">
             <PgSelect Key="file" Label="Sample file" T="string" Options="_files" @bind-Value="_file" OnChange="ReloadAsync" Hint="The messy files have a banner, French headers and bad rows. Or use the file step of the wizard to choose or drop your own CSV, TSV or Excel file." />
             <div class="flex flex-wrap gap-2">
-                <KlyButton Href="samples/messy-products.csv" Label="messy .csv" Variant="ButtonVariant.Outline" Color="KlyColor.Neutral" Size="KlySize.Xs" Download="messy-products.csv" />
-                <KlyButton Href="samples/clean-products.csv" Label="clean .csv" Variant="ButtonVariant.Outline" Color="KlyColor.Neutral" Size="KlySize.Xs" Download="clean-products.csv" />
-                <KlyButton Href="samples/messy-products.xlsx" Label="messy .xlsx" Variant="ButtonVariant.Outline" Color="KlyColor.Neutral" Size="KlySize.Xs" Download="messy-products.xlsx" />
+                <KlyButton Href="samples/messy-products.csv" Label="messy .csv" Variant="KlyButtonVariant.Outline" Color="KlyColor.Neutral" Size="KlySize.Xs" Download="messy-products.csv" />
+                <KlyButton Href="samples/clean-products.csv" Label="clean .csv" Variant="KlyButtonVariant.Outline" Color="KlyColor.Neutral" Size="KlySize.Xs" Download="clean-products.csv" />
+                <KlyButton Href="samples/messy-products.xlsx" Label="messy .xlsx" Variant="KlyButtonVariant.Outline" Color="KlyColor.Neutral" Size="KlySize.Xs" Download="messy-products.xlsx" />
             </div>
         </PgGroup>
         <PgGroup Title="Schema rules">

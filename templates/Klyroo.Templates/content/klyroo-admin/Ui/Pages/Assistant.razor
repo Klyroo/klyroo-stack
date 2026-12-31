@@ -1,0 +1,103 @@
+@page "/assistant"
+@inherits DataPage
+@using System.ComponentModel
+@using System.Text
+@using Klyroo.Agent.AI
+@using Microsoft.Extensions.AI
+@inject AgentBridgeService Agent
+
+<PageTitle>Assistant - @AppInfo.Name</PageTitle>
+
+<AppPage Title="Assistant">
+    <p class="page-lead">The assistant reads the data of the app and fills in the form next to it. It cannot send the form without your approval. The answers come from a script in the browser: no model is called.</p>
+
+    <div class="assistant">
+        <KlyAgentChat Client="_model" Bridge="Agent" Tools="_tools" ToolTitle="ToolTitle" Label="Assistant" Placeholder="Ask about the customers" Class="assistant-chat"
+                      SystemPrompt="You help the team with its customers. Ask for an approval before you create one.">
+            <EmptyContent>
+                <div class="assistant-empty">
+                    <p>Try one of these:</p>
+                    <ul>
+                        <li>Which customers are at risk?</li>
+                        <li>Compare the regions</li>
+                        <li>Add a customer called Blue Fin in APAC</li>
+                    </ul>
+                </div>
+            </EmptyContent>
+        </KlyAgentChat>
+        <KlyCard>
+            <KlyFormEngine TModel="CustomerForm" Form="_form" Model="_values" SubmitLabel="Create customer" ShowReset="true" />
+        </KlyCard>
+    </div>
+</AppPage>
+
+@code {
+    private readonly ScriptedModel _model = new();
+    private readonly CustomerForm _values = new();
+    private FormController<CustomerForm> _form = default!;
+    private IReadOnlyList<AITool> _tools = [];
+    private IDisposable? _registration;
+    private LiveView<Customer> _customers = default!;
+    private LiveView<OrderLine> _orders = default!;
+
+    protected override void OnInitialized()
+    {
+        base.OnInitialized();
+        _customers = Observe(from c in Db.Customers select c);
+        _orders = Observe(Db.OrderLines);
+        _tools =
+        [
+            AIFunctionFactory.Create(AtRisk, "customers_at_risk"),
+            AIFunctionFactory.Create(ByRegion, "revenue_by_region"),
+        ];
+
+        _form = new FormController<CustomerForm>(CustomerForms.Schema("New customer", editing: false, CreateAsync), _values);
+        // The bridge gives the assistant the fields of the form by their label. Submitting asks for a confirmation.
+        _registration = Agent.RegisterForm(_form, confirmSubmit: true);
+    }
+
+    // What the chat shows for a call, instead of the name of the function.
+    private static string ToolTitle(AgentChatToolPart call) => call.Name switch
+    {
+        "customers_at_risk" => "Looked for customers at risk",
+        "revenue_by_region" => "Compared the regions",
+        "snapshot" => "Read the page",
+        "act_with_approval" => "Create the customer",
+        _ => "Filled in the form",
+    };
+
+    private async Task CreateAsync(CustomerForm values, FormController<CustomerForm> form)
+    {
+        var created = values.Create();
+        Db.Customers.Insert(created);
+        await DoneAsync("Customer created", created.Name);
+    }
+
+    [Description("Lists the customers with a low health score, the biggest contract first.")]
+    private string AtRisk()
+    {
+        var text = new StringBuilder("These customers are at risk, the biggest contract first:\n\n| Customer | Health | Annual revenue |\n|---|---|---|\n");
+        foreach (var c in _customers.Rows.Where(c => c.Health < Choices.AtRisk).OrderByDescending(c => c.Arr).Take(6))
+            text.Append($"| [{c.Name}](customers/{c.Id}) | {c.Health} | {Money.Format(c.Arr)} |\n");
+        return text.ToString();
+    }
+
+    [Description("Compares the revenue of the regions over all the orders.")]
+    private string ByRegion()
+    {
+        var text = new StringBuilder("Revenue of the last six months, by region:\n\n| Region | Revenue | Orders |\n|---|---|---|\n");
+        foreach (var g in _orders.Rows.Where(o => o.Status != "Refunded").GroupBy(o => o.Region).OrderByDescending(g => g.Sum(o => o.Amount)))
+            text.Append($"| {g.Key} | {Money.Format(g.Sum(o => o.Amount))} | {g.Count()} |\n");
+        return text.ToString();
+    }
+
+    protected override void Dispose(bool disposing)
+    {
+        if (disposing)
+        {
+            _registration?.Dispose();
+            _form.Dispose();
+        }
+        base.Dispose(disposing);
+    }
+}

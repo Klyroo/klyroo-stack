@@ -58,5 +58,5 @@
     private Task Pick(string value, string column) => value == Value && column == Column ? Task.CompletedTask : OnPick.InvokeAsync((value, column));
 
     private RenderFragment Name(string label, bool current, Func<Task> pick) =>
-        @<KlyButton Label="@label" Size="KlySize.Xs" Color="@(current ? KlyColor.Primary : KlyColor.Neutral)" Variant="@(current ? ButtonVariant.Soft : ButtonVariant.Ghost)" aria-pressed="@(current ? "true" : "false")" OnClick="pick" />;
+        @<KlyButton Label="@label" Size="KlySize.Xs" Color="@(current ? KlyColor.Primary : KlyColor.Neutral)" Variant="@(current ? KlyButtonVariant.Soft : KlyButtonVariant.Ghost)" aria-pressed="@(current ? "true" : "false")" OnClick="pick" />;
 }

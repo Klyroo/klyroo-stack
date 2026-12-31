@@ -9,6 +9,8 @@
 
   <ItemGroup>
     <PackageReference Include="Klyroo.Stack" Version="KLYROO_VERSION" />
+    <!-- The chat of the assistant: not in Klyroo.Stack, because it brings Microsoft.Extensions.AI. -->
+    <PackageReference Include="Klyroo.Agent.Chat" Version="KLYROO_VERSION" />
     <!-- The server side of Klyroo: lets components read cookies (the time zone of the browser, the color choice) while the server renders. Not in the client, which has no request. -->
     <PackageReference Include="Klyroo.UI.Server" Version="KLYROO_VERSION" />
 <!--#if (UseClient) -->

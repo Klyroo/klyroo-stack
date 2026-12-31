@@ -16,7 +16,7 @@ public static partial class Catalog
             [new("Custom buttons", typeof(Examples.EditorToolbarExample), "A WAI-ARIA toolbar: one tab stop, arrow keys, Home and End move between buttons; Escape returns to the text."),
              new("Floating", typeof(Examples.EditorBubbleExample)),
              new("Changing buttons", typeof(Examples.EditorToolbarChangingExample), "Replacing Items while the editor is open: each button shows the pressed and disabled state of the action it now stands for.")],
-            [typeof(KlyEditorToolbar), typeof(EditorToolbarItem), typeof(EditorAction), typeof(EditorToolbarLayout)]),
+            [typeof(KlyEditorToolbar), typeof(EditorToolbarItem), typeof(KlyEditorAction), typeof(KlyEditorToolbarLayout)]),
         new("editor-drag-handle", "EditorDragHandle", "Editor", "A handle beside the block under the pointer that drags it to a new place. Alt and the arrow keys move a block from the keyboard.",
             [new("Drag a block", typeof(Examples.EditorDragHandleExample), "The handle is hidden below the sm breakpoint; the keyboard shortcuts and the MoveUp and MoveDown toolbar buttons still work.")],
             [typeof(KlyEditorDragHandle)]),

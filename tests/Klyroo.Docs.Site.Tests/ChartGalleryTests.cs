@@ -82,13 +82,13 @@ public class ChartGalleryTests
         var source = string.Join('\n', PlotOptions.Families.SelectMany(f => f.Examples).Select(e => e.Source));
         // An option of a record is set in an initializer (Curve = ...), a parameter of the component as an attribute (Height="200").
         Type[] records = [.. typeof(ChartMark).Assembly.GetExportedTypes().Where(t => t.IsAssignableTo(typeof(ChartMark)) && !t.IsAbstract),
-            typeof(ChartDefinition), typeof(ChartAxis), typeof(ChartColorScale), typeof(ChartMargin), typeof(ChartStyle), typeof(ChartRenderOptions), typeof(ChartSvgTheme)];
+            typeof(ChartDefinition), typeof(ChartAxis), typeof(ChartFacet), typeof(ChartColorScale), typeof(ChartMargin), typeof(ChartStyle), typeof(ChartRenderOptions), typeof(ChartSvgTheme)];
         var options = records.SelectMany(t => t.GetProperties(BindingFlags.Public | BindingFlags.Instance).Where(p => p.SetMethod is { IsPublic: true }).Select(p => (Type: t.Name.Split('`')[0], p.Name)))
             // A renderer that has no chart definition of its own sets it: an app sets that of the color scale.
             .Where(o => o is not (nameof(ChartRenderOptions), nameof(ChartRenderOptions.Patterns))).ToList();
         var missing = options.Where(o => !Regex.IsMatch(source, $@"\b{o.Name} = ")).Select(o => $"{o.Type}.{o.Name}")
             .Concat(typeof(KlyPlot).GetProperties().Where(p => p.GetCustomAttribute<ParameterAttribute>() is { CaptureUnmatchedValues: false } && !Regex.IsMatch(source, $@"\b{p.Name}=""|<{p.Name}>")).Select(p => $"KlyPlot.{p.Name}"))
-            .Concat(new[] { typeof(ChartArrange), typeof(ChartCurve), typeof(ChartScale), typeof(ChartFocus), typeof(ChartAnchor), typeof(KlyChartTable) }
+            .Concat(new[] { typeof(ChartArrange), typeof(ChartCurve), typeof(ChartScale), typeof(ChartFocus), typeof(ChartAnchor), typeof(ChartYAxis), typeof(ChartAxes), typeof(KlyChartTable) }
                 .SelectMany(t => Enum.GetNames(t).Except(["Auto"]).Select(n => $"{t.Name}.{n}")).Where(n => !Regex.IsMatch(source, Regex.Escape(n) + @"\b")))
             .Distinct().ToList();
         Assert.True(options.Count > 60, "The options were not found.");

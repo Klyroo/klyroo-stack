@@ -1,0 +1,19 @@
+<KlyPlot Definition="_detail" @bind-Viewport="_view" AriaLabel="Price of a share" Width="420" Height="220" />
+<KlyPlot Definition="_overview" AriaLabel="Period shown" Width="420" Height="80"
+         Brush="@(_view is null ? null : new() { X = _view.X })"
+         BrushChanged="b => _view = b is null ? null : new() { X = b.X }" />
+
+@code {
+    private static readonly (DateTime Day, double Close)[] Prices = [.. Enumerable.Range(0, 365).Select(i => (new DateTime(2026, 1, 1).AddDays(i), 100 + 20 * Math.Sin(i / 9.0) + i * 0.2))];
+
+    private ChartViewport? _view = new() { X = new(new DateTime(2026, 6, 1), new DateTime(2026, 9, 1)) };
+
+    private readonly ChartDefinition _detail = new() { Marks = [Mark.LineY(Prices, p => p.Day, p => p.Close)], Zoom = ChartAxes.X };
+
+    private readonly ChartDefinition _overview = new()
+    {
+        Marks = [Mark.AreaY(Prices, p => p.Day, p => p.Close)],
+        Y = new() { Visible = false, Grid = false },
+        Brush = ChartAxes.X,
+    };
+}

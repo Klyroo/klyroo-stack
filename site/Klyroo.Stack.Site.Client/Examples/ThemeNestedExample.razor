@@ -11,7 +11,7 @@
 </KlyTheme>
 
 @code {
-    private readonly Dictionary<Type, ISlotOverrides> _outer = new()
+    private readonly Dictionary<Type, IKlySlotOverrides> _outer = new()
     {
         [typeof(KlyButton)] = new ButtonUi { Base = "rounded-full" },
         [typeof(KlyBadge)] = new BadgeUi { Base = "rounded-full" },

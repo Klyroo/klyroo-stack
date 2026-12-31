@@ -1,0 +1,22 @@
+<div class="grid gap-6 sm:grid-cols-2">
+    @foreach (var (option, chart) in Charts)
+    {
+        <div>
+            <p class="mb-2 text-center font-mono text-xs">@option</p>
+            <KlyPlot Definition="chart" AriaLabel="@option" Width="400" Height="280" />
+        </div>
+    }
+</div>
+
+@code {
+    private static readonly (int Week, string Shop, double Orders)[] Rows =
+        [.. new[] { "Lyon", "Nantes", "Lille", "Nice" }.SelectMany((shop, k) => Enumerable.Range(1, 12).Select(w => (w, shop, 30 + 6 * k + 12 * Math.Sin(w * 0.6 + k))))];
+
+    private static readonly LineMark<(int Week, string Shop, double Orders)> Line = Mark.LineY(Rows, r => r.Week, r => r.Orders);
+
+    private static readonly (string Option, ChartDefinition Chart)[] Charts =
+    [
+        ("ColorBy = shop", new() { Marks = [Line with { ColorBy = r => r.Shop }] }),
+        ("FacetBy = shop", new() { Marks = [Line with { FacetBy = r => r.Shop }] }),
+    ];
+}

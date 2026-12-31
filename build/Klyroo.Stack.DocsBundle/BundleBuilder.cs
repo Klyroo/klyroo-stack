@@ -43,7 +43,7 @@ public static class BundleBuilder
 
     /// <summary>The NuGet package of a component when it is not Klyroo.UI: the assembly of its first type from a sister package (<c>Klyroo.Table</c>).</summary>
     private static string? PackageOf(ComponentDoc component) =>
-        component.Api.Select(t => t.Assembly.GetName().Name).FirstOrDefault(name => name != typeof(KlyButton).Assembly.GetName().Name);
+        component.Api.Select(t => t.Assembly.GetName().Name).FirstOrDefault(name => name is not ("Klyroo.UI" or "Klyroo.UI.Tokens"));
 
     private static string Version()
     {
@@ -130,11 +130,21 @@ public static class BundleBuilder
         var ui = component.GetProperty("Ui", BindingFlags.Public | BindingFlags.Instance);
         if (ui is null) return null;
         var uiType = Nullable.GetUnderlyingType(ui.PropertyType) ?? ui.PropertyType;
-        var slots = uiType.GetProperties(BindingFlags.Public | BindingFlags.Instance | BindingFlags.DeclaredOnly)
-            .Where(p => p.Name != "EqualityContract" && p.PropertyType == typeof(string))
-            .Select(p => new BundleUiSlot(p.Name, ApiReader.Describe(p)))
-            .ToList();
+        var slots = SlotsOf(uiType).ToList();
         return new BundleUi(ApiReader.TypeName(uiType), slots);
+    }
+
+    /// <summary>The slots of an override record. A record that groups its slots by area (DataListUi) gives <c>Toolbar.ResultCount</c> for the ones of a group.</summary>
+    private static IEnumerable<BundleUiSlot> SlotsOf(Type uiType, string prefix = "")
+    {
+        foreach (var property in uiType.GetProperties(BindingFlags.Public | BindingFlags.Instance | BindingFlags.DeclaredOnly))
+        {
+            if (property.PropertyType == typeof(string)) yield return new BundleUiSlot(prefix + property.Name, ApiReader.Describe(property));
+            else if (prefix.Length == 0 && property.PropertyType.Name.EndsWith("Ui", StringComparison.Ordinal))
+            {
+                foreach (var slot in SlotsOf(property.PropertyType, property.Name + ".")) yield return slot;
+            }
+        }
     }
 
     private static BundleTheme? ThemeOf(Type component, IReadOnlyList<ThemeEntry> themes, string repoRoot)
@@ -205,10 +215,21 @@ public static class BundleBuilder
 
     private static List<ThemeEntry> ThemesOf(KlyrooOptions options, IEnumerable<Type>? extensions)
     {
-        var themes = KlyrooOptions.NamedThemesOf(options).Select(p => new ThemeEntry(p.Key, p.Value, null)).ToList();
+        // Only this build-time generator needs property names. Runtime theme discovery stays reflection-free.
+        static IEnumerable<ThemeEntry> Read(object instance, Type? owner)
+        {
+            foreach (var property in instance.GetType().GetProperties(BindingFlags.Instance | BindingFlags.Public))
+            {
+                if (property.PropertyType == typeof(ComponentTheme) && property.GetValue(instance) is ComponentTheme theme)
+                    yield return new ThemeEntry(property.Name, theme, owner);
+            }
+        }
+
+        var themes = Read(options, null).ToList();
         foreach (var extension in extensions ?? [])
         {
-            themes.AddRange(KlyrooOptions.NamedThemesOf(options.Extension(extension)).Select(p => new ThemeEntry(p.Key, p.Value, extension)));
+            var instance = Activator.CreateInstance(extension) ?? throw new InvalidOperationException($"Cannot create {extension}.");
+            themes.AddRange(Read(instance, extension));
         }
         return themes;
     }

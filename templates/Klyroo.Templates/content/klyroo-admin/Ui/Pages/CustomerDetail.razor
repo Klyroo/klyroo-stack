@@ -1,97 +1,182 @@
-@page "/customers/{Id:int}"
-@inject CustomerStore Store
+@page "/customers/{Id:guid}"
+@inherits DataPage
 @inject FormService Forms
-@inject IToastService Toasts
+@inject SampleApi Api
 
-<PageTitle>@(_customer?.Name ?? "Customer") - @AppInfo.Name</PageTitle>
+<PageTitle>@(Customer?.Name ?? "Customer") - @AppInfo.Name</PageTitle>
 
-<AppPage Title="@(_customer?.Name ?? "Customer not found")">
+<AppPage Title="@(Customer?.Name ?? (_customer?.Status == LiveStatus.Ready ? "Customer not found" : "Customer"))">
     <Actions>
-        <KlyButton Label="All customers" Href="customers" Variant="ButtonVariant.Ghost" Color="KlyColor.Neutral" />
-        @if (_customer is not null)
+        <KlyButton Label="All customers" Href="customers" Variant="KlyButtonVariant.Ghost" Color="KlyColor.Neutral" />
+        @if (Customer is not null)
         {
-            <KlyButton Label="Edit" Variant="ButtonVariant.Outline" OnClick="EditAsync">
+            <KlyButton Label="Edit" Variant="KlyButtonVariant.Outline" OnClick="EditAsync">
                 <LeadingIcon>@KlyIcons.Named("pencil")</LeadingIcon>
             </KlyButton>
         }
     </Actions>
     <ChildContent>
-        @if (_customer is null)
-        {
-            <KlyEmpty Title="This customer does not exist" Description="It may have been deleted. Go back to the list to pick another one."
-                      ActionItems="_backActions">
-                <Icon>@KlyIcons.Named("search-x")</Icon>
-            </KlyEmpty>
-        }
-        else
-        {
-            @* Each read-only block of Klyroo.UI is a typed component: KlyUser, KlyFacts, KlyMeter, KlyTimeline and KlyAlert take records and plain values. *@
-            <div class="two-columns">
-                <div class="stack">
-                    <KlyUser Name="@_customer.Contact" Description="@($"{_customer.Region}, customer since {_customer.Since:MMMM yyyy}")"
-                             Badge="new KlyBadgeItem(_customer.Tier) { Color = KlyColor.Primary }" />
-                    <KlyFacts Groups="@(new[] { new KlyFactGroup("Contract", _facts) })" Surface="KlySurface.Muted" />
-                    <KlyMeter Title="Health score" Value="_customer.Health" Max="100" ValueText="@($"{_customer.Health} of 100")"
-                              Description="@HealthText" Surface="KlySurface.Muted" />
+        <LoadState Status="_customer!.Status" Error="_customer.Error" HasRows="Customer is not null" OnRetry="@(() => Db.Customers.RefreshAsync())">
+            @if (Customer is not { } customer)
+            {
+                <KlyEmpty Title="This customer does not exist" Description="It may have been deleted. Go back to the list to pick another one."
+                          ActionItems="_backActions">
+                    <Icon>@KlyIcons.Named("search-x")</Icon>
+                </KlyEmpty>
+            }
+            else
+            {
+                @if (Conflict is { } conflict)
+                {
+                    @* The API answered that somebody else changed the same field first. Nothing is lost: the user chooses. *@
+                    <KlyAlert Color="KlyColor.Warning" Variant="KlyVariant.Soft" StatusIcon="true" Live="KlyAlertLive.Polite"
+                              Title="@(conflict.IsDeletedOnServer ? "Somebody deleted this customer" : "Somebody else changed this customer too")"
+                              Description="Your change was not saved. Choose which one to keep."
+                              ActionItems="@(new[]
+                              {
+                                  new KlyActionItem("Keep mine") { OnClick = EventCallback.Factory.Create(this, () => conflict.Resolve(conflict.ForceLocal())), Color = KlyColor.Primary, Variant = KlyButtonVariant.Solid },
+                                  new KlyActionItem("Take theirs") { OnClick = EventCallback.Factory.Create(this, () => conflict.Resolve(conflict.AcceptServer())) },
+                              })" />
+                    @if (conflict is { Local: { } mine, Server: { } theirs })
+                    {
+                        <KlyDiff Title="Theirs, then yours" Surface="KlySurface.Bordered" Items="Compare(theirs, mine)" />
+                    }
+                }
+
+                @* Each read-only block of Klyroo.UI is a typed component: KlyUser, KlyFacts, KlyMeter, KlyTimeline and KlyAlert take records and plain values. *@
+                <div class="two-columns">
+                    <div class="stack">
+                        <KlyUser Name="@customer.Contact" Description="@($"{customer.Region}, customer since {customer.Since:MMMM yyyy}")"
+                                 Badge="new KlyBadgeItem(customer.Tier) { Color = KlyColor.Primary }" />
+                        <KlyFacts Groups="@(new[] { new KlyFactGroup("Contract", Facts(customer)) })" Surface="KlySurface.Muted" />
+                        <KlyMeter Title="Health score" Value="customer.Health" Max="100" ValueText="@($"{customer.Health} of 100")"
+                                  Description="@HealthText(customer)" Surface="KlySurface.Muted" />
+                    </div>
+                    <div class="stack">
+                        <KlyFormField Label="Notes" Hint="@SaveText(customer)" Description="Saved while you type.">
+                            <KlyTextarea Value="@_notes" ValueChanged="WriteNotes" Immediate="true" Rows="5" Placeholder="What should the team know?" />
+                        </KlyFormField>
+                        <KlyHeading Title="Orders" Count="_orders!.Count" HeadingLevel="2" Surface="KlySurface.Plain" />
+                        <LoadState Status="_orders.Status" Error="_orders.Error" HasRows="_orders.Count > 0" OnRetry="@(() => Db.Orders.RefreshAsync())">
+                            @if (_orders.Count == 0)
+                            {
+                                <p class="page-lead">No order yet.</p>
+                            }
+                            else
+                            {
+                                <KlyTimeline Items="_history" />
+                                <KlyLink Href="@($"orders?q={Uri.EscapeDataString(customer.Name)}")">All the orders of @customer.Name</KlyLink>
+                            }
+                        </LoadState>
+                    </div>
                 </div>
-                <div class="stack">
-                    <KlyHeading Title="History" HeadingLevel="2" Surface="KlySurface.Plain" />
-                    <KlyTimeline Items="_history" />
-                    <KlyAlert Color="@(_customer.Health < 50 ? KlyColor.Warning : KlyColor.Success)" Variant="KlyVariant.Soft" StatusIcon="true"
-                              Title="@(_customer.Health < 50 ? "At risk" : "In good standing")" Description="@HealthText" />
-                </div>
-            </div>
-        }
+            }
+        </LoadState>
     </ChildContent>
 </AppPage>
 
 @code {
-    [Parameter] public int Id { get; set; }
+    private const int LatestOrders = 6;
 
-    private Customer? _customer;
-    private IReadOnlyList<KlyFact> _facts = [];
+    [Parameter] public Guid Id { get; set; }
+
+    private LiveView<Customer>? _customer;
+    private LiveView<Order>? _orders;
+    private LiveDebouncer _typing = default!;
+    private Guid _notesOf;
+    private string _notes = "";
     private IReadOnlyList<KlyTimelineItem> _history = [];
-    private IReadOnlyList<KlyActionItem> _backActions = [new KlyActionItem("All customers") { Href = "customers", Variant = ButtonVariant.Solid, Color = KlyColor.Primary }];
 
-    private string HealthText => _customer is { Health: < 50 } ? "Usage dropped for two months: call the owner of the account." : "Usage is steady: nothing to do.";
+    private readonly IReadOnlyList<KlyActionItem> _backActions = [new KlyActionItem("All customers") { Href = "customers", Variant = KlyButtonVariant.Solid, Color = KlyColor.Primary }];
 
-    protected override void OnParametersSet() => Load();
+    private Customer? Customer => _customer!.Rows.Count > 0 ? _customer.Rows[0] : null;
 
-    private void Load()
+    private LiveConflict<Customer, Guid>? Conflict => Db.Customers.Conflicts.FirstOrDefault(c => c.Key == Id);
+
+    protected override void OnInitialized()
     {
-        _customer = Store.Find(Id);
-        if (_customer is null) return;
+        base.OnInitialized();
+        // Each letter is shown at once, and the API receives the text when the user pauses.
+        _typing = Db.Debounce(TimeSpan.FromMilliseconds(600));
+    }
 
-        _facts =
-        [
-            new("Tier") { Badge = new KlyBadgeItem(_customer.Tier) { Color = KlyColor.Primary } },
-            new("Annual revenue") { Value = Money.Format(_customer.Arr), Emphasis = true },
-            new("Region") { Value = _customer.Region },
-            new("Contact") { Value = _customer.Contact, Copy = true },
-            new("Customer id") { Value = $"cus_{_customer.Id:D5}", Mono = true, Copy = true },
-        ];
+    protected override void OnParametersSet()
+    {
+        var id = Id;
+        // The two queries are replaced when the address goes from one customer to another.
+        Observe(ref _customer, from c in Db.Customers where c.Id == id select c);
+        Observe(ref _orders, from o in Db.Orders where o.CustomerId == id orderby o.Number descending select o);
+        Read();
+    }
 
-        var start = _customer.Since.ToDateTime(new TimeOnly(9, 0));
-        var signed = new DateTimeOffset(start, TimeSpan.Zero);
-        var onboarding = new DateTimeOffset(start.AddDays(6), TimeSpan.Zero);
-        var renewal = new DateTimeOffset(start.AddYears(1), TimeSpan.Zero);
+    // Blazor does not ask before the first render, so OnParametersSet reads the rows too: they are there already when the user comes from the list.
+    protected override bool ShouldRender()
+    {
+        Read();
+        return true;
+    }
+
+    private void Read()
+    {
+        // The text of the box is the one of the row, except while the user is typing in it.
+        if (Customer is { } customer && (_notesOf != customer.Id || !Db.Customers.IsPending(customer.Id))) (_notesOf, _notes) = (customer.Id, customer.Notes);
         _history =
         [
-            new("Contract signed") { Description = $"{_customer.Tier} tier, {Money.Format(_customer.Arr)} a year", At = signed, Date = signed.ToString("MMM d, yyyy"), State = KlyTimelineState.Done },
-            new("Onboarding call") { Description = "Two people from the customer joined", At = onboarding, Date = onboarding.ToString("MMM d, yyyy"), State = KlyTimelineState.Done },
-            new("Renewal") { Description = "In twelve months", At = renewal, Date = renewal.ToString("MMM d, yyyy"), State = KlyTimelineState.Upcoming },
+            .. _orders!.Rows.Take(LatestOrders).Select(o => new KlyTimelineItem($"Order {o.Number}, {Money.Format(o.Amount)}")
+            {
+                Description = $"{o.Status}, {o.Channel}",
+                At = new DateTimeOffset(o.Day.ToDateTime(TimeOnly.MinValue), TimeSpan.Zero),
+                Date = Choices.Text(o.Day),
+                State = o.Status == "New" ? KlyTimelineState.Upcoming : KlyTimelineState.Done,
+            }),
         ];
     }
 
+    private string SaveText(Customer customer) =>
+        Conflict is not null ? "Not saved" : !Db.Customers.IsPending(customer.Id) ? "Saved" : Api.Online ? "Saving" : "Waiting for the network";
+
+    private void WriteNotes(string? text)
+    {
+        _notes = text ?? "";
+        _typing.Run(transaction => Db.Customers.Update(Id, c => c with { Notes = _notes }, transaction));
+    }
+
+    private static string HealthText(Customer customer) =>
+        customer.Health < Choices.AtRisk ? "Usage dropped for two months: call the owner of the account." : "Usage is steady: nothing to do.";
+
+    private static IReadOnlyList<KlyFact> Facts(Customer customer) =>
+    [
+        new("Tier") { Badge = new KlyBadgeItem(customer.Tier) { Color = KlyColor.Primary } },
+        new("Annual revenue") { Value = Money.Format(customer.Arr), Emphasis = true },
+        new("Region") { Value = customer.Region },
+        new("Contact") { Value = customer.Contact, Copy = true },
+        new("Customer id") { Value = customer.Id.ToString(), Mono = true, Copy = true },
+    ];
+
+    private static IReadOnlyList<KlyDiffItem> Compare(Customer theirs, Customer mine) =>
+    [
+        KlyDiffItem.Compare("Company", theirs.Name, mine.Name),
+        KlyDiffItem.Compare("Contact", theirs.Contact, mine.Contact),
+        KlyDiffItem.Compare("Region", theirs.Region, mine.Region),
+        KlyDiffItem.Compare("Tier", theirs.Tier, mine.Tier),
+        KlyDiffItem.Compare("Annual revenue", theirs.Arr, mine.Arr, "N0"),
+        KlyDiffItem.Compare("Notes", theirs.Notes, mine.Notes),
+    ];
+
     private async Task EditAsync()
     {
-        if (_customer is null) return;
-        var outcome = await Forms.CreateFormAsync(CustomerForms.Schema($"Edit {_customer.Name}", editing: true), CustomerForms.Of(_customer), FormShellMode.Drawer);
+        if (Customer is not { } customer) return;
+        var outcome = await Forms.CreateFormAsync(CustomerForms.Schema($"Edit {customer.Name}", editing: true), CustomerForms.Of(customer), FormShellMode.Drawer);
         if (!outcome.IsCompleted) return;
 
-        var edited = outcome.Model!;
-        Store.Update(_customer with { Name = edited.Name, Contact = edited.Contact, Region = edited.Region, Tier = edited.Tier, Arr = edited.Arr });
-        Load();
-        await Toasts.Add(new KlyToast { Title = "Customer saved", Description = edited.Name, Color = KlyColor.Success });
+        Db.Customers.Update(customer.Id, outcome.Model!.Apply);
+        await DoneAsync("Customer updated", outcome.Model.Name);
+    }
+
+    protected override void Dispose(bool disposing)
+    {
+        // Leaving the page sends what was typed.
+        if (disposing) _typing.Dispose();
+        base.Dispose(disposing);
     }
 }

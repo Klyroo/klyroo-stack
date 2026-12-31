@@ -11,24 +11,24 @@
     </div>
     <div class="flex flex-wrap items-center gap-2">
         <KlyButton Label="Add a message" Size="KlySize.Sm" OnClick="AddUser" data-testid="chat-messages-add" />
-        <KlyButton Label="Add a reply" Size="KlySize.Sm" Variant="ButtonVariant.Outline" OnClick="AddAssistant" data-testid="chat-messages-reply" />
-        @foreach (var status in Enum.GetValues<ChatStatus>())
+        <KlyButton Label="Add a reply" Size="KlySize.Sm" Variant="KlyButtonVariant.Outline" OnClick="AddAssistant" data-testid="chat-messages-reply" />
+        @foreach (var status in Enum.GetValues<KlyChatStatus>())
         {
             var s = status;
-            <KlyButton Label="@s.ToString()" Size="KlySize.Sm" Variant="ButtonVariant.Soft" Color="KlyColor.Neutral" OnClick="() => _status = s"
+            <KlyButton Label="@s.ToString()" Size="KlySize.Sm" Variant="KlyButtonVariant.Soft" Color="KlyColor.Neutral" OnClick="() => _status = s"
                       data-testid="@($"chat-messages-status-{s.ToString().ToLowerInvariant()}")" />
         }
     </div>
 </div>
 
 @code {
-    private sealed record Item(int Id, ChatRole Role, string Text);
+    private sealed record Item(int Id, KlyChatRole Role, string Text);
 
-    private readonly List<Item> _messages = [.. Enumerable.Range(1, 12).Select(i => new Item(i, i % 2 == 1 ? ChatRole.User : ChatRole.Assistant, i % 2 == 1 ? $"Question {i / 2 + 1}: how does the list behave?" : $"Answer {i / 2}: it keeps the latest message in view while you are at the bottom."))];
-    private ChatStatus _status;
+    private readonly List<Item> _messages = [.. Enumerable.Range(1, 12).Select(i => new Item(i, i % 2 == 1 ? KlyChatRole.User : KlyChatRole.Assistant, i % 2 == 1 ? $"Question {i / 2 + 1}: how does the list behave?" : $"Answer {i / 2}: it keeps the latest message in view while you are at the bottom."))];
+    private KlyChatStatus _status;
     private int _next = 13;
 
-    private void AddUser() => _messages.Add(new Item(_next++, ChatRole.User, $"New question {_next}"));
+    private void AddUser() => _messages.Add(new Item(_next++, KlyChatRole.User, $"New question {_next}"));
 
-    private void AddAssistant() => _messages.Add(new Item(_next++, ChatRole.Assistant, $"New answer {_next}"));
+    private void AddAssistant() => _messages.Add(new Item(_next++, KlyChatRole.Assistant, $"New answer {_next}"));
 }

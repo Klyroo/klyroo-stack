@@ -1,0 +1,30 @@
+@* What a page shows until its rows are there: a skeleton, or the error with a way out. Rows kept from an earlier visit show at once, even with no network. *@
+@if (HasRows || Status == LiveStatus.Ready)
+{
+    @ChildContent
+}
+else if (Status == LiveStatus.Error)
+{
+    <KlyAlert Color="KlyColor.Error" Variant="KlyVariant.Soft" StatusIcon="true" Title="The data could not be loaded"
+              Description="@(Error?.Message ?? "The server did not answer.")"
+              ActionItems="@(new[] { new KlyActionItem("Try again") { OnClick = OnRetry } })" />
+}
+else
+{
+    <div class="stack-tight" role="status" aria-label="Loading">
+        <KlySkeleton Class="skeleton-line" />
+        <KlySkeleton Class="skeleton-block" />
+    </div>
+}
+
+@code {
+    [Parameter, EditorRequired] public LiveStatus Status { get; set; }
+
+    [Parameter] public Exception? Error { get; set; }
+
+    [Parameter] public bool HasRows { get; set; }
+
+    [Parameter] public EventCallback OnRetry { get; set; }
+
+    [Parameter] public RenderFragment? ChildContent { get; set; }
+}

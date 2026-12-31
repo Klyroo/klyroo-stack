@@ -20,7 +20,7 @@ if (output is null && !skill && !pages)
 }
 
 // The sister packages whose themes the bundle lists next to those of Klyroo.UI.
-var bundle = BundleBuilder.Build(repo, [typeof(Klyroo.Table.KlyrooTableOptions)]);
+var bundle = BundleBuilder.Build(repo, [typeof(Klyroo.Table.KlyrooTableOptions), typeof(Klyroo.Charts.KlyrooChartsOptions)]);
 if (output is not null)
 {
     Directory.CreateDirectory(Path.GetDirectoryName(Path.GetFullPath(output))!);
@@ -38,12 +38,9 @@ if (skill)
 if (pages)
 {
     // The libraries that have components in the docs bundle: the repository next to this one and the package its components come from (null: Klyroo.UI itself).
-    foreach (var (repository, package) in new (string, string?)[]
+    foreach (var (site, package, _) in ComponentPages.Libraries)
     {
-        ("klyroo-ui", null), ("klyroo-table", "Klyroo.Table"), ("klyroo-form", "Klyroo.Form"), ("klyroo-dashboard", "Klyroo.Dashboard"),
-        ("klyroo-display", "Klyroo.Display"), ("klyroo-spreadsheet", "Klyroo.Spreadsheet"), ("klyroo-guides", "Klyroo.Guides"), ("klyroo-agent", "Klyroo.Agent.Chat"),
-    })
-    {
+        var repository = $"klyroo-{site}";
         var root = Path.GetFullPath(Path.Combine(repo, "..", repository));
         if (!Directory.Exists(root)) throw new DirectoryNotFoundException($"{root} not found: --component-pages writes into the repositories next to this one.");
         ComponentPagesWriter.Write(bundle, package, Path.Combine(root, "docs"));

@@ -1,0 +1,59 @@
+@page "/developers"
+
+<PageTitle>Developers - @AppInfo.Name</PageTitle>
+
+<AppPage Title="Developers">
+    <p class="page-lead">What a customer needs to call your API: a key, an example and the files to download. The key is a sample and opens nothing.</p>
+
+    <div class="two-columns">
+        <div class="stack">
+            <KlyHeading Title="API key" Description="Hidden until you ask, and copied without being shown." HeadingLevel="2" Surface="KlySurface.Plain" />
+            <KlySecretBlock Value="sample_key_4f8a2c91d7e3b605" Label="Sample key" VisibleChars="4" />
+            <KlyHeading Title="Files" Description="Select one to read it here." HeadingLevel="2" Surface="KlySurface.Plain" />
+            <KlyFileList Files="_files" />
+        </div>
+        <div class="stack">
+            <KlyHeading Title="Create a customer" HeadingLevel="2" Surface="KlySurface.Plain" />
+            <KlyToggleGroup Items="_languages" AriaLabel="Language" Value="[_language]" ValueChanged="@((IReadOnlyList<string> v) => _language = v.FirstOrDefault() ?? _language)" />
+            <KlyCodeBlock Code="@(_language == "csharp" ? CSharp : Curl)" Language="@(_language == "csharp" ? CodeLanguage.CSharp : CodeLanguage.Bash)" Label="@(_language == "csharp" ? "C#" : "curl")" LineNumbers="true" />
+        </div>
+    </div>
+</AppPage>
+
+@code {
+    private static readonly KlyToggleItem[] _languages = [new("csharp", "C#"), new("curl", "curl")];
+
+    private string _language = "csharp";
+
+    private const string CSharp =
+        """
+        var client = new HttpClient { BaseAddress = new("https://api.example.com") };
+        client.DefaultRequestHeaders.Authorization = new("Bearer", key);
+
+        var response = await client.PostAsJsonAsync("/customers", new
+        {
+            name = "Blue Fin",
+            contact = "hello@bluefin.example",
+            region = "APAC",
+            tier = "Plus",
+        });
+        response.EnsureSuccessStatusCode();
+        """;
+
+    private const string Curl =
+        """
+        curl https://api.example.com/customers \
+          -H "Authorization: Bearer $KEY" \
+          -H "Content-Type: application/json" \
+          -d '{ "name": "Blue Fin", "region": "APAC", "tier": "Plus" }'
+        """;
+
+    private static readonly FileListItem[] _files =
+    [
+        new(File("changelog.md", "text/markdown", "# Changelog\n\n## Version 2\n\n- Customers have **notes**.\n- An update says which version it was made on, and gets `409` when it is not the last one.\n\n## Version 1\n\n- Customers and orders.\n")) { Description = "What changed in each version" },
+        new(File("customer.json", "application/json", "{\n  \"id\": \"00000000-0000-0000-0000-000000000001\",\n  \"name\": \"Acme Corp\",\n  \"region\": \"EMEA\",\n  \"tier\": \"Standard\",\n  \"version\": 3\n}\n")) { Description = "The answer of GET /customers/{id}" },
+        new(File("regions.csv", "text/csv", "Code,Name\nEMEA,\"Europe, Middle East and Africa\"\nAmericas,North and South America\nAPAC,Asia Pacific\n")) { Description = "The regions the API accepts" },
+    ];
+
+    private static FilePreviewFile File(string name, string mime, string content) => new() { Src = name, Name = name, Mime = mime, Content = content, Size = content.Length };
+}

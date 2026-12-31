@@ -22,21 +22,21 @@
             {
                 <div class="sc-net">
                     <KlyDropdownMenu Items="_network" Placement="KlyPlacement.BottomEnd">
-                        <KlyButton Variant="ButtonVariant.Ghost" Size="KlySize.Sm" Class="sc-net-btn" aria-label="The Klyroo network, change line" TrailingIcon="@CaretIcon">Network</KlyButton>
+                        <KlyButton Variant="KlyButtonVariant.Ghost" Size="KlySize.Sm" Class="sc-net-btn" aria-label="The Klyroo network, change line" TrailingIcon="@CaretIcon">Network</KlyButton>
                     </KlyDropdownMenu>
                 </div>
             }
             <div class="sc-menu">
                 <KlyDropdownMenu Items="_menu" Placement="KlyPlacement.BottomEnd">
-                    <KlyButton Variant="ButtonVariant.Ghost" Size="KlySize.Sm" Square="true" Class="sc-menu-btn" aria-label="Menu" LeadingIcon="@MenuIcon" />
+                    <KlyButton Variant="KlyButtonVariant.Ghost" Size="KlySize.Sm" Square="true" Class="sc-menu-btn" aria-label="Menu" LeadingIcon="@MenuIcon" />
                 </KlyDropdownMenu>
             </div>
-            <KlyContentSearchButton Collapsed="false" Label="Search" Variant="ButtonVariant.Ghost" Size="KlySize.Sm" Class="sc-search sc-search-wide" />
-            <KlyContentSearchButton Variant="ButtonVariant.Ghost" Size="KlySize.Sm" Class="sc-search sc-search-icon" />
-            <KlyColorModeButton Variant="ButtonVariant.Ghost" Size="KlySize.Sm" Class="sc-mode" />
+            <KlyContentSearchButton Collapsed="false" Label="Search" Variant="KlyButtonVariant.Ghost" Size="KlySize.Sm" Class="sc-search sc-search-wide" />
+            <KlyContentSearchButton Variant="KlyButtonVariant.Ghost" Size="KlySize.Sm" Class="sc-search sc-search-icon" />
+            <KlyColorModeButton Variant="KlyButtonVariant.Ghost" Size="KlySize.Sm" Class="sc-mode" />
             @if (Libraries.DiscordUrl is { } discord)
             {
-                <KlyButton Href="@discord" Target="KlyLinkTarget.Blank" Variant="ButtonVariant.Ghost" Size="KlySize.Sm" Square="true" Class="sc-discord" aria-label="Klyroo on Discord" LeadingIcon="@DiscordIcon" />
+                <KlyButton Href="@discord" Target="KlyLinkTarget.Blank" Variant="KlyButtonVariant.Ghost" Size="KlySize.Sm" Square="true" Class="sc-discord" aria-label="Klyroo on Discord" LeadingIcon="@DiscordIcon" />
             }
             <KlyButton Href="@GithubUrl" Target="KlyLinkTarget.Blank" Size="KlySize.Sm" Color="KlyColor.Primary" Class="sc-gh" LeadingIcon="@GithubIcon">GitHub</KlyButton>
         </div>
@@ -92,6 +92,10 @@
         if (playground is not null)
         {
             links.Add(new("Playground", playground));
+        }
+        if (Site.Settings.IsShowcase)
+        {
+            links.Add(new("Demo", _urls.Demo()));
         }
         _links = links;
 

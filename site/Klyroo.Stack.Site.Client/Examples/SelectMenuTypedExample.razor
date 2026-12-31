@@ -1,6 +1,6 @@
 <div class="flex w-full max-w-xs flex-col gap-3">
     <KlyFormField Label="Tags (several ids)">
-        <KlySelectMenu @bind-Value="_tagIds" Items="Tags" Multiple Placeholder="Pick tags" data-testid="tag-ids" />
+        <KlyMultiSelectMenu @bind-Value="_tagIds" Items="Tags" Placeholder="Pick tags" data-testid="tag-ids" />
     </KlyFormField>
     <KlyFormField Label="Country (typed suggestion, int key)">
         <KlyInputMenu @bind-Value="_countryId" Items="Countries" Placeholder="Type a country" data-testid="country-id" />

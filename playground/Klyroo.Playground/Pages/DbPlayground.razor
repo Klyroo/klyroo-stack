@@ -53,7 +53,7 @@
                                     <KlyBadge Label="Waiting" Variant="KlyVariant.Soft" Color="KlyColor.Warning" Size="KlySize.Sm" />
                                 }
                                 <span class="note-mono">@task.Owner, @task.Hours h</span>
-                                <KlyButton Label="+1 h" aria-label="@($"+1 h, {task.Title}")" Variant="ButtonVariant.Outline" Color="KlyColor.Neutral" Size="KlySize.Xs" Class="max-sm:min-h-8"
+                                <KlyButton Label="+1 h" aria-label="@($"+1 h, {task.Title}")" Variant="KlyButtonVariant.Outline" Color="KlyColor.Neutral" Size="KlySize.Xs" Class="max-sm:min-h-8"
                                            OnClick="() => Save(task.Id, t => t with { Hours = t.Hours + 1 })" />
                             </li>
                         }
@@ -61,7 +61,7 @@
                 }
                 <div class="flex flex-wrap items-center gap-2">
                     <KlyButton Label="Add a task" Color="KlyColor.Primary" Size="KlySize.Sm" OnClick="AddTask" />
-                    <KlyButton Label="Add a person with two tasks" Variant="ButtonVariant.Outline" Color="KlyColor.Neutral" Size="KlySize.Sm" OnClick="AddPersonAsync" />
+                    <KlyButton Label="Add a person with two tasks" Variant="KlyButtonVariant.Outline" Color="KlyColor.Neutral" Size="KlySize.Sm" OnClick="AddPersonAsync" />
                 </div>
             </div>
         </PgPanel>

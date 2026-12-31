@@ -12,7 +12,7 @@
     </div>
     <div class="flex flex-col gap-2">
         <KlyCheckbox @bind-Value="_pinned" Indeterminate Label="Always mixed" Description="Indeterminate stays true: every render puts the mixed state back." data-testid="mixed" />
-        <KlyButton Variant="ButtonVariant.Outline" Label="@($"Render again ({_renders})")" OnClick="() => _renders++" data-testid="rerender" />
+        <KlyButton Variant="KlyButtonVariant.Outline" Label="@($"Render again ({_renders})")" OnClick="() => _renders++" data-testid="rerender" />
     </div>
 </div>
 

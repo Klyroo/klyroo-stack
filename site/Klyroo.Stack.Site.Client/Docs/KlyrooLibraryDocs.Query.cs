@@ -258,7 +258,7 @@ public static partial class KlyrooLibraryDocs
                             new("IsNot", "Text, Option, Boolean, Number, Date", "Negated equality (for collections: !collection.Any(...))"),
                             new("Gt / Gte", "Number, Date", "Strictly greater than / greater than or equal"),
                             new("Lt / Lte", "Number, Date", "Strictly less than / less than or equal"),
-                            new("Between", "Number, Date", "Inclusive range via FilterValue.Range(From, To); either bound may be null for open-ended ranges"),
+                            new("Between", "Number, Date", "Inclusive range via NumberRange, DateRange or MomentRange; either bound may be null for open-ended ranges"),
                             new("Before / After", "Date", "Temporal comparison aligned to DateGranularity (Day, Hour, Minute, Second)"),
                             new("IsEmpty / IsNotEmpty", "All nullable / text / collection", "Matches null, empty string, or empty collection (Value is null)")
                         ]),
@@ -272,7 +272,7 @@ public static partial class KlyrooLibraryDocs
                             new("FilterValue.Date", "new FilterValue.Date(DateOnly)", "Calendar day cut in Request.TimeZone: compiles to half-open [utcStart, utcNextDayStart)"),
                             new("FilterValue.Moment", "new FilterValue.Moment(DateTimeOffset)", "Exact instant matched at DateGranularity"),
                             new("FilterValue.List", "new FilterValue.List(IReadOnlyList<string>)", "Option values coerced cleanly to the target property type (enum, int, Guid, string, DateOnly)"),
-                            new("FilterValue.Range", "new FilterValue.Range(FilterValue? From, FilterValue? To)", "Inclusive range whose bounds are Number, Date, or Moment")
+                            new("FilterValue.NumberRange", "new FilterValue.NumberRange(decimal? From, decimal? To)", "Inclusive numeric range. Use DateRange for dates or MomentRange for timestamps.")
                         ]),
                     new("composition", "Interactive Compound AST + NativeAOT JSON",
                         Paragraphs:
@@ -287,7 +287,7 @@ public static partial class KlyrooLibraryDocs
                                 var filter = DataListFilterGroup.And(
                                     new FilterRule("active", FilterOperator.Is, new FilterValue.Boolean(true)),
                                     new FilterRule("salary", FilterOperator.Between,
-                                        new FilterValue.Range(new FilterValue.Number(80_000m), new FilterValue.Number(150_000m))),
+                                        new FilterValue.NumberRange(80_000m, 150_000m)),
                                     DataListFilterGroup.Or(
                                         new FilterRule("dept", FilterOperator.IsAnyOf, new FilterValue.List(["Engineering", "Product"]), IncludeEmpty: true),
                                         new FilterRule("hired", FilterOperator.After, new FilterValue.Date(new DateOnly(2025, 1, 1)))));
@@ -858,7 +858,7 @@ public static partial class KlyrooLibraryDocs
 
                                 <div class="mt-4 flex gap-2">
                                     @* Works with zero JavaScript in Static SSR too *@
-                                    <KlyButton Label="Go to Billing" Href="@_tab.HrefWith("billing")" Variant="ButtonVariant.Outline" />
+                                    <KlyButton Label="Go to Billing" Href="@_tab.HrefWith("billing")" Variant="KlyButtonVariant.Outline" />
                                 </div>
 
                                 @code {
@@ -1053,7 +1053,7 @@ public static partial class KlyrooLibraryDocs
                                 """)
                         ]),
                     new("compound-ast", "2. Compound Range & List Filter AST + NativeAOT JSON",
-                        Paragraphs: ["Combine FilterOperator.Between (FilterValue.Range) and FilterOperator.IsAnyOf (FilterValue.List) inside a single DataListFilterGroup and inspect the exact wire payload produced by DataListJsonContext."],
+                        Paragraphs: ["Combine FilterOperator.Between (FilterValue.NumberRange) and FilterOperator.IsAnyOf (FilterValue.List) inside a single DataListFilterGroup and inspect the exact wire payload produced by DataListJsonContext."],
                         LiveDemoKey: "query-filters",
                         LiveDemoTitle: "Compound FilterGroup AST + DataListJsonContext",
                         CodeSamples:
@@ -1062,7 +1062,7 @@ public static partial class KlyrooLibraryDocs
                                 var rules = new List<DataListFilterNode>
                                 {
                                     new FilterRule("price", FilterOperator.Between,
-                                        new FilterValue.Range(new FilterValue.Number(min), new FilterValue.Number(max))),
+                                        new FilterValue.NumberRange(min, max)),
                                     new FilterRule("category", FilterOperator.IsAnyOf,
                                         new FilterValue.List(["Displays", "Audio"]))
                                 };

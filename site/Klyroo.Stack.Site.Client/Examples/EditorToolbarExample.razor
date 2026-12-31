@@ -9,12 +9,12 @@
 @code {
     private static readonly EditorToolbarItem[] Items =
     [
-        new(EditorAction.Bold), new(EditorAction.Italic), new(EditorAction.Underline),
+        new(KlyEditorAction.Bold), new(KlyEditorAction.Italic), new(KlyEditorAction.Underline),
         EditorToolbarItem.Separator,
-        new(EditorAction.Paragraph), EditorToolbarItem.Heading(2), new(EditorAction.BulletList),
+        new(KlyEditorAction.Paragraph), EditorToolbarItem.Heading(2), new(KlyEditorAction.BulletList),
         EditorToolbarItem.Separator,
-        new(EditorAction.MoveUp), new(EditorAction.MoveDown),
+        new(KlyEditorAction.MoveUp), new(KlyEditorAction.MoveDown),
         EditorToolbarItem.Separator,
-        new(EditorAction.ClearFormatting), new(EditorAction.Undo), new(EditorAction.Redo),
+        new(KlyEditorAction.ClearFormatting), new(KlyEditorAction.Undo), new(KlyEditorAction.Redo),
     ];
 }

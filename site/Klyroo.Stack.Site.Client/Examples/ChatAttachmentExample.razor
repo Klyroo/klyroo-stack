@@ -3,12 +3,12 @@
     <div class="flex flex-wrap items-center gap-2">
         <KlyChatAttachment Name="report.pdf" Type="application/pdf" FileSize="248000" />
         <KlyChatAttachment Name="notes.txt" Type="text/plain" FileSize="1200" Removable OnRemove="RemoveNotes" data-testid="chat-attachment-removable" />
-        <KlyChatAttachment Name="upload.zip" Type="application/zip" FileSize="5400000" Status="ChatAttachmentStatus.Uploading" />
-        <KlyChatAttachment Name="broken.csv" Type="text/csv" Description="Upload failed: the file is too large." Status="ChatAttachmentStatus.Error" />
+        <KlyChatAttachment Name="upload.zip" Type="application/zip" FileSize="5400000" Status="KlyChatAttachmentStatus.Uploading" />
+        <KlyChatAttachment Name="broken.csv" Type="text/csv" Description="Upload failed: the file is too large." Status="KlyChatAttachmentStatus.Error" />
     </div>
     <p class="text-sm text-(--klyroo-text-muted)" role="status" data-testid="chat-attachment-removed">@(_removed is null ? "Nothing removed" : $"Removed {_removed}")</p>
     <div class="flex flex-wrap items-center gap-2">
-        <KlyChatAttachment Name="sunset.svg" Type="image/svg+xml" Url="@Picture" Variant="ChatAttachmentVariant.Thumbnail" Removable />
+        <KlyChatAttachment Name="sunset.svg" Type="image/svg+xml" Url="@Picture" Variant="KlyChatAttachmentVariant.Thumbnail" Removable />
         <KlyChatAttachment Name="sunset.svg" Type="image/svg+xml" Url="@Picture" FileSize="900" Orientation="KlyOrientation.Vertical" Class="w-48" />
     </div>
 </div>

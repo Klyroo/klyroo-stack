@@ -1,6 +1,6 @@
 @* Inside a KlyChatPrompt the button follows its Status. Standalone, give it one. Stop and retry need interactivity. *@
 <div class="flex flex-wrap items-center gap-6" data-testid="chat-prompt-submit-example">
-    @foreach (var status in Enum.GetValues<ChatStatus>())
+    @foreach (var status in Enum.GetValues<KlyChatStatus>())
     {
         <div class="flex flex-col items-center gap-2 text-xs text-(--klyroo-text-muted)">
             <KlyChatPromptSubmit Status="status" OnStop="Stop" OnReload="Retry"

@@ -1,0 +1,99 @@
+@page "/orders"
+@inherits DataPage
+
+<PageTitle>Orders - @AppInfo.Name</PageTitle>
+
+<AppPage Title="Orders">
+    <p class="page-lead">Orders and customers are two tables, joined in the browser: rename a customer and its orders follow. The totals are the ones of the filtered rows.</p>
+
+    <LoadState Status="_orders.Status" Error="_orders.Error" HasRows="_orders.Count > 0" OnRetry="@(() => Db.Orders.RefreshAsync())">
+        <KlyDataList TItem="OrderLine" Schema="OrderSchema.Schema" Items="_orders.Rows" Label="Orders" Selectable="true" UrlSync="true">
+            <div class="list-layout">
+                <KlyDataListFilterPanel TItem="OrderLine" Description="Narrow the orders" />
+                <div class="stack-tight">
+                    <div class="toolbar">
+                        <div class="toolbar-grow"><KlyDataListSearch TItem="OrderLine" /></div>
+                        <KlyToggleGroup Items="_groupings" AriaLabel="Group the orders" @bind-Value="_grouping" />
+                        <KlyDataListResultCount TItem="OrderLine" />
+                    </div>
+                    <KlyDataListFilterTags TItem="OrderLine" ShowClear="true" />
+                    <KlyDataListSelectionActions TItem="OrderLine" Actions="_bulkActions" />
+                    <KlyDataListTable TItem="OrderLine" GroupBy="Groups" RowActions="_rowActions">
+                        <KlyDataListFieldColumn TItem="OrderLine" Field="number" Title="Order" Required />
+                        <KlyDataListColumn TItem="OrderLine" TValue="string" Property="@(o => o.Customer)" Title="Customer">
+                            <Template Context="order"><KlyLink Href="@($"customers/{order.CustomerId}")">@order.Customer</KlyLink></Template>
+                        </KlyDataListColumn>
+                        <KlyDataListFieldColumn TItem="OrderLine" Field="day" Title="Date" Format="d" />
+                        <KlyDataListTemplateColumn TItem="OrderLine" Key="status" Title="Status">
+                            <Template Context="order"><KlyBadge Label="@order.Status" Variant="KlyVariant.Soft" Color="StatusColors.OfOrder(order.Status)" Size="KlySize.Sm" /></Template>
+                        </KlyDataListTemplateColumn>
+                        <KlyDataListFieldColumn TItem="OrderLine" Field="amount" Title="Amount (EUR)" Format="N2" Align="DataListAlign.End"
+                                           Summary="DataListSummaryKind.Sum" SummaryFormat="N2" />
+                    </KlyDataListTable>
+                    <KlyDataListPagination TItem="OrderLine" />
+                </div>
+            </div>
+        </KlyDataList>
+    </LoadState>
+</AppPage>
+
+@code {
+    private static readonly KlyToggleItem[] _groupings = [new("status", "By status"), new("channel", "By channel")];
+
+    // Made once: a new grouping at each render would build the rows again.
+    private static readonly DataListGroupBy<OrderLine> _byStatus = Labelled(DataListGroupBy<OrderLine>.By(o => o.Status, order: Choices.Statuses));
+    private static readonly DataListGroupBy<OrderLine> _byChannel = Labelled(DataListGroupBy<OrderLine>.By(o => o.Channel, order: Choices.Channels));
+
+    private LiveView<OrderLine> _orders = default!;
+    private IReadOnlyList<string> _grouping = [];
+    private IReadOnlyList<DataListRowAction<OrderLine>> _rowActions = [];
+    private IReadOnlyList<DataListAction<OrderLine>> _bulkActions = [];
+
+    private DataListGroupBy<OrderLine>? Groups => _grouping switch
+    {
+        ["status", ..] => _byStatus,
+        ["channel", ..] => _byChannel,
+        _ => null,
+    };
+
+    protected override void OnInitialized()
+    {
+        base.OnInitialized();
+        _orders = Observe(Db.OrderLines);
+        _rowActions =
+        [
+            Step("pay", "Mark as paid", from: "New", to: "Paid"),
+            Step("ship", "Mark as shipped", from: "Paid", to: "Shipped"),
+            Step("refund", "Refund", from: "Shipped", to: "Refunded"),
+        ];
+        _bulkActions = [.. new[] { "Paid", "Shipped" }.Select(status => new DataListAction<OrderLine>
+        {
+            Key = status.ToLowerInvariant(),
+            Label = "Mark as " + status.ToLowerInvariant(),
+            ClearSelection = DataListSelectionClear.Success,
+            OnExecute = async c =>
+            {
+                Db.Orders.UpdateRange(c.SelectedKeys.Select(Guid.Parse), o => o with { Status = status });
+                await DoneAsync($"Marked as {status.ToLowerInvariant()}", c.TargetCount == 1 ? "One order" : $"{c.TargetCount} orders");
+            },
+        })];
+    }
+
+    private DataListRowAction<OrderLine> Step(string key, string label, string from, string to) => new()
+    {
+        Key = key,
+        Label = label,
+        Visible = c => c.Item.Status == from,
+        OnExecute = c =>
+        {
+            Db.Orders.Update(c.Item.Id, o => o with { Status = to });
+            return Task.CompletedTask;
+        },
+    };
+
+    private static DataListGroupBy<OrderLine> Labelled(DataListGroupBy<OrderLine, string> groups)
+    {
+        groups.Summary = group => Money.Format(group.Items.Sum(o => o.Amount));
+        return groups;
+    }
+}

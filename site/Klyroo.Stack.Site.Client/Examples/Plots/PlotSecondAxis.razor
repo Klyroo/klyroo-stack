@@ -1,0 +1,16 @@
+<KlyPlot Definition="_chart" AriaLabel="Rain and temperature" Width="420" Height="260" />
+
+@code {
+    private static readonly (string Month, double Rain, double Heat)[] Climate = [("Jan", 78, 3), ("Mar", 62, 8), ("May", 55, 16), ("Jul", 41, 24), ("Sep", 58, 18), ("Nov", 81, 7)];
+
+    private readonly ChartDefinition _chart = new()
+    {
+        Marks =
+        [
+            Mark.BarY(Climate, c => c.Month, c => c.Rain) with { Label = "Rain" },
+            Mark.LineY(Climate, c => c.Month, c => c.Heat) with { Label = "Temperature", Axis = ChartYAxis.Secondary },
+        ],
+        Y = new() { Label = "Rain (mm)" },
+        Y2 = new() { Label = "Temperature (°C)" },
+    };
+}

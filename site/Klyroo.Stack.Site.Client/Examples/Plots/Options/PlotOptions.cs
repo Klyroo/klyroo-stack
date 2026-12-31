@@ -17,6 +17,8 @@ public static class PlotOptions
             OfMark<OptionColorBy>("Split into series", "ColorBy splits the rows of a mark. Each series has a color and its place in the legend."),
             OfMark<OptionDetail>("More in the tooltip", "Detail adds a text to the tooltip and the table, such as the name behind a dot. Point at the dots of both charts."),
             OfMark<OptionFocusable>("Out of reach", "A mark with Focusable = false is only a drawing: the tooltip, the keyboard and the table skip it. Use it for a trend or a background."),
+            OfMark<OptionFacetBy>("Split into panels", "FacetBy draws one panel per value of a field, when the lines of ColorBy would cross each other."),
+            OfMark<OptionSecondAxis>("Axis of a mark", "Axis = ChartYAxis.Secondary reads a mark on the right axis, which Y2 describes. Without it, small values in another unit are crushed."),
             OfMark<OptionId>("Style one layer", "Id is the name of the layer in the drawing (data-layer), for a class of your own or a test."),
         ]),
         new("line-options",
@@ -27,6 +29,7 @@ public static class PlotOptions
             OfMark<OptionLineDash>("Dashes", "Dash sets the lengths of the dashes and the gaps, for a forecast or a target. A line is solid without it."),
             OfMark<OptionLineSort>("Order of the points", "Values are joined along the x axis. Sort = false joins them in the order of the rows, for a path between two measures."),
             OfMark<OptionLineMissing>("Missing values in a line", "A null or a NaN breaks the line. Leave the row out instead, and the line goes straight over the hole."),
+            OfMark<OptionTimeGap>("Holes in time", "TimeGap breaks a line or an area where two rows are farther apart than it, so an outage shows as a hole without a row for it."),
         ]),
         new("area-options",
         [
@@ -133,6 +136,17 @@ public static class PlotOptions
             Of<OptionMargin>("Margins", "The space around the plot is measured from the labels. Margin fixes a side, to line several charts up."),
             Of<OptionOrder>("Order of the marks", "Marks are painted in their order: the last one is on top."),
             Of<OptionFocus>("What the pointer finds", "Point at each chart, or press Tab and the arrow keys. X gathers a column, Y a row, Nearest one item, and None removes the tooltip."),
+        ]),
+        new("facet-options",
+        [
+            Of<OptionFacetLayout>("Layout and titles of the panels", "Columns is how many panels are side by side. Domain picks them and their order, and Format or Formatter writes their titles."),
+            Of<OptionFacetShared>("Shared scales", "Panels share their scales, so the same height means the same value. SharedX and SharedY free one of them, to compare shapes."),
+        ]),
+        new("interaction-options",
+        [
+            Of<OptionZoom>("Directions of the zoom", "Zoom says which axes the reader can zoom. The buttons need an interactive page: here the code runs on no server."),
+            Of<OptionBrush>("Directions of the selection", "Brush says across which axes the reader selects. The Brush of the component is the selection itself, in values of the data."),
+            Of<OptionViewport>("Part shown and selection, from code", "Viewport is the part that shows, also on a page that is not interactive. ViewportChanged and BrushChanged follow the reader, and ZoomControls removes the buttons."),
         ]),
         new("component-options",
         [

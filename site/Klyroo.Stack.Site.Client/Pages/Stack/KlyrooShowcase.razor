@@ -31,10 +31,10 @@
             </p>
         </div>
         <div class="flex flex-wrap items-center gap-2">
-            <KlyButton Label="Take the Tour" Size="KlySize.Md" Color="KlyColor.Neutral" Variant="ButtonVariant.Outline" OnClick="@(() => Guides.StartAsync(Tour()))" />
+            <KlyButton Label="Take the Tour" Size="KlySize.Md" Color="KlyColor.Neutral" Variant="KlyButtonVariant.Outline" OnClick="@(() => Guides.StartAsync(Tour()))" />
             <KlyButton Label="New Account" Size="KlySize.Md" OnClick="@OpenCreateAccountDrawerAsync" />
-            <KlyButton Label="Preview CSV" Size="KlySize.Md" Color="KlyColor.Neutral" Variant="ButtonVariant.Outline" OnClick="@OpenCsvLightbox" />
-            <KlyButton Label="@(_showAgent ? "Hide Copilot" : "Open Copilot")" Size="KlySize.Md" Color="KlyColor.Primary" Variant="ButtonVariant.Soft" OnClick="@(() => _showAgent = !_showAgent)" />
+            <KlyButton Label="Preview CSV" Size="KlySize.Md" Color="KlyColor.Neutral" Variant="KlyButtonVariant.Outline" OnClick="@OpenCsvLightbox" />
+            <KlyButton Label="@(_showAgent ? "Hide Copilot" : "Open Copilot")" Size="KlySize.Md" Color="KlyColor.Primary" Variant="KlyButtonVariant.Soft" OnClick="@(() => _showAgent = !_showAgent)" />
         </div>
     </div>
 
@@ -49,7 +49,7 @@
                           role="tab"
                           aria-selected="@(isSelected ? "true" : "false")"
                           Color="@(isSelected ? KlyColor.Primary : KlyColor.Neutral)"
-                          Variant="@(isSelected ? ButtonVariant.Solid : ButtonVariant.Outline)"
+                          Variant="@(isSelected ? KlyButtonVariant.Solid : KlyButtonVariant.Outline)"
                           OnClick="@(() => SwitchTab(tab.Item1))" />
             }
         </div>
@@ -58,11 +58,11 @@
             @foreach (var r in new[] { "EU", "US", "APAC" })
             {
                 var active = _regionFilter.Values.Contains(r);
-                <KlyButton Label="@r" Size="KlySize.Xs" Color="@(active ? KlyColor.Primary : KlyColor.Neutral)" Variant="@(active ? ButtonVariant.Solid : ButtonVariant.Soft)" OnClick="@(() => ToggleRegion(r))" />
+                <KlyButton Label="@r" Size="KlySize.Xs" Color="@(active ? KlyColor.Primary : KlyColor.Neutral)" Variant="@(active ? KlyButtonVariant.Solid : KlyButtonVariant.Soft)" OnClick="@(() => ToggleRegion(r))" />
             }
             @if (_dashboard.Filtered)
             {
-                <KlyButton Label="Reset" Size="KlySize.Xs" Color="KlyColor.Neutral" Variant="ButtonVariant.Ghost" OnClick="@ResetAllFilters" />
+                <KlyButton Label="Reset" Size="KlySize.Xs" Color="KlyColor.Neutral" Variant="KlyButtonVariant.Ghost" OnClick="@ResetAllFilters" />
             }
             <KlyBadge Label="@FormatAccountSummary()" Color="KlyColor.Neutral" Variant="KlyVariant.Subtle" Size="KlySize.Sm" />
         </div>
@@ -100,7 +100,7 @@
                             <KlyButton Label="Inspect Accounts" Size="KlySize.Sm" OnClick="@(() => SwitchTab("accounts"))">
                                 <TrailingIcon><svg class="size-3.5" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><path d="M5 12h14m-6-6 6 6-6 6" /></svg></TrailingIcon>
                             </KlyButton>
-                            <KlyButton Label="Refresh KPIs" Size="KlySize.Sm" Color="KlyColor.Neutral" Variant="ButtonVariant.Outline" OnClick="@(() => _dashboard.RefreshAsync())" />
+                            <KlyButton Label="Refresh KPIs" Size="KlySize.Sm" Color="KlyColor.Neutral" Variant="KlyButtonVariant.Outline" OnClick="@(() => _dashboard.RefreshAsync())" />
                         </div>
                     </div>
                 </div>
@@ -113,9 +113,9 @@
                             <div class="w-full sm:w-64">
                                 <KlyInput Value="@_search" ValueChanged="@(v => _search = v)" Placeholder="Search accounts..." aria-label="Search accounts" />
                             </div>
-                            <KlyButton Label="@(_groupByRegion ? "Grouped by region" : "Group by region")" Size="KlySize.Sm" Color="@(_groupByRegion ? KlyColor.Primary : KlyColor.Neutral)" Variant="@(_groupByRegion ? ButtonVariant.Soft : ButtonVariant.Outline)" OnClick="@(() => _groupByRegion = !_groupByRegion)" />
-                            <KlyButton Label="Undo" Size="KlySize.Sm" Color="KlyColor.Neutral" Variant="ButtonVariant.Soft" Disabled="@(!_history.CanUndo)" OnClick="@UndoAccounts" />
-                            <KlyButton Label="Redo" Size="KlySize.Sm" Color="KlyColor.Neutral" Variant="ButtonVariant.Ghost" Disabled="@(!_history.CanRedo)" OnClick="@RedoAccounts" />
+                            <KlyButton Label="@(_groupByRegion ? "Grouped by region" : "Group by region")" Size="KlySize.Sm" Color="@(_groupByRegion ? KlyColor.Primary : KlyColor.Neutral)" Variant="@(_groupByRegion ? KlyButtonVariant.Soft : KlyButtonVariant.Outline)" OnClick="@(() => _groupByRegion = !_groupByRegion)" />
+                            <KlyButton Label="Undo" Size="KlySize.Sm" Color="KlyColor.Neutral" Variant="KlyButtonVariant.Soft" Disabled="@(!_history.CanUndo)" OnClick="@UndoAccounts" />
+                            <KlyButton Label="Redo" Size="KlySize.Sm" Color="KlyColor.Neutral" Variant="KlyButtonVariant.Ghost" Disabled="@(!_history.CanRedo)" OnClick="@RedoAccounts" />
                         </div>
                         <span class="font-mono text-xs tabular-nums text-(--klyroo-text-muted)">@FilteredAccounts.Count / @_accounts.Count shown</span>
                     </div>
@@ -125,7 +125,7 @@
                         <KlyEmpty Title="No matching accounts"
                                    Description="No accounts match the active region filter and search query." />
                         <div class="flex justify-center pb-2">
-                            <KlyButton Label="Reset filters" Size="KlySize.Sm" Color="KlyColor.Neutral" Variant="ButtonVariant.Outline" OnClick="@ResetAllFilters" />
+                            <KlyButton Label="Reset filters" Size="KlySize.Sm" Color="KlyColor.Neutral" Variant="KlyButtonVariant.Outline" OnClick="@ResetAllFilters" />
                         </div>
                     }
                     else
@@ -170,7 +170,7 @@
                         <KlyEmpty Title="No account selected"
                                    Description="Reset your filters to inspect an active customer dossier." />
                         <div class="mt-4">
-                            <KlyButton Label="Reset filters" Size="KlySize.Sm" Color="KlyColor.Neutral" Variant="ButtonVariant.Outline" OnClick="@ResetAllFilters" />
+                            <KlyButton Label="Reset filters" Size="KlySize.Sm" Color="KlyColor.Neutral" Variant="KlyButtonVariant.Outline" OnClick="@ResetAllFilters" />
                         </div>
                     </div>
                 }
@@ -218,10 +218,10 @@
                     </p>
 
                     <div class="flex flex-col gap-2 pt-1">
-                        <KlyButton Label="Filter region to EU only" Size="KlySize.Sm" Color="KlyColor.Neutral" Variant="ButtonVariant.Outline" OnClick="@AgentFilterEuAsync" />
-                        <KlyButton Label="Reset dashboard filters" Size="KlySize.Sm" Color="KlyColor.Neutral" Variant="ButtonVariant.Outline" OnClick="@AgentResetDashAsync" />
-                        <KlyButton Label="Prefill quick deal form" Size="KlySize.Sm" Color="KlyColor.Neutral" Variant="ButtonVariant.Outline" OnClick="@AgentPrefillDealAsync" />
-                        <KlyButton Label="Submit deal (requires approval)" Size="KlySize.Sm" Color="KlyColor.Warning" Variant="ButtonVariant.Soft" OnClick="@AgentSubmitDealAsync" />
+                        <KlyButton Label="Filter region to EU only" Size="KlySize.Sm" Color="KlyColor.Neutral" Variant="KlyButtonVariant.Outline" OnClick="@AgentFilterEuAsync" />
+                        <KlyButton Label="Reset dashboard filters" Size="KlySize.Sm" Color="KlyColor.Neutral" Variant="KlyButtonVariant.Outline" OnClick="@AgentResetDashAsync" />
+                        <KlyButton Label="Prefill quick deal form" Size="KlySize.Sm" Color="KlyColor.Neutral" Variant="KlyButtonVariant.Outline" OnClick="@AgentPrefillDealAsync" />
+                        <KlyButton Label="Submit deal (requires approval)" Size="KlySize.Sm" Color="KlyColor.Warning" Variant="KlyButtonVariant.Soft" OnClick="@AgentSubmitDealAsync" />
                     </div>
                 </div>
 
@@ -250,7 +250,7 @@
     </Body>
     <Footer>
         <div class="flex w-full justify-end gap-2">
-            <KlyButton Label="Refuse" Color="KlyColor.Neutral" Variant="ButtonVariant.Outline" OnClick="@(() => ResolvePolicy(false))" />
+            <KlyButton Label="Refuse" Color="KlyColor.Neutral" Variant="KlyButtonVariant.Outline" OnClick="@(() => ResolvePolicy(false))" />
             <KlyButton Label="Approve & Execute" Color="KlyColor.Primary" OnClick="@(() => ResolvePolicy(true))" />
         </div>
     </Footer>

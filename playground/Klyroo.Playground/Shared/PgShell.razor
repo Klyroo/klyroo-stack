@@ -10,12 +10,12 @@
         <div class="pg-head-row">
             <h1 class="pg-title">@Library.Name <span class="accent">playground</span></h1>
             <div class="flex flex-wrap items-center gap-2">
-                <KlyButton Href="@Library.DocsUrl" Label="Documentation" Variant="ButtonVariant.Outline" Color="KlyColor.Neutral" Size="KlySize.Sm" Class="max-sm:min-h-9" Target="KlyLinkTarget.Blank" />
+                <KlyButton Href="@Library.DocsUrl" Label="Documentation" Variant="KlyButtonVariant.Outline" Color="KlyColor.Neutral" Size="KlySize.Sm" Class="max-sm:min-h-9" Target="KlyLinkTarget.Blank" />
                 @if (DocsPage is not null)
                 {
-                    <KlyButton Href="@(Library.DocsUrl + DocsPage)" Label="@DocsLabel" Variant="ButtonVariant.Outline" Color="KlyColor.Neutral" Size="KlySize.Sm" Class="max-sm:min-h-9" Target="KlyLinkTarget.Blank" />
+                    <KlyButton Href="@(Library.DocsUrl + DocsPage)" Label="@DocsLabel" Variant="KlyButtonVariant.Outline" Color="KlyColor.Neutral" Size="KlySize.Sm" Class="max-sm:min-h-9" Target="KlyLinkTarget.Blank" />
                 }
-                <KlyButton Href="@Library.ApiUrl" Label="API reference" Variant="ButtonVariant.Outline" Color="KlyColor.Neutral" Size="KlySize.Sm" Class="max-sm:min-h-9" Target="KlyLinkTarget.Blank" />
+                <KlyButton Href="@Library.ApiUrl" Label="API reference" Variant="KlyButtonVariant.Outline" Color="KlyColor.Neutral" Size="KlySize.Sm" Class="max-sm:min-h-9" Target="KlyLinkTarget.Blank" />
             </div>
         </div>
         <p class="pg-lead">@Lead</p>
@@ -31,8 +31,8 @@
                     <div class="flex min-h-6 items-center justify-between gap-2">
                         <h2 class="m-0 text-sm font-semibold text-(--klyroo-text-highlighted)">Knobs</h2>
                         <span class="-my-1 flex items-center gap-1">
-                            <KlyButton Label="@(_copied ? "Copied" : "Copy link")" Variant="ButtonVariant.Ghost" Color="KlyColor.Neutral" Size="KlySize.Xs" OnClick="CopyLinkAsync" />
-                            <KlyButton Label="@ResetLabel" Variant="ButtonVariant.Ghost" Color="KlyColor.Neutral" Size="KlySize.Xs" OnClick="ResetAsync" Disabled="@(K.Changed == 0)" />
+                            <KlyButton Label="@(_copied ? "Copied" : "Copy link")" Variant="KlyButtonVariant.Ghost" Color="KlyColor.Neutral" Size="KlySize.Xs" OnClick="CopyLinkAsync" />
+                            <KlyButton Label="@ResetLabel" Variant="KlyButtonVariant.Ghost" Color="KlyColor.Neutral" Size="KlySize.Xs" OnClick="ResetAsync" Disabled="@(K.Changed == 0)" />
                         </span>
                     </div>
                 </Header>
@@ -40,9 +40,9 @@
             </KlyCard>
         </aside>
         <div class="flex flex-wrap items-center gap-2 lg:hidden">
-            <KlySlideover @bind-Open="_knobsOpen" Title="Knobs" Side="SlideoverSide.Left" Close="true">
+            <KlySlideover @bind-Open="_knobsOpen" Title="Knobs" Side="KlySlideoverSide.Left" Close="true">
                 <ChildContent>
-                    <KlyButton Label="@(K.Changed == 0 ? "Knobs" : $"Knobs, {K.Changed} changed")" Variant="ButtonVariant.Outline" Color="KlyColor.Neutral" Size="KlySize.Sm" Class="max-sm:min-h-9">
+                    <KlyButton Label="@(K.Changed == 0 ? "Knobs" : $"Knobs, {K.Changed} changed")" Variant="KlyButtonVariant.Outline" Color="KlyColor.Neutral" Size="KlySize.Sm" Class="max-sm:min-h-9">
                         <LeadingIcon><KlyIcon Name="ph:sliders-horizontal" /></LeadingIcon>
                     </KlyButton>
                 </ChildContent>
@@ -50,12 +50,12 @@
                     @if (_knobsOpen)
                     {
                         @Knobs
-                        <div class="p-4"><KlyButton Label="Reset the knobs" Variant="ButtonVariant.Outline" Color="KlyColor.Neutral" Size="KlySize.Sm" OnClick="ResetAsync" Disabled="@(K.Changed == 0)" /></div>
+                        <div class="p-4"><KlyButton Label="Reset the knobs" Variant="KlyButtonVariant.Outline" Color="KlyColor.Neutral" Size="KlySize.Sm" OnClick="ResetAsync" Disabled="@(K.Changed == 0)" /></div>
                     }
                 </Body>
             </KlySlideover>
-            <KlyButton Label="@(_copied ? "Copied" : "Copy link")" Variant="ButtonVariant.Ghost" Color="KlyColor.Neutral" Size="KlySize.Sm" Class="max-sm:min-h-9" OnClick="CopyLinkAsync" />
-            <KlyButton Label="See the code" Variant="ButtonVariant.Ghost" Color="KlyColor.Neutral" Size="KlySize.Sm" Class="max-sm:min-h-9" OnClick="ShowCodeAsync" />
+            <KlyButton Label="@(_copied ? "Copied" : "Copy link")" Variant="KlyButtonVariant.Ghost" Color="KlyColor.Neutral" Size="KlySize.Sm" Class="max-sm:min-h-9" OnClick="CopyLinkAsync" />
+            <KlyButton Label="See the code" Variant="KlyButtonVariant.Ghost" Color="KlyColor.Neutral" Size="KlySize.Sm" Class="max-sm:min-h-9" OnClick="ShowCodeAsync" />
         </div>
         <div class="pg-stage @(Wide ? null : "pg-stage-split")">
             @Stage

@@ -1,0 +1,22 @@
+<div class="grid gap-6 sm:grid-cols-2">
+    @foreach (var (option, axes, brush) in Directions)
+    {
+        <div>
+            <p class="mb-2 text-center font-mono text-xs">@option</p>
+            <KlyPlot Definition="Drawn(axes)" Brush="brush" AriaLabel="@option" Width="400" Height="230" />
+        </div>
+    }
+</div>
+
+@code {
+    private static readonly (double X, double Y)[] Rows = [.. Enumerable.Range(0, 80).Select(i => (i * 37 % 80 / 8.0, 5 + 3 * Math.Sin(i * 0.9) + i % 7 * 0.4))];
+
+    private static ChartDefinition Drawn(ChartAxes axes) => new() { Marks = [Mark.Dot(Rows, r => r.X, r => r.Y)], Brush = axes };
+
+    private static readonly (string Option, ChartAxes Axes, ChartBrush Brush)[] Directions =
+    [
+        ("Brush = ChartAxes.X", ChartAxes.X, new() { X = new(2, 5) }),
+        ("Brush = ChartAxes.Y", ChartAxes.Y, new() { Y = new(4, 7) }),
+        ("Brush = ChartAxes.XY", ChartAxes.XY, new() { X = new(2, 5), Y = new(4, 7) }),
+    ];
+}

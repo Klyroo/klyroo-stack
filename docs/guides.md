@@ -306,12 +306,12 @@ cd MyShop
 dotnet run
 ```
 
-`dotnet new list klyroo` shows the four templates. The two web templates are complete starters with sample data in memory, so they run with no database, and both share the same plumbing: the stock .NET 11 Blazor Web App parts (`MapStaticAssets`, the exception handler, HSTS, HTTPS redirection, a `not-found` page, `launchSettings.json`, `appsettings.json` and a `.gitignore`), `KlyApp` with `KlyFormProvider` and `KlyFilePreviewProvider` in the layout, a color mode button, and `Klyroo.UI.Server` for the cookies of the request.
+`dotnet new list klyroo` shows the four templates. The two web templates are complete starters with sample data, so they run with no server of yours, and both share the same plumbing: the stock .NET 11 Blazor Web App parts (`MapStaticAssets`, the exception handler, HSTS, HTTPS redirection, a `not-found` page, `launchSettings.json`, `appsettings.json` and a `.gitignore`), `KlyApp` with `KlyFormProvider` and `KlyFilePreviewProvider` in the layout, a color mode button, and `Klyroo.UI.Server` for the cookies of the request.
 
 | Template | Shell | Pages |
 | :--- | :--- | :--- |
 | `klyroo-saas` | `KlyHeader` with the navigation, the product name and a color mode button | **Overview**: a `DashboardController` with a plan filter and four resources, `DashboardPersistence` and JSON type infos. **Accounts**: a `KlyDataList` with a `Provider`, filters with counts, search, paging, euro prices, a bulk delete and an edit row action, and a "New account" button that opens a `FormService` drawer. **Usage**: the typed blocks of Klyroo.UI (`KlyStatGroup`, `KlyMeter`, `KlyFacts`, `KlyBreakdown`, `KlyTimeline`), a `KlySecretBlock` and a file preview |
-| `klyroo-admin` | `KlyDashboardGroup` with a resizable sidebar and a navbar on every page | **Dashboard**: stats, a gauge, a line chart, bars, a table and a feed. **Customers**: a `KlyDataList` over in-memory rows with selection, a sum row, bulk export to the file preview, an edit drawer and a link to each customer. **Customer**: `KlyUser`, `KlyFacts`, `KlyMeter`, `KlyTimeline` and `KlyAlert` blocks. **Import**: `KlySpreadsheetImport` with a schema (a required field, a select with aliases, a number with a rule), a sample file, and the rows added to the list |
+| `klyroo-admin` ([live](https://klyroo.xyz/demo/)) | `KlyDashboardGroup` with a resizable sidebar, a command palette over the pages and the customers, a pill that says whether the changes are saved, and guided tours | **Dashboard**: stats, a chart to drag over to choose a period, bars that filter the page, a table and a feed. **Reports**: six charts of `Klyroo.Charts`. **Customers**: a `KlyDataList` with cells to edit in place, filters, a sum row, bulk actions and an edit drawer. **Customer**: the read-only blocks of Klyroo.UI, notes saved while you type, and the choice to make when somebody else changed the same field. **Orders**: a join of two tables, grouped by status or channel. **Import**: `KlySpreadsheetImport`, all or nothing. **Assistant**: `KlyAgentChat` that reads the data and fills a form, with an approval before it sends it. **Developers**: `Klyroo.Display` blocks. **Local data**: switches that cut the network or refuse the writes, the waiting changes and the requests |
 
 `klyroo-headless` creates a console app that references only `Klyroo.Stack.Core`, and `klyroo-maui` a .NET MAUI Blazor Hybrid app whose layout wraps the body in `KlyApp` with the two providers.
 
@@ -321,13 +321,17 @@ dotnet run
 
 **The version.** The generated `.csproj` references `Klyroo.Stack` at the version of the `Klyroo.Templates` package you installed. Each `template.json` holds a constant symbol, `KlyrooVersion`, with a placeholder value; a pre-pack target in `Klyroo.Templates.csproj` writes a copy of every `template.json` with `$(Version)` and packs the copy. A release changes the version in `build/Version.props` and nowhere else, and a test fails when a template file carries a version of its own.
 
-**Where the sample data lives.** The store of each app is a scoped service, so with Interactive Server the data starts again with every circuit (a full page reload) and with WebAssembly with every browser tab. Navigating with the links of the app keeps it. Replace the bodies of the store with your data access: the pages only call its methods, and each read takes the cancellation token that Klyroo cancels when a newer request replaces it.
+**Where the sample data lives.** In `klyroo-saas`, the store is a scoped service in memory: with Interactive Server the data starts again with every circuit (a full page reload), and with WebAssembly with every browser tab. Navigating with the links of the app keeps it. Replace the bodies of the store with your data access: the pages only call its methods, and each read takes the cancellation token that Klyroo cancels when a newer request replaces it.
+
+In `klyroo-admin`, the pages query `BackOfficeDb`, a `LiveDb` of [Klyroo.DB](https://db.klyroo.xyz/). It sends the changes to `SampleApi`, a class that plays the part of your API. In the browser (`WebAssembly`, and `Auto` once the app runs there) both keep their rows in IndexedDB, so they are there after a reload and with no network. On the server they are in memory and last as long as the circuit; with `Auto`, what a visitor changes before the app moves to the browser stays behind. To use your API, delete `SampleApi` and call your HTTP client from the handlers of `BackOfficeDb`: the pages do not change. The assistant answers with `ScriptedModel`, a script and not a model: give `KlyAgentChat` the `IChatClient` of your provider in its place.
+
+**The online demo.** [klyroo.xyz/demo](https://klyroo.xyz/demo/) is `klyroo-admin` with `--interactivity WebAssembly`, built from the files of the template and served as static files. What you change there stays in your browser, and "Start again" on the **Local data** page puts the sample data back.
 
 ## Style a generated app
 
 Goal: know which classes work in the markup of a generated app, and how to switch to Tailwind.
 
-The web templates use the zero-setup path that [Getting started](getting-started.md#load-the-stylesheets) describes: `klyroo.preflight.css` and `klyroo.css` from Klyroo.UI, then `klyroo-stack.css` from `Klyroo.Stack`, then the `app.css` of the app. The first three are precompiled, so the app needs neither Node nor a Tailwind build, and the first build needs no network. The consequence is that the sheets only hold the classes the Klyroo components use. A utility such as `md:grid-cols-2` or `space-y-6` that you write in your own markup is not in them and does nothing, because no Tailwind run reads your pages. The templates therefore keep their layout in `wwwroot/app.css`, in plain CSS on the Klyroo tokens (`var(--klyroo-text-muted)` and the others), which follows the theme and the color mode.
+The web templates use the zero-setup path that [Getting started](getting-started.md#load-the-stylesheets) describes: `klyroo.preflight.css` and `klyroo.css` from Klyroo.UI, then `klyroo-stack.css` from `Klyroo.Stack`, then the `app.css` of the app. `klyroo-admin` also loads `klyroo-agent-chat.css` before `klyroo-stack.css`, for its assistant. All but `app.css` are precompiled, so the app needs neither Node nor a Tailwind build, and the first build needs no network. The consequence is that the sheets only hold the classes the Klyroo components use. A utility such as `md:grid-cols-2` or `space-y-6` that you write in your own markup is not in them and does nothing, because no Tailwind run reads your pages. The templates therefore keep their layout in `wwwroot/app.css`, in plain CSS on the Klyroo tokens (`var(--klyroo-text-muted)` and the others), which follows the theme and the color mode.
 
 A test of this repository checks the markup of the `klyroo-saas`, `klyroo-admin` and `klyroo-maui` templates: every class in a `class` or `Class` attribute has to be defined by one of the sheets or by the `app.css` of the template.
 
@@ -364,7 +368,7 @@ The providers have to sit in the layout, inside `KlyApp`, because the services o
 
 ```razor
 @inject FormService Forms
-@inject IToastService Toasts
+@inject IKlyToastService Toasts
 
 <KlyButton Label="Add a note" OnClick="AddNoteAsync" />
 
@@ -423,7 +427,7 @@ build/verify-templates.sh /tmp/klyroo-feed /tmp/klyroo-apps
 
 `pack-feed.sh` runs `dotnet pack` in the thirteen repositories in dependency order (Klyroo.UI first, this repository and its templates last) into one folder. `verify-templates.sh` writes a `nuget.config` next to the apps that maps `Klyroo.*` to that folder and everything else to nuget.org, so a Klyroo package can only come from the feed. It then installs `Klyroo.Templates` from the feed, generates `klyroo-saas` and `klyroo-admin` in all three interactivity modes (Server, WebAssembly and Auto) and `klyroo-headless`, builds each with warnings as errors, starts the web apps and requests their pages (each answer has to contain an `h1` and the Klyroo stylesheet, and the log of the app must hold no `fail`), and publishes the headless app with NativeAOT and runs the binary.
 
-Set `DOTNET_CLI_HOME` and `NUGET_PACKAGES` to empty folders first to keep your own caches out of it: a package cached from an earlier build with the same version would hide a problem of the new one. NativeAOT needs a C toolchain (`clang` and `zlib1g-dev` on Ubuntu); on a machine that has only `gcc`, set `AOT_ARGS="-p:CppCompilerAndLinker=gcc"`.
+The packages go to a folder of the script, inside the folder of the apps, and the Klyroo ones are removed from it first: a package cached from an earlier build, or from nuget.org, with the same version would hide a problem of the new one. Set `DOTNET_CLI_HOME` to an empty folder to leave your installed templates alone. NativeAOT needs a C toolchain (`clang` and `zlib1g-dev` on Ubuntu); on a machine that has only `gcc`, set `AOT_ARGS="-p:CppCompilerAndLinker=gcc"`.
 
 ## Run the MCP server and the documentation site from source
 

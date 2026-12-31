@@ -1,0 +1,35 @@
+@inject GuideService Guides
+
+<div class="grid w-full max-w-md gap-4">
+    <KlyButton Label="Show me how to add a customer" OnClick="@(() => Guides.StartAsync(_guide))" />
+    <KlyModal @bind-Open="_open" Title="New customer">
+        <Body>
+            <div data-guide="dialog-name"><KlyInput Placeholder="Name" aria-label="Name of the customer" /></div>
+        </Body>
+        <Footer>
+            <KlyButton Label="Save" data-guide="dialog-save" OnClick="@(() => _open = false)" />
+        </Footer>
+    </KlyModal>
+</div>
+
+@code {
+    private bool _open;
+    private Guide _guide = default!;
+
+    protected override void OnInitialized() => _guide = new("dialog-tour")
+    {
+        Title = "Add a customer",
+        Steps =
+        [
+            new("name")
+            {
+                Title = "Start with the name",
+                Target = "dialog-name",
+                Interactive = true,
+                // Runs before the step shows, also when the user comes back to it.
+                OnBeforeShowAsync = async (_, _) => await InvokeAsync(() => { _open = true; StateHasChanged(); }),
+            },
+            new("save") { Title = "Then save", Target = "dialog-save", Advance = GuideAdvance.TargetClick },
+        ],
+    };
+}

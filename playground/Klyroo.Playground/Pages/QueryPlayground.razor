@@ -69,8 +69,8 @@
             @if (_paging == "cursor")
             {
                 <div class="table-footer flex flex-wrap items-center gap-2">
-                    <KlyButton Label="Next page by cursor" Size="KlySize.Sm" Variant="ButtonVariant.Outline" Color="KlyColor.Neutral" Disabled="@(_nextCursor is null)" OnClick="NextCursor" />
-                    <KlyButton Label="Back to the first page" Size="KlySize.Sm" Variant="ButtonVariant.Ghost" Color="KlyColor.Neutral" Disabled="@(_cursor is null)" OnClick="ResetCursorClick" />
+                    <KlyButton Label="Next page by cursor" Size="KlySize.Sm" Variant="KlyButtonVariant.Outline" Color="KlyColor.Neutral" Disabled="@(_nextCursor is null)" OnClick="NextCursor" />
+                    <KlyButton Label="Back to the first page" Size="KlySize.Sm" Variant="KlyButtonVariant.Ghost" Color="KlyColor.Neutral" Disabled="@(_cursor is null)" OnClick="ResetCursorClick" />
                     <span class="mono min-w-0 text-xs [overflow-wrap:anywhere] text-(--klyroo-text-muted)">after: @(_cursor ?? "(start)") · next: @(_nextCursor ?? "(end)")</span>
                 </div>
             }
@@ -261,7 +261,9 @@
             var from = parts[0].Trim().Length == 0 ? null : Single(parts[0].Trim());
             var to = parts[1].Trim().Length == 0 ? null : Single(parts[1].Trim());
             if ((parts[0].Trim().Length > 0 && from is null) || (parts[1].Trim().Length > 0 && to is null)) { problems.Add($"Rule {r.Number}: a bound of the range is not a valid {spec.Kind.ToString().ToLowerInvariant()}."); return null; }
-            value = new FilterValue.Range(from, to);
+            value = spec.Kind == FilterKind.Date
+                ? new FilterValue.DateRange((from as FilterValue.Date)?.Value, (to as FilterValue.Date)?.Value)
+                : new FilterValue.NumberRange((from as FilterValue.Number)?.Value, (to as FilterValue.Number)?.Value);
         }
         else
         {
@@ -334,13 +336,17 @@
 
     private static DataListSchema<Employee> DataListSchemaOf => EmployeeSchema.Instance;
 
+    private static string DateCode(DateOnly? day) => day is { } d ? $"new DateOnly({d.Year}, {d.Month}, {d.Day})" : "null";
+    private static string DecimalCode(decimal? number) => number is { } n ? n.ToString(CultureInfo.InvariantCulture) + "m" : "null";
+
     private static string Value(FilterValue? v) => v switch
     {
         FilterValue.Text t => $"new FilterValue.Text(\"{t.Value}\")",
         FilterValue.Number n => $"new FilterValue.Number({n.Value.ToString(CultureInfo.InvariantCulture)}m)",
         FilterValue.Date d => $"new FilterValue.Date(new DateOnly({d.Value.Year}, {d.Value.Month}, {d.Value.Day}))",
         FilterValue.List l => $"new FilterValue.List([{string.Join(", ", l.Values.Select(x => $"\"{x}\""))}])",
-        FilterValue.Range r => $"new FilterValue.Range({(r.From is null ? "null" : Value(r.From))}, {(r.To is null ? "null" : Value(r.To))})",
+        FilterValue.NumberRange r => $"new FilterValue.NumberRange({DecimalCode(r.From)}, {DecimalCode(r.To)})",
+        FilterValue.DateRange r => $"new FilterValue.DateRange({DateCode(r.From)}, {DateCode(r.To)})",
         _ => "null",
     };
 

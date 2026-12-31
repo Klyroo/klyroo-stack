@@ -36,7 +36,7 @@
                     <KlyButton Label="Install dotnet new templates" Href="#dotnet-new" Size="KlySize.Lg" Class="rounded-lg px-5">
                         <TrailingIcon><svg class="size-4" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><path d="M5 12h14m-6-6 6 6-6 6" /></svg></TrailingIcon>
                     </KlyButton>
-                    <KlyButton Label="Browse all 9 templates" Href="#gallery" Color="KlyColor.Neutral" Variant="ButtonVariant.Outline" Size="KlySize.Lg" Class="rounded-lg" />
+                    <KlyButton Label="Browse all 9 templates" Href="#gallery" Color="KlyColor.Neutral" Variant="KlyButtonVariant.Outline" Size="KlySize.Lg" Class="rounded-lg" />
                 </div>
 
                 <div class="mt-4">
@@ -272,10 +272,10 @@
                                         <KlyButton Label="Preview Live" Href="@template.DemoPath" data-enhance-nav="false" data-testid="template-preview" Size="KlySize.Sm" Class="rounded-lg">
                                             <TrailingIcon><svg class="size-3.5" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><path d="M5 12h14m-6-6 6 6-6 6" /></svg></TrailingIcon>
                                         </KlyButton>
-                                        <KlyButton Label="Inspect Here" Href="#theater" Color="KlyColor.Neutral" Variant="ButtonVariant.Outline" Size="KlySize.Sm" Class="rounded-lg" OnClick="@(() => SelectTemplate(template, activateLive: true))" />
+                                        <KlyButton Label="Inspect Here" Href="#theater" Color="KlyColor.Neutral" Variant="KlyButtonVariant.Outline" Size="KlySize.Sm" Class="rounded-lg" OnClick="@(() => SelectTemplate(template, activateLive: true))" />
                                         @if (source is not null)
                                         {
-                                            <KlyButton Label="Source" Href="@source" Color="KlyColor.Neutral" Variant="ButtonVariant.Ghost" Size="KlySize.Sm" data-testid="template-source" Class="rounded-lg" />
+                                            <KlyButton Label="Source" Href="@source" Color="KlyColor.Neutral" Variant="KlyButtonVariant.Ghost" Size="KlySize.Sm" data-testid="template-source" Class="rounded-lg" />
                                         }
                                     }
                                 </div>

@@ -5,16 +5,16 @@
         </KlyEditor>
     </KlyFormField>
     <div>
-        <KlyButton Variant="ButtonVariant.Outline" OnClick="Next" data-testid="editor-changing-next">Use other buttons</KlyButton>
+        <KlyButton Variant="KlyButtonVariant.Outline" OnClick="Next" data-testid="editor-changing-next">Use other buttons</KlyButton>
     </div>
 </div>
 
 @code {
     private static readonly EditorToolbarItem[][] Sets =
     [
-        [new(EditorAction.Bold), new(EditorAction.Italic)],
-        [new(EditorAction.Bold), new(EditorAction.Code)],
-        [new(EditorAction.Bold), new(EditorAction.Redo)],
+        [new(KlyEditorAction.Bold), new(KlyEditorAction.Italic)],
+        [new(KlyEditorAction.Bold), new(KlyEditorAction.Code)],
+        [new(KlyEditorAction.Bold), new(KlyEditorAction.Redo)],
     ];
 
     private int _set;

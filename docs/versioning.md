@@ -9,6 +9,7 @@ What a Klyroo version number promises, how an API is removed, and what to change
 - [Supported .NET versions](#supported-net-versions)
 - [How the promise is checked](#how-the-promise-is-checked)
 - [Migrate from 0.1.0-preview](#migrate-from-010-preview)
+- [Migrate to 0.2.0-preview](#migrate-to-020-preview)
 
 ## The version number
 
@@ -60,7 +61,7 @@ The packages target .NET 10 and .NET 11. Dropping a .NET version that Microsoft 
 
 ## Migrate from 0.1.0-preview
 
-Update the version of every Klyroo package and build. No public API that was in a package on NuGet has been removed or changed since `0.1.0-preview.1`, in any of the libraries: the package comparison described above finds no break between that release and this one.
+From one `0.1.0` preview to a later one, update the version of every Klyroo package and build. No public API that was in a package on NuGet was removed or changed between `0.1.0-preview.1` and `0.1.0-preview.4`, in any of the libraries.
 
 The changelogs have lines marked **Breaking** under `0.1.0-preview.3`. They describe changes made before the first package was published, so they concern you only if you built a library from source before then.
 
@@ -71,5 +72,125 @@ await host.Services.ApplyServerCultureAsync();
 ```
 
 What behaves differently, with the same API, is in the **Changed** and **Fixed** sections of each changelog: [UI](https://github.com/Klyroo/klyroo-ui/blob/main/CHANGELOG.md), [Query](https://github.com/Klyroo/klyroo-query/blob/main/CHANGELOG.md), [Table](https://github.com/Klyroo/klyroo-table/blob/main/CHANGELOG.md), [Form](https://github.com/Klyroo/klyroo-form/blob/main/CHANGELOG.md), [Charts](https://github.com/Klyroo/klyroo-charts/blob/main/CHANGELOG.md), [Dashboard](https://github.com/Klyroo/klyroo-dashboard/blob/main/CHANGELOG.md), [Display](https://github.com/Klyroo/klyroo-display/blob/main/CHANGELOG.md), [Spreadsheet](https://github.com/Klyroo/klyroo-spreadsheet/blob/main/CHANGELOG.md), [Guides](https://github.com/Klyroo/klyroo-guides/blob/main/CHANGELOG.md), [Agent](https://github.com/Klyroo/klyroo-agent/blob/main/CHANGELOG.md), [Hotkey](https://github.com/Klyroo/klyroo-hotkey/blob/main/CHANGELOG.md) and [DB](https://github.com/Klyroo/klyroo-db/blob/main/CHANGELOG.md).
+
+## Migrate to 0.2.0-preview
+
+This version reshapes the public API before `1.0.0`, so an app that uses UI, Query, Table, Form or the UI chart has code to change. Update every Klyroo package together, build, and follow the errors with the sections below. The changelog of each library has the full list.
+
+### Klyroo.UI
+
+Types that had a common name start with `Kly`. The members do not change.
+
+| Before | After |
+| :--- | :--- |
+| `IToastService` | `IKlyToastService` |
+| `ButtonVariant`, `CardVariant`, `FieldVariant`, `TabsVariant` and the other `...Variant` enums | `KlyButtonVariant`, `KlyCardVariant`, `KlyFieldVariant`, `KlyTabsVariant` |
+| `InputType`, `ButtonType`, `PinInputType` | `KlyInputType`, `KlyButtonType`, `KlyPinInputType` |
+| `DrawerDirection`, `SlideoverSide`, `ChatRole`, `ChatStatus`, `ChatSide` | `KlyDrawerDirection`, `KlySlideoverSide`, `KlyChatRole`, `KlyChatStatus`, `KlyChatSide` |
+| `ISlotOverrides` | `IKlySlotOverrides` |
+
+`Color` and `Size` are nullable, and null means "the default of the application or of the component". A component of yours that passes them on declares `KlyColor?` and `KlySize?`.
+
+A select menu holds one value, and a menu with several values is a component of its own:
+
+```razor
+@* Before *@
+<KlySelectMenu Items="Languages" Multiple @bind-Value="_languages" />
+
+@* After *@
+<KlyMultiSelectMenu Items="Languages" @bind-Value="_languages" />
+```
+
+A `KlySelectMenu` without `Multiple` was bound to a list of one value. Bind it to the value itself. The types of remote options say the type of the value: `KlyOptionsProvider<TValue>`, `KlyOptionsResult<TValue>`, `KlySelectedOptionsResolver<TValue>` and `KlyRemoteOptions<TValue>`.
+
+A theme extension implements `IKlyThemeExtension`, whose `AllThemes` returns its themes, so the class extractor finds them without reflection.
+
+In a native MAUI app, the types that the web components also have (`KlyColor`, `KlySize`, `KlyVariant` and the other enums) moved from the namespace `Klyroo.UI.Maui` to `Klyroo.UI`, and the theme class `KlyTheme` is now `KlyMauiTheme`:
+
+```csharp
+using Klyroo.UI;
+using Klyroo.UI.Maui;
+```
+
+A script of yours that uses the agent runtime or the headless helpers of the Klyroo.UI script (`Klyroo.agent`, `Klyroo.behaviors`, `Klyroo.definePrimitive`) loads them first:
+
+```js
+await Klyroo.loadAgent();
+```
+
+### Charts
+
+The chart moved from Klyroo.UI to Klyroo.Charts. Its parameters do not change.
+
+```bash
+dotnet add package Klyroo.Charts --prerelease
+```
+
+```csharp
+builder.Services.AddKlyrooCharts();
+```
+
+Add `@using Klyroo.Charts` to `_Imports.razor`. `AddKlyrooDashboard()` and `AddKlyrooStack()` register the charts by themselves. The element in the page is `kly-plot`, which matters to a browser test that looks for the chart.
+
+### Klyroo.Query
+
+A range filter has a type for its values:
+
+```csharp
+// Before
+var total = new FilterValue.Range(new FilterValue.Number(100), null);
+
+// After
+var total = new FilterValue.NumberRange(100, null);
+```
+
+`DateRange` takes `DateOnly?` bounds and `MomentRange` takes `DateTimeOffset?` bounds. Reading a field of a row moved from the schema to `schema.Rows`:
+
+```csharp
+// Before
+var text = schema.FormatField(order, "total");
+
+// After
+var text = schema.Rows.FormatField(order, "total");
+```
+
+A list that pages by cursor no longer counts every row. Pass `includeCount: true` to `ToRequest` to get the total.
+
+### Klyroo.Table
+
+The slots of `DataListUi` are grouped by the area of the list. The [component pages](https://github.com/Klyroo/klyroo-table/blob/main/docs/components/data-list.md) list them with their group. The slot names of a theme do not change.
+
+```razor
+@* Before *@
+<KlyDataList Items="_orders" Schema="_schema" Ui="@(new() { ResultCount = "font-medium", Td = "py-1" })" />
+
+@* After *@
+<KlyDataList Items="_orders" Schema="_schema" Ui="@(new() { Toolbar = new() { ResultCount = "font-medium" }, Table = new() { Cell = "py-1" } })" />
+```
+
+- `DataListSelectionScope.All` is `DataListSelectionScope.AcrossPages`.
+- The `Filtered` summary of a list over a provider or a queryable is empty until your source gives the totals, in `DataListResult<T>.Summaries` or with `DataListSummaries<T>.ResolveAsync`. It showed the total of the loaded page before.
+- `KlyDataListColumn.Property` and `DataListTree<T>.Children` can be null: a column can take a `Value` function, and a tree can load its children with `LoadChildrenAsync`. Code that reads them checks for null.
+
+### Klyroo.Form
+
+The conditions and rules of a column of a repeatable list receive the row:
+
+```csharp
+// Before
+row.Field(l => l.Qty, f => f.VisibleWhen(form => form.Get(express)).Rule((value, form) => value > 0, "Enter a quantity"));
+
+// After
+row.Field(l => l.Qty, f => f.VisibleWhen((line, form) => form.Get(express)).Rule((value, line, form) => value > 0, "Enter a quantity"));
+```
+
+`RuleAsync` takes `(value, line, form, ct)`. A method of yours that configures a column takes a `FormCellBuilder<TModel, TItem, TValue>`.
+
+- An extension method on `FormFieldBuilder<TModel, TValue>` still works on a field. Write it on `FormFieldBuilderBase<TModel, TValue, TBuilder>` to use it on a column too.
+- A call that names the type arguments of a setting drops them: `f.Range<Numbers, short>(-5, 5)` becomes `f.Range((short)-5, (short)5)`.
+- `SubmitAsync`, `NextStepAsync` and `PreviousStepAsync` take an optional `CancellationToken`. A method group passed as a `Func<Task<bool>>` becomes a lambda: `() => form.SubmitAsync()`.
+- `DataAnnotationsOptions.Services` is gone. The components give the services of the user to the attributes. Without a component, set `FormController<TModel>.Services`.
+- A class of yours that implements `IFormRuntime` or `IFormFieldAccess` implements every member.
+- A statically rendered form no longer writes a one-time code back in the page. A submit button of yours that builds a field action percent-encodes each key before it joins them with a pipe.
 
 Each later version that breaks an API gets a section here, with the code before and after.

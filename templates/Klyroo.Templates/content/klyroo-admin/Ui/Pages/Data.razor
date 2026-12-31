@@ -1,0 +1,133 @@
+@page "/data"
+@inherits DataPage
+@inject SampleApi Api
+
+<PageTitle>Local data - @AppInfo.Name</PageTitle>
+
+<AppPage Title="Local data">
+    <Actions>
+        <KlyButton Label="Start again" Variant="KlyButtonVariant.Outline" Color="KlyColor.Neutral" Loading="_resetting" OnClick="ResetAsync" />
+    </Actions>
+    <ChildContent>
+        <p class="page-lead">@Where Every change is shown at once, then sent to a sample API that also runs here. Use the switches to see what happens when that API is slow, out of reach or says no.</p>
+
+        <div class="two-columns">
+            <div class="stack">
+                <KlyHeading Title="The network and the API" HeadingLevel="2" Surface="KlySurface.Plain" />
+                <div class="stack-tight" data-guide="network">
+                    <KlySwitch Label="Network" Description="Off, the changes wait here and leave when it is back." Value="Api.Online" ValueChanged="SetOnline" />
+                    <KlySwitch Label="Refuse the changes" Description="The API answers 422: the change is undone, and a message says why." @bind-Value="Api.RefusesWrites" />
+                </div>
+                <KlyFormField Label="Answer time" Hint="@($"{Api.Latency} ms")">
+                    <KlySlider Value="Api.Latency" ValueChanged="@((double value) => Api.Latency = (int)value)" Min="0" Max="2000" Step="50" />
+                </KlyFormField>
+                <KlyAlert Variant="KlyVariant.Soft" Color="KlyColor.Neutral" Title="Two people, one customer"
+                          Description="A colleague renames the first customer. Do it with the network off and rename it yourself: when the network is back, its page asks which name to keep."
+                          ActionItems="@(new[] { new KlyActionItem("Rename as a colleague") { OnClick = EventCallback.Factory.Create(this, RenameAsColleagueAsync) }, new KlyActionItem("Open the customer") { Href = $"customers/{SampleData.CustomerId(1)}" } })" />
+            </div>
+            <div class="stack">
+                <KlyHeading Title="Tables" HeadingLevel="2" Surface="KlySurface.Plain" />
+                <KlyFacts Surface="KlySurface.Muted" Items="Tables()" />
+                <KlyHeading Title="Waiting changes" Count="Db.PendingTransactions.Count" HeadingLevel="2" Surface="KlySurface.Plain" />
+                @if (Db.PendingTransactions.Count == 0)
+                {
+                    <p class="page-lead">None: the API has everything.</p>
+                }
+                else
+                {
+                    <ul class="plain-list" aria-label="Waiting changes">
+                        @foreach (var transaction in Db.PendingTransactions)
+                        {
+                            <li>
+                                <span>@Describe(transaction)</span>
+                                <KlyButton Label="Undo" Size="KlySize.Xs" Variant="KlyButtonVariant.Ghost" Color="KlyColor.Neutral" aria-label="@($"Undo: {Describe(transaction)}")" OnClick="@(() => transaction.Rollback())" />
+                            </li>
+                        }
+                    </ul>
+                }
+                <KlyHeading Title="Requests" Description="The last ones, newest first." HeadingLevel="2" Surface="KlySurface.Plain" />
+                @if (Api.Log.Count == 0)
+                {
+                    <p class="page-lead">None yet.</p>
+                }
+                else
+                {
+                    <ul class="plain-list requests" aria-label="Requests">
+                        @foreach (var call in Api.Log)
+                        {
+                            <li>
+                                <code>@call.Request</code>
+                                <KlyBadge Label="@call.Answer" Variant="KlyVariant.Soft" Color="@(call.Failed ? KlyColor.Error : KlyColor.Success)" Size="KlySize.Sm" />
+                            </li>
+                        }
+                    </ul>
+                }
+            </div>
+        </div>
+    </ChildContent>
+</AppPage>
+
+@code {
+    private bool _resetting;
+
+    // On the server the rows are in memory: say what is true where the page runs.
+    private static string Where => OperatingSystem.IsBrowser()
+        ? "The customers and the orders are in a database in this browser (IndexedDB): they are still there after a reload, and with no network."
+        : "The customers and the orders are in a live database, in memory while the page runs on the server.";
+
+    protected override void OnInitialized()
+    {
+        base.OnInitialized();
+        Observe(from c in Db.Customers select c);
+        Observe(from o in Db.Orders select o);
+        Api.Changed += Redraw;
+    }
+
+    private IReadOnlyList<KlyFact> Tables() =>
+    [
+        new("Customers") { Value = Db.Customers.Count.ToString("N0") },
+        new("Orders") { Value = Db.Orders.Count.ToString("N0") },
+        new("Last answer of the API") { Value = Db.Customers.LastSyncedAt?.LocalDateTime.ToString("T") ?? "None yet" },
+    ];
+
+    private static string Describe(LiveTransaction transaction)
+    {
+        var first = transaction.Mutations[0];
+        var verb = first.Kind switch { MutationKind.Insert => "Add", MutationKind.Delete => "Delete", _ => "Change" };
+        var what = first.Collection == "customers" ? "customer" : "order";
+        var text = transaction.Mutations.Count == 1 ? $"{verb} one {what}" : $"{verb} {transaction.Mutations.Count} {what}s";
+        return transaction.State == TransactionState.Conflicted ? text + ": waits for your choice" : text;
+    }
+
+    private void SetOnline(bool online)
+    {
+        Api.Online = online;
+        // The browser would say that the network is back (KlyDbConnection): this switch has to say it itself.
+        if (online) Db.Resume();
+    }
+
+    private async Task RenameAsColleagueAsync()
+    {
+        await Api.ChangeAsColleagueAsync(SampleData.CustomerId(1), c => c with { Name = c.Name == "Acme Group" ? "Acme Corp" : "Acme Group" });
+        if (Api.Online) await Db.Customers.RefreshAsync();
+    }
+
+    private async Task ResetAsync()
+    {
+        _resetting = true;
+        foreach (var transaction in Db.PendingTransactions) transaction.Rollback();
+        (Api.Online, Api.RefusesWrites) = (true, false);
+        await Api.ResetAsync();
+        await Task.WhenAll(Db.Customers.RefreshAsync(), Db.Orders.RefreshAsync());
+        _resetting = false;
+        await DoneAsync("Sample data restored");
+    }
+
+    private void Redraw() => _ = InvokeAsync(StateHasChanged);
+
+    protected override void Dispose(bool disposing)
+    {
+        if (disposing) Api.Changed -= Redraw;
+        base.Dispose(disposing);
+    }
+}

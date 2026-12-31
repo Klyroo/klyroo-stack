@@ -43,7 +43,7 @@ else
                     }
                     @if (Libraries.PlaygroundOf(Site.Settings.RepoName) is { } playground)
                     {
-                        <KlyButton Href="@playground" Variant="ButtonVariant.Outline" Size="KlySize.Md" TrailingIcon="@ArrowUpRightIcon">Try it in the playground</KlyButton>
+                        <KlyButton Href="@playground" Variant="KlyButtonVariant.Outline" Size="KlySize.Md" TrailingIcon="@ArrowUpRightIcon">Try it in the playground</KlyButton>
                     }
                 </div>
                 @if (Site.Settings.HeroInstall is { } install)

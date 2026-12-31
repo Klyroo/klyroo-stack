@@ -4,8 +4,7 @@ using Microsoft.AspNetCore.Components.Web;
 namespace KlyrooAdminApp.Services;
 
 /// <summary>
-/// The render mode of the whole app: App.razor gives it to HeadOutlet and Routes, and the dashboard pages give it to DashboardPersistence so that the
-/// data of the prerender reaches the interactive render. Change it here and in Program.cs, nowhere else.
+/// The render mode of the whole app: App.razor gives it to HeadOutlet and Routes. Change it here and in Program.cs, nowhere else.
 /// </summary>
 public static class AppRender
 {
