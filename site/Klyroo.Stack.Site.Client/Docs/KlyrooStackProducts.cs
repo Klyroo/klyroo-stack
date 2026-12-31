@@ -161,6 +161,74 @@ public static class KlyrooStackProducts
             ]),
 
         new(
+            Slug: "db",
+            Name: "Klyroo.DB",
+            ShortName: "DB",
+            Tagline: "Live LINQ queries over client data, optimistic writes & offline work",
+            HeroHeadline: "Live queries in LINQ",
+            HeroAccent: "& instant writes.",
+            Description: "A client database for Blazor, .NET MAUI and any .NET app: typed collections kept in sync with an API or a server push, queries with joins and groups that follow every change, writes that show at once and are undone when the server refuses, and an outbox for work without a network.",
+            AccentHex: "#2563eb",
+            BadgeColor: KlyColor.Info,
+            RepoName: "klyroo-db",
+            RepoPath: "klyroo-db",
+            CorePackage: "Klyroo.DB.Core",
+            UiPackage: "Klyroo.DB",
+            DocsHref: "/db/docs",
+            Platforms: ["Headless C# / NativeAOT", ".NET MAUI Native C#", "Blazor Server / WASM / Auto", ".NET MAUI Blazor Hybrid"],
+            Features:
+            [
+                ("Live LINQ Queries", "where, join, group by and orderby over collections in memory. A change updates the rows it concerns and does not run the query again.", "Incremental"),
+                ("Optimistic Writes", "Insert, Update and Delete show in every view at once. If the server refuses, the change is undone and one event says why.", "Rollback"),
+                ("Transactions & Debounce", "Several rows in several collections change as one, and typing sends one request per pause.", "All or None"),
+                ("Offline Outbox", "Rows and waiting writes are kept in IndexedDB, or in SQLite with Klyroo.DB.Sqlite, and leave in order when the network returns.", "Offline")
+            ],
+            CoreCodeTitle: "Klyroo.DB.Core · Collections & Live Queries",
+            CoreCode: """
+                using Klyroo.DB;
+
+                public sealed class AppDb : LiveDb
+                {
+                    public AppDb(LiveDbOptions options, HttpClient http) : base(options) =>
+                        Todos = AddCollection(new QueryCollectionOptions<Todo, Guid>
+                        {
+                            Name = "todos",
+                            Key = t => t.Id,
+                            Fetch = async ct => await http.GetFromJsonAsync<Todo[]>("api/todos", ct),
+                            OnUpdate = async (m, ct) => (await http.PutAsJsonAsync("api/todos", m.Rows, ct)).EnsureSuccessStatusCode(),
+                        });
+
+                    public LiveCollection<Todo, Guid> Todos { get; }
+                }
+                """,
+            UiCodeTitle: "Klyroo.DB · A Live List in Blazor",
+            UiCode: """
+                @inherits LiveComponentBase
+                @inject AppDb Db
+
+                @foreach (var todo in _open.Rows)
+                {
+                    <KlyButton @key="todo.Id" Label="@todo.Title"
+                               OnClick="() => Db.Todos.Update(todo.Id, t => t with { Done = true })" />
+                }
+
+                @code {
+                    private LiveView<Todo> _open = default!;
+
+                    protected override void OnInitialized() =>
+                        _open = Observe(from t in Db.Todos where !t.Done orderby t.Title select t);
+                }
+                """,
+            Components:
+            [
+                new("LiveDb", "The database class you derive from: collections, transactions and events.", "/db/docs", "Core"),
+                new("LiveCollection", "Rows with a key, loaded by a request, pushed by a server or local.", "/db/docs", "Core"),
+                new("LiveQuery & LiveView", "A LINQ query, and its rows kept up to date.", "/db/docs", "Core"),
+                new("LiveComponentBase", "The base of a component that observes queries.", "/db/docs/api", "UI"),
+                new("KlyLive", "Observes a query and renders alone, with loading, empty and failed slots.", "/db/docs/api", "UI")
+            ]),
+
+        new(
             Slug: "table",
             Name: "Klyroo.Table",
             ShortName: "Table",

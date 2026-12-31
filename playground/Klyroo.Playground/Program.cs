@@ -15,6 +15,7 @@ builder.Services.AddKlyrooGuides(guides =>
 {
     foreach (var guide in SampleGuides.All) guides.Add(guide);
 });
+builder.Services.AddTeamDb();
 builder.Services.AddScoped<Knobs>();
 
 await builder.Build().RunAsync();

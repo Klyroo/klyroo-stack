@@ -3,6 +3,7 @@
 @using System.Security.Cryptography
 @using System.Text
 @using Klyroo.Playground.Data
+@inject TeamDb Db
 
 <PageTitle>Klyroo playground</PageTitle>
 
@@ -10,7 +11,7 @@
     <div class="pg-head">
         <h1 class="pg-title">Try each Klyroo library <span class="accent">in the browser</span></h1>
         <p class="pg-lead">
-            Eleven playgrounds, one per library, and @Libraries.All.Sum(l => l.Features.Count) features to try. Choose one below: it opens with its knobs set, says what it is for and what to look at, and
+            Twelve playgrounds, one per library, and @Libraries.All.Sum(l => l.Features.Count) features to try. Choose one below: it opens with its knobs set, says what it is for and what to look at, and
             shows the C# and Razor that produce it. Everything is the real library running in your browser on sample data.
         </p>
     </div>
@@ -62,10 +63,17 @@
     private IReadOnlyList<KlyFact> _guideFacts = [];
     private IReadOnlyList<KlyFact> _hotkeyFacts = [];
     private string _agentJson = "";
+    private LiveQuery<ProjectTask> _openTasks = default!;
     private const string _miniQuery = "SELECT id, total\nFROM orders\nWHERE status = 'paid'\n  AND total > 100;\n";
+
+    // Awaited, so that the published HTML of this page already has the rows of the database miniature.
+    protected override Task OnInitializedAsync() => Db.Tasks.PreloadAsync();
 
     protected override void OnInitialized()
     {
+        // The database miniature is a live query on the sample database.
+        _openTasks = Db.Tasks.Where(t => !t.Done).OrderByDescending(t => t.Hours);
+
         // The query miniature runs a real request on the sample directory.
         var request = new DataListRequest(new DataListPaging.Offset(0, 3), [new DataListSort("salary", true)],
             DataListFilterGroup.And(new FilterRule("department", FilterOperator.Is, new FilterValue.Text("Engineering"))), null);
@@ -132,6 +140,7 @@
             <KlyColumn Title="Name" Field="r => r.Name" />
             <KlyColumn Title="Salary" Field="r => r.Salary" Numeric="true" />
         </KlyTable>,
+        "db" => @<KlyLive Query="_openTasks" Context="tasks"><KlyFacts Items="@([.. tasks.Take(3).Select(t => new KlyFact(t.Title) { Value = $"{t.Hours} h", Mono = true })])" Surface="KlySurface.Plain" /></KlyLive>,
         "table" => @<div class="pg-flat"><KlyDataList TItem="Employee" Schema="EmployeeSchema.Instance" Items="_three" UrlSync="false" PagingMode="DataListPagingMode.None" Label="Sample employees">
             <KlyDataListTable TItem="Employee">
                 <KlyDataListFieldColumn TItem="Employee" Field="name" Title="Name" />

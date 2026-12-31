@@ -260,7 +260,7 @@ public static class BundleBuilder
     }
 
     // The documentation pages of every library repository cloned next to this one, so the MCP server answers about
-    // Klyroo.Form, Dashboard, Display, Spreadsheet, Guides, Query and Agent too. A repository that is not cloned is skipped.
+    // Klyroo.Form, Charts, Dashboard, Display, Spreadsheet, Guides, Query, DB and Agent too. A repository that is not cloned is skipped.
     private static readonly (string File, string Title)[] LibraryPages =
     [
         ("getting-started.md", "Getting started"),

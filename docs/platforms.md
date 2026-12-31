@@ -11,7 +11,7 @@ What runs where. Every statement here comes from the project files and code of t
 | `Klyroo.Stack.Mcp` | `dotnet` tool, `net10.0` | `RollForward` is `Major`, so a newer installed runtime runs it |
 | `Klyroo.Templates` | Template pack | Not a library |
 
-The libraries that the meta-packages reference declare their own settings. Every `.Core` project of the nine headless libraries sets `IsAotCompatible` and `IsTrimmable` and has no package or framework reference. Their Blazor packages set `IsTrimmable` and list the same five supported platforms, except `Klyroo.UI`, which lists `browser` only in its project file. That difference does not stop Klyroo.UI from running in a MAUI `BlazorWebView`, which hosts web content, but it is why the status table below comes from its documentation and not from the declaration.
+The libraries that the meta-packages reference declare their own settings. Every `.Core` project of the ten headless libraries sets `IsAotCompatible` and `IsTrimmable` and has no package or framework reference. Their Blazor packages set `IsTrimmable` and list the same five supported platforms, except `Klyroo.UI`, which lists `browser` only in its project file. That difference does not stop Klyroo.UI from running in a MAUI `BlazorWebView`, which hosts web content, but it is why the status table below comes from its documentation and not from the declaration.
 
 ## Render modes
 

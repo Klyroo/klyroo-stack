@@ -276,6 +276,7 @@
   /* Per-library adaptive accents: WCAG AA >= 4.5:1 in light mode, luminous signal hues in dark mode; --lib-pill-bg always >= 5.5:1 with #fff. */
   [data-lib="ui"]          { --lib-accent: #047857; --lib-accent-bright: #10b981; --lib-pill-bg: #047857; --lib-glow: #10b98124; }
   [data-lib="query"]       { --lib-accent: #be123c; --lib-accent-bright: #ff4154; --lib-pill-bg: #be123c; --lib-glow: #ff415426; }
+  [data-lib="db"]          { --lib-accent: #1d4ed8; --lib-accent-bright: #60a5fa; --lib-pill-bg: #1d4ed8; --lib-glow: #2563eb2a; }
   [data-lib="table"]       { --lib-accent: #0369a1; --lib-accent-bright: #00d8ff; --lib-pill-bg: #0369a1; --lib-glow: #00d8ff24; }
   [data-lib="form"]        { --lib-accent: #b45309; --lib-accent-bright: #f59e0b; --lib-pill-bg: #b45309; --lib-glow: #f59e0b26; }
   [data-lib="dashboard"]   { --lib-accent: #6d28d9; --lib-accent-bright: #a78bfa; --lib-pill-bg: #6d28d9; --lib-glow: #8b5cf628; }
@@ -287,6 +288,7 @@
 
   .dark [data-lib="ui"]          { --lib-accent: #34d399; }
   .dark [data-lib="query"]       { --lib-accent: #ff5c6c; }
+  .dark [data-lib="db"]          { --lib-accent: #60a5fa; }
   .dark [data-lib="table"]       { --lib-accent: #38e4ff; }
   .dark [data-lib="form"]        { --lib-accent: #fbbf24; }
   .dark [data-lib="dashboard"]   { --lib-accent: #a78bfa; }

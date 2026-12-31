@@ -4,7 +4,7 @@ This page explains how the hub is built and why. It assumes you have read [Getti
 
 ## The ecosystem and the hub
 
-Klyroo is twelve independent libraries, each in its own repository with its own tests, versions and releases: the ten UI and core libraries bundled by `Klyroo.Stack` (Klyroo.UI, Query, Table, Form, Charts, Dashboard, Display, Spreadsheet, Guides and Agent), plus two optional ones: [`Klyroo.Hotkey`](hotkey.md), a server-side library for cloud browsers, human handoffs and signed webhooks, and [`Klyroo.DB`](https://github.com/klyroo/klyroo-db), a client database with live LINQ queries. This repository, `klyroo-stack`, does not add another library with features of its own. It contains four things that sit on top of the ecosystem:
+Klyroo is twelve independent libraries, each in its own repository with its own tests, versions and releases: the eleven UI and core libraries bundled by `Klyroo.Stack` (Klyroo.UI, Query, DB, Table, Form, Charts, Dashboard, Display, Spreadsheet, Guides and Agent), plus an optional one: [`Klyroo.Hotkey`](hotkey.md), a server-side library for cloud browsers, human handoffs and signed webhooks. This repository, `klyroo-stack`, does not add another library with features of its own. It contains four things that sit on top of the ecosystem:
 
 - **Two meta-packages**, `Klyroo.Stack` and `Klyroo.Stack.Core`, that reference the other libraries and register them together.
 - **The MCP server**, `Klyroo.Stack.Mcp`, a `dotnet` tool that serves documentation to coding agents.
@@ -19,10 +19,11 @@ The split matters for three reasons. A `.Core` package runs in a console app, a 
 
 ```text
 Klyroo.Stack (Blazor, MAUI Blazor Hybrid)
- |-- Klyroo.Stack.Core --> Klyroo.Query.Core, Table.Core, Form.Core, Charts.Core,
+ |-- Klyroo.Stack.Core --> Klyroo.Query.Core, DB.Core, Table.Core, Form.Core, Charts.Core,
  |                         Dashboard.Core, Display.Core, Spreadsheet.Core, Guides.Core, Agent.Core
  |-- Klyroo.UI
  |-- Klyroo.Query     --> Query.Core
+ |-- Klyroo.DB        --> DB.Core
  |-- Klyroo.Table     --> Table.Core, Query.Core, Query, UI
  |-- Klyroo.Form      --> Form.Core, UI
  |-- Klyroo.Charts    --> Charts.Core, UI
@@ -35,11 +36,13 @@ Klyroo.Stack (Blazor, MAUI Blazor Hybrid)
 
 Klyroo.UI has no `.Core` package, so its `CorePackage` in the catalog is null. Its MSBuild tasks ship inside the `Klyroo.UI` package; they are not a package of their own.
 
-A few packages are add-ons that the hub does not reference: `Klyroo.UI.Server`, `Klyroo.UI.Images`, `Klyroo.UI.Images.Local`, `Klyroo.Query.EntityFrameworkCore`, `Klyroo.Form.DataAnnotations`, `Klyroo.Agent.AI`, `Klyroo.Agent.Chat` and the optional server-side [`Klyroo.Hotkey`](hotkey.md) library. `KlyrooStackModule.AddOnPackages` lists the add-on packages per bundled library.
+A few packages are add-ons that the hub does not reference: `Klyroo.UI.Server`, `Klyroo.UI.Images`, `Klyroo.UI.Images.Local`, `Klyroo.Query.EntityFrameworkCore`, `Klyroo.DB.Sqlite`, `Klyroo.Form.DataAnnotations`, `Klyroo.Agent.AI`, `Klyroo.Agent.Chat` and the optional server-side [`Klyroo.Hotkey`](hotkey.md) library. `KlyrooStackModule.AddOnPackages` lists the add-on packages per bundled library.
 
 ## What `AddKlyrooStack()` does
 
 `AddKlyrooStack(configureUi, configureTable)` calls, in order, `AddKlyrooUi(configureUi)`, `AddKlyrooQuery()`, `AddKlyrooTable(configureTable)`, `AddKlyrooForm()`, `AddKlyrooCharts()`, `AddKlyrooDashboard()`, `AddKlyrooDisplay()`, `AddKlyrooSpreadsheet()`, `AddKlyrooGuides()` and `AddKlyrooAgent()`. Nothing else happens: there is no hidden state in the hub.
+
+One library of the package is left to you. The database of Klyroo.DB is a class of your app, derived from `LiveDb`, so the hub cannot know it: call `AddKlyrooDB<AppDb>()` beside `AddKlyrooStack()` ([the guide](guides.md#keep-live-data-on-the-client)).
 
 The services that these calls add are scoped where they hold per-user state (`QueryState`, `FormService`, `FilePreviewService`, `GuideService`, `AgentBridgeService`) and singletons where they hold configuration (`KlyrooOptions`). Scoped means one instance per circuit in Interactive Server and one per browser tab in WebAssembly, so a user's form drawer or query state never leaks into another user's session.
 
@@ -47,7 +50,7 @@ Because `AddKlyrooUi` reuses the options object that an earlier call created, th
 
 ## The catalog
 
-`KlyrooStackCatalog.Modules` is a list of eleven `KlyrooStackModule` records covering the ten bundled libraries and the optional `Klyroo.Hotkey` library. Each one holds the repository id, the library name, the headless and Blazor package names, the template short name, the agent skill path, a summary and a list of key component names. The catalog exists so that tools do not hard-code the layout of the ecosystem: the home page of the documentation site uses it, and your own tooling can answer "which package do I add for `KlyFormEngine`" from one place.
+`KlyrooStackCatalog.Modules` is a list of twelve `KlyrooStackModule` records covering the eleven bundled libraries and the optional `Klyroo.Hotkey` library. Each one holds the repository id, the library name, the headless and Blazor package names, the template short name, the agent skill path, a summary and a list of key component names. The catalog exists so that tools do not hard-code the layout of the ecosystem: the home page of the documentation site uses it, and your own tooling can answer "which package do I add for `KlyFormEngine`" from one place.
 
 The catalog is data written by hand next to the code. Tests check that every module has an id, a name, a UI package and key components, that ids are unique, and that every `TemplateShortName` is a template of `Klyroo.Templates`. They cannot check that a package exists on NuGet, so treat `LandingPagePath` as a hint.
 
@@ -66,7 +69,7 @@ site/Klyroo.Stack.Site.Client (pages, examples)  \
 
 One bundle feeds the stdio tool, the HTTP endpoint that the site maps at `/mcp`, the `llms.txt` files and the generated skill reference, so the answers cannot drift apart. The trade-off is that the tool is only as current as its build: a new Klyroo.UI parameter appears in answers after the bundle is regenerated and the tool is republished. The tool needs no network, and it exposes only read-only tools.
 
-The bundle documents Klyroo.UI and the Klyroo.Table components that the site describes, plus the documentation pages (getting started, guides, concepts, platforms, FAQ and API reference) of Klyroo.Query, Table, Form, Dashboard, Display, Spreadsheet, Guides and Agent, at paths such as `/form/docs/guides`; the build reads them from the sibling repositories, and skips a repository that is not cloned. It carries a `Package` field per component for the ones outside Klyroo.UI, so an agent that asks about a data list is told to add `Klyroo.Table`.
+The bundle documents Klyroo.UI and the Klyroo.Table components that the site describes, plus the documentation pages (getting started, guides, concepts, platforms, FAQ and API reference) of Klyroo.Query, DB, Table, Form, Charts, Dashboard, Display, Spreadsheet, Guides and Agent, at paths such as `/form/docs/guides`; the build reads them from the sibling repositories, and skips a repository that is not cloned. It carries a `Package` field per component for the ones outside Klyroo.UI, so an agent that asks about a data list is told to add `Klyroo.Table`.
 
 ## Render modes and where state lives
 

@@ -1,0 +1,124 @@
+@namespace Klyroo.Stack.Site.Client.Components.Stages
+@inherits LiveComponentBase
+
+@* Live Klyroo.DB stage: a real LiveDb with a join and a group. The handler of the collection stands for a server that answers after a second, or refuses. *@
+<div class="overflow-hidden rounded-2xl border border-(--klyroo-border) bg-(--klyroo-bg)">
+    <div class="grid divide-y divide-(--klyroo-border) xl:grid-cols-[minmax(0,1.4fr)_minmax(0,1fr)] xl:divide-x xl:divide-y-0">
+        <div class="min-w-0 p-6">
+            <div class="mb-4 flex flex-wrap items-center justify-between gap-3">
+                <h3 class="text-sm font-semibold text-(--klyroo-text-highlighted)">Open tasks (@_open.Count)</h3>
+                <KlySwitch Label="The server refuses" @bind-Value="_db.Refuses" />
+            </div>
+            <ul class="divide-y divide-(--klyroo-border)" aria-label="Open tasks">
+                @foreach (var task in _open.Rows)
+                {
+                    <li @key="task.Id" class="flex flex-wrap items-center gap-x-3 gap-y-1 py-2.5">
+                        <span class="min-w-0 flex-1 text-sm text-(--klyroo-text-highlighted)">@task.Title</span>
+                        @if (_db.Tasks.IsPending(task.Id))
+                        {
+                            <KlyBadge Label="Waiting" Variant="KlyVariant.Soft" Color="KlyColor.Warning" Size="KlySize.Sm" />
+                        }
+                        <span class="font-mono text-xs text-(--klyroo-text-muted)">@task.Owner, @task.Hours h</span>
+                        <KlyButton Label="+1 h" aria-label="@($"+1 h, {task.Title}")" Size="KlySize.Xs" Variant="ButtonVariant.Outline" Color="KlyColor.Neutral" OnClick="() => Save(task.Id, t => t with { Hours = t.Hours + 1 })" />
+                        <KlyButton Label="Done" aria-label="@($"Done, {task.Title}")" Size="KlySize.Xs" Variant="ButtonVariant.Outline" OnClick="() => Save(task.Id, t => t with { Done = true })" />
+                    </li>
+                }
+            </ul>
+            <p class="mt-3 min-h-5 text-sm text-(--klyroo-text-muted)" role="status">@_message</p>
+        </div>
+        <div class="min-w-0 bg-(--pg-code-bg) p-6 text-[#e5e7eb]">
+            <p class="font-mono text-xs font-semibold text-white">Hours per person, from a second query</p>
+            <dl class="mt-3 space-y-2 font-mono text-sm">
+                @foreach (var person in _hours.Rows)
+                {
+                    <div @key="person.Name" class="flex justify-between gap-4"><dt>@person.Name</dt><dd class="tabular-nums text-white">@person.Hours h</dd></div>
+                }
+            </dl>
+            <pre class="mt-5 overflow-x-auto text-xs leading-5 text-[#d1d5db]"><code>from t in db.Tasks
+where !t.Done
+group t by t.OwnerId into g
+join p in db.People on g.Key equals p.Id
+orderby g.Sum(t => t.Hours) descending
+select new PersonLine(p.Name, g.Sum(t => t.Hours))</code></pre>
+        </div>
+    </div>
+</div>
+
+@code {
+    private sealed record TaskRow(int Id, string Title, int OwnerId, int Hours, bool Done = false);
+
+    private sealed record Person(int Id, string Name);
+
+    private sealed record TaskLine(int Id, string Title, string Owner, int Hours);
+
+    private sealed record PersonLine(string Name, int Hours);
+
+    private sealed class StageDb : LiveDb
+    {
+        public StageDb()
+        {
+            People = AddCollection(new CollectionOptions<Person, int>("people", p => p.Id));
+            Tasks = AddCollection(new CollectionOptions<TaskRow, int>("tasks", t => t.Id) { OnUpdate = AnswerAsync });
+            People.ApplyFromServer(new() { Upserts = [new(1, "Ana"), new(2, "Ben")] });
+            Tasks.ApplyFromServer(new() { Upserts = [new(1, "Send the invoice", 1, 2), new(2, "Call the supplier", 2, 1), new(3, "Review the contract", 1, 5), new(4, "Plan the workshop", 2, 3)] });
+        }
+
+        public LiveCollection<TaskRow, int> Tasks { get; }
+
+        public LiveCollection<Person, int> People { get; }
+
+        public bool Refuses { get; set; }
+
+        private async Task AnswerAsync(MutationContext<TaskRow, int> change, CancellationToken ct)
+        {
+            await Task.Delay(1000, ct);
+            if (Refuses) throw new InvalidOperationException("The server refused the change, so it was undone.");
+        }
+    }
+
+    private readonly StageDb _db = new();
+    private LiveView<TaskLine> _open = default!;
+    private LiveView<PersonLine> _hours = default!;
+    private string _message = "Each change shows at once. The server answers a second later.";
+
+    protected override void OnInitialized()
+    {
+        _open = Observe(from t in _db.Tasks
+                        where !t.Done
+                        join p in _db.People on t.OwnerId equals p.Id
+                        orderby t.Title
+                        select new TaskLine(t.Id, t.Title, p.Name, t.Hours));
+        _hours = Observe(from t in _db.Tasks
+                         where !t.Done
+                         group t by t.OwnerId into g
+                         join p in _db.People on g.Key equals p.Id
+                         orderby g.Sum(t => t.Hours) descending
+                         select new PersonLine(p.Name, g.Sum(t => t.Hours)));
+        _db.PendingTransactionsChanged += OnPendingChanged;
+        _db.TransactionFailed += OnFailed;
+    }
+
+    private void Save(int id, Func<TaskRow, TaskRow> change)
+    {
+        _message = "Shown. The request is on its way.";
+        _db.Tasks.Update(id, change);
+    }
+
+    private void OnPendingChanged(object? sender, EventArgs e) => _ = InvokeAsync(() =>
+    {
+        if (_db.PendingTransactions.Count == 0) _message = "The server has every change.";
+        StateHasChanged();
+    });
+
+    private void OnFailed(object? sender, LiveTransaction transaction) => _ = InvokeAsync(() =>
+    {
+        _message = transaction.Error!.Message;
+        StateHasChanged();
+    });
+
+    protected override void Dispose(bool disposing)
+    {
+        if (disposing) _db.Dispose();
+        base.Dispose(disposing);
+    }
+}

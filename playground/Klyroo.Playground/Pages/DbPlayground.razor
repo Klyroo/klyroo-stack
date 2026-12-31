@@ -1,0 +1,362 @@
+@page "/db"
+@using System.Globalization
+@using System.Text
+@using Klyroo.Playground.Data
+@inherits LiveComponentBase
+@inject Knobs K
+@inject TeamDb Db
+@inject TeamServer Server
+
+<PgShell Library="_lib" DocsPage="guides/" OnReset="LoadKnobs"
+         Lead="Tasks and people in a client database, in sync with a simulated server. Write, and every view follows before the server has answered.">
+    <Knobs>
+        <PgGroup Title="Query">
+            <PgText Key="q" Label="Title contains" Placeholder="contract" @bind-Value="_search" OnChange="Query" />
+            <PgSelect Key="owner" Label="Owner" T="string" Options="_owners" @bind-Value="_owner" OnChange="Query" />
+            <PgSwitch Key="open" Label="Open tasks only" Hint="where !t.Done, in the two views." @bind-Value="_openOnly" OnChange="Query" />
+            <PgSelect Key="sort" Label="Order" T="string" Options="_sorts" @bind-Value="_sort" OnChange="Query" />
+        </PgGroup>
+        <PgGroup Title="Server">
+            <PgNumber Key="latency" Label="Delay of an answer, in ms" Min="0" Max="5000" Step="200" @bind-Value="_latency" OnChange="SetServer" />
+            <PgSwitch Key="refuse" Label="Refuse every write" Hint="The change shows, then is undone." @bind-Value="_refuse" OnChange="SetServer" />
+            <PgSwitch Key="online" Label="Network" Hint="Without it, the writes wait in the storage." @bind-Value="_online" OnChange="SetServer" />
+            <PgSwitch Key="push" Label="A colleague works too" Hint="A push of the server every two seconds." @bind-Value="_push" OnChange="SetPush" />
+        </PgGroup>
+        <PgGroup Title="Debounce">
+            <PgNumber Key="quiet" Label="Quiet period, in ms" Hint="The name is sent when nobody types for this long." Min="100" Max="3000" Step="100" @bind-Value="_quiet" OnChange="SetDebounce" />
+        </PgGroup>
+    </Knobs>
+    <Stage>
+        <PgPanel Title="Tasks" Note="@($"{_tasks!.Count} rows{(_lastChange is null ? "" : $", {_lastChange}")}")">
+            <div class="flex flex-col gap-3" data-testid="db-result">
+                @if (_refused is not null)
+                {
+                    <KlyAlert Variant="KlyVariant.Soft" Color="KlyColor.Error" Title="Undone" Description="@_refused" />
+                }
+                @if (_tasks.Status == LiveStatus.Loading)
+                {
+                    <p class="m-0 text-sm text-(--klyroo-text-muted)" role="status">Loading the tasks.</p>
+                }
+                else if (_tasks.Count == 0)
+                {
+                    <p class="m-0 text-sm text-(--klyroo-text-muted)">No task matches the query.</p>
+                }
+                else
+                {
+                    <ul class="m-0 flex list-none flex-col p-0" aria-label="Tasks">
+                        @foreach (var task in _tasks.Rows)
+                        {
+                            <li @key="task.Id" class="flex flex-wrap items-center gap-x-3 gap-y-1 border-b border-(--klyroo-border) py-2 last:border-b-0">
+                                <KlyCheckbox Class="min-w-0 flex-1" Label="@task.Title" Value="task.Done" ValueChanged="done => Save(task.Id, t => t with { Done = done })" />
+                                @if (Db.Tasks.IsPending(task.Id))
+                                {
+                                    <KlyBadge Label="Waiting" Variant="KlyVariant.Soft" Color="KlyColor.Warning" Size="KlySize.Sm" />
+                                }
+                                <span class="note-mono">@task.Owner, @task.Hours h</span>
+                                <KlyButton Label="+1 h" aria-label="@($"+1 h, {task.Title}")" Variant="ButtonVariant.Outline" Color="KlyColor.Neutral" Size="KlySize.Xs" Class="max-sm:min-h-8"
+                                           OnClick="() => Save(task.Id, t => t with { Hours = t.Hours + 1 })" />
+                            </li>
+                        }
+                    </ul>
+                }
+                <div class="flex flex-wrap items-center gap-2">
+                    <KlyButton Label="Add a task" Color="KlyColor.Primary" Size="KlySize.Sm" OnClick="AddTask" />
+                    <KlyButton Label="Add a person with two tasks" Variant="ButtonVariant.Outline" Color="KlyColor.Neutral" Size="KlySize.Sm" OnClick="AddPersonAsync" />
+                </div>
+            </div>
+        </PgPanel>
+        <PgPanel Title="Hours per person" Note="group by, then join">
+            @if (_hours!.Count == 0)
+            {
+                <p class="m-0 text-sm text-(--klyroo-text-muted)">No task to count.</p>
+            }
+            else
+            {
+                <KlyFacts Surface="KlySurface.Plain" Items="@([.. _hours.Rows.Select(p => new KlyFact(p.Name) { Value = $"{p.Hours} h in {p.Tasks} {(p.Tasks == 1 ? "task" : "tasks")}", Mono = true })])" />
+            }
+        </PgPanel>
+        <PgPanel Title="Save while you type" Note="one request per pause">
+            <KlyFormField Label="Name of one task" Help="Every key shows in the list at once.">
+                <KlyInput Immediate Value="@FirstTitle" ValueChanged="Rename" />
+            </KlyFormField>
+        </PgPanel>
+        <PgPanel Title="Requests" Note="@($"{Db.PendingTransactions.Count} waiting")">
+            <ol class="note-mono m-0 flex list-none flex-col gap-1 p-0 [overflow-wrap:anywhere]" aria-label="The last requests" data-testid="db-log">
+                @foreach (var line in Server.Log)
+                {
+                    <li>@line</li>
+                }
+            </ol>
+        </PgPanel>
+        <CodePanel Tabs="CodeTabs" />
+    </Stage>
+</PgShell>
+
+@code {
+    private sealed record TaskLine(Guid Id, string Title, string Owner, int Hours, bool Done);
+
+    private sealed record PersonLine(string Name, int Tasks, int Hours);
+
+    private static readonly TimeSpan ColleaguePace = TimeSpan.FromSeconds(2);
+    private static readonly string[] NewNames = ["Kim", "Noa", "Sam", "Lea"];
+
+    private readonly LibraryInfo _lib = Libraries.Find("db")!;
+    private static readonly IReadOnlyList<PgOption<string>> _owners = PgOptions.Of([("all", "Everybody"), .. TeamServer.Names.Select(n => (n, n))]);
+    private static readonly IReadOnlyList<PgOption<string>> _sorts = PgOptions.Of(
+        ("title", "Title", "orderby t.Title"),
+        ("hours", "Hours, the most first", "orderby t.Hours descending, t.Title"),
+        ("owner", "Owner, then title", "orderby p.Name, t.Title: a column of the other collection."));
+
+    private string _search = "", _owner = "all", _sort = "title";
+    private bool _openOnly = true, _refuse, _online = true, _push;
+    private int _latency = 600, _quiet = 500, _added;
+    private bool _loaded;
+    private LiveView<TaskLine>? _tasks;
+    private LiveView<PersonLine>? _hours;
+    private LiveDebouncer? _typing;
+    private CancellationTokenSource? _pushing;
+    private string? _refused, _lastChange;
+
+    private string FirstTitle => Db.Tasks.TryGet(TeamServer.FirstTask, out var task) ? task.Title : "";
+
+    protected override async Task OnInitializedAsync()
+    {
+        Db.TransactionFailed += OnFailed;
+        Db.PendingTransactionsChanged += OnPendingChanged;
+        Server.Changed += Render;
+        K.Load();
+        LoadKnobs();
+        // The sample starts with its rows, whatever the knobs say of the server.
+        Server.Online = true;
+        await Task.WhenAll(Db.Tasks.PreloadAsync(), Db.People.PreloadAsync());
+        _loaded = true;
+        SetServer();
+        SetPush();
+    }
+
+    private void LoadKnobs()
+    {
+        _search = K.Str("q", "");
+        _owner = K.Str("owner", "all");
+        if (_owners.All(o => o.Value != _owner)) _owner = "all";
+        _openOnly = K.Bool("open", true);
+        _sort = K.Str("sort", "title");
+        if (_sorts.All(s => s.Value != _sort)) _sort = "title";
+        _latency = K.Int("latency", 600, 0, 5000);
+        _refuse = K.Bool("refuse", false);
+        _online = K.Bool("online", true);
+        _push = K.Bool("push", false);
+        _quiet = K.Int("quiet", 500, 100, 3000);
+        _refused = null;
+        Query();
+        SetDebounce();
+        SetServer();
+        SetPush();
+    }
+
+    // The lambdas run when a row changes, not when a knob does: another choice is another query. The rows are in memory, so nothing loads.
+    private void Query()
+    {
+        var (search, owner, openOnly) = (_search.Trim(), _owner, _openOnly);
+        var tasks = Db.Tasks.Where(t => !openOnly || !t.Done);
+
+        var lines = from t in tasks
+                    where t.Title.Contains(search, StringComparison.CurrentCultureIgnoreCase)
+                    join p in Db.People on t.PersonId equals p.Id
+                    where owner == "all" || p.Name == owner
+                    select new TaskLine(t.Id, t.Title, p.Name, t.Hours, t.Done);
+        Observe(ref _tasks, _sort switch
+        {
+            "hours" => lines.OrderByDescending(t => t.Hours).ThenBy(t => t.Title),
+            "owner" => lines.OrderBy(t => t.Owner).ThenBy(t => t.Title),
+            _ => lines.OrderBy(t => t.Title),
+        });
+        _lastChange = null;
+        _tasks.Changed += OnTasksChanged;
+
+        Observe(ref _hours, from t in tasks
+                            group t by t.PersonId into g
+                            join p in Db.People on g.Key equals p.Id
+                            orderby g.Sum(t => t.Hours) descending
+                            select new PersonLine(p.Name, g.Count, g.Sum(t => t.Hours)));
+    }
+
+    private void OnTasksChanged(object? sender, LiveViewChangedEventArgs<TaskLine> e)
+    {
+        if (!_loaded || e.Changes.Count == 0) return;
+        _lastChange = $"last change: {e.Changes.Count} {(e.Changes.Count == 1 ? "row" : "rows")}";
+        Render();
+    }
+
+    private void Save(Guid id, Func<ProjectTask, ProjectTask> change)
+    {
+        _refused = null;
+        Db.Tasks.Update(id, change);
+    }
+
+    private void AddTask()
+    {
+        _refused = null;
+        var owner = Db.People.ToList()[_added % Db.People.Count];
+        Db.Tasks.Insert(new(Guid.CreateVersion7(), $"New task {++_added}", owner.Id, 1));
+    }
+
+    private async Task AddPersonAsync()
+    {
+        _refused = null;
+        var person = new Person(Guid.CreateVersion7(), $"{NewNames[_added % NewNames.Length]} {++_added}");
+        using var tx = Db.BeginTransaction();
+        Db.People.Insert(person, tx);
+        Db.Tasks.InsertRange([new(Guid.CreateVersion7(), $"Welcome {person.Name}", person.Id, 1), new(Guid.CreateVersion7(), $"Train {person.Name}", person.Id, 3)], tx);
+        // TransactionFailed reports a refusal, here as for every other write.
+        await Task.WhenAny(tx.CommitAsync());
+    }
+
+    private void Rename(string? title)
+    {
+        _refused = null;
+        _typing!.Run(tx => Db.Tasks.Update(TeamServer.FirstTask, t => t with { Title = title ?? "" }, tx));
+    }
+
+    private void SetDebounce()
+    {
+        _typing?.Dispose();
+        _typing = Db.Debounce(TimeSpan.FromMilliseconds(_quiet));
+    }
+
+    private void SetServer()
+    {
+        if (!_loaded) return;
+        var isBack = _online && !Server.Online;
+        (Server.Latency, Server.Refuses, Server.Online) = (_latency, _refuse, _online);
+        if (isBack) Db.Resume();
+    }
+
+    private void SetPush()
+    {
+        _pushing?.Cancel();
+        _pushing = null;
+        if (!_loaded || !_push || !RendererInfo.IsInteractive) return;
+        _pushing = new();
+        _ = PushAsync(_pushing.Token);
+    }
+
+    // What a SignalR handler would do with a message of the server.
+    private async Task PushAsync(CancellationToken stopped)
+    {
+        while (true)
+        {
+            await Task.Delay(ColleaguePace, CancellationToken.None);
+            if (stopped.IsCancellationRequested) return;
+            if (Server.Online && Server.WriteAsColleague() is { } task) Db.Tasks.ApplyFromServer(new() { Upserts = [task] });
+        }
+    }
+
+    private void OnFailed(object? sender, LiveTransaction transaction)
+    {
+        _refused = transaction.Error?.Message;
+        Render();
+    }
+
+    private void OnPendingChanged(object? sender, EventArgs e) => Render();
+
+    private void Render() => _ = InvokeAsync(StateHasChanged);
+
+    protected override void Dispose(bool disposing)
+    {
+        if (disposing)
+        {
+            Db.TransactionFailed -= OnFailed;
+            Db.PendingTransactionsChanged -= OnPendingChanged;
+            Server.Changed -= Render;
+            _pushing?.Cancel();
+            _typing?.Dispose();
+        }
+        base.Dispose(disposing);
+    }
+
+    private IReadOnlyList<CodeTab> CodeTabs =>
+        [new("Tasks.razor", "razor", PageCode()), new("TeamDb.cs", "csharp", _dbCode), new("Program.cs", "csharp", _programCode)];
+
+    private string PageCode()
+    {
+        var where = new List<string>();
+        if (_openOnly) where.Add("!t.Done");
+        if (_search.Trim().Length > 0) where.Add($"t.Title.Contains(\"{_search.Trim().Replace("\"", "\\\"")}\", StringComparison.CurrentCultureIgnoreCase)");
+
+        var sb = new StringBuilder();
+        sb.Append("@inherits LiveComponentBase\n@inject TeamDb Db\n\n");
+        sb.Append("<ul>\n    @foreach (var task in _tasks.Rows)\n    {\n        <li @key=\"task.Id\">\n");
+        sb.Append("            <button @onclick=\"() => Db.Tasks.Update(task.Id, t => t with { Done = true })\">Done</button>\n");
+        sb.Append("            @task.Title, @task.Owner, @task.Hours h\n");
+        sb.Append("            @if (Db.Tasks.IsPending(task.Id)) { <em>Waiting</em> }\n        </li>\n    }\n</ul>\n\n");
+        sb.Append("@code {\n    private sealed record TaskLine(Guid Id, string Title, string Owner, int Hours);\n\n    private LiveView<TaskLine> _tasks = default!;\n\n");
+        sb.Append("    protected override void OnInitialized() =>\n        _tasks = Observe(\n            from t in Db.Tasks\n");
+        if (where.Count > 0) sb.Append(CultureInfo.InvariantCulture, $"            where {string.Join(" && ", where)}\n");
+        sb.Append("            join p in Db.People on t.PersonId equals p.Id\n");
+        if (_owner != "all") sb.Append(CultureInfo.InvariantCulture, $"            where p.Name == \"{_owner}\"\n");
+        sb.Append(_sort switch { "hours" => "            orderby t.Hours descending, t.Title\n", "owner" => "            orderby p.Name, t.Title\n", _ => "            orderby t.Title\n" });
+        sb.Append("            select new TaskLine(t.Id, t.Title, p.Name, t.Hours));\n");
+        sb.Append(CultureInfo.InvariantCulture, $"\n    // Both or none, in every view at once. Nothing is sent before the commit.\n    private async Task AddPersonAsync(Person person, ProjectTask first)\n    {{\n        using var tx = Db.BeginTransaction();\n        Db.People.Insert(person, tx);\n        Db.Tasks.Insert(first, tx);\n        await tx.CommitAsync();\n    }}\n");
+        sb.Append("}\n");
+        return sb.ToString();
+    }
+
+    private const string _dbCode = """
+        using Klyroo.DB;
+
+        public sealed record ProjectTask(Guid Id, string Title, Guid PersonId, int Hours, bool Done = false);
+
+        public sealed record Person(Guid Id, string Name);
+
+        [JsonSerializable(typeof(ProjectTask))]
+        [JsonSerializable(typeof(Person))]
+        public sealed partial class TeamJson : JsonSerializerContext;
+
+        public sealed class TeamDb : LiveDb
+        {
+            public TeamDb(LiveDbOptions options, HttpClient http) : base(options)
+            {
+                Tasks = AddCollection(new QueryCollectionOptions<ProjectTask, Guid>
+                {
+                    Name = "tasks",
+                    Key = t => t.Id,
+                    Fetch = async ct => await http.GetFromJsonAsync<ProjectTask[]>("api/tasks", ct),
+                    OnInsert = SaveAsync,
+                    OnUpdate = SaveAsync,
+                    // Kept on the device, with the writes that wait for the network.
+                    PersistWith = TeamJson.Default.ProjectTask,
+                });
+                People = AddCollection(new QueryCollectionOptions<Person, Guid>
+                {
+                    Name = "people",
+                    Key = p => p.Id,
+                    Fetch = async ct => await http.GetFromJsonAsync<Person[]>("api/people", ct),
+                    PersistWith = TeamJson.Default.Person,
+                });
+
+                async Task SaveAsync(MutationContext<ProjectTask, Guid> m, CancellationToken ct)
+                {
+                    foreach (var task in m.Rows)
+                        (await http.PutAsJsonAsync($"api/tasks/{task.Id}", task, ct)).EnsureSuccessStatusCode();
+                    m.Confirm(); // the server stored exactly this: no need to load the tasks again
+                }
+            }
+
+            public LiveCollection<ProjectTask, Guid> Tasks { get; }
+
+            public LiveCollection<Person, Guid> People { get; }
+        }
+        """;
+
+    private const string _programCode = """
+        using Klyroo.DB;
+        using Klyroo.Stack;
+
+        builder.Services.AddKlyrooStack();
+
+        // The database is a class of your app, so AddKlyrooStack cannot register it.
+        builder.Services.AddKlyrooDB<TeamDb>((services, options) =>
+            options.Storage = new BrowserLiveStorage(services.GetRequiredService<IJSRuntime>(), "team"));
+        """;
+}

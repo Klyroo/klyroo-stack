@@ -4,13 +4,14 @@
     <RootNamespace>Klyroo.Stack</RootNamespace>
     <PackageId>Klyroo.Stack.Core</PackageId>
     <PackageTags>klyroo;catalog;headless;nativeaot</PackageTags>
-    <Description>Klyroo Core Meta-Package: aggregates all headless, NativeAOT-compatible Core engines of Klyroo (Query, Table, Form, Charts, Dashboard, Display, Spreadsheet, Guides, Agent) and the KlyrooStackCatalog router.</Description>
+    <Description>Klyroo Core Meta-Package: aggregates all headless, NativeAOT-compatible Core engines of Klyroo (Query, DB, Table, Form, Charts, Dashboard, Display, Spreadsheet, Guides, Agent) and the KlyrooStackCatalog router.</Description>
     <GenerateDocumentationFile>true</GenerateDocumentationFile>
     <IsTrimmable>true</IsTrimmable>
     <IsAotCompatible>true</IsAotCompatible>
   </PropertyGroup>
   <ItemGroup>
     <ProjectReference Include="..\..\..\klyroo-query\src\Klyroo.Query.Core\Klyroo.Query.Core.csproj" />
+    <ProjectReference Include="..\..\..\klyroo-db\src\Klyroo.DB.Core\Klyroo.DB.Core.csproj" />
     <ProjectReference Include="..\..\..\klyroo-table\src\Klyroo.Table.Core\Klyroo.Table.Core.csproj" />
     <ProjectReference Include="..\..\..\klyroo-form\src\Klyroo.Form.Core\Klyroo.Form.Core.csproj" />
     <ProjectReference Include="..\..\..\klyroo-charts\src\Klyroo.Charts.Core\Klyroo.Charts.Core.csproj" />

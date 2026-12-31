@@ -37,7 +37,60 @@ builder.Services.AddKlyrooForm();    // also registers Klyroo.UI
 
 `AddKlyrooTable()` calls `AddKlyrooUi()` and `AddKlyrooQuery()` itself, and `AddKlyrooForm()`, `AddKlyrooCharts()`, `AddKlyrooDashboard()`, `AddKlyrooDisplay()`, `AddKlyrooSpreadsheet()` and `AddKlyrooGuides()` call `AddKlyrooUi()`. Calling `AddKlyrooUi` more than once is safe: a later call configures the same options object. `AddKlyrooQuery()` and `AddKlyrooAgent()` do not register Klyroo.UI, because those libraries do not depend on it.
 
-`AddKlyrooStack()` is exactly this list for its ten libraries. The only reason to prefer it is that you do not have to keep the list in step with the packages you reference.
+`AddKlyrooStack()` is exactly this list for its libraries, except Klyroo.DB, whose database is a class of your app (see [the next guide](#keep-live-data-on-the-client)). The only reason to prefer it is that you do not have to keep the list in step with the packages you reference.
+
+## Keep live data on the client
+
+Goal: show rows that follow every change, and save without waiting for the server, with the Klyroo.DB that comes in `Klyroo.Stack`.
+
+Write the class of your database, and register it beside the stack:
+
+```csharp
+using System.Net.Http.Json;
+using Klyroo.DB;
+
+public sealed record Todo(Guid Id, string Title, bool Done = false);
+
+public sealed class AppDb : LiveDb
+{
+    public AppDb(LiveDbOptions options, HttpClient http) : base(options) =>
+        Todos = AddCollection(new QueryCollectionOptions<Todo, Guid>
+        {
+            Name = "todos",
+            Key = t => t.Id,
+            Fetch = async ct => await http.GetFromJsonAsync<Todo[]>("api/todos", ct),
+            OnUpdate = async (m, ct) => (await http.PutAsJsonAsync("api/todos", m.Rows, ct)).EnsureSuccessStatusCode(),
+        });
+
+    public LiveCollection<Todo, Guid> Todos { get; }
+}
+```
+
+```csharp
+builder.Services.AddKlyrooStack();
+builder.Services.AddKlyrooDB<AppDb>();
+```
+
+In a component, observe a query. The list below follows the collection, and a button changes the row at once:
+
+```razor
+@inherits LiveComponentBase
+@inject AppDb Db
+
+@foreach (var todo in _open.Rows)
+{
+    <KlyButton @key="todo.Id" Label="@todo.Title" OnClick="() => Db.Todos.Update(todo.Id, t => t with { Done = true })" />
+}
+
+@code {
+    private LiveView<Todo> _open = default!;
+
+    protected override void OnInitialized() =>
+        _open = Observe(from t in Db.Todos where !t.Done orderby t.Title select t);
+}
+```
+
+The database is scoped, one per circuit or per WebAssembly app, because it holds what one user may see. To work offline outside the browser, add `Klyroo.DB.Sqlite`. The [guides of Klyroo.DB](https://db.klyroo.xyz/guides/) have joins, transactions, server push and offline storage, and the [playground](https://klyroo.xyz/playground/db/) shows them.
 
 ## Share options between the server and the WebAssembly client
 

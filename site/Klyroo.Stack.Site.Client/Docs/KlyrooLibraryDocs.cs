@@ -41,6 +41,7 @@ public static partial class KlyrooLibraryDocs
     public static IReadOnlyList<LibraryDocTree> All { get; } =
     [
         BuildQuery(),
+        BuildDb(),
         BuildTable(),
         BuildForm(),
         BuildCharts(),

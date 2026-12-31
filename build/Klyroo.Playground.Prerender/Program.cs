@@ -56,6 +56,7 @@ async Task<(string Head, string Body)> RenderAsync(string route)
     {
         foreach (var guide in SampleGuides.All) guides.Add(guide);
     });
+    services.AddTeamDb();
     services.AddScoped<Knobs>();
     services.Replace(ServiceDescriptor.Scoped<NavigationManager>(_ => new FixedNavigation(baseUri, baseUri + (route.Length == 0 ? "" : route + "/"))));
     services.AddScoped(_ => new HttpClient(new PublishedFiles(folder, baseUri)) { BaseAddress = new Uri(baseUri) });

@@ -28,6 +28,8 @@ public static class Libraries
             "Buttons, badges, alerts, fields, tabs and the rest of the component set, with the knobs a design system exposes: variant, size, color, states, color mode."),
         new("query", "Klyroo.Query", "klyroo-query", "#ff4154", "dot-matrix", "One request for every list",
             "Build a DataListRequest with filters, groups, sorts, paging, search and facets, then read its JSON, its URL form and what it returns from rows in memory."),
+        new("db", "Klyroo.DB", "klyroo-db", "#2563eb", "live-rows", "Live LINQ queries over your data",
+            "Tasks and people in a client database: sort, join and group them with LINQ, write and see every view follow at once, make the server refuse, or cut the network and send the writes later."),
         new("table", "Klyroo.Table", "klyroo-table", "#00d8ff", "ruled-rows", "A data list with every part",
             "A KlyDataList over 200 rows: search, filters, multi-sort, three paging modes, grouping, a tree, selection with a bulk action, column choice, CSV export."),
         new("form", "Klyroo.Form", "klyroo-form", "#f59e0b", "baseline-grid", "Typed forms from a C# model",

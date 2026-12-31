@@ -102,6 +102,14 @@
   mask-image: radial-gradient(120% 130% at 100% 0%, #000 0, rgb(0 0 0 / 0.6) 50%, rgb(0 0 0 / 0.25) 100%);
 }
 
+/* db: rows that hold a live value, a short bar then a longer one on each line. */
+.tex-live-rows .ground::before {
+  background:
+    linear-gradient(90deg, var(--tx-major) 0 10px, transparent 10px 22px, var(--tx) 22px 74px, transparent 74px) 0 11px / 96px 2px repeat-x,
+    linear-gradient(var(--tx) 1px, transparent 1px) 0 0 / 100% 24px;
+  background-size: 96px 24px, 100% 24px;
+}
+
 /* agent: node dots on the crossings of a sparse graph. */
 .tex-node-dots .ground::before {
   background:

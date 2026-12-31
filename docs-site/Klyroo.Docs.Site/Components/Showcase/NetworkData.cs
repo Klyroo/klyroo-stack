@@ -44,7 +44,6 @@ public sealed record TemplateInfo(string ShortName, string Kind, string Creates)
 public static class NetworkData
 {
     public const string HotkeyRepo = "klyroo-hotkey";
-    public const string DbRepo = "klyroo-db";
 
     public static IReadOnlyList<MetroLine> Lines { get; } =
     [
@@ -152,7 +151,7 @@ public static class NetworkData
         new("Headless first", "Headless first",
             "Domain engines & backend client (Klyroo.UI is the component layer)",
             "Business logic and backend clients carry no UI dependency; Blazor and MAUI packages stay thin shells over them.",
-            "Klyroo.Stack.Core bundles the nine .Core engines with no Razor or ASP.NET Core dependency (IsAotCompatible and IsTrimmable), and Klyroo.Hotkey runs purely on the server."),
+            "Klyroo.Stack.Core bundles the ten .Core engines with no Razor or ASP.NET Core dependency (IsAotCompatible and IsTrimmable), and Klyroo.Hotkey runs purely on the server."),
         new("Typed end to end", "Typed end to end",
             "All 12 libraries",
             "Schemas, component parameters and API contracts are typed C#, so a name or shape you mistype does not compile.",

@@ -332,6 +332,10 @@ public sealed class DocsTools(DocsService docs)
         text.Append(inStack
             ? "- Everything at once: `Klyroo.Stack` with `services.AddKlyrooStack()`; headless, `Klyroo.Stack.Core`.\n\n"
             : $"- {module.Name} is not part of `Klyroo.Stack` or `Klyroo.Stack.Core`: add its package on its own.\n\n");
+        if (module.Id == "klyroo-db")
+        {
+            text.Append("`AddKlyrooStack()` does not register a database, because it is a class of your app: derive it from `LiveDb`, then call `services.AddKlyrooDB<AppDb>()`.\n\n");
+        }
         text.Append("## Where to start\n\n");
         text.Append($"- Template that shows it: `{module.TemplateShortName}` (`dotnet new {module.TemplateShortName} -n MyApp`).\n");
         text.Append($"- Main types: {string.Join(", ", module.KeyComponents.Select(c => $"`{c}`"))}.\n");
@@ -345,12 +349,12 @@ public sealed class DocsTools(DocsService docs)
     }
 
     /// <summary>
-    /// The libraries the <c>Klyroo.Stack</c> meta-package references (and <c>AddKlyrooStack</c> registers), by catalog id. A test keeps
+    /// The libraries the <c>Klyroo.Stack</c> meta-package references, by catalog id. <c>AddKlyrooStack</c> registers them, except the database of Klyroo.DB, which is a class of the app. A test keeps
     /// it equal to the project references of <c>Klyroo.Stack.csproj</c>.
     /// </summary>
     internal static readonly IReadOnlySet<string> MetaPackageModules = new HashSet<string>(StringComparer.Ordinal)
     {
-        "klyroo-ui", "klyroo-query", "klyroo-table", "klyroo-form", "klyroo-charts", "klyroo-dashboard", "klyroo-display", "klyroo-spreadsheet", "klyroo-guides", "klyroo-agent",
+        "klyroo-ui", "klyroo-query", "klyroo-db", "klyroo-table", "klyroo-form", "klyroo-charts", "klyroo-dashboard", "klyroo-display", "klyroo-spreadsheet", "klyroo-guides", "klyroo-agent",
     };
 
     /// <summary>The most characters <c>get-component</c> and <c>get-documentation-page</c> return when the client does not say: about 15,000 tokens.</summary>

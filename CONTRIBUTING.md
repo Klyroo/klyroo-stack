@@ -61,6 +61,7 @@ flowchart TB
     end
     subgraph blazor["Blazor packages, one repository each"]
         Query["Klyroo.Query"]
+        DB["Klyroo.DB"]
         Table["Klyroo.Table"]
         Form["Klyroo.Form"]
         Charts["Klyroo.Charts"]
@@ -72,6 +73,7 @@ flowchart TB
     end
     subgraph engines["Headless engines: no Razor, no ASP.NET Core"]
         QueryCore["Klyroo.Query.Core"]
+        DBCore["Klyroo.DB.Core"]
         TableCore["Klyroo.Table.Core"]
         FormCore["Klyroo.Form.Core"]
         ChartsCore["Klyroo.Charts.Core"]
@@ -99,6 +101,7 @@ flowchart TB
     DocsSite --> UI
     DocsSite --> Display
     Query --> QueryCore
+    DB --> DBCore
     Table --> TableCore & QueryCore & Query & UI
     TableCore --> QueryCore
     Form --> FormCore & UI
@@ -214,7 +217,7 @@ Change the look or the behavior of every site in `docs-site/`, and the content, 
 
 ### The playground
 
-`playground/Klyroo.Playground` is the interactive playground of the eleven libraries (a standalone Blazor WebAssembly app, published as static files). Build and publish it like this:
+`playground/Klyroo.Playground` is the interactive playground of the twelve libraries (a standalone Blazor WebAssembly app, published as static files). Build and publish it like this:
 
 ```bash
 build/publish-playground.sh /tmp/pg/playground            # base path /playground/

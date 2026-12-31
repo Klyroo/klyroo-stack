@@ -21,6 +21,7 @@ public static class KlyrooStackServiceCollectionExtensions
     /// <c>Klyroo.Charts</c>, <c>Klyroo.Dashboard</c>, <c>Klyroo.Display</c>, <c>Klyroo.Spreadsheet</c>, <c>Klyroo.Guides</c>, and <c>Klyroo.Agent</c>.
     /// Works in Blazor Web App (SSR / Interactive Server / WebAssembly) and .NET MAUI Blazor Hybrid. In an app with a WebAssembly client,
     /// call it in the server and in the client <c>Program.cs</c> with the same configuration.
+    /// The package also has <c>Klyroo.DB</c>, whose database is a class of your app: register it with <c>AddKlyrooDB&lt;AppDb&gt;()</c>.
     /// </summary>
     /// <remarks>
     /// <para>
@@ -33,6 +34,7 @@ public static class KlyrooStackServiceCollectionExtensions
     /// builder.Services.AddKlyrooDashboard(o =&gt; o.PersistMaxBytes = 4096);        // Klyroo.Dashboard.KlyrooDashboardOptions
     /// builder.Services.AddKlyrooDisplay(o =&gt; o.Texts("de", t =&gt; t with { ClosePreview = "Schließen" })); // Klyroo.Display.KlyrooDisplayOptions
     /// builder.Services.AddKlyrooGuides(g =&gt; g.Add(new Guide("welcome") { Title = "Welcome", Steps = [...] })); // Klyroo.Guides.KlyrooGuidesOptions
+    /// builder.Services.AddKlyrooDB&lt;AppDb&gt;();                                       // Klyroo.DB: AppDb is your class, derived from LiveDb
     /// </code>
     /// <para>
     /// <c>AddKlyrooForm</c>, <c>AddKlyrooSpreadsheet</c>, <c>AddKlyrooQuery</c> and <c>AddKlyrooAgent</c> take no callback. Options are read when the first
