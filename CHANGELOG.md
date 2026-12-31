@@ -9,6 +9,9 @@ The format is based on [Keep a Changelog](https://keepachangelog.com/en/1.1.0/),
 
 ### Added
 
+- `build/prepare-release.sh` bumps `build/Version.props` across all 13 Klyroo repositories and `klyroo-agent/packages/agent/package.json` in one step, with `--dry-run` support.
+- `build/tag-release.sh` supports `--wait-nuget` (with `--nuget-timeout` and `--nuget-interval`) to poll the NuGet v3 flat container index between dependency waves before pushing the next wave's tags.
+- `KlyrooStackCatalog` now includes `klyroo-db` (`Klyroo.DB.Core`, `Klyroo.DB`, add-on `Klyroo.DB.Sqlite`) and `KlyrooStackModule` exposes `InMetaPackage` and `MauiPackage` (with `GetModule` also resolving MAUI package names).
 - [Klyroo.Guides](https://github.com/Klyroo/klyroo-guides), product tours and getting started checklists, joins the hub: `AddKlyrooStack()` registers it, `Klyroo.Stack.Core` references `Klyroo.Guides.Core`, `klyroo-stack.css` covers its components, the catalog and the MCP server know it, and it has a playground page, a documentation site and a page on the hub site. Mount `<KlyGuideProvider />` in the layout and add your guides with `AddKlyrooGuides(g => g.Add(...))`.
 - [Klyroo.DB](https://github.com/klyroo/klyroo-db), a client database with live LINQ queries, joins the hub: `Klyroo.Stack` references it and `Klyroo.Stack.Core` references `Klyroo.DB.Core`, the catalog and the MCP server know it, and it has a playground page, a documentation site and a page on the hub site. Your database is a class of your app, so `AddKlyrooStack()` does not register it: call `AddKlyrooDB<AppDb>()` ([the guide](docs/guides.md#keep-live-data-on-the-client)). `Klyroo.DB.Sqlite`, the offline storage for .NET MAUI and desktop apps, stays a package to add.
 - [Klyroo.Charts](https://github.com/klyroo/klyroo-charts) joins the family: `Klyroo.Stack` and `Klyroo.Stack.Core` reference it, `AddKlyrooStack()` registers it, `klyroo-stack.css` holds its styles, and the catalog, the MCP server, the documentation sites and the release scripts know it, and it has a page in the playground.
@@ -35,6 +38,7 @@ The format is based on [Keep a Changelog](https://keepachangelog.com/en/1.1.0/),
 
 ### Fixed
 
+- `build/tag-release.sh` now tags and pushes in explicit 5-wave topological dependency order (`Wave 0`: UI/Hotkey/Query/DB, `Wave 1`: Charts/Display/Form/Spreadsheet/Guides/Table, `Wave 2`: Dashboard, `Wave 3`: Agent, `Wave 4`: Stack), fixing the bug where `klyroo-agent` was released before `klyroo-dashboard`.
 - On the home page of each library, the "Change here for" list no longer covers the line and its stations on a window between 1180 and 1440 pixels wide.
 - The component pages of the hub site name the registration method of each package: `AddKlyrooTable()` was written `AddKlyrooUile()`.
 - `klyroo-stack.css` has the classes the sister components use today. The file was older than some of them, so an app without its own Tailwind build missed 59 classes, most of them for narrow containers and right-to-left pages.

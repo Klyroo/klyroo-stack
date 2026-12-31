@@ -17,6 +17,8 @@ namespace Klyroo.Stack;
 /// <param name="AddOnPackages">Optional packages of the library that <c>Klyroo.Stack</c> does not include (for example <c>Klyroo.UI.Server</c>); add them to an app that needs them.</param>
 /// <param name="AccentHex">The accent color of the library, as a hex string.</param>
 /// <param name="LandingPagePath">The path of the library page on the documentation site, such as <c>/table</c>.</param>
+/// <param name="InMetaPackage">Whether the library is included in the <c>Klyroo.Stack</c> meta-package and registered by <c>AddKlyrooStack()</c>.</param>
+/// <param name="MauiPackage">The native .NET MAUI package of the library (for example <c>Klyroo.UI.Maui</c>), or null when it has none.</param>
 public sealed record KlyrooStackModule(
     string Id,
     string Name,
@@ -30,7 +32,9 @@ public sealed record KlyrooStackModule(
     IReadOnlyList<string> KeyComponents,
     IReadOnlyList<string>? AddOnPackages = null,
     string AccentHex = "#ffd23f",
-    string LandingPagePath = "");
+    string LandingPagePath = "",
+    bool InMetaPackage = true,
+    string? MauiPackage = null);
 
 /// <summary>
 /// The registry of the twelve libraries of the Klyroo ecosystem. It maps a component or controller name to the library, packages,
@@ -55,7 +59,9 @@ public static class KlyrooStackCatalog
             KeyComponents: ["KlyApp", "KlyButton", "KlyInput", "KlySelect", "KlyModal", "KlyDrawer", "KlyTabs", "KlyCard", "KlyCalendar", "KlyChart", "KlyChat", "KlyEditor", "KlyStat", "KlyStatGroup", "KlyFacts", "KlyBreakdown", "KlyMeter", "KlyDiff", "KlyRecordList", "KlyList", "KlyTimeline", "KlyHeading", "KlyText", "KlyDateTile", "KlyImageGallery"],
             AddOnPackages: ["Klyroo.UI.Server", "Klyroo.UI.Images", "Klyroo.UI.Images.Local"],
             AccentHex: "#10b981",
-            LandingPagePath: "/ui"),
+            LandingPagePath: "/ui",
+            InMetaPackage: true,
+            MauiPackage: "Klyroo.UI.Maui"),
 
         new(
             Id: "klyroo-query",
@@ -70,7 +76,8 @@ public static class KlyrooStackCatalog
             KeyComponents: ["DataListSchema", "DataListRequest", "DataListFilterGroup", "QueryCodec", "QueryState", "EfAsyncQueryExecutor"],
             AddOnPackages: ["Klyroo.Query.EntityFrameworkCore"],
             AccentHex: "#ff4154",
-            LandingPagePath: "/query"),
+            LandingPagePath: "/query",
+            InMetaPackage: true),
 
         new(
             Id: "klyroo-db",
@@ -99,7 +106,9 @@ public static class KlyrooStackCatalog
             Summary: "Data lists with table and card-grid layouts, filters, selection, actions, grouping, tree hierarchy and summary rows, built on Klyroo.Query and Klyroo.UI.",
             KeyComponents: ["KlyDataList", "KlyDataListTable", "KlyDataListGrid", "KlyDataListColumn", "KlyDataListFieldColumn", "KlyDataListTemplateColumn", "KlyDataListToolbar", "KlyDataListFilterBar", "KlyDataListPagination", "DataListTree", "DataListGroupBy", "DataListSummaries"],
             AccentHex: "#00d8ff",
-            LandingPagePath: "/table"),
+            LandingPagePath: "/table",
+            InMetaPackage: true,
+            MauiPackage: "Klyroo.Table.Maui"),
 
         new(
             Id: "klyroo-form",
@@ -114,7 +123,9 @@ public static class KlyrooStackCatalog
             KeyComponents: ["FormSchema", "FormController", "FormService", "KlyFormEngine", "KlyFormPage", "KlyFormProvider", "IFormRuntime", "DynamicFormSchema", "DynamicFormController", "DynamicFormService", "KlyDynamicFormEngine", "KlyDynamicFormPage"],
             AddOnPackages: ["Klyroo.Form.DataAnnotations"],
             AccentHex: "#f59e0b",
-            LandingPagePath: "/form"),
+            LandingPagePath: "/form",
+            InMetaPackage: true,
+            MauiPackage: "Klyroo.Form.Maui"),
 
         new(
             Id: "klyroo-charts",
@@ -128,7 +139,9 @@ public static class KlyrooStackCatalog
             Summary: "Charts composed from marks, scales and transforms in C#: one typed definition that Blazor draws as SVG, .NET MAUI draws natively and a server writes to an SVG file, with a data table, keyboard reading and themes.",
             KeyComponents: ["KlyPlot", "ChartDefinition", "Mark", "ChartTransform", "ChartScene", "ChartSvg", "ChartTheme"],
             AccentHex: "#3b82f6",
-            LandingPagePath: "/charts"),
+            LandingPagePath: "/charts",
+            InMetaPackage: true,
+            MauiPackage: "Klyroo.Charts.Maui"),
 
         new(
             Id: "klyroo-dashboard",
@@ -142,7 +155,9 @@ public static class KlyrooStackCatalog
             Summary: "Analytical Dashboard Engine (staged Essential/Background/Deferred queries, filters & presets, views, comparison date ranges, CSV export, KPI & chart cards).",
             KeyComponents: ["DashboardController", "DashboardResource", "DashboardFilterControl", "DashboardFormat", "KlyDashboardPage", "KlyDashboardGrid", "KlyDashboardCard", "KlyDashboardStat", "KlyDashboardStats", "KlyDashboardGauge", "KlyDashboardTable", "KlyDashboardChart", "KlyDashboardPlot", "KlyDashboardBars", "KlyDashboardList", "KlyDashboardAlerts", "KlyDashboardFeed"],
             AccentHex: "#8b5cf6",
-            LandingPagePath: "/dashboard"),
+            LandingPagePath: "/dashboard",
+            InMetaPackage: true,
+            MauiPackage: "Klyroo.Dashboard.Maui"),
 
         new(
             Id: "klyroo-display",
@@ -156,7 +171,9 @@ public static class KlyrooStackCatalog
             Summary: "Syntax-highlighted code with line numbers and emphasized lines, a masked secret block, a file list, audio and video player controls with clip and play-quota rules, and a file preview overlay.",
             KeyComponents: ["KlyCodeBlock", "KlySecretBlock", "KlyFileList", "KlyAudioPlayer", "KlyVideoPlayer", "KlyFilePreviewProvider", "FilePreviewService"],
             AccentHex: "#ec4899",
-            LandingPagePath: "/display"),
+            LandingPagePath: "/display",
+            InMetaPackage: true,
+            MauiPackage: "Klyroo.Display.Maui"),
 
         new(
             Id: "klyroo-spreadsheet",
@@ -170,7 +187,9 @@ public static class KlyrooStackCatalog
             Summary: "Headless workbook/CSV/TSV importer (layout detection, NFD header normalization, 80%-pass column suggestions, unknown value questions, duplicates/upsert, inline edits & wizard).",
             KeyComponents: ["SpreadsheetSchema", "SpreadsheetImporter", "SpreadsheetColumn", "KlySpreadsheetImport"],
             AccentHex: "#14b8a6",
-            LandingPagePath: "/spreadsheet"),
+            LandingPagePath: "/spreadsheet",
+            InMetaPackage: true,
+            MauiPackage: "Klyroo.Spreadsheet.Maui"),
 
         new(
             Id: "klyroo-guides",
@@ -184,7 +203,8 @@ public static class KlyrooStackCatalog
             Summary: "In-app guides: step-by-step tours that point at any element of the page, across pages, steps that wait for a click or a saved record, automatic starts, a getting started checklist and progress per user.",
             KeyComponents: ["Guide", "GuideStep", "GuideService", "GuideCatalog", "IGuideProgressStore", "KlyGuideProvider", "KlyGuideChecklist"],
             AccentHex: "#84cc16",
-            LandingPagePath: "/guides"),
+            LandingPagePath: "/guides",
+            InMetaPackage: true),
 
         new(
             Id: "klyroo-agent",
@@ -199,7 +219,24 @@ public static class KlyrooStackCatalog
             KeyComponents: ["AgentBridgeService", "UndoStack", "ObservedChange", "AgentComponentSnapshot", "AgentActStep", "AgentArgument", "AgentValue", "AgentToolResult"],
             AddOnPackages: ["Klyroo.Agent.AI", "Klyroo.Agent.Chat"],
             AccentHex: "#6366f1",
-            LandingPagePath: "/agent"),
+            LandingPagePath: "/agent",
+            InMetaPackage: true),
+
+        new(
+            Id: "klyroo-db",
+            Name: "Klyroo.DB",
+            RepositoryPath: "klyroo-db",
+            SolutionFile: "klyroo-db/Klyroo.DB.slnx",
+            CorePackage: "Klyroo.DB.Core",
+            UiPackage: "Klyroo.DB",
+            TemplateShortName: "klyroo-headless",
+            SkillPath: "klyroo-db/skills/klyroo-db/SKILL.md",
+            Summary: "Client database for .NET with typed collections, live LINQ queries, optimistic writes, transactions, and offline persistence (IndexedDB in Blazor, SQLite in .NET MAUI and desktop).",
+            KeyComponents: ["LiveDb", "LiveCollection", "LiveQuery", "LiveView", "LiveTransaction", "KlyLive", "LiveComponentBase", "SqliteLiveStorage"],
+            AddOnPackages: ["Klyroo.DB.Sqlite"],
+            AccentHex: "#2563eb",
+            LandingPagePath: "/db",
+            InMetaPackage: false),
 
         new(
             Id: "klyroo-hotkey",
@@ -213,7 +250,8 @@ public static class KlyrooStackCatalog
             Summary: "Server-side .NET 11 NativeAOT client and HMAC-SHA256 webhook verifier for Hotkey persistent cloud browsers, human-in-the-loop sign-in handoffs, and embedded views.",
             KeyComponents: ["HotkeyClient", "HotkeyWebhook", "HotkeyException", "HotkeyBrowser", "HotkeyAsk", "HotkeyEmbed", "HotkeyEvent", "BrowserCreate", "AskCreate", "EmbedCreate"],
             AccentHex: "#c25934",
-            LandingPagePath: "/hotkey"),
+            LandingPagePath: "/hotkey",
+            InMetaPackage: false),
     ];
 
     /// <summary>Finds the owning <see cref="KlyrooStackModule"/> for a given component or controller name (case-insensitive).</summary>
@@ -227,8 +265,8 @@ public static class KlyrooStackCatalog
             m.KeyComponents.Any(c => string.Equals(c, trimmed, StringComparison.OrdinalIgnoreCase)));
     }
 
-    /// <summary>Finds a module by its repository ID (e.g. <c>"klyroo-table"</c>) or package name (e.g. <c>"Klyroo.Table"</c>, or an add-on such as <c>"Klyroo.Form.DataAnnotations"</c>).</summary>
-    /// <param name="idOrName">A repository ID, a library name, or the name of its core, Blazor or add-on package (case-insensitive).</param>
+    /// <summary>Finds a module by its repository ID (e.g. <c>"klyroo-table"</c>) or package name (e.g. <c>"Klyroo.Table"</c>, a MAUI package such as <c>"Klyroo.Table.Maui"</c>, or an add-on such as <c>"Klyroo.Form.DataAnnotations"</c>).</summary>
+    /// <param name="idOrName">A repository ID, a library name, or the name of its core, Blazor, MAUI or add-on package (case-insensitive).</param>
     /// <returns>The matching module, or null.</returns>
     public static KlyrooStackModule? GetModule(string idOrName) =>
         Modules.FirstOrDefault(m =>
@@ -236,5 +274,6 @@ public static class KlyrooStackCatalog
             || string.Equals(m.Name, idOrName, StringComparison.OrdinalIgnoreCase)
             || string.Equals(m.CorePackage, idOrName, StringComparison.OrdinalIgnoreCase)
             || string.Equals(m.UiPackage, idOrName, StringComparison.OrdinalIgnoreCase)
+            || string.Equals(m.MauiPackage, idOrName, StringComparison.OrdinalIgnoreCase)
             || (m.AddOnPackages?.Any(p => string.Equals(p, idOrName, StringComparison.OrdinalIgnoreCase)) ?? false));
 }
