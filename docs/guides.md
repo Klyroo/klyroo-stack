@@ -427,7 +427,7 @@ build/verify-templates.sh /tmp/klyroo-feed /tmp/klyroo-apps
 
 `pack-feed.sh` runs `dotnet pack` in the thirteen repositories in dependency order (Klyroo.UI first, this repository and its templates last) into one folder. `verify-templates.sh` writes a `nuget.config` next to the apps that maps `Klyroo.*` to that folder and everything else to nuget.org, so a Klyroo package can only come from the feed. It then installs `Klyroo.Templates` from the feed, generates `klyroo-saas` and `klyroo-admin` in all three interactivity modes (Server, WebAssembly and Auto) and `klyroo-headless`, builds each with warnings as errors, starts the web apps and requests their pages (each answer has to contain an `h1` and the Klyroo stylesheet, and the log of the app must hold no `fail`), and publishes the headless app with NativeAOT and runs the binary.
 
-Set `DOTNET_CLI_HOME` and `NUGET_PACKAGES` to empty folders first to keep your own caches out of it: a package cached from an earlier build with the same version would hide a problem of the new one. NativeAOT needs a C toolchain (`clang` and `zlib1g-dev` on Ubuntu); on a machine that has only `gcc`, set `AOT_ARGS="-p:CppCompilerAndLinker=gcc"`.
+The packages go to a folder of the script, inside the folder of the apps, and the Klyroo ones are removed from it first: a package cached from an earlier build, or from nuget.org, with the same version would hide a problem of the new one. Set `DOTNET_CLI_HOME` to an empty folder to leave your installed templates alone. NativeAOT needs a C toolchain (`clang` and `zlib1g-dev` on Ubuntu); on a machine that has only `gcc`, set `AOT_ARGS="-p:CppCompilerAndLinker=gcc"`.
 
 ## Run the MCP server and the documentation site from source
 

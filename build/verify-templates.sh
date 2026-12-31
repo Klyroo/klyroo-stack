@@ -9,7 +9,7 @@
 # Razor project against the feed (the platform code, XAML and resources are not part of that check). When the maui-android workload is installed the
 # whole app is also built for the Android target of that framework (the .NET SDK of the framework needs the workload); set SKIP_MAUI_BUILD=1 to skip that build.
 #
-# Set DOTNET_CLI_HOME and NUGET_PACKAGES to folders of your own to leave the caches of your user alone (the CI job does). AOT_ARGS adds arguments to
+# The packages go to <work-folder>/packages. Set DOTNET_CLI_HOME to a folder of your own to leave the templates of your user alone (the CI job does). AOT_ARGS adds arguments to
 # the NativeAOT publish, for example -p:CppCompilerAndLinker=gcc on a machine without clang.
 set -euo pipefail
 
@@ -39,6 +39,11 @@ cat > "$work/nuget.config" <<XML
   </packageSourceMapping>
 </configuration>
 XML
+
+# A package folder of its own: a folder that already has this version of a Klyroo package wins over the feed, and packing the repositories puts the
+# version on NuGet.org there, to compare the public API with it.
+export NUGET_PACKAGES="$work/packages"
+rm -rf "${work:?}"/packages/klyroo.*
 
 # The SDK of the framework builds the apps: the MAUI workload of an SDK targets only its own framework.
 if [[ "$framework" == net10.0 ]]; then sdk="10.0.100"; roll="latestFeature"; else sdk="11.0.100"; roll="latestMajor"; fi
