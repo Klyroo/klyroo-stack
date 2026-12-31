@@ -1,0 +1,24 @@
+<div class="grid gap-6 sm:grid-cols-2">
+    @foreach (var (option, chart) in Charts)
+    {
+        <div>
+            <p class="mb-2 text-center font-mono text-xs">@option</p>
+            <KlyPlot Definition="chart" AriaLabel="@option" Width="400" Height="200" />
+        </div>
+    }
+</div>
+
+@code {
+    private static readonly (string Team, double Before, double After)[] Rows = [("Design", 32, 61), ("Data", 48, 40), ("Mobile", 25, 57), ("Web", 51, 73)];
+
+    private static ChartDefinition Linked(bool arrow) => new()
+    {
+        Marks = [Mark.Link(Rows, r => r.Before, r => r.Team, r => r.After, r => r.Team) with { Arrow = arrow, Width = 2 }],
+    };
+
+    private static readonly (string Option, ChartDefinition Chart)[] Charts =
+    [
+        ("Arrow = false", Linked(false)),
+        ("Arrow = true", Linked(true)),
+    ];
+}

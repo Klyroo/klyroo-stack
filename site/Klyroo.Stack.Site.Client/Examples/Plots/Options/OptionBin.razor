@@ -1,0 +1,25 @@
+<div class="grid gap-6 sm:grid-cols-3">
+    @foreach (var (option, chart) in Charts)
+    {
+        <div>
+            <p class="mb-2 text-center font-mono text-xs">@option</p>
+            <KlyPlot Definition="chart" AriaLabel="@option" Width="280" Height="180" />
+        </div>
+    }
+</div>
+
+@code {
+    private static readonly double[] Times = Enumerable.Range(1, 200).Select(i => 140 + 55 * Math.Sin(i * 1.3) + 40 * Math.Sin(i * 2.9)).ToArray();
+
+    private static ChartDefinition Binned(int? count) => new()
+    {
+        Marks = [Mark.RectY(ChartTransform.Bin(Times, t => t, count), b => b.From, b => b.To, b => b.Count)],
+    };
+
+    private static readonly (string Option, ChartDefinition Chart)[] Charts =
+    [
+        ("count = null", Binned(null)),
+        ("count = 4", Binned(4)),
+        ("count = 40", Binned(40)),
+    ];
+}

@@ -1,0 +1,24 @@
+<div class="grid gap-6 sm:grid-cols-2">
+    @foreach (var (option, chart) in Charts)
+    {
+        <div>
+            <p class="mb-2 text-center font-mono text-xs">@option</p>
+            <KlyPlot Definition="chart" AriaLabel="@option" Width="400" Height="220" />
+        </div>
+    }
+</div>
+
+@code {
+    private static readonly (double Speed, double Height)[] Rows = Enumerable.Range(0, 40).Select(i => (50 + i * Math.Cos(i / 4.0), 50 + i * Math.Sin(i / 4.0))).ToArray();
+
+    private static ChartDefinition Joined(bool sort) => new()
+    {
+        Marks = [Mark.LineY(Rows, r => r.Speed, r => r.Height) with { Sort = sort }],
+    };
+
+    private static readonly (string Option, ChartDefinition Chart)[] Charts =
+    [
+        ("Sort = true", Joined(true)),
+        ("Sort = false", Joined(false)),
+    ];
+}

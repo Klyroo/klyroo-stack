@@ -12,7 +12,7 @@
         Marks =
         [
             Mark.AreaY(Days, d => d.Day, d => d.High) with { From = d => d.Low, Label = "Low to high", Curve = ChartCurve.Monotone, Line = false, Opacity = 0.3 },
-            Mark.LineY(Days, d => d.Day, d => (d.Low + d.High) / 2) with { Label = "Mean", Curve = ChartCurve.Monotone, Color = "chart-1", Dash = [] },
+            Mark.LineY(Days, d => d.Day, d => (d.Low + d.High) / 2) with { Label = "Mean", Curve = ChartCurve.Monotone, Color = "chart-1" },
         ],
         Y = new() { Label = "°C", Format = "0.0" },
     };

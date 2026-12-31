@@ -154,11 +154,13 @@ A fenced block can ask for the gallery of an icon set: `` ```text icons="icons/l
 
 ## The chart gallery
 
-A fenced block can ask for a family of charts: `` ```text charts="lines" `` draws the charts of that family as cards, each with its code. The charts are Razor components of the hub site (`site/Klyroo.Stack.Site.Client/Examples/Plots`), and `PlotCatalog.cs` there gives each one its family, its title and its sentence. The card shows the source of the component itself, so the code and the drawing cannot differ. The titles join the table of contents and the search of the page. A family that does not exist stops the build.
+A fenced block can ask for a family of charts: `` ```text charts="lines" `` draws the charts of that family as cards, each with its code. The charts are Razor components of the hub site (`site/Klyroo.Stack.Site.Client/Examples/Plots`), and `PlotCatalog.cs` there gives each one its family, its title and its sentence. The card shows the source of the component itself, so the code and the drawing cannot differ. The titles join the table of contents and the search of the page. `view="compact"` after the family draws the charts with their names only, each a link to its code: the first page of the documentation has all of them that way. A family that does not exist stops the build.
+
+`plot="PlotLineMoving"` in the info string of a code block draws one chart above the code, as `demo` does for a component, with a link to the whole component in the gallery. The name is that of a component of the folder.
 
 `` ```text charts="themes" `` is the bar that picks the theme of every chart of the page. The themes are in `Content/ChartThemes.cs`: palettes of Klyroo.UI, from which the page writes the variables (a `KlyThemeStyle` with a `Scope`) and the C# to copy. A chart takes its colors from the variables of the element it is in, so the bar only changes a class and nothing is drawn again. `?theme=ocean` in the address opens the page in a theme, and the choice is kept in the browser. The content of both fences is what GitHub shows.
 
-To add a chart, write a component in the folder, with its data and an `AriaLabel`, and list it in `PlotCatalog`. `ChartGalleryTests` checks that every component is listed and draws something, and that together they use every mark and transform of Klyroo.Charts, so a new mark needs its chart. The `charts` board of the home page shows nine of them.
+To add a chart, write a component in the folder, with its data and an `AriaLabel`, and list it in `PlotCatalog`. The examples of the options are in `Options`, listed in `PlotOptions.cs`: each one draws the values of an option side by side, and takes the whole row. `ChartGalleryTests` checks that every component is listed and draws something, and that together they use every mark and transform of Klyroo.Charts, so a new mark needs its chart, and that every option of a mark, an axis, a color scale, the component and an export has its example. The `charts` board of the home page shows nine of them.
 
 ## Links
 

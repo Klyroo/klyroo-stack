@@ -1,0 +1,12 @@
+@using Klyroo.Stack.Site.Client.Examples.Plots
+@* A chart of the gallery above the code of a guide: what the recipe draws. The link goes to the whole component, with its data. *@
+<div class="cg-figure @ChartThemes.All[0].Class" data-cg>
+    @((MarkupString)"<!--kly-demo-->")
+    <div class="cg-plot" data-chart="@Example.Type.Name"><DynamicComponent Type="Example.Type" /></div>
+    @((MarkupString)"<!--/kly-demo-->")
+    <p class="cg-whole"><a href="@($"{Example.Page}/#{Example.Id}")">The whole code of this chart<span class="sr-only">, @Example.Title</span> <KlyIcon Name="ph:arrow-right" /></a></p>
+</div>
+
+@code {
+    [Parameter, EditorRequired] public PlotExample Example { get; set; } = default!;
+}

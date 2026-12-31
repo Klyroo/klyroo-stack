@@ -1,0 +1,30 @@
+<div class="grid gap-6 sm:grid-cols-2">
+    @foreach (var (option, chart) in Charts)
+    {
+        <div>
+            <p class="mb-2 text-center font-mono text-xs">@option</p>
+            <KlyPlot Definition="chart" AriaLabel="@option" Width="400" Height="200" />
+        </div>
+    }
+</div>
+
+@code {
+    private static readonly (string Month, double Sales)[] Rows = [("Jan", 42), ("Feb", 55), ("Mar", 48), ("Apr", 71)];
+
+    private static ChartDefinition Over(ChartColor fill, ChartColor? over) => new()
+    {
+        Marks =
+        [
+            Mark.BarY(Rows, r => r.Month, r => r.Sales) with { Color = fill },
+            Mark.Text(Rows, r => r.Month, r => r.Sales, r => $"{r.Sales}") with { Dy = 14, Strong = true, Size = 13, Over = over },
+        ],
+    };
+
+    private static readonly (string Option, ChartDefinition Chart)[] Charts =
+    [
+        ("Over = null", Over("chart-2", null)),
+        ("Over = chart-2", Over("chart-2", "chart-2")),
+        ("Over = chart-6", Over("chart-6", "chart-6")),
+        ("Over = Background", Over("chart-2", ChartColor.Background)),
+    ];
+}

@@ -1,0 +1,25 @@
+<div class="grid gap-6 sm:grid-cols-3">
+    @foreach (var (option, chart) in Charts)
+    {
+        <div>
+            <p class="mb-2 text-center font-mono text-xs">@option</p>
+            <KlyPlot Definition="chart" AriaLabel="@option" Width="280" Height="180" />
+        </div>
+    }
+</div>
+
+@code {
+    private static readonly (string Plan, int Teams)[] Rows = [("Free", 64), ("Pro", 38)];
+
+    private static ChartDefinition Widest(double width) => new()
+    {
+        Marks = [Mark.BarY(Rows, r => r.Plan, r => r.Teams) with { MaxWidth = width }],
+    };
+
+    private static readonly (string Option, ChartDefinition Chart)[] Charts =
+    [
+        ("MaxWidth = 16", Widest(16)),
+        ("MaxWidth = 56", Widest(56)),
+        ("MaxWidth = 200", Widest(200)),
+    ];
+}

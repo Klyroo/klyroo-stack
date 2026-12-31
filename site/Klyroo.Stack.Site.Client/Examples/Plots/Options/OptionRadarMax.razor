@@ -1,0 +1,28 @@
+<div class="grid gap-6 sm:grid-cols-2">
+    @foreach (var (option, chart) in Charts)
+    {
+        <div>
+            <p class="mb-2 text-center font-mono text-xs">@option</p>
+            <KlyPlot Definition="chart" AriaLabel="@option" Width="400" Height="240" />
+        </div>
+    }
+</div>
+
+@code {
+    private static readonly (string Phone, string Criterion, int Mark)[] Rows =
+    [
+        ("Nova", "Screen", 9), ("Nova", "Battery", 6), ("Nova", "Camera", 8), ("Nova", "Speed", 9), ("Nova", "Price", 4),
+        ("Terra", "Screen", 7), ("Terra", "Battery", 9), ("Terra", "Camera", 6), ("Terra", "Speed", 6), ("Terra", "Price", 8),
+    ];
+
+    private static ChartDefinition Ringed(double? max) => new()
+    {
+        Marks = [Mark.Radar(Rows, r => r.Criterion, r => r.Mark) with { ColorBy = r => r.Phone, Max = max }],
+    };
+
+    private static readonly (string Option, ChartDefinition Chart)[] Charts =
+    [
+        ("Max = null", Ringed(null)),
+        ("Max = 20", Ringed(20)),
+    ];
+}

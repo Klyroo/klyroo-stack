@@ -12,7 +12,7 @@
         Marks =
         [
             Mark.AreaY(All.Skip(11), m => m.Day, m => m.Revenue + m.Margin) with { From = m => m.Revenue - m.Margin, Label = "Likely range", Color = "chart-1", Line = false },
-            Mark.LineY(All.Take(12), m => m.Day, m => m.Revenue) with { Label = "Actual", Color = "chart-1", Dash = [] },
+            Mark.LineY(All.Take(12), m => m.Day, m => m.Revenue) with { Label = "Actual", Color = "chart-1" },
             Mark.LineY(All.Skip(11), m => m.Day, m => m.Revenue) with { Label = "Forecast", Color = "chart-1", Dash = [5, 4] },
         ],
         Y = new() { Formatter = (value, culture) => value.ToText("C0", culture) + "K" },

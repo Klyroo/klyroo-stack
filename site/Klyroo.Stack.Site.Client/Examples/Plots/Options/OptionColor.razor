@@ -1,0 +1,25 @@
+<div class="grid gap-6 sm:grid-cols-3">
+    @foreach (var (option, chart) in Charts)
+    {
+        <div>
+            <p class="mb-2 text-center font-mono text-xs">@option</p>
+            <KlyPlot Definition="chart" AriaLabel="@option" Width="280" Height="180" />
+        </div>
+    }
+</div>
+
+@code {
+    private static readonly (string Month, double Sales)[] Rows = [("Jan", 42), ("Feb", 55), ("Mar", 48), ("Apr", 71), ("May", 66), ("Jun", 84)];
+
+    private static ChartDefinition Colored(ChartColor? color) => new()
+    {
+        Marks = [Mark.BarY(Rows, r => r.Month, r => r.Sales) with { Color = color }],
+    };
+
+    private static readonly (string Option, ChartDefinition Chart)[] Charts =
+    [
+        ("Color = null", Colored(null)),
+        ("Color = chart-3", Colored("chart-3")),
+        ("Color = Neutral", Colored(ChartColor.Neutral)),
+    ];
+}

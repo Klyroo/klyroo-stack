@@ -6,7 +6,13 @@ namespace Klyroo.Stack.Site.Client.Examples.Plots;
 /// <param name="Description">What the chart is for, or the option that makes it.</param>
 public sealed record PlotExample(Type Type, string Title, string Description)
 {
-    /// <summary>The anchor of the chart in the page of the gallery.</summary>
+    /// <summary>The page of the documentation that shows the chart with its code.</summary>
+    public string Page { get; init; } = "examples";
+
+    /// <summary>Whether the example holds several charts side by side, and takes the whole width of the page.</summary>
+    public bool Wide { get; init; }
+
+    /// <summary>The anchor of the chart in its page.</summary>
     public string Id { get; } = Slug(Title);
 
     /// <summary>The source of the component, as the reader would write it in an app.</summary>
@@ -41,7 +47,7 @@ public static class PlotCatalog
         new("lines",
         [
             Of<PlotLine>("Line", "One measure over an order. The shortest chart there is."),
-            Of<PlotLineSeries>("Several series", "ColorBy splits the rows. Each series also has its own dash and symbol, so the lines differ without their color."),
+            Of<PlotLineSeries>("Several series", "ColorBy splits the rows. Each series has its color and its line in the legend."),
             Of<PlotLineMoving>("Moving average", "A noisy measure in the background, and its mean over 14 days on top."),
             Of<PlotLineStep>("Step line", "A value that holds until the next change: a rate, a price list, a stock."),
             Of<PlotLineGaps>("Missing values", "A null breaks the line, so an outage shows as a hole instead of a straight line."),
@@ -141,8 +147,14 @@ public static class PlotCatalog
         ]),
     ];
 
+    /// <summary>The kinds of charts and the options: every family a page can ask for.</summary>
+    public static IEnumerable<PlotFamily> All => Families.Concat(Options.PlotOptions.Families);
+
     /// <summary>The family of that name, or null.</summary>
-    public static PlotFamily? Find(string id) => Families.FirstOrDefault(f => f.Id == id);
+    public static PlotFamily? Find(string id) => All.FirstOrDefault(f => f.Id == id);
+
+    /// <summary>The chart drawn by the component of that name, or null.</summary>
+    public static PlotExample? Example(string component) => All.SelectMany(f => f.Examples).FirstOrDefault(e => e.Type.Name == component);
 
     private static PlotExample Of<T>(string title, string description) where T : Microsoft.AspNetCore.Components.IComponent => new(typeof(T), title, description);
 }

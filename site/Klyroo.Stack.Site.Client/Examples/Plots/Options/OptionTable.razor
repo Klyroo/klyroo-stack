@@ -1,0 +1,16 @@
+<div class="grid gap-6 sm:grid-cols-3">
+    <KlyPlot Definition="Chart" AriaLabel="Sales, hidden table" Width="280" Height="180" Table="KlyChartTable.Hidden" />
+    <KlyPlot Definition="Chart" AriaLabel="Sales, visible table" Width="280" Height="180" Table="KlyChartTable.Visible" />
+    <KlyPlot Definition="Chart" AriaLabel="Sales, table behind a button" Width="280" Height="180" Table="KlyChartTable.Toggle" />
+</div>
+
+@code {
+    private static readonly (string Month, double Sales)[] Rows = [("Jan", 42), ("Feb", 55), ("Mar", 48), ("Apr", 71)];
+
+    private static readonly ChartDefinition Chart = new()
+    {
+        Marks = [Mark.BarY(Rows, r => r.Month, r => r.Sales)],
+        X = new() { Label = "Month" },
+        Y = new() { Label = "Sales" },
+    };
+}

@@ -1,0 +1,14 @@
+<div class="grid gap-6 sm:grid-cols-2">
+    <KlyPlot Definition="Chart" AriaLabel="Sales" Width="400" Height="180" />
+    <KlyPlot Definition="Chart" AriaLabel="Sales" Width="400" Height="180">
+        <Empty>
+            <span class="flex items-center gap-2"><KlyIcon Name="ph:chart-bar" /> No sales yet. They show here after the first order.</span>
+        </Empty>
+    </KlyPlot>
+</div>
+
+@code {
+    private static readonly (string Month, double Sales)[] Rows = [];
+
+    private static readonly ChartDefinition Chart = new() { Marks = [Mark.BarY(Rows, r => r.Month, r => r.Sales)] };
+}

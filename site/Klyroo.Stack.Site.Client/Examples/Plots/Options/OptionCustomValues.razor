@@ -1,0 +1,32 @@
+<div class="grid gap-6 sm:grid-cols-2">
+    @foreach (var (option, chart) in Charts)
+    {
+        <div>
+            <p class="mb-2 text-center font-mono text-xs">@option</p>
+            <KlyPlot Definition="chart" AriaLabel="@option" Width="400" Height="220" />
+        </div>
+    }
+</div>
+
+@code {
+    private static readonly (string Month, double Sales)[] Rows = [("Jan", 42), ("Feb", 55), ("Mar", 48), ("Apr", 71), ("May", 66), ("Jun", 84)];
+
+    private static IEnumerable<ChartNode> Goal(ChartFrame frame)
+    {
+        if (frame.X("Jun") is not { } x || frame.Y(140) is not { } y) yield break;
+        yield return new ChartRectNode(x - frame.BandWidth / 2, y, frame.BandWidth, 4) { Style = new() { Fill = "success" } };
+        yield return new ChartTextNode("Goal", x, y - 10) { Strong = true, Color = ChartColor.Text };
+    }
+
+    private static ChartDefinition Room(IReadOnlyList<ChartValue> x, IReadOnlyList<ChartValue> y) => new()
+    {
+        Marks = [Mark.BarY(Rows, r => r.Month, r => r.Sales), Mark.Custom(Goal) with { XValues = x, YValues = y }],
+        Margin = new() { Top = 40 },
+    };
+
+    private static readonly (string Option, ChartDefinition Chart)[] Charts =
+    [
+        ("YValues = []", Room([], [])),
+        ("XValues = [Jun], YValues = [140]", Room(["Jun"], [140])),
+    ];
+}

@@ -1,0 +1,11 @@
+<div class="grid gap-6 sm:grid-cols-2">
+    <KlyPlot Definition="Line" AriaLabel="Sales, drawn in from the left" Width="400" Height="200" Animate="true" />
+    <KlyPlot Definition="Pie" AriaLabel="Sales by month, growing in place" Width="400" Height="200" Animate="true" />
+</div>
+
+@code {
+    private static readonly (string Month, double Sales)[] Rows = [("Jan", 42), ("Feb", 55), ("Mar", 48), ("Apr", 71)];
+
+    private static readonly ChartDefinition Line = new() { Marks = [Mark.AreaY(Rows, r => r.Month, r => r.Sales) with { Curve = ChartCurve.Monotone }] };
+    private static readonly ChartDefinition Pie = new() { Marks = [Mark.Pie(Rows, r => r.Month, r => r.Sales) with { InnerRadius = 0.6 }] };
+}

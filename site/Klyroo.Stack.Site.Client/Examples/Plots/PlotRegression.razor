@@ -13,7 +13,7 @@
         Marks =
         [
             Mark.Dot(Weeks, w => w.Ads, w => w.Sales) with { Label = "Weeks" },
-            Mark.LineY(Fit.Points, p => p.X, p => p.Y) with { Label = $"R² = {Fit.RSquared:0.00}", Color = "warning", Dash = [], Focusable = false },
+            Mark.LineY(Fit.Points, p => p.X, p => p.Y) with { Label = $"R² = {Fit.RSquared:0.00}", Color = "warning", Focusable = false },
         ],
         X = new() { Label = "Advertising", Format = "C0", Grid = true },
         Y = new() { Label = "Sales", Format = "C0" },

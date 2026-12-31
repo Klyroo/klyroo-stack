@@ -136,9 +136,9 @@ public static partial class LibraryDocs
             {
                 throw new ContentException(Demos.Missing(path, unknown));
             }
-            if (Demos.ChartFamilies(body).FirstOrDefault(family => PlotCatalog.Find(family) is null) is { } noFamily)
+            if (Demos.MissingChart(body) is { } missing)
             {
-                throw new ContentException($"{path}: the block asks for the charts '{noFamily}', which is not a family of the gallery. The families are: {string.Join(", ", PlotCatalog.Families.Select(f => f.Id))}.");
+                throw new ContentException($"{path}: {missing}");
             }
             return new DocPage(slug, path, pageTitle, entry?.NavTitle ?? NavTitle(pageTitle, title), entry?.Description, meta, body, Demos.WithCharts(body, result.Headings), result.Text,
                 entry?.TocDepth ?? 3, entry?.IndexText ?? true, group, lead);

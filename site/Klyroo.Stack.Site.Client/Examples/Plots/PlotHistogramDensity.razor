@@ -12,7 +12,7 @@
         Marks =
         [
             Mark.RectY(Bins, b => b.From, b => b.To, b => b.Count) with { Label = "People" },
-            Mark.LineY(ChartTransform.Density(Heights), p => p.X, p => p.Y * Scale) with { Label = "Density", Color = "warning", Width = 3, Dash = [], Focusable = false },
+            Mark.LineY(ChartTransform.Density(Heights), p => p.X, p => p.Y * Scale) with { Label = "Density", Color = "warning", Width = 3, Focusable = false },
         ],
         X = new() { Label = "Height (cm)" },
     };

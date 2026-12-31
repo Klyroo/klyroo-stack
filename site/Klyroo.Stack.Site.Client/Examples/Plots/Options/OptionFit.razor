@@ -1,0 +1,34 @@
+<div class="grid gap-6 sm:grid-cols-3">
+    @foreach (var (option, chart) in Charts)
+    {
+        <div>
+            <p class="mb-2 text-center font-mono text-xs">@option</p>
+            <KlyPlot Definition="chart" AriaLabel="@option" Width="280" Height="180" />
+        </div>
+    }
+</div>
+
+@code {
+    private static ChartDefinition Fitted(double noise)
+    {
+        var rows = Enumerable.Range(0, 40).Select(i => (X: (double)i, Y: 10 + i + noise * Math.Sin(i * 2.3))).ToArray();
+        var fit = ChartTransform.LinearRegression(rows, r => r.X, r => r.Y)!;
+        return new()
+        {
+            Marks =
+            [
+                Mark.Dot(rows, r => r.X, r => r.Y) with { Radius = 3 },
+                Mark.LineY(fit.Points, p => p.X, p => p.Y) with { Color = "warning", Focusable = false },
+                Mark.Text([$"R² = {fit.RSquared:0.00}"], _ => 8, _ => 70, text => text) with { Strong = true, Size = 13 },
+            ],
+            Y = new() { Min = -20, Max = 80 },
+        };
+    }
+
+    private static readonly (string Option, ChartDefinition Chart)[] Charts =
+    [
+        ("Little noise", Fitted(3)),
+        ("Some noise", Fitted(12)),
+        ("Mostly noise", Fitted(28)),
+    ];
+}

@@ -1,0 +1,27 @@
+<div class="grid gap-6 sm:grid-cols-2">
+    @foreach (var (option, chart) in Charts)
+    {
+        <div>
+            <p class="mb-2 text-center font-mono text-xs">@option</p>
+            <KlyPlot Definition="chart" AriaLabel="@option" Width="400" Height="180" />
+        </div>
+    }
+</div>
+
+@code {
+    private static readonly double[] Times = Enumerable.Range(1, 200).Select(i => 140 + 55 * Math.Sin(i * 1.3) + 40 * Math.Sin(i * 2.9)).ToArray();
+
+    private static ChartDefinition Spread(double? bandwidth, int points = 100) => new()
+    {
+        Marks = [Mark.AreaY(ChartTransform.Density(Times, points, bandwidth), p => p.X, p => p.Y)],
+        Y = new() { Visible = false, Grid = false },
+    };
+
+    private static readonly (string Option, ChartDefinition Chart)[] Charts =
+    [
+        ("bandwidth = null", Spread(null)),
+        ("bandwidth = 4", Spread(4)),
+        ("bandwidth = 60", Spread(60)),
+        ("points = 8", Spread(null, 8)),
+    ];
+}

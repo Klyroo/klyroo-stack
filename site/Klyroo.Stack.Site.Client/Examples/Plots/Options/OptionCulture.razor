@@ -1,0 +1,21 @@
+@using System.Globalization
+<div class="grid gap-6 sm:grid-cols-3">
+    @foreach (var name in new[] { "en-US", "fr-FR", "ja-JP" })
+    {
+        <div>
+            <p class="mb-2 text-center font-mono text-xs">@name</p>
+            <KlyPlot Definition="Chart" AriaLabel="@($"Sales in the culture {name}")" Width="280" Height="180" Culture="CultureInfo.GetCultureInfo(name)" />
+        </div>
+    }
+</div>
+
+@code {
+    private static readonly (DateTime Month, double Sales)[] Rows = [(new(2026, 1, 1), 4200), (new(2026, 2, 1), 5500), (new(2026, 3, 1), 4800), (new(2026, 4, 1), 7100)];
+
+    private static readonly ChartDefinition Chart = new()
+    {
+        Marks = [Mark.LineY(Rows, r => r.Month, r => r.Sales) with { Points = true }],
+        X = new() { Format = "MMM" },
+        Y = new() { Format = "C0" },
+    };
+}

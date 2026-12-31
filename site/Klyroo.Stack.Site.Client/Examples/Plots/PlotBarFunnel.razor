@@ -9,7 +9,7 @@
         Marks =
         [
             Mark.BarX(Steps, s => s.People / 2.0, s => s.Step) with { From = s => -s.People / 2.0, Radius = 4, Focusable = false },
-            Mark.Text(Steps, _ => 0, s => s.Step, s => s.People.ToString("N0")) with { Strong = true, Color = "background", Dy = 4 },
+            Mark.Text(Steps, _ => 0, s => s.Step, s => s.People.ToString("N0")) with { Strong = true, Over = "chart-1" },
         ],
         X = new() { Visible = false, Grid = false },
         Y = new() { Padding = 0.12 },

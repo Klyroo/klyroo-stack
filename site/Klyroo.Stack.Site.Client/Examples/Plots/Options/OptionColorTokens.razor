@@ -1,0 +1,23 @@
+<KlyPlot Definition="_chart" AriaLabel="The colors of the theme" Width="720" Height="230" />
+
+@code {
+    private static readonly string[] Names = ["chart-1", "chart-2", "chart-3", "chart-4", "chart-5", "chart-6", "primary", "secondary", "success", "info", "warning", "error", "neutral"];
+
+    private static IEnumerable<ChartNode> Draw(ChartFrame frame) => Names.SelectMany((name, i) =>
+    {
+        var (x, width) = (frame.X(name)!.Value, frame.BandWidth);
+        ChartColor color = name;
+        return new ChartNode[]
+        {
+            new ChartRectNode(x - width / 2, frame.Top, width, 90, 6) { Style = new() { Fill = color } },
+            new ChartRectNode(x - width / 2, frame.Top + 98, width, 40, 6) { Style = new() { Fill = color.WithStrength(0.3) } },
+        };
+    });
+
+    private readonly ChartDefinition _chart = new()
+    {
+        Marks = [Mark.Custom(Draw) with { XValues = [.. Names.Select(n => (ChartValue)n)], YValues = [0, 1] }],
+        X = new() { Scale = ChartScale.Band, Padding = 0.15 },
+        Y = new() { Visible = false, Grid = false },
+    };
+}

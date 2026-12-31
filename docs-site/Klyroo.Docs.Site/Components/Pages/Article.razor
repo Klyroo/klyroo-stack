@@ -71,6 +71,11 @@
                 </details>
             }
 
+            @if (_parts.Any(p => p.Kind is "plot" or "charts") && !_parts.Any(p => p.Kind == "charts" && p.Argument == Demos.ChartThemeBar))
+            {
+                @* Without the bar of themes, the charts of the page have the first one. *@
+                <KlyThemeStyle Scope="@("." + ChartThemes.All[0].Class)" Colors="ChartThemes.All[0].Colors" />
+            }
             <div class="markdown-body doc-body">
                 @foreach (var (html, kind, argument) in _parts)
                 {
@@ -96,7 +101,12 @@
                     }
                     else if (kind == "charts")
                     {
-                        <ChartCards Examples="PlotCatalog.Find(argument!)!.Examples" />
+                        var (family, view) = Demos.Charts(argument!);
+                        <ChartCards Examples="PlotCatalog.Find(family)!.Examples" ShowCode="view is null" Compact="view == Demos.CompactView" />
+                    }
+                    else if (kind == "plot")
+                    {
+                        <ChartFigure Example="PlotCatalog.Example(argument!)!" />
                     }
                 }
             </div>

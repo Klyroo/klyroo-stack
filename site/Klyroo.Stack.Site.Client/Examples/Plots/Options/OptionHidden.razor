@@ -1,0 +1,27 @@
+<div class="grid gap-6 sm:grid-cols-2">
+    @foreach (var (option, svg) in Files)
+    {
+        <div>
+            <p class="mb-2 text-center font-mono text-xs">@option</p>
+            @((MarkupString)svg)
+        </div>
+    }
+</div>
+
+@code {
+    private static readonly (string Month, string Region, double Sales)[] Rows = [("Jan", "North", 42), ("Jan", "South", 30), ("Feb", "North", 55), ("Feb", "South", 37), ("Mar", "North", 48), ("Mar", "South", 45)];
+
+    private static readonly ChartDefinition Chart = new()
+    {
+        Marks = [Mark.BarY(Rows, r => r.Month, r => r.Sales) with { ColorBy = r => r.Region }],
+        Y = new() { Label = "Sales" },
+    };
+
+    private static string Write(params string[] hidden) => ChartSvg.Write(Chart.Render(400, 200, new() { HiddenSeries = hidden }), title: "Sales by region");
+
+    private static readonly (string Option, string Svg)[] Files =
+    [
+        ("HiddenSeries = []", Write()),
+        ("HiddenSeries = [North]", Write("North")),
+    ];
+}
