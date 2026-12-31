@@ -137,7 +137,18 @@ public static class PlotCatalog
             Of<PlotLog>("Log scale", "Each step multiplies the value: growth over several orders of magnitude."),
             Of<PlotSymlog>("Symlog scale", "Large and small values of both signs on one axis."),
             Of<PlotSqrt>("Square root scale", "Spreads the small values out without losing zero."),
+            Of<PlotSecondAxis>("Two units", "A second axis on the right, for a measure in another unit."),
             Of<PlotLongLabels>("Long labels", "Names that do not fit side by side are tilted, and the longest ones shortened. They never overlap."),
+        ]),
+        new("panels",
+        [
+            Of<PlotFacets>("Small multiples", "One panel per value of a field, on the same scales, with the goal in each one."),
+        ]),
+        new("interaction",
+        [
+            Of<PlotZoom>("Zoom", "A year of prices opened on three months. The wheel, a drag, two fingers, the keys and the buttons zoom in an interactive page: here the code runs on no server."),
+            Of<PlotBrush>("Selection", "A drag over the dots selects some, and your code gets the bounds in the units of the data. It needs an interactive page."),
+            Of<PlotOverview>("Overview and detail", "The selection of the small chart is what the large one shows. It needs an interactive page."),
         ]),
         new("annotations",
         [

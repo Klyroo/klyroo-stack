@@ -18,10 +18,12 @@ public static class PlaygroundServices
         {
             o.Images.AddLocal(ImageEndpoint, makeDefault: true);
         });
-        // The guides that the checklist example lists. The other guides of the site are started from their component.
+        // The guides that the checklist example lists, and the beacons of the beacon example. The other guides of the site are started from their component.
         services.AddKlyrooGuides(g =>
         {
             foreach (var guide in Examples.GuideDemo.All) g.Add(guide);
+            g.AddBeacon(new("example-export") { Target = "beacon-export", Title = "New: export to Excel", Text = "The file keeps your filters." });
+            g.AddBeacon(new("example-share") { Target = "beacon-share", Title = "Share a list", Text = "A link opens the list as you see it." });
         });
         // The streaming chat of the agent-chat page (an add-on: Klyroo.Stack does not register it). Its model is given by the example itself.
         services.AddKlyrooAgentChat();

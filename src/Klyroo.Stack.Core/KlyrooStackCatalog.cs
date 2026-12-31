@@ -200,11 +200,12 @@ public static class KlyrooStackCatalog
             UiPackage: "Klyroo.Guides",
             TemplateShortName: "klyroo-saas",
             SkillPath: "klyroo-guides/skills/klyroo-guides/SKILL.md",
-            Summary: "In-app guides: step-by-step tours that point at any element of the page, across pages, steps that wait for a click or a saved record, automatic starts, a getting started checklist and progress per user.",
-            KeyComponents: ["Guide", "GuideStep", "GuideService", "GuideCatalog", "IGuideProgressStore", "KlyGuideProvider", "KlyGuideChecklist"],
+            Summary: "In-app guides: step-by-step tours that point at any element of the page, across pages, steps that wait for a click or a saved record, questions that branch, automatic starts, beacons on what is new, a getting started checklist and progress per user.",
+            KeyComponents: ["Guide", "GuideStep", "GuideService", "GuideCatalog", "IGuideProgressStore", "KlyGuideProvider", "KlyGuideChecklist", "GuideBeacon", "KlyGuideBeacons"],
             AccentHex: "#84cc16",
             LandingPagePath: "/guides",
-            InMetaPackage: true),
+            InMetaPackage: true,
+            MauiPackage: "Klyroo.Guides.Maui"),
 
         new(
             Id: "klyroo-agent",

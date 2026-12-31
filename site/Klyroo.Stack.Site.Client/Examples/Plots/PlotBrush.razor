@@ -1,0 +1,16 @@
+<KlyPlot Definition="_chart" @bind-Brush="_brush" AriaLabel="Weight and consumption" Width="420" Height="260" />
+<p class="mt-2 text-center text-sm">@Cars.Count(c => _brush is null || (_brush.X!.Contains(c.Weight) && _brush.Y!.Contains(c.Litres))) of @Cars.Length cars</p>
+
+@code {
+    private static readonly (double Weight, double Litres)[] Cars = [.. Enumerable.Range(0, 60).Select(i => (0.9 + i * 7 % 61 / 40.0, 4 + i * 7 % 61 / 12.0 + i * 13 % 11 / 5.0))];
+
+    private ChartBrush? _brush;
+
+    private readonly ChartDefinition _chart = new()
+    {
+        Marks = [Mark.Dot(Cars, c => c.Weight, c => c.Litres)],
+        X = new() { Label = "Weight (t)" },
+        Y = new() { Label = "Litres per 100 km" },
+        Brush = ChartAxes.XY,
+    };
+}

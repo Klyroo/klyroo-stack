@@ -1,6 +1,6 @@
 # Components
 
-182 components in 9 libraries. A card opens the page of the component on the site of its library, with the live examples above their code, then its parameters, events and slots. Each library also has its own index: [Klyroo.UI](https://ui.klyroo.xyz/components/), [Klyroo.Table](https://table.klyroo.xyz/components/), [Klyroo.Form](https://form.klyroo.xyz/components/), [Klyroo.Dashboard](https://dashboard.klyroo.xyz/components/), [Klyroo.Display](https://display.klyroo.xyz/components/), [Klyroo.Spreadsheet](https://spreadsheet.klyroo.xyz/components/), [Klyroo.Charts](https://charts.klyroo.xyz/components/), [Klyroo.Guides](https://guides.klyroo.xyz/components/), [Klyroo.Agent](https://agent.klyroo.xyz/components/).
+183 components in 9 libraries. A card opens the page of the component on the site of its library, with the live examples above their code, then its parameters, events and slots. Each library also has its own index: [Klyroo.UI](https://ui.klyroo.xyz/components/), [Klyroo.Table](https://table.klyroo.xyz/components/), [Klyroo.Form](https://form.klyroo.xyz/components/), [Klyroo.Dashboard](https://dashboard.klyroo.xyz/components/), [Klyroo.Display](https://display.klyroo.xyz/components/), [Klyroo.Spreadsheet](https://spreadsheet.klyroo.xyz/components/), [Klyroo.Charts](https://charts.klyroo.xyz/components/), [Klyroo.Guides](https://guides.klyroo.xyz/components/), [Klyroo.Agent](https://agent.klyroo.xyz/components/).
 
 ## Klyroo.UI: Elements
 
@@ -417,6 +417,8 @@
   Draws the step of the guide that runs: the page is dark except for the target, and a card explains it.
 - [GuideChecklist](https://guides.klyroo.xyz/components/guide-checklist/)\
   A getting started card: the guides of the app with what is done, a progress bar and a button to start, continue or see each one again.
+- [GuideBeacons](https://guides.klyroo.xyz/components/guide-beacons/)\
+  A dot on what is new, that opens a text or starts a guide.
 
 ## Klyroo.Agent
 

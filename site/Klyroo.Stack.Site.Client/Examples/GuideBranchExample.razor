@@ -1,0 +1,37 @@
+@inject GuideService Guides
+
+<div class="grid w-full max-w-md gap-4">
+    <div class="grid gap-2 sm:grid-cols-2">
+        <KlyButton Label="Import a file" Variant="KlyButtonVariant.Outline" data-guide="branch-file" />
+        <KlyButton Label="Connect a tool" Variant="KlyButtonVariant.Outline" data-guide="branch-tool" />
+    </div>
+    <ul class="m-0 grid list-none gap-1 p-0 text-sm" data-guide="branch-list">
+        <li>Ada Lovelace</li>
+        <li>Alan Turing</li>
+    </ul>
+    <KlyButton Label="Bring my contacts" OnClick="@(() => Guides.StartAsync(_guide))" />
+</div>
+
+@code {
+    private static readonly Guide _guide = new("contacts-import")
+    {
+        Title = "Bring your contacts",
+        Steps =
+        [
+            new("source")
+            {
+                Title = "Where are your contacts?",
+                Choices =
+                [
+                    new("file") { Label = "In a spreadsheet", NextStepId = "upload" },
+                    new("tool") { Label = "In another tool", NextStepId = "connect" },
+                    new("none") { Label = "I start from nothing", NextStepId = Guide.End },
+                ],
+            },
+            // Next jumps over the other branch, and Back returns to the question.
+            new("connect") { Title = "Choose the tool", Target = "branch-tool", NextStepId = "review" },
+            new("upload") { Title = "Drop the file here", Target = "branch-file" },
+            new("review") { Title = "Check the list", Target = "branch-list", Placement = GuidePlacement.Top },
+        ],
+    };
+}

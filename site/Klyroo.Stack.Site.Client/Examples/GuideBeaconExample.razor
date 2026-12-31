@@ -1,0 +1,21 @@
+@inject GuideService Guides
+
+@* The layout of this site mounts one KlyGuideBeacons, and the beacons are added in AddKlyrooGuides:
+
+   .AddBeacon(new("example-export") { Target = "beacon-export", Title = "New: export to Excel", Text = "The file keeps your filters." })
+   .AddBeacon(new("example-share") { Target = "beacon-share", Title = "Share a list", Text = "A link opens the list as you see it." }) *@
+<div class="grid w-full max-w-md gap-4">
+    <div class="flex flex-wrap gap-6">
+        <KlyButton Label="Export" Variant="KlyButtonVariant.Outline" data-guide="beacon-export" />
+        <KlyButton Label="Share" Variant="KlyButtonVariant.Outline" data-guide="beacon-share" />
+    </div>
+    <KlyButton Label="Show the beacons again" Variant="KlyButtonVariant.Ghost" OnClick="ResetAsync" />
+</div>
+
+@code {
+    private async Task ResetAsync()
+    {
+        await Guides.ResetBeaconAsync("example-export");
+        await Guides.ResetBeaconAsync("example-share");
+    }
+}

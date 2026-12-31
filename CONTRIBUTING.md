@@ -85,7 +85,7 @@ flowchart TB
     end
     UI["Klyroo.UI<br/>(klyroo-ui)"]
     UIMaui["Klyroo.UI.Maui<br/>(klyroo-ui)"]
-    Maui["Klyroo.Table.Maui, Form.Maui, Charts.Maui, Dashboard.Maui,<br/>Display.Maui, Spreadsheet.Maui"]
+    Maui["Klyroo.Table.Maui, Form.Maui, Charts.Maui, Dashboard.Maui,<br/>Display.Maui, Spreadsheet.Maui, Guides.Maui"]
     Hotkey["Klyroo.Hotkey<br/>(klyroo-hotkey)"]
 
     Stack --> StackCore

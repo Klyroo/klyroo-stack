@@ -15,7 +15,7 @@ The format is based on [Keep a Changelog](https://keepachangelog.com/en/1.1.0/),
 - [Klyroo.Guides](https://github.com/Klyroo/klyroo-guides), product tours and getting started checklists, joins the hub: `AddKlyrooStack()` registers it, `Klyroo.Stack.Core` references `Klyroo.Guides.Core`, `klyroo-stack.css` covers its components, the catalog and the MCP server know it, and it has a playground page, a documentation site and a page on the hub site. Mount `<KlyGuideProvider />` in the layout and add your guides with `AddKlyrooGuides(g => g.Add(...))`.
 - [Klyroo.DB](https://github.com/klyroo/klyroo-db), a client database with live LINQ queries, joins the hub: `Klyroo.Stack` references it and `Klyroo.Stack.Core` references `Klyroo.DB.Core`, the catalog and the MCP server know it, and it has a playground page, a documentation site and a page on the hub site. Your database is a class of your app, so `AddKlyrooStack()` does not register it: call `AddKlyrooDB<AppDb>()` ([the guide](docs/guides.md#keep-live-data-on-the-client)). `Klyroo.DB.Sqlite`, the offline storage for .NET MAUI and desktop apps, stays a package to add.
 - [Klyroo.Charts](https://github.com/klyroo/klyroo-charts) joins the family: `Klyroo.Stack` and `Klyroo.Stack.Core` reference it, `AddKlyrooStack()` registers it, `klyroo-stack.css` holds its styles, and the catalog, the MCP server, the documentation sites and the release scripts know it, and it has a page in the playground.
-- [charts.klyroo.xyz](https://charts.klyroo.xyz/examples/) has a gallery: 68 charts with their code, in eight themes, light and dark, with the C# of the theme. Its home page shows nine of them, its [documentation](https://charts.klyroo.xyz/documentation/) opens on all of them, and 96 more examples draw every option of the marks and of the chart beside its other values.
+- [charts.klyroo.xyz](https://charts.klyroo.xyz/examples/) has a gallery: 73 charts with their code, in eight themes, light and dark, with the C# of the theme. Its home page shows nine of them, its [documentation](https://charts.klyroo.xyz/documentation/) opens on all of them, and 96 more examples draw every option of the marks and of the chart beside its other values.
 - A Markdown page of a documentation site can draw a chart above the code of a guide (`plot="PlotLine"` in the info string of a fence), and a family of charts with their names only (`charts="lines" view="compact"`).
 - The dashboard charts page shows `KlyDashboardPlot`, the block that draws any chart of Klyroo.Charts.
 - A versioning policy, [Versioning and migration](docs/versioning.md): what the version number promises from `1.0.0`, how an API is removed, and what to change when you upgrade.
@@ -28,6 +28,8 @@ The format is based on [Keep a Changelog](https://keepachangelog.com/en/1.1.0/),
 - Cloudflare Web Analytics, without cookies, on every documentation site and the playground.
 
 - [Migrate to 0.2.0-preview](docs/versioning.md#migrate-to-020-preview): what to change in an app that uses UI, Query, Table, Form or the UI chart, with the code before and after.
+
+- Examples and option pages for the second axis, panels, zoom and selection of Klyroo.Charts, and for the questions, dialogs and beacons of Klyroo.Guides. The catalog names `Klyroo.Guides.Maui`.
 
 ### Changed
 

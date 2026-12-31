@@ -1,0 +1,30 @@
+<div class="grid gap-6 sm:grid-cols-2">
+    <div>
+        <p class="mb-2 text-center font-mono text-xs">Viewport = null</p>
+        <KlyPlot Definition="Chart" AriaLabel="Every week" Width="400" Height="230" />
+    </div>
+    <div>
+        <p class="mb-2 text-center font-mono text-xs">Viewport = weeks 20 to 30</p>
+        <KlyPlot Definition="Chart" Viewport="Weeks" AriaLabel="Weeks 20 to 30" Width="400" Height="230" />
+    </div>
+    <div>
+        <p class="mb-2 text-center font-mono text-xs">ZoomControls = false</p>
+        <KlyPlot Definition="Chart" Viewport="Weeks" ViewportChanged="v => _shown = v" ZoomControls="false" AriaLabel="Without the buttons" Width="400" Height="230" />
+    </div>
+    <div>
+        <p class="mb-2 text-center font-mono text-xs">BrushChanged</p>
+        <KlyPlot Definition="Selectable" BrushChanged="b => _picked = b" AriaLabel="Draw over the weeks" Width="400" Height="230" />
+        <p class="mt-2 text-center text-sm">@(_picked?.X is { } range ? Rows.Count(r => range.Contains(r.Week)) + " weeks" : "Nothing selected")</p>
+    </div>
+</div>
+
+@code {
+    private static readonly (int Week, double Orders)[] Rows = [.. Enumerable.Range(1, 52).Select(w => (w, 40 + 14 * Math.Sin(w * 0.35) + w * 0.4))];
+
+    private static readonly ChartDefinition Chart = new() { Marks = [Mark.LineY(Rows, r => r.Week, r => r.Orders)], Zoom = ChartAxes.X };
+    private static readonly ChartDefinition Selectable = new() { Marks = [Mark.LineY(Rows, r => r.Week, r => r.Orders)], Brush = ChartAxes.X };
+    private static readonly ChartViewport Weeks = new() { X = new(20, 30) };
+
+    private ChartViewport? _shown;
+    private ChartBrush? _picked;
+}
