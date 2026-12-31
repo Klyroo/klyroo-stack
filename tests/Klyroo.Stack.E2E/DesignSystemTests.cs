@@ -100,7 +100,7 @@ public class DesignSystemTests(PlaygroundServer server) : PlaygroundTest(server)
     public async Task A_subtree_override_of_the_primary_color_reaches_the_chart_series_inside_it()
     {
         await Open("ssr", "chart");
-        var series = Page.GetByTestId("chart-line").Locator("g[data-series][data-color='chart-1']").First;
+        var series = Page.GetByTestId("chart-line").Locator("[data-mark] [data-color='chart-1']").First;
         Assert.Equal("#ffd23f", await series.EvaluateAsync<string>("e => getComputedStyle(e).getPropertyValue('--kly-color').trim()"));
 
         // The chart tokens are not fixed on :root: the series resolve --klyroo-primary at their own element.

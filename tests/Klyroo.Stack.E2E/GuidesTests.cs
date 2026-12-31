@@ -118,7 +118,7 @@ public class GuidesTests(PlaygroundServer server) : PlaygroundTest(server)
         await ExpectStep("Name the customer and save");
         await ExpectAround("action-form");
 
-        await Page.GetByLabel("Name of the customer").FillAsync("Ada");
+        await Target("action-form").GetByLabel("Name of the customer").FillAsync("Ada");
         await Target("action-form").GetByRole(AriaRole.Button, new() { Name = "Save", Exact = true }).ClickAsync();
         await Assertions.Expect(Guide).ToHaveCountAsync(0);
         await Assertions.Expect(Page.GetByText("Ada is saved.")).ToBeVisibleAsync();
