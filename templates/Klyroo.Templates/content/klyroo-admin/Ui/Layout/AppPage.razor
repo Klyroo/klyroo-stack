@@ -1,12 +1,16 @@
-@* A page of the app: a panel with the navbar (the sidebar toggle below lg, the title, the actions of the page, the color mode) over a scrolling body. *@
+@* A page of the app: a panel with the navbar (the sidebar toggle below lg, the title, the actions of the page, whether the changes are saved, the color mode) over a scrolling body. *@
 <KlyDashboardPanel>
     <Header>
-        <KlyDashboardNavbar Title="@Title">
+        <KlyDashboardNavbar Title="@Title" Class="app-navbar">
             <Leading>
                 <KlyDashboardSidebarCollapse />
             </Leading>
             <Right>
-                @Actions
+                @if (Actions is not null)
+                {
+                    <div class="app-actions">@Actions</div>
+                }
+                <SyncStatus />
                 <KlyColorModeButton />
             </Right>
         </KlyDashboardNavbar>

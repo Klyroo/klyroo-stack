@@ -172,9 +172,9 @@ fi
 smoke SaasServer . "" accounts usage
 smoke SaasWasm SaasWasm "" accounts usage
 smoke SaasAuto SaasAuto "" accounts usage
-smoke AdminServer . "" customers import
-smoke AdminWasm AdminWasm "" customers import
-smoke AdminAuto AdminAuto "" customers import
+smoke AdminServer . "" reports customers orders import assistant developers data
+smoke AdminWasm AdminWasm "" reports customers orders import assistant developers data
+smoke AdminAuto AdminAuto "" reports customers orders import assistant developers data
 
 echo "::group::publish Worker with NativeAOT"
 rid="$(dotnet --info | sed -n 's/^ *RID: *//p' | head -n 1)"

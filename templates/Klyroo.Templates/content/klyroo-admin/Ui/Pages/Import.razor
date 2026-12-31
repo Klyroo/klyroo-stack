@@ -1,7 +1,6 @@
 @page "/import"
-@inject CustomerStore Store
+@inherits DataPage
 @inject FilePreviewService Preview
-@inject IKlyToastService Toasts
 
 <PageTitle>Import - @AppInfo.Name</PageTitle>
 
@@ -11,7 +10,7 @@
         <KlyButton Label="Try a sample file" Variant="KlyButtonVariant.Outline" OnClick="LoadSample" />
     </Actions>
     <ChildContent>
-        <p class="page-lead">Choose or drop a CSV, TSV or Excel file, or paste rows copied from a spreadsheet. The columns are matched by their header, and every row is checked before anything is imported.</p>
+        <p class="page-lead">Choose or drop a CSV, TSV or Excel file, or paste rows copied from a spreadsheet. The columns are matched by their header, and every row is checked before anything is imported. The import is all or nothing.</p>
         <KlySpreadsheetImport Importer="_importer" Title="Customers" />
     </ChildContent>
 </AppPage>
@@ -28,6 +27,7 @@
     }
 
     private SpreadsheetImporter<CustomerRow> _importer = default!;
+    private readonly List<Guid> _imported = [];
 
     private const string Sample =
         "Name,Contact,Region,Tier,Annual revenue\n" +
@@ -39,6 +39,7 @@
 
     protected override void OnInitialized()
     {
+        base.OnInitialized();
         _importer = new SpreadsheetImporter<CustomerRow>(SpreadsheetSchema.For<CustomerRow>(s =>
         {
             s.Key = "customers";
@@ -51,22 +52,24 @@
                 new SpreadsheetOption<string?>("Americas", "Americas", ["US", "LATAM"]),
                 new SpreadsheetOption<string?>("APAC", "APAC", ["Asia"]),
             ]));
-            s.Column(r => r.Tier, c => c.Label("Tier").Default("Standard").Example("Plus").Options(CustomerStore.Tiers.Select(t => new SpreadsheetOption<string?>(t, t))));
+            s.Column(r => r.Tier, c => c.Label("Tier").Default("Standard").Example("Plus").Options(Choices.Tiers.Select(t => new SpreadsheetOption<string?>(t, t))));
             s.Column(r => r.Arr, c => c.Label("Annual revenue").Required().Example("48000").Rule(SpreadsheetRule.Min(0m)));
             s.RowKey(name);
             s.OnSubmit = SaveAsync;
+            // When a later batch fails or the user cancels, the rows that were saved already are removed: the file is imported whole, or not at all.
+            s.OnRollbackAsync = (_, _) => Db.Customers.DeleteRange(_imported).Persisted;
         }));
     }
 
-    // Receives the importable rows, in batches. Persist them here; return the rows your server refused, or null.
+    // Receives the importable rows, in batches. Returns the rows your server refused, or null.
     private async Task<IReadOnlyList<SpreadsheetRejectedRow>?> SaveAsync(IReadOnlyList<SpreadsheetRow<CustomerRow>> rows)
     {
-        foreach (var row in rows)
-        {
-            var customer = row.Value;
-            Store.Add(customer.Name, customer.Contact, customer.Region, customer.Tier, customer.Arr);
-        }
-        await Toasts.Add(new KlyToast { Title = "Customers imported", Description = $"{rows.Count} added to the list.", Color = KlyColor.Success });
+        var customers = rows.Select(row => new Customer(Guid.NewGuid(), row.Value.Name, row.Value.Region, row.Value.Tier, row.Value.Arr, 75,
+            DateOnly.FromDateTime(DateTime.Today), row.Value.Contact)).ToList();
+        _imported.AddRange(customers.Select(c => c.Id));
+        // Persisted ends when the API answered, and throws when it refused: the import stops, and says why.
+        await Db.Customers.InsertRange(customers).Persisted;
+        await DoneAsync("Customers imported", $"{rows.Count} added to the list.");
         return null;
     }
 

@@ -1,0 +1,51 @@
+@* Says whether the changes of the user reached the server, and opens the page that shows the data. *@
+@implements IDisposable
+@inject BackOfficeDb Db
+@inject SampleApi Api
+
+<KlyButton Href="data" Variant="KlyButtonVariant.Ghost" Color="@Color" Label="@Text" Size="KlySize.Sm" data-guide="sync">
+    <LeadingIcon>
+        @if (!Api.Online)
+        {
+            @KlyIcons.Named("lucide:cloud-off")
+        }
+        else if (Waiting > 0)
+        {
+            @KlyIcons.Named("lucide:cloud-upload")
+        }
+        else
+        {
+            @KlyIcons.Named("lucide:cloud-check")
+        }
+    </LeadingIcon>
+</KlyButton>
+
+@code {
+    private int Waiting => Db.PendingTransactions.Count;
+
+    private KlyColor Color => Api.Online && Waiting == 0 ? KlyColor.Neutral : KlyColor.Warning;
+
+    private string Text => (Api.Online, Waiting) switch
+    {
+        (true, 0) => "Saved",
+        (true, _) => $"{Waiting} waiting",
+        (false, 0) => "Offline",
+        _ => $"Offline, {Waiting} waiting",
+    };
+
+    protected override void OnInitialized()
+    {
+        Db.PendingTransactionsChanged += OnPending;
+        Api.Changed += Redraw;
+    }
+
+    private void OnPending(object? sender, EventArgs e) => Redraw();
+
+    private void Redraw() => _ = InvokeAsync(StateHasChanged);
+
+    public void Dispose()
+    {
+        Db.PendingTransactionsChanged -= OnPending;
+        Api.Changed -= Redraw;
+    }
+}

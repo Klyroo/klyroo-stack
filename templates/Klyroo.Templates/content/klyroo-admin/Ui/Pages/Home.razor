@@ -1,91 +1,114 @@
 @page "/"
-@implements IDisposable
-@inject CustomerStore Store
-@inject DashboardPersistence Persistence
+@inherits DataPage
+@inject NavigationManager Navigation
 
 <PageTitle>Dashboard - @AppInfo.Name</PageTitle>
 
 <AppPage Title="Dashboard">
     @* KlyDashboardPage draws the description, the refresh button and the filter pills of the controller, under the navbar of AppPage. *@
-    <KlyDashboardPage Dashboard="_dashboard" Description="Customers and recurring revenue. Sample data, held in memory.">
-        <KlyDashboardGrid Freshness="true">
-            <KlyDashboardStat Source="_summary" Label="Customers" Span="3" Format="DashboardFormatPreset.Integer"
-                              Value="_summary.Data?.Customers" Compare="_summary.Data?.PreviousCustomers" />
-            <KlyDashboardStat Source="_summary" Label="Annual revenue" Span="3" Format="DashboardFormatPreset.Compact"
-                              Value="_summary.Data?.Arr" Compare="_summary.Data?.PreviousArr"
-                              TextValue="@(_summary.Data is { } s ? Money.Compact(s.Arr) : null)" />
-            <KlyDashboardStat Source="_summary" Label="At risk" Span="3" Format="DashboardFormatPreset.Integer" InvertDelta
-                              Value="_summary.Data?.AtRisk" Compare="_summary.Data?.PreviousAtRisk" CompareMode="DashboardCompareMode.Difference"
-                              Caption="Customers with a health score under 50" />
-            <KlyDashboardGauge Source="_summary" Title="Average health" Span="3" Format="DashboardFormatPreset.Integer"
-                               Value="_summary.Data?.AverageHealth" Target="70" Caption="of 100" />
+    <KlyDashboardPage Dashboard="_dashboard" Description="@Description">
+        <KlyDashboardGrid>
+            <KlyDashboardStat Source="_report.Source" Label="Revenue" Span="3" Formatter="Money.Compact"
+                              Value="Data?.Revenue" Compare="Data?.PreviousRevenue" />
+            <KlyDashboardStat Source="_report.Source" Label="Orders" Span="3" Format="DashboardFormatPreset.Integer"
+                              Value="Data?.Orders" Compare="Data?.PreviousOrders" />
+            <KlyDashboardStat Source="_report.Source" Label="Customers at risk" Span="3" Format="DashboardFormatPreset.Integer"
+                              Value="Data?.AtRisk" Caption="@($"Health under {Choices.AtRisk}, of {Data?.Customers} customers")" />
+            <KlyDashboardStat Source="_report.Source" Label="Average health" Span="3" Format="DashboardFormatPreset.Integer"
+                              Value="Data?.AverageHealth" Goal="70" />
 
-            <KlyDashboardChart Source="_trend" Title="Annual recurring revenue" Subtitle="The last twelve months, from the customers that had signed" Span="8"
-                               Type="DashboardChartType.Line" Format="DashboardFormatPreset.Compact" ShowLegend="false" Height="240"
-                               Categories="_trend.Data?.Select(p => p.Month).ToList()"
-                               Series="@(_trend.Data is { } points ? new[] { new DashboardChartSeries("arr", "ARR", points.Select(p => p.Arr).ToList(), DashboardChartSeriesType.Line) } : null)" />
-            <KlyDashboardBars Source="_regions" Title="Revenue by region" Subtitle="All customers" Span="4" Format="DashboardFormatPreset.Compact"
-                              Items="_regions.Data?.Select(r => new DashboardBarItem(r.Region, r.Arr, Tag: r.Customers.ToString(), Meta: Money.Compact(r.Arr))).ToList()" />
+            @* Dragging over the chart selects a period, and with the keyboard too: every other block follows it. *@
+            <KlyDashboardPlot Source="_report.Source" Title="Revenue by week" Subtitle="Drag over the weeks to look at a period" Span="8" Height="260" Menu="true"
+                              Definition="_weekly" Brush="_brush" BrushChanged="SelectAsync" data-guide="revenue" />
+            <KlyDashboardBars Source="_report.Source" Title="Revenue by region" Subtitle="Select one to filter the page" Span="4" Formatter="Money.Compact"
+                              Items="_regions" OnSelect="ToggleRegion" />
 
-            <KlyDashboardTable Source="_top" Title="Biggest customers" Span="7" Menu="true" Columns="_topColumns"
-                               Rows="_top.Data" />
-            <KlyDashboardFeed Source="_activity" Title="Recent activity" Subtitle="The newest contracts" Span="5" GroupByDay="false"
-                              Items="_activity.Data?.Select(a => new DashboardFeedItem(a.Title, a.Time, a.Detail, a.Initials)).ToList()" />
+            <KlyDashboardTable Source="_report.Source" Title="Best customers" Subtitle="Select one to open it" Span="7" Menu="true" Columns="_columns" Rows="Data?.Top"
+                               OnRowClick="@((CustomerRevenue row) => Navigation.NavigateTo($"customers/{row.Id}"))" />
+            <KlyDashboardFeed Source="_report.Source" Title="Latest orders" Span="5" Items="_feed" />
         </KlyDashboardGrid>
     </KlyDashboardPage>
 </AppPage>
 
 @code {
     private readonly DashboardController _dashboard = new("admin-dashboard");
-    private DashboardResource<Summary> _summary = default!;
-    private DashboardResource<ArrPoint[]> _trend = default!;
-    private DashboardResource<RegionShare[]> _regions = default!;
-    private DashboardResource<TopCustomer[]> _top = default!;
-    private DashboardResource<ActivityEntry[]> _activity = default!;
-    private IDisposable? _persistence;
+    private DashboardFilterControl _region = default!;
+    private LiveReport<Overview> _report = default!;
+    private Period? _period;
+    private ChartBrush? _brush;
+
+    // What the blocks draw, built once per change of the numbers and not once per render.
+    private Overview? _drawn;
+    private ChartDefinition? _weekly;
+    private IReadOnlyList<DashboardBarItem>? _regions;
+    private IReadOnlyList<DashboardFeedItem>? _feed;
 
     // A column reads its value from the row with a delegate, so a renamed property is a compile error and not an empty cell.
-    private static readonly DashboardTableColumn<TopCustomer>[] _topColumns =
+    private static readonly DashboardTableColumn<CustomerRevenue>[] _columns =
     [
-        DashboardTableColumn.For<TopCustomer, string>("name", "Customer", c => c.Name, sortable: false),
-        DashboardTableColumn.For<TopCustomer, string>("region", "Region", c => c.Region),
-        DashboardTableColumn.For<TopCustomer, double>("arr", "Annual revenue", c => c.Arr, DashboardFormatPreset.Compact, DashboardTableColumnKind.Number),
-        DashboardTableColumn.For<TopCustomer, double>("health", "Health", c => c.Health, kind: DashboardTableColumnKind.Percent),
+        DashboardTableColumn.For<CustomerRevenue, string>("name", "Customer", c => c.Name),
+        DashboardTableColumn.For<CustomerRevenue, string>("region", "Region", c => c.Region),
+        DashboardTableColumn.For<CustomerRevenue, double>("revenue", "Revenue", c => c.Revenue, DashboardFormatPreset.Compact, DashboardTableColumnKind.Number),
+        DashboardTableColumn.For<CustomerRevenue, double>("health", "Health", c => c.Health, kind: DashboardTableColumnKind.Number),
     ];
 
-    protected override async Task OnInitializedAsync()
+    private Overview? Data => _report.Source.State == DashboardResourceState.Ready ? _report.Value : null;
+
+    private string Description => Data is not { } data ? "Revenue and customers"
+        : _period is null ? $"The last thirty days, {data.Period}, compared with the thirty before."
+        : $"{data.Period}, compared with the {data.Period.Days} days before.";
+
+    protected override void OnInitialized()
     {
-        // 1. The filters first: DashboardPersistence refuses handed-over data when the filters differ from the prerender's.
-        var region = _dashboard.AddFilter(new DashboardFilterControl(
-            "region", "Region",
-            items: [.. CustomerStore.Regions.Select(r => new DashboardOption(r, r))],
-            multiple: false,
-            placeholder: "All regions"));
-
-        // 2. The resources. Essential ones load first and in parallel, Background ones once those are done. The JsonTypeInfo of each lets the prerender
-        //    hand its data to the interactive render, so the numbers are loaded once and not twice.
-        _summary = _dashboard.RegisterResource(new DashboardResource<Summary>(
-            "summary", ct => Store.GetSummaryAsync(region.Value, ct), json: AppJson.Default.Summary));
-        _trend = _dashboard.RegisterResource(new DashboardResource<ArrPoint[]>(
-            "trend", ct => Store.GetArrTrendAsync(region.Value, ct), DashboardQueryStage.Background, json: AppJson.Default.ArrPointArray));
-        _regions = _dashboard.RegisterResource(new DashboardResource<RegionShare[]>(
-            "regions", ct => Store.GetRegionSharesAsync(region.Value, ct), DashboardQueryStage.Background, json: AppJson.Default.RegionShareArray));
-        _top = _dashboard.RegisterResource(new DashboardResource<TopCustomer[]>(
-            "top", ct => Store.GetTopCustomersAsync(region.Value, ct), DashboardQueryStage.Background, json: AppJson.Default.TopCustomerArray));
-        _activity = _dashboard.RegisterResource(new DashboardResource<ActivityEntry[]>(
-            "activity", ct => Store.GetActivityAsync(region.Value, ct), DashboardQueryStage.Background, json: AppJson.Default.ActivityEntryArray));
-
-        // 3. A filter does not reload anything on its own.
-        region.ChangedEvent += () => _ = _dashboard.RefreshAsync();
-
-        // 4. Attach after the resources and the filters, then LoadAsync: it keeps what the prerender handed over instead of loading again.
-        _persistence = Persistence.Attach(_dashboard, AppRender.Mode);
-        await _dashboard.LoadAsync();
+        base.OnInitialized();
+        _region = _dashboard.AddFilter(new DashboardFilterControl("region", "Region", items: [.. Choices.Regions.Select(r => new DashboardOption(r, r))], placeholder: "All regions"));
+        _report = new LiveReport<Overview>(Db, "overview", (customers, orders) => Overview.Of(customers, orders, _region.Value, _period));
+        // The dashboard follows the source: a customer edited on another page, or by a colleague, changes the numbers here with no request.
+        _dashboard.RegisterResource(_report.Source);
+        _region.ChangedEvent += _report.Invalidate;
+        _report.Source.Changed += OnReport;
+        Draw();
     }
 
-    public void Dispose()
+    private void OnReport() => _ = InvokeAsync(() =>
     {
-        _persistence?.Dispose();
-        _dashboard.Dispose();
+        Draw();
+        StateHasChanged();
+    });
+
+    private void Draw()
+    {
+        if (Data is not { } data || ReferenceEquals(data, _drawn)) return;
+        _drawn = data;
+        _weekly = new ChartDefinition
+        {
+            Marks = [Mark.AreaY(data.Weeks, w => w.Week, w => w.Revenue) with { Label = "Revenue" }, Mark.LineY(data.Weeks, w => w.Week, w => w.Revenue) with { Label = "Revenue" }],
+            Y = new() { Formatter = (value, _) => Money.Compact(value.Number) },
+            Brush = ChartAxes.X,
+            Legend = false,
+        };
+        _regions = [.. data.Regions.Select(r => new DashboardBarItem(r.Region, (double)r.Revenue, Tag: r.Orders == 1 ? "1 order" : $"{r.Orders} orders", Meta: Money.Compact((double)r.Revenue), Selected: r.Region == _region.Value))];
+        _feed = [.. data.Recent.Select(o => new DashboardFeedItem(o.Customer, new DateTimeOffset(o.Day.ToDateTime(TimeOnly.MinValue), TimeSpan.Zero), $"{Money.Format(o.Amount)}, order {o.Number}"))];
+    }
+
+    private void SelectAsync(ChartBrush? brush)
+    {
+        _brush = brush;
+        var weeks = brush?.X is { } range ? _drawn!.Weeks.Where(w => range.Contains(w.Week)).ToList() : [];
+        _period = weeks.Count == 0 ? null : new Period(weeks[0].Week, weeks[^1].Week.AddDays(6));
+        _report.Invalidate();
+    }
+
+    private void ToggleRegion(DashboardBarItem item) => _region.SetValues(_region.Value == item.Label ? [] : [item.Label]);
+
+    protected override void Dispose(bool disposing)
+    {
+        if (disposing)
+        {
+            _report.Source.Changed -= OnReport;
+            _report.Dispose();
+            _dashboard.Dispose();
+        }
+        base.Dispose(disposing);
     }
 }

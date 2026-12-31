@@ -178,3 +178,137 @@ h1:focus {
 .app-page > .page-lead {
   margin: 0;
 }
+
+/* The skeleton of a page whose rows are loading. */
+.skeleton-line {
+  height: 1.25rem;
+  width: 14rem;
+  max-width: 100%;
+}
+
+.skeleton-block {
+  height: 20rem;
+  width: 100%;
+}
+
+/* The tours, in the popover of the sidebar. */
+.tours {
+  width: 20rem;
+  max-width: calc(100vw - 2rem);
+}
+
+/* The assistant next to the form it fills in. The chat scrolls inside its own height. */
+.assistant {
+  display: grid;
+  gap: 1.5rem;
+  align-items: start;
+}
+
+.assistant-chat {
+  height: 34rem;
+  max-height: calc(100dvh - 12rem);
+  min-height: 20rem;
+}
+
+@media (min-width: 64rem) {
+  .assistant {
+    grid-template-columns: minmax(0, 3fr) minmax(0, 2fr);
+  }
+}
+
+.assistant-empty {
+  margin: auto;
+  font-size: 0.875rem;
+  color: var(--klyroo-text-muted);
+}
+
+.assistant-empty p {
+  margin: 0;
+}
+
+.assistant-empty ul {
+  margin: 0.5rem 0 0;
+  padding-inline-start: 1.25rem;
+  list-style: disc;
+}
+
+/* Short rows with something at the end of each. */
+.plain-list {
+  margin: 0;
+  padding: 0;
+  list-style: none;
+  font-size: 0.875rem;
+}
+
+.plain-list li {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 0.75rem;
+  min-height: 2.25rem;
+  border-bottom: 1px solid var(--klyroo-border);
+}
+
+.plain-list li:last-child {
+  border-bottom: 0;
+}
+
+.requests code {
+  overflow-wrap: anywhere;
+  font-family: ui-monospace, monospace;
+  font-size: 0.8125rem;
+}
+
+/* A dashboard inside a page of the app: the page has the background and the margins already. */
+.app-page > [data-slot="dashboard-page"] {
+  gap: 1.25rem;
+  background: none;
+}
+
+.app-page [data-slot="dashboard-header"],
+.app-page [data-slot="dashboard-toolbar"] {
+  align-items: center;
+  padding: 0;
+  border: 0;
+  background: none;
+}
+
+.app-page [data-slot="dashboard-description"] {
+  font-size: 0.875rem;
+}
+
+.app-page [data-slot="dashboard-toolbar"] {
+  align-items: flex-start;
+}
+
+.app-page [data-slot="dashboard-body"] {
+  padding: 0;
+}
+
+/* The buttons of the page, in the navbar. On a phone they have a line of their own under the title. */
+.app-actions {
+  display: flex;
+  align-items: center;
+  gap: 0.5rem;
+}
+
+@media (max-width: 39.99rem) {
+  .app-navbar:has(.app-actions) {
+    flex-wrap: wrap;
+    height: auto;
+    padding-block: 0.75rem;
+  }
+
+  .app-navbar:has(.app-actions) > [data-slot="right"] {
+    display: contents;
+  }
+
+  .app-navbar [data-guide="sync"] {
+    margin-inline-start: auto;
+  }
+
+  .app-actions {
+    flex-basis: 100%;
+    order: 1;
+  }
+}

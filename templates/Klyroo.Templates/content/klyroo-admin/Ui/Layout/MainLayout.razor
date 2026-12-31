@@ -1,4 +1,8 @@
 @inherits LayoutComponentBase
+@implements IDisposable
+@inject BackOfficeDb Db
+@inject IKlyToastService Toasts
+@inject GuideService Guides
 
 <KlyApp>
     <KlySkipLink />
@@ -16,17 +20,38 @@
                     </a>
                 </Header>
                 <ChildContent>
-                    <KlyNavigationMenu Items="_items" Orientation="KlyOrientation.Vertical" AriaLabel="Pages" />
+                    <div data-guide="search"><KlyDashboardSearchButton /></div>
+                    <KlyNavigationMenu Items="_business" Orientation="KlyOrientation.Vertical" AriaLabel="Business" />
+                    <KlySeparator />
+                    <KlyNavigationMenu Items="_workspace" Orientation="KlyOrientation.Vertical" AriaLabel="Workspace" />
                 </ChildContent>
+                <Footer>
+                    <KlyPopover AriaLabel="Guided tours" Placement="KlyPlacement.Top" @bind-Open="_toursOpen">
+                        <ChildContent>
+                            <KlyButton Label="Guided tours" Variant="KlyButtonVariant.Ghost" Color="KlyColor.Neutral" Block>
+                                <LeadingIcon>@KlyIcons.Named("lucide:compass")</LeadingIcon>
+                            </KlyButton>
+                        </ChildContent>
+                        <Content>
+                            <div class="tours"><KlyGuideChecklist Title="Guided tours" /></div>
+                        </Content>
+                    </KlyPopover>
+                </Footer>
             </KlyDashboardSidebar>
 
             @Body
         </KlyDashboardGroup>
     </KlyMain>
 
-    @* The overlays that the services open: FormService shows its forms here, FilePreviewService its previews. *@
+    <KlyDashboardSearch Groups="_commands" Placeholder="Find a page or a customer" />
+
+    @* Loads the rows again when the browser is back online, and sends the changes that waited. *@
+    <KlyDbConnection Db="Db" />
+
+    @* The overlays that the services open: FormService shows its forms here, FilePreviewService its previews, GuideService its steps. *@
     <KlyFormProvider />
     <KlyFilePreviewProvider />
+    <KlyGuideProvider />
 </KlyApp>
 
 <div id="blazor-error-ui" data-nosnippet>
@@ -36,10 +61,67 @@
 </div>
 
 @code {
-    private static readonly KlyNavigationItem[] _items =
+    private static readonly KlyNavigationItem[] _business =
     [
         new("Dashboard") { Href = "./", Exact = true, Icon = KlyIcons.Named("lucide:layout-dashboard") },
+        new("Reports") { Href = "reports", Icon = KlyIcons.Named("lucide:chart-column") },
         new("Customers") { Href = "customers", Icon = KlyIcons.Named("lucide:users") },
+        new("Orders") { Href = "orders", Icon = KlyIcons.Named("lucide:shopping-cart") },
         new("Import") { Href = "import", Icon = KlyIcons.Named("lucide:file-up") },
     ];
+
+    private static readonly KlyNavigationItem[] _workspace =
+    [
+        new("Assistant") { Href = "assistant", Icon = KlyIcons.Named("lucide:bot") },
+        new("Developers") { Href = "developers", Icon = KlyIcons.Named("lucide:code") },
+        new("Local data") { Href = "data", Icon = KlyIcons.Named("lucide:database") },
+    ];
+
+    private LiveView<Customer>? _customers;
+    private IReadOnlyList<KlyCommandGroup> _commands = [];
+    private bool _toursOpen;
+
+    protected override void OnInitialized()
+    {
+        _customers = (from c in Db.Customers orderby c.Name select c).Observe();
+        _customers.Changed += OnCustomers;
+        Db.TransactionFailed += OnRefused;
+        Guides.Changed += CloseTours;
+        BuildCommands();
+    }
+
+    private void OnCustomers(object? sender, LiveViewChangedEventArgs<Customer> e) => _ = InvokeAsync(() =>
+    {
+        BuildCommands();
+        StateHasChanged();
+    });
+
+    private void BuildCommands() => _commands =
+    [
+        new("Pages", [.. _business.Concat(_workspace).Select(p => new KlyCommandItem { Label = p.Label, Href = p.Href, Icon = p.Icon })]),
+        new("Customers", [.. _customers!.Rows.Select(c => new KlyCommandItem { Label = c.Name, Description = c.Region, Keywords = c.Contact, Href = $"customers/{c.Id}" })]),
+    ];
+
+    // The write was undone already: the pages show the rows of the server again. The user has to know why.
+    private void OnRefused(object? sender, LiveTransaction transaction) => _ = InvokeAsync(async () => await Toasts.Add(new KlyToast
+    {
+        Title = "A change was undone",
+        Description = transaction.Error?.Message ?? "The server refused it.",
+        Color = KlyColor.Error,
+    }));
+
+    // A tour was started from the list: the list gives way to its first step.
+    private void CloseTours()
+    {
+        if (!_toursOpen || Guides.Current is null) return;
+        _toursOpen = false;
+        _ = InvokeAsync(StateHasChanged);
+    }
+
+    public void Dispose()
+    {
+        _customers?.Dispose();
+        Db.TransactionFailed -= OnRefused;
+        Guides.Changed -= CloseTours;
+    }
 }

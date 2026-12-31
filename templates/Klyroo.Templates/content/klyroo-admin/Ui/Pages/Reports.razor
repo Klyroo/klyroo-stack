@@ -1,0 +1,113 @@
+@page "/reports"
+@inherits DataPage
+@inject NavigationManager Navigation
+
+<PageTitle>Reports - @AppInfo.Name</PageTitle>
+
+<AppPage Title="Reports">
+    <KlyDashboardPage Dashboard="_dashboard" Description="Six months of orders. Each chart can show its numbers as a table and export them.">
+        <KlyDashboardGrid>
+            <KlyDashboardPlot Source="_report.Source" Title="Orders and revenue" Subtitle="By week, revenue on the right axis" Span="12" Height="280" Menu="true" Definition="Charts?.Weekly" LegendToggle="true" />
+            <KlyDashboardPlot Source="_report.Source" Title="Revenue by region" Subtitle="By month, on one scale" Span="12" Height="240" Menu="true" Definition="Charts?.Regions" />
+            <KlyDashboardPlot Source="_report.Source" Title="When the orders arrive" Subtitle="Orders by weekday and channel" Span="6" Height="280" Menu="true" Definition="Charts?.Weekdays" />
+            <KlyDashboardPlot Source="_report.Source" Title="Size of the orders" Subtitle="How many orders of each amount" Span="6" Height="280" Menu="true" Definition="Charts?.Sizes" />
+            <KlyDashboardPlot Source="_report.Source" Title="Health and annual revenue" Subtitle="Select a customer to open it" Span="12" Height="320" Menu="true" Definition="Charts?.Health"
+                              OnSelect="Open" />
+        </KlyDashboardGrid>
+    </KlyDashboardPage>
+</AppPage>
+
+@code {
+    private sealed record ReportCharts(ChartDefinition Weekly, ChartDefinition Regions, ChartDefinition Weekdays, ChartDefinition Sizes, ChartDefinition Health);
+
+    private sealed record MonthRevenue(DateOnly Month, string Region, decimal Revenue);
+
+    private sealed record Slot(string Day, string Channel, int Orders);
+
+    private static readonly DayOfWeek[] _days =
+        [DayOfWeek.Monday, DayOfWeek.Tuesday, DayOfWeek.Wednesday, DayOfWeek.Thursday, DayOfWeek.Friday, DayOfWeek.Saturday, DayOfWeek.Sunday];
+
+    private readonly DashboardController _dashboard = new("reports");
+    private LiveReport<ReportCharts> _report = default!;
+
+    private ReportCharts? Charts => _report.Source.State == DashboardResourceState.Ready ? _report.Value : null;
+
+    protected override void OnInitialized()
+    {
+        base.OnInitialized();
+        // The definitions are part of the report: they are built again when a row changes, and never by a render.
+        _report = new LiveReport<ReportCharts>(Db, "reports", Build);
+        _dashboard.RegisterResource(_report.Source);
+        _report.Source.Changed += Redraw;
+    }
+
+    private static ReportCharts Build(IReadOnlyList<Customer> customers, IReadOnlyList<Order> orders)
+    {
+        var weeks = Overview.Of(customers, orders, region: null, period: null).Weeks;
+        var regions = customers.ToDictionary(c => c.Id, c => c.Region);
+        var paid = orders.Where(o => o.Status != "Refunded" && regions.ContainsKey(o.CustomerId)).ToList();
+        var months = paid.GroupBy(o => (Month: new DateOnly(o.Day.Year, o.Day.Month, 1), Region: regions[o.CustomerId])).OrderBy(g => g.Key.Month)
+            .Select(g => new MonthRevenue(g.Key.Month, g.Key.Region, g.Sum(o => o.Amount))).ToList();
+        var names = System.Globalization.CultureInfo.CurrentCulture.DateTimeFormat;
+        var slots = _days.SelectMany(day => Choices.Channels.Select(channel => new Slot(names.GetAbbreviatedDayName(day), channel, paid.Count(o => o.Day.DayOfWeek == day && o.Channel == channel)))).ToList();
+        var money = new ChartAxis { Formatter = (value, _) => Money.Compact(value.Number) };
+
+        return new ReportCharts(
+            Weekly: new()
+            {
+                Marks =
+                [
+                    Mark.BarY(weeks, w => w.Week.ToString("MMM d"), w => w.Orders) with { Label = "Orders" },
+                    Mark.LineY(weeks, w => w.Week.ToString("MMM d"), w => w.Revenue) with { Label = "Revenue", Axis = ChartYAxis.Secondary },
+                ],
+                Y = new() { Label = "Orders" },
+                Y2 = money with { Label = "Revenue" },
+            },
+            Regions: new()
+            {
+                Marks = [Mark.BarY(months, m => m.Month.ToString("MMM"), m => m.Revenue) with { FacetBy = m => m.Region }],
+                Y = money,
+                Facet = new() { Columns = 3, Domain = [.. Choices.Regions.Select(r => (ChartValue)r)] },
+            },
+            Weekdays: new()
+            {
+                Marks = [Mark.Cell(slots, s => s.Day, s => s.Channel, s => s.Orders) with { ShowValue = true }],
+                Color = new() { Label = "Orders" },
+            },
+            Sizes: new()
+            {
+                Marks = [Mark.RectY(ChartTransform.Bin(paid, o => (double)o.Amount, 20), b => b.From, b => b.To, b => b.Count)],
+                X = money with { Label = "Amount" },
+                Y = new() { Label = "Orders" },
+            },
+            Health: new()
+            {
+                Marks =
+                [
+                    Mark.BandX(0, Choices.AtRisk, "At risk"),
+                    Mark.Dot(customers, c => c.Health, c => c.Arr) with { ColorBy = c => c.Tier, Detail = c => c.Name, Radius = 6 },
+                ],
+                X = new() { Label = "Health score", Min = 0, Max = 100 },
+                Y = money with { Label = "Annual revenue" },
+                Color = new() { Domain = [.. Choices.Tiers.Select(t => (ChartValue)t)] },
+            });
+    }
+
+    private void Open(ChartSelection selection)
+    {
+        if (selection.Row<Customer>() is { } customer) Navigation.NavigateTo($"customers/{customer.Id}");
+    }
+
+    private void Redraw() => _ = InvokeAsync(StateHasChanged);
+
+    protected override void Dispose(bool disposing)
+    {
+        if (disposing)
+        {
+            _report.Source.Changed -= Redraw;
+            _report.Dispose();
+            _dashboard.Dispose();
+        }
+        base.Dispose(disposing);
+    }
+}

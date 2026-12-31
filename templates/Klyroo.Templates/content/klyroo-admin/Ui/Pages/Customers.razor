@@ -1,9 +1,8 @@
 @page "/customers"
+@inherits DataPage
 @using System.Globalization
-@inject CustomerStore Store
 @inject FormService Forms
 @inject FilePreviewService Preview
-@inject IKlyToastService Toasts
 
 <PageTitle>Customers - @AppInfo.Name</PageTitle>
 
@@ -14,45 +13,56 @@
         </KlyButton>
     </Actions>
     <ChildContent>
-        <p class="page-lead">Search, filter and sort the customers, tick rows to act on several at once, and open a customer for the details.</p>
+        <p class="page-lead">Click a name or a revenue to change it in place, tick rows to act on several at once, and open a customer for the details.</p>
 
-        @* Items are rows in memory: the list searches, sorts and pages them itself. A new list instance (a new reference) makes it load again. *@
-        <KlyDataList TItem="Customer" Schema="CustomerSchema.Schema" Items="_customers" Label="Customers" Selectable="true">
-            <div class="list-layout">
-                <KlyDataListFilterPanel TItem="Customer" Description="Narrow the customers" />
-                <div class="stack-tight">
-                    <div class="toolbar">
-                        <div class="toolbar-grow"><KlyDataListSearch TItem="Customer" /></div>
-                        <KlyDataListResultCount TItem="Customer" />
+        <LoadState Status="_customers.Status" Error="_customers.Error" HasRows="_customers.Count > 0" OnRetry="@(() => Db.Customers.RefreshAsync())">
+            @* Items are the rows of a live query: a change gives a new list, and the table searches, sorts and pages it again. *@
+            <KlyDataList TItem="Customer" Schema="CustomerSchema.Schema" Items="_customers.Rows" Label="Customers" Selectable="true" PersistKey="customers">
+                <div class="list-layout" data-guide="customers">
+                    <KlyDataListFilterPanel TItem="Customer" Description="Narrow the customers" />
+                    <div class="stack-tight">
+                        <div class="toolbar">
+                            <div class="toolbar-grow"><KlyDataListSearch TItem="Customer" /></div>
+                            <KlyDataListResultCount TItem="Customer" />
+                        </div>
+                        <KlyDataListFilterTags TItem="Customer" ShowClear="true" />
+                        <KlyDataListSelectionActions TItem="Customer" Actions="_bulkActions" />
+                        <KlyDataListTable TItem="Customer" RowActions="_rowActions" EditMode="DataListEditMode.Cell" OnCellCommit="SaveCell">
+                            <KlyDataListColumn TItem="Customer" TValue="string" Property="@(c => c.Name)" Title="Customer" Required Editable="true" />
+                            <KlyDataListFieldColumn TItem="Customer" Field="region" Title="Region" />
+                            <KlyDataListTemplateColumn TItem="Customer" Key="health" Title="Health">
+                                <Template Context="customer">
+                                    <KlyBadge Label="@customer.Health.ToString()" Variant="KlyVariant.Soft" Color="StatusColors.OfHealth(customer.Health)" Size="KlySize.Sm" />
+                                </Template>
+                            </KlyDataListTemplateColumn>
+                            <KlyDataListColumn TItem="Customer" TValue="decimal" Property="@(c => c.Arr)" Title="Annual revenue (EUR)" Format="N0" Align="DataListAlign.End" Editable="true"
+                                               Summary="DataListSummaryKind.Sum" SummaryFormat="N0" />
+                            <KlyDataListTemplateColumn TItem="Customer" Key="sync" Title="Sync" Visible="@(Db.PendingTransactions.Count > 0)">
+                                <Template Context="customer">
+                                    @if (Db.Customers.IsPending(customer.Id))
+                                    {
+                                        <KlyBadge Label="Waiting" Variant="KlyVariant.Soft" Color="KlyColor.Warning" Size="KlySize.Sm" />
+                                    }
+                                </Template>
+                            </KlyDataListTemplateColumn>
+                        </KlyDataListTable>
+                        <KlyDataListPagination TItem="Customer" />
                     </div>
-                    <KlyDataListFilterTags TItem="Customer" ShowClear="true" />
-                    <KlyDataListSelectionActions TItem="Customer" Actions="_bulkActions" />
-                    <KlyDataListTable TItem="Customer" RowActions="_rowActions">
-                        <KlyDataListFieldColumn TItem="Customer" Field="name" Title="Customer" Required />
-                        <KlyDataListFieldColumn TItem="Customer" Field="region" Title="Region" />
-                        <KlyDataListTemplateColumn TItem="Customer" Key="health" Title="Health">
-                            <Template Context="customer">
-                                <KlyBadge Label="@customer.Health.ToString()" Variant="KlyVariant.Soft" Color="HealthColor(customer.Health)" Size="KlySize.Sm" />
-                            </Template>
-                        </KlyDataListTemplateColumn>
-                        <KlyDataListFieldColumn TItem="Customer" Field="arr" Title="Annual revenue (EUR)" Format="N0" Align="DataListAlign.End"
-                                           Summary="DataListSummaryKind.Sum" SummaryFormat="N0" />
-                    </KlyDataListTable>
-                    <KlyDataListPagination TItem="Customer" />
                 </div>
-            </div>
-        </KlyDataList>
+            </KlyDataList>
+        </LoadState>
     </ChildContent>
 </AppPage>
 
 @code {
-    private IReadOnlyList<Customer> _customers = [];
+    private LiveView<Customer> _customers = default!;
     private IReadOnlyList<DataListAction<Customer>> _bulkActions = [];
     private IReadOnlyList<DataListRowAction<Customer>> _rowActions = [];
 
     protected override void OnInitialized()
     {
-        _customers = [.. Store.All];
+        base.OnInitialized();
+        _customers = Observe(from c in Db.Customers select c);
 
         _rowActions =
         [
@@ -75,6 +85,18 @@
 
         _bulkActions =
         [
+            .. Choices.Tiers.Select(tier => new DataListAction<Customer>
+            {
+                Key = "tier-" + tier.ToLowerInvariant(),
+                Label = "Move to " + tier,
+                ClearSelection = DataListSelectionClear.Success,
+                OnExecute = async c =>
+                {
+                    // One transaction for all the rows: the API saves all of them, or none.
+                    Db.Customers.UpdateRange(c.SelectedKeys.Select(Guid.Parse), customer => customer with { Tier = tier });
+                    await DoneAsync($"Moved to {tier}", c.TargetCount == 1 ? "One customer" : $"{c.TargetCount} customers");
+                },
+            }),
             new DataListAction<Customer>
             {
                 Key = "export",
@@ -104,18 +126,37 @@
                 Confirm = new DataListActionConfirm<Customer>
                 {
                     Title = "Delete customers",
-                    Description = c => c.TargetCount == 1 ? "One customer will be deleted." : $"{c.TargetCount} customers will be deleted.",
+                    Description = c => c.TargetCount == 1 ? "One customer will be deleted, and its orders leave the reports." : $"{c.TargetCount} customers will be deleted, and their orders leave the reports.",
                     ConfirmLabel = "Delete",
                 },
                 ClearSelection = DataListSelectionClear.Success,
                 OnExecute = c =>
                 {
-                    Store.Remove(c.SelectedKeys.Select(int.Parse));
-                    Reload();
+                    Db.Customers.DeleteRange(c.SelectedKeys.Select(Guid.Parse));
                     return Task.CompletedTask;
                 },
             },
         ];
+    }
+
+    // A Customer is a record: the table cannot write to it, so the new value goes to the database, and the row comes back through the query.
+    private void SaveCell(DataListCellCommitArgs<Customer> change)
+    {
+        switch (change.ColumnKey, change.NewValue)
+        {
+            case ("name", string name) when !string.IsNullOrWhiteSpace(name):
+                Db.Customers.Update(change.Item.Id, c => c with { Name = name.Trim() });
+                break;
+            case ("name", _):
+                change.Error = "A customer needs a name";
+                break;
+            case ("arr", decimal arr and >= 0):
+                Db.Customers.Update(change.Item.Id, c => c with { Arr = arr });
+                break;
+            default:
+                change.Error = "Enter an amount of zero or more";
+                break;
+        }
     }
 
     private async Task CreateAsync()
@@ -124,10 +165,9 @@
         var outcome = await Forms.CreateFormAsync(CustomerForms.Schema("New customer", editing: false), mode: FormShellMode.Drawer);
         if (!outcome.IsCompleted) return;
 
-        var created = outcome.Model!;
-        Store.Add(created.Name, created.Contact, created.Region, created.Tier, created.Arr);
-        Reload();
-        await Toasts.Add(new KlyToast { Title = "Customer created", Description = created.Name, Color = KlyColor.Success });
+        var created = outcome.Model!.Create();
+        Db.Customers.Insert(created);
+        await DoneAsync("Customer created", created.Name);
     }
 
     private async Task EditAsync(DataListRowActionContext<Customer> context)
@@ -136,23 +176,7 @@
         var outcome = await Forms.CreateFormAsync(CustomerForms.Schema($"Edit {customer.Name}", editing: true), CustomerForms.Of(customer), FormShellMode.Drawer);
         if (!outcome.IsCompleted) return;
 
-        var edited = outcome.Model!;
-        Store.Update(customer with { Name = edited.Name, Contact = edited.Contact, Region = edited.Region, Tier = edited.Tier, Arr = edited.Arr });
-        Reload();
-        await Toasts.Add(new KlyToast { Title = "Customer saved", Description = edited.Name, Color = KlyColor.Success });
+        Db.Customers.Update(customer.Id, outcome.Model!.Apply);
+        await DoneAsync("Customer updated", outcome.Model.Name);
     }
-
-    // The list reads a new collection: it loads its rows again, with the search, the filters and the page it had.
-    private void Reload()
-    {
-        _customers = [.. Store.All];
-        StateHasChanged();
-    }
-
-    private static KlyColor HealthColor(int health) => health switch
-    {
-        < 50 => KlyColor.Error,
-        < 70 => KlyColor.Warning,
-        _ => KlyColor.Success,
-    };
 }

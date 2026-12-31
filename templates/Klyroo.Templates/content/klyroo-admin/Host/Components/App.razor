@@ -13,10 +13,12 @@
     <KlyCultureMeta />
     <KlyThemeStyle />
     <ResourcePreloader />
-    @* The three precompiled stylesheets of Klyroo (no Node, no Tailwind build), then the styles of the app. Klyroo.UI.preflight is a small reset,
-       klyroo.css holds the tokens and the classes of the components, and klyroo-stack.css the ones of the other libraries. *@
+    @* The four precompiled stylesheets of Klyroo (no Node, no Tailwind build), then the styles of the app. Klyroo.UI.preflight is a small reset,
+       klyroo.css holds the tokens and the classes of the components, klyroo-agent-chat.css the ones of the assistant and klyroo-stack.css the ones of the other
+       libraries. *@
     <link rel="stylesheet" href="@Assets["_content/Klyroo.UI/klyroo.preflight.css"]" />
     <link rel="stylesheet" href="@Assets["_content/Klyroo.UI/klyroo.css"]" />
+    <link rel="stylesheet" href="@Assets["_content/Klyroo.Agent.Chat/klyroo-agent-chat.css"]" />
     <link rel="stylesheet" href="@Assets["_content/Klyroo.Stack/klyroo-stack.css"]" />
     <link rel="stylesheet" href="@Assets["app.css"]" />
     <ImportMap />

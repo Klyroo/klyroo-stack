@@ -4,7 +4,7 @@
   "classifications": ["Web", "Blazor", "Admin", "Klyroo"],
   "identity": "Klyroo.Templates.Admin",
   "name": "Klyroo Admin Backoffice",
-  "description": "A Blazor Web App for a back office: a sidebar shell, a dashboard, a customer list with selection and a form drawer, a customer page, and a spreadsheet import, on the Klyroo libraries that Klyroo.Stack bundles.",
+  "description": "A Blazor Web App for a back office: live dashboards and reports, customers and orders edited in place, a spreadsheet import, an assistant and guided tours, on a database that works offline in the browser. Try it at https://klyroo.xyz/demo/.",
   "shortName": "klyroo-admin",
   "sourceName": "KlyrooAdminApp",
   "preferNameDirectory": true,

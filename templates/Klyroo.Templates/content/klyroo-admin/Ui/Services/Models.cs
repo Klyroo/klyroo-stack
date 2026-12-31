@@ -1,19 +1,32 @@
+using System.Globalization;
+
 namespace KlyrooAdminApp.Services;
 
 /// <summary>A customer of the company, as the back office sees it.</summary>
-public sealed record Customer(int Id, string Name, string Region, string Tier, decimal Arr, int Health, DateOnly Since, string Contact);
+/// <param name="Version">Counts the changes the API accepted. An edit says which one it was made on, so that two people cannot overwrite each other.</param>
+public sealed record Customer(
+    Guid Id, string Name, string Region, string Tier, decimal Arr, int Health, DateOnly Since, string Contact, string Notes = "", int Version = 1);
 
-/// <summary>The numbers at the top of the dashboard, with the value of the month before for the comparison.</summary>
-public sealed record Summary(int Customers, int PreviousCustomers, double Arr, double PreviousArr, int AtRisk, int PreviousAtRisk, double AverageHealth);
+/// <summary>An order of a customer.</summary>
+public sealed record Order(Guid Id, int Number, Guid CustomerId, DateOnly Day, decimal Amount, string Channel, string Status);
 
-/// <summary>The annual recurring revenue at the end of one month.</summary>
-public sealed record ArrPoint(string Month, double Arr);
+/// <summary>An order with what the list shows of its customer.</summary>
+public sealed record OrderLine(Guid Id, int Number, Guid CustomerId, string Customer, string Region, DateOnly Day, decimal Amount, string Channel, string Status);
 
-/// <summary>The part of the revenue that one region brings.</summary>
-public sealed record RegionShare(string Region, double Arr, int Customers);
+/// <summary>The values that a choice of the app offers.</summary>
+public static class Choices
+{
+    public static readonly string[] Regions = ["EMEA", "Americas", "APAC"];
+    public static readonly string[] Tiers = ["Standard", "Plus", "Enterprise"];
+    public static readonly string[] Channels = ["Web", "Partner", "Phone"];
+    public static readonly string[] Statuses = ["New", "Paid", "Shipped", "Refunded"];
 
-/// <summary>One of the biggest customers, for the table of the dashboard.</summary>
-public sealed record TopCustomer(string Name, string Region, double Arr, double Health);
+    /// <summary>A customer below this health score is at risk.</summary>
+    public const int AtRisk = 50;
 
-/// <summary>One line of the activity feed.</summary>
-public sealed record ActivityEntry(string Title, string Detail, DateTimeOffset Time, string Initials);
+    /// <summary>The first day of the week of a date, a Monday.</summary>
+    public static DateOnly WeekOf(DateOnly day) => day.AddDays(-(((int)day.DayOfWeek + 6) % 7));
+
+    /// <summary>A day as the pages write it.</summary>
+    public static string Text(DateOnly day) => day.ToString("MMM d, yyyy", CultureInfo.CurrentCulture);
+}
