@@ -1,0 +1,26 @@
+<div class="grid gap-6 sm:grid-cols-2">
+    @foreach (var (option, chart) in Charts)
+    {
+        <div>
+            <p class="mb-2 text-center font-mono text-xs">@option</p>
+            <KlyPlot Definition="chart" AriaLabel="@option" Width="400" Height="200" />
+        </div>
+    }
+</div>
+
+@code {
+    private static readonly (int Year, int Rank)[] Rows = [(2021, 9), (2022, 6), (2023, 7), (2024, 3), (2025, 2), (2026, 1)];
+
+    private static ChartDefinition Turned(bool reverse) => new()
+    {
+        Marks = [Mark.LineY(Rows, r => r.Year, r => r.Rank) with { Points = true }],
+        X = new() { Format = "0" },
+        Y = new() { Reverse = reverse, Label = "Rank" },
+    };
+
+    private static readonly (string Option, ChartDefinition Chart)[] Charts =
+    [
+        ("Reverse = false", Turned(false)),
+        ("Reverse = true", Turned(true)),
+    ];
+}

@@ -1,9 +1,9 @@
 @using Klyroo.Stack.Site.Client.Examples.Plots
 @* A family of charts as cards, each with its code. The charts are the Razor components of the hub site (Examples/Plots), drawn here and shown as their source, so the two are the same. *@
-<div class="cg-grid @ChartThemes.All[0].Class" data-cg>
+<div class="cg-grid @(Compact ? "cg-compact" : null) @ChartThemes.All[0].Class" data-cg>
     @foreach (var example in Examples)
     {
-        <article class="cg-card" id="@(ShowCode ? example.Id : null)">
+        <article class="cg-card @(example.Wide ? "cg-wide" : null)" id="@(ShowCode ? example.Id : null)">
             <div class="cg-head">
                 @if (ShowCode)
                 {
@@ -11,9 +11,12 @@
                 }
                 else
                 {
-                    <h3><a href="@($"examples/#{example.Id}")">@example.Title</a></h3>
+                    <h3><a href="@($"{example.Page}/#{example.Id}")">@example.Title</a></h3>
                 }
-                <p>@example.Description</p>
+                @if (!Compact)
+                {
+                    <p>@example.Description</p>
+                }
             </div>
             @((MarkupString)"<!--kly-demo-->")
             <div class="cg-plot" data-chart="@example.Type.Name"><DynamicComponent Type="example.Type" /></div>
@@ -34,4 +37,7 @@
 
     /// <summary>Whether each card has its code and its anchor (the gallery), or a link to the gallery (the home page).</summary>
     [Parameter] public bool ShowCode { get; set; } = true;
+
+    /// <summary>Whether a card has only the name of its chart, for a page that shows all of them at once.</summary>
+    [Parameter] public bool Compact { get; set; }
 }

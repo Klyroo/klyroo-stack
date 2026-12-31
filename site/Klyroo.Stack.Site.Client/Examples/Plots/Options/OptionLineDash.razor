@@ -1,0 +1,31 @@
+<div class="grid gap-6 sm:grid-cols-3">
+    @foreach (var (option, chart) in Charts)
+    {
+        <div>
+            <p class="mb-2 text-center font-mono text-xs">@option</p>
+            <KlyPlot Definition="chart" AriaLabel="@option" Width="280" Height="200" />
+        </div>
+    }
+</div>
+
+@code {
+    private static readonly (string Quarter, string Region, int Sales)[] Rows =
+    [
+        ("Q1", "Europe", 24), ("Q1", "Americas", 17), ("Q1", "Asia", 9),
+        ("Q2", "Europe", 28), ("Q2", "Americas", 19), ("Q2", "Asia", 14),
+        ("Q3", "Europe", 31), ("Q3", "Americas", 24), ("Q3", "Asia", 16),
+        ("Q4", "Europe", 36), ("Q4", "Americas", 27), ("Q4", "Asia", 22),
+    ];
+
+    private static ChartDefinition Dashed(IReadOnlyList<float>? dash) => new()
+    {
+        Marks = [Mark.LineY(Rows, r => r.Quarter, r => r.Sales) with { ColorBy = r => r.Region, Dash = dash }],
+    };
+
+    private static readonly (string Option, ChartDefinition Chart)[] Charts =
+    [
+        ("Dash = null", Dashed(null)),
+        ("Dash = [6, 4]", Dashed([6, 4])),
+        ("Dash = [1, 5]", Dashed([1, 5])),
+    ];
+}

@@ -14,7 +14,7 @@
             // Sort = false joins the values in the order of the rows, not of the axis.
             Mark.LineY(Years, y => y.Jobless, y => y.Inflation) with { Sort = false, Focusable = false },
             Mark.Dot(Years, y => y.Jobless, y => y.Inflation) with { Detail = y => $"{y.Year}" },
-            Mark.Text(Years, y => y.Jobless, y => y.Inflation, y => $"{y.Year}") with { Dy = -10 },
+            Mark.Text(Years, y => y.Jobless, y => y.Inflation, y => $"{y.Year}") with { Dy = -13, Over = ChartColor.Background },
         ],
         X = new() { Label = "Unemployment (%)", Grid = true },
         Y = new() { Label = "Inflation (%)" },

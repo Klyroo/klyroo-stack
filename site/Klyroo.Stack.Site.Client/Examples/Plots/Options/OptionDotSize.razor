@@ -1,0 +1,30 @@
+<div class="grid gap-6 sm:grid-cols-3">
+    @foreach (var (option, chart) in Charts)
+    {
+        <div>
+            <p class="mb-2 text-center font-mono text-xs">@option</p>
+            <KlyPlot Definition="chart" AriaLabel="@option" Width="280" Height="200" />
+        </div>
+    }
+</div>
+
+@code {
+    private static readonly (string City, string Region, double Income, double Life, double People)[] Rows =
+    [
+        ("Oslo", "Europe", 68, 83, 1.1), ("Lyon", "Europe", 46, 82, 2.3), ("Turin", "Europe", 38, 81, 1.7), ("Osaka", "Asia", 41, 84, 19),
+        ("Hanoi", "Asia", 11, 75, 8.4), ("Pune", "Asia", 8, 71, 7.2), ("Quito", "Americas", 13, 77, 2.8), ("Austin", "Americas", 64, 79, 2.4), ("Lima", "Americas", 15, 76, 11),
+    ];
+
+    private static ChartDefinition Sized(double? radius, bool size = true) => new()
+    {
+        Marks = [Mark.Dot(Rows, r => r.Income, r => r.Life) with { Size = size ? r => r.People : null, SizeLabel = "Millions of people", Radius = radius }],
+        Y = new() { Min = 65, Max = 90 },
+    };
+
+    private static readonly (string Option, ChartDefinition Chart)[] Charts =
+    [
+        ("Size = null", Sized(null, size: false)),
+        ("Size = r => r.People", Sized(null)),
+        ("Size, Radius = 12", Sized(12)),
+    ];
+}

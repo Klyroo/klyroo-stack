@@ -1,0 +1,30 @@
+<div class="grid gap-6 sm:grid-cols-3">
+    @foreach (var (option, chart) in Charts)
+    {
+        <div>
+            <p class="mb-2 text-center font-mono text-xs">@option</p>
+            <KlyPlot Definition="chart" AriaLabel="@option" Width="280" Height="170" />
+        </div>
+    }
+</div>
+
+@code {
+    private static readonly (string Day, string Hour, int Orders)[] Rows =
+    [
+        ("Mon", "9:00", 12), ("Mon", "12:00", 31), ("Mon", "15:00", 24), ("Mon", "18:00", 9),
+        ("Tue", "9:00", 15), ("Tue", "12:00", 42), ("Tue", "15:00", 30), ("Tue", "18:00", 14),
+        ("Wed", "9:00", 11), ("Wed", "12:00", 38), ("Wed", "15:00", 27), ("Wed", "18:00", 21),
+    ];
+
+    private static ChartDefinition Rounded(double radius) => new()
+    {
+        Marks = [Mark.Cell(Rows, r => r.Hour, r => r.Day, r => r.Orders) with { Radius = radius }],
+    };
+
+    private static readonly (string Option, ChartDefinition Chart)[] Charts =
+    [
+        ("Radius = 0", Rounded(0)),
+        ("Radius = 4", Rounded(4)),
+        ("Radius = 14", Rounded(14)),
+    ];
+}

@@ -1,0 +1,26 @@
+<div class="grid gap-6 sm:grid-cols-3">
+    @foreach (var (option, chart) in Charts)
+    {
+        <div>
+            <p class="mb-2 text-center font-mono text-xs">@option</p>
+            <KlyPlot Definition="chart" AriaLabel="@option" Width="280" Height="180" />
+        </div>
+    }
+</div>
+
+@code {
+    private static readonly (string Service, double Ms)[] Rows = Enumerable.Range(0, 120)
+        .Select(i => (new[] { "Search", "Cart", "Login" }[i % 3], 120 + i % 3 * 35 + 55 * Math.Sin(i * 1.7) + (i % 37 == 0 ? 160 : 0))).ToArray();
+
+    private static ChartDefinition Widest(double width) => new()
+    {
+        Marks = [Mark.BoxY(Rows, r => r.Service, r => r.Ms) with { MaxWidth = width }],
+    };
+
+    private static readonly (string Option, ChartDefinition Chart)[] Charts =
+    [
+        ("MaxWidth = 14", Widest(14)),
+        ("MaxWidth = 48", Widest(48)),
+        ("MaxWidth = 100", Widest(100)),
+    ];
+}

@@ -13,9 +13,9 @@
     {
         Marks =
         [
-            Mark.LineY(Scores, s => s.When, s => s.Value) with { ColorBy = s => s.Team, Points = true, Dash = [] },
-            Mark.Text(Scores.Where(s => s.When == "Before"), s => s.When, s => s.Value, s => $"{s.Team} {s.Value}") with { Anchor = ChartAnchor.End, Dx = -10, Dy = 4 },
-            Mark.Text(Scores.Where(s => s.When == "After"), s => s.When, s => s.Value, s => $"{s.Value}") with { Anchor = ChartAnchor.Start, Dx = 10, Dy = 4, Strong = true },
+            Mark.LineY(Scores, s => s.When, s => s.Value) with { ColorBy = s => s.Team, Points = true },
+            Mark.Text(Scores.Where(s => s.When == "Before"), s => s.When, s => s.Value, s => $"{s.Team} {s.Value}") with { Anchor = ChartAnchor.End, Dx = -10 },
+            Mark.Text(Scores.Where(s => s.When == "After"), s => s.When, s => s.Value, s => $"{s.Value}") with { Anchor = ChartAnchor.Start, Dx = 10, Strong = true },
         ],
         Y = new() { Visible = false, Grid = false },
         Legend = false,

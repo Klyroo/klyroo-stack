@@ -11,8 +11,8 @@
     {
         Marks =
         [
-            Mark.LineY(Quotes, q => q.Day, q => q.Price) with { Label = "Price", Color = ChartColor.BorderAccented, Dash = [] },
-            Mark.LineY(ChartTransform.MovingAverage(Quotes, q => q.Price, 14), m => m.Row.Day, m => m.Mean) with { Label = "14-day mean", Width = 3, Dash = [] },
+            Mark.LineY(Quotes, q => q.Day, q => q.Price) with { Label = "Price", Color = ChartColor.BorderAccented, Width = 1 },
+            Mark.LineY(ChartTransform.MovingAverage(Quotes, q => q.Price, 14), m => m.Row.Day, m => m.Mean) with { Label = "14-day mean", Width = 3 },
         ],
         Y = new() { Format = "C0" },
     };

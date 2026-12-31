@@ -1,0 +1,27 @@
+<div class="grid gap-6 sm:grid-cols-3">
+    @foreach (var (option, chart) in Charts)
+    {
+        <div>
+            <p class="mb-2 text-center font-mono text-xs">@option</p>
+            <KlyPlot Definition="chart" AriaLabel="@option" Width="280" Height="180" />
+        </div>
+    }
+</div>
+
+@code {
+    private static readonly (int Day, double Load)[] Rows = Enumerable.Range(0, 13).Select(d => (d, 50 + 30 * Math.Sin(d * 0.9))).ToArray();
+
+    private static ChartDefinition Between(double? min, double? max) => new()
+    {
+        Marks = [Mark.LineY(Rows, r => r.Day, r => r.Load)],
+        X = new() { Nice = false },
+        Y = new() { Min = min, Max = max },
+    };
+
+    private static readonly (string Option, ChartDefinition Chart)[] Charts =
+    [
+        ("Min, Max = null", Between(null, null)),
+        ("Min = 0, Max = 200", Between(0, 200)),
+        ("Min = 40, Max = 60", Between(40, 60)),
+    ];
+}

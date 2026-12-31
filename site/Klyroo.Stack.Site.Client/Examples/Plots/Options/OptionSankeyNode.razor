@@ -1,0 +1,26 @@
+<div class="grid gap-6 sm:grid-cols-3">
+    @foreach (var (option, chart) in Charts)
+    {
+        <div>
+            <p class="mb-2 text-center font-mono text-xs">@option</p>
+            <KlyPlot Definition="chart" AriaLabel="@option" Width="280" Height="200" />
+        </div>
+    }
+</div>
+
+@code {
+    private static readonly (string From, string To, int Visits)[] Rows =
+        [("Ads", "Home", 40), ("Search", "Home", 60), ("Search", "Docs", 25), ("Home", "Sign up", 62), ("Home", "Leave", 38), ("Docs", "Sign up", 19), ("Docs", "Leave", 6)];
+
+    private static ChartDefinition Stepped(double width) => new()
+    {
+        Marks = [Mark.Sankey(Rows, r => r.From, r => r.To, r => r.Visits) with { NodeWidth = width }],
+    };
+
+    private static readonly (string Option, ChartDefinition Chart)[] Charts =
+    [
+        ("NodeWidth = 4", Stepped(4)),
+        ("NodeWidth = 12", Stepped(12)),
+        ("NodeWidth = 32", Stepped(32)),
+    ];
+}

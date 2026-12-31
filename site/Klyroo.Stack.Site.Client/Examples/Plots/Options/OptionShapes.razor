@@ -1,0 +1,32 @@
+<div class="grid gap-6 sm:grid-cols-2">
+    @foreach (var (option, chart) in Charts)
+    {
+        <div>
+            <p class="mb-2 text-center font-mono text-xs">@option</p>
+            <KlyPlot Definition="chart" AriaLabel="@option" Width="400" Height="200" />
+        </div>
+    }
+</div>
+
+@code {
+    private static ChartDefinition Drawn(Func<ChartFrame, ChartNode> draw) => new()
+    {
+        Marks = [Mark.Custom(frame => [draw(frame)]) with { XValues = [0, 10], YValues = [0, 10] }],
+    };
+
+    private static readonly ChartStyle Look = new() { Stroke = "chart-1", StrokeWidth = 3, Fill = "chart-1", FillOpacity = 0.2 };
+
+    private static ChartPath Drop(ChartFrame frame)
+    {
+        var (x, y) = ((frame.Left + frame.Right) / 2, frame.Top + 20);
+        return new ChartPath().MoveTo(x, y).CurveTo(x + 60, y + 60, x + 30, y + 100, x, y + 100).CurveTo(x - 30, y + 100, x - 60, y + 60, x, y).Close();
+    }
+
+    private static readonly (string Option, ChartDefinition Chart)[] Charts =
+    [
+        ("ChartLineNode", Drawn(f => new ChartLineNode(f.Left, f.Bottom, f.Right, f.Top) { Style = Look })),
+        ("ChartRectNode", Drawn(f => new ChartRectNode(f.Left + 40, f.Top + 30, f.Right - f.Left - 80, f.Bottom - f.Top - 60, 8) { Style = Look })),
+        ("ChartPathNode", Drawn(f => new ChartPathNode(Drop(f)) { Style = Look })),
+        ("ChartTextNode", Drawn(f => new ChartTextNode("Any text", (f.Left + f.Right) / 2, (f.Top + f.Bottom) / 2) { Size = 24, Strong = true, Color = "chart-1", Rotation = -20 })),
+    ];
+}

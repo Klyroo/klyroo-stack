@@ -1,3 +1,4 @@
+@using System.Globalization
 <KlyPlot Definition="_chart" AriaLabel="Transistors in a processor since 1971" Width="420" Height="280" />
 
 @code {
@@ -7,10 +8,17 @@
         ("Core 2", 2006, 291_000_000), ("Core i7", 2011, 1_160_000_000), ("M1", 2020, 16_000_000_000), ("M3 Max", 2023, 92_000_000_000),
     ];
 
+    private static string Short(ChartValue value, CultureInfo culture) => value.Number switch
+    {
+        >= 1e9 => ChartValue.Of(value.Number / 1e9).ToText("0.#", culture) + "B",
+        >= 1e6 => ChartValue.Of(value.Number / 1e6).ToText("0.#", culture) + "M",
+        _ => ChartValue.Of(value.Number / 1e3).ToText("0.#", culture) + "K",
+    };
+
     private readonly ChartDefinition _chart = new()
     {
         Marks = [Mark.LineY(Chips, c => c.Year, c => c.Count) with { Focusable = false }, Mark.Dot(Chips, c => c.Year, c => c.Count) with { Detail = c => c.Name, Color = "chart-1" }],
         X = new() { Format = "0" },
-        Y = new() { Label = "Transistors", Scale = ChartScale.Log, Format = "0.#E+0" },
+        Y = new() { Label = "Transistors", Scale = ChartScale.Log, Formatter = Short },
     };
 }

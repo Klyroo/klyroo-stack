@@ -1,0 +1,23 @@
+<div class="grid gap-6 sm:grid-cols-2">
+    <div>
+        <KlyPlot Definition="Chart" AriaLabel="Sales by month" Width="400" Height="180" />
+        <p class="mt-3 text-sm">“@Chart.Render(400, 180).Description”</p>
+    </div>
+    <div>
+        <KlyPlot Definition="Chart" AriaLabel="Sales by month" AriaDescription="@Text" Width="400" Height="180" />
+        <p class="mt-3 text-sm">“@Text”</p>
+    </div>
+</div>
+
+@code {
+    private const string Text = "Sales grew by two thirds from January to April, with a dip in March.";
+
+    private static readonly (string Month, double Sales)[] Rows = [("Jan", 42), ("Feb", 55), ("Mar", 48), ("Apr", 71)];
+
+    private static readonly ChartDefinition Chart = new()
+    {
+        Marks = [Mark.BarY(Rows, r => r.Month, r => r.Sales)],
+        X = new() { Label = "Month" },
+        Y = new() { Label = "Sales" },
+    };
+}

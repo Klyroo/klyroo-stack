@@ -10,7 +10,7 @@
         Marks =
         [
             Mark.BarY(Months, m => m.Month, m => m.Rain) with { Label = "Rain" },
-            Mark.LineY(ChartTransform.MovingAverage(Months, m => m.Rain, 3), m => m.Row.Month, m => m.Mean) with { Label = "3-month mean", Points = true, Color = "warning", Dash = [] },
+            Mark.LineY(ChartTransform.MovingAverage(Months, m => m.Rain, 3), m => m.Row.Month, m => m.Mean) with { Label = "3-month mean", Points = true, Color = "warning" },
         ],
         Y = new() { Label = "mm", Format = "0" },
     };

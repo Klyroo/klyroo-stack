@@ -20,3 +20,5 @@
 @source "../../../../klyroo-display/src/Klyroo.Display";
 /* The classes of KlyPlot, for the chart gallery. */
 @source "../../../../klyroo-charts/src/Klyroo.Charts";
+/* The classes of the examples of the gallery themselves. */
+@source "../../../site/Klyroo.Stack.Site.Client/Examples/Plots";

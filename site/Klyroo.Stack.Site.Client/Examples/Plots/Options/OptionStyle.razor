@@ -1,0 +1,35 @@
+<KlyPlot Definition="_chart" AriaLabel="Ten ways to paint a rectangle" Width="760" Height="250" />
+
+@code {
+    private static readonly (string Name, ChartStyle Style)[] Styles =
+    [
+        ("Fill", new() { Fill = "chart-1" }),
+        ("FillOpacity = 0.3", new() { Fill = "chart-1", FillOpacity = 0.3 }),
+        ("Gradient, fading", new() { Fill = "chart-1", Gradient = new(To: "chart-1", Opacity: 0) }),
+        ("Gradient, Across", new() { Fill = "chart-1", Gradient = new("chart-3", 1, Across: true) }),
+        ("Texture = 1", new() { Fill = "chart-2", Texture = 1 }),
+        ("Texture = 2", new() { Fill = "chart-2", Texture = 2 }),
+        ("Texture = 3", new() { Fill = "chart-2", Texture = 3 }),
+        ("StrokeWidth = 4", new() { Stroke = "chart-3", StrokeWidth = 4 }),
+        ("StrokeOpacity = 0.3", new() { Stroke = "chart-3", StrokeWidth = 4, StrokeOpacity = 0.3 }),
+        ("Dash = [6, 4]", new() { Stroke = "chart-3", StrokeWidth = 2, Dash = [6, 4] }),
+    ];
+
+    private static IEnumerable<ChartNode> Draw(ChartFrame frame)
+    {
+        for (var i = 0; i < Styles.Length; i++)
+        {
+            var (x, y) = (frame.Left + 8 + i % 5 * 150, frame.Top + 8 + i / 5 * 115);
+            yield return new ChartRectNode(x, y, 130, 70, 8) { Style = Styles[i].Style };
+            yield return new ChartTextNode(Styles[i].Name, x + 65, y + 88) { Size = 12, Color = ChartColor.Text };
+        }
+    }
+
+    private readonly ChartDefinition _chart = new()
+    {
+        Marks = [Mark.Custom(Draw) with { XValues = [0, 1], YValues = [0, 1] }],
+        X = new() { Visible = false, Grid = false },
+        Y = new() { Visible = false, Grid = false },
+        Margin = new() { Left = 5, Right = 5, Top = 5, Bottom = 5 },
+    };
+}

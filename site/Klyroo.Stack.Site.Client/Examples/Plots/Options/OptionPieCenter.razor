@@ -1,0 +1,25 @@
+<div class="grid gap-6 sm:grid-cols-3">
+    @foreach (var (option, chart) in Charts)
+    {
+        <div>
+            <p class="mb-2 text-center font-mono text-xs">@option</p>
+            <KlyPlot Definition="chart" AriaLabel="@option" Width="280" Height="200" />
+        </div>
+    }
+</div>
+
+@code {
+    private static readonly (string Source, int Visits)[] Rows = [("Search", 48), ("Direct", 27), ("Social", 15), ("Mail", 10)];
+
+    private static ChartDefinition Centered(string? text, string? label) => new()
+    {
+        Marks = [Mark.Pie(Rows, r => r.Source, r => r.Visits) with { InnerRadius = 0.65, Center = text, CenterLabel = label }],
+    };
+
+    private static readonly (string Option, ChartDefinition Chart)[] Charts =
+    [
+        ("Center = null", Centered(null, null)),
+        ("Center", Centered("12.4K", null)),
+        ("Center, CenterLabel", Centered("12.4K", "visits")),
+    ];
+}

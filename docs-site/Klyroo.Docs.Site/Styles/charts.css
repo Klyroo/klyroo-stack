@@ -37,6 +37,13 @@
 .cg-pick input { position: absolute; opacity: 0; pointer-events: none; }
 .cg-dots { display: inline-flex; }
 .cg-dots i { width: 0.875rem; height: 0.875rem; border: 2px solid var(--sc-raised); border-radius: 50%; background: var(--kly-color-text); }
+/* The tone the charts give to the first three series: see PlotTheme in Klyroo.Charts. */
+@supports (color: oklch(from red l c h)) {
+  .cg-dots { --cg-shift: 0; }
+  :root.dark .cg-dots { --cg-shift: 0.18; }
+  .cg-dots i { --cg-low: 0.6; background: oklch(from var(--kly-color) calc(clamp(var(--cg-low), l - var(--cg-shift), var(--cg-low) + 0.05) + var(--cg-shift)) min(0.21, c * 1.35) h); }
+  .cg-dots i:nth-child(2) { --cg-low: 0.44; }
+}
 .cg-dots i + i { margin-inline-start: -0.4rem; }
 .cg-mode { flex: none; }
 
@@ -71,10 +78,26 @@
 /* These pages are static, so a chart keeps the size the server drew: it scales with its card instead, up to a size where its texts stay those of a page. */
 .cg-plot kly-plot { display: block; max-width: 32rem; margin-inline: auto; }
 .cg-plot [data-slot="plot"] > svg { height: auto; }
+/* An example of an option holds two or three charts side by side: it takes the row, and each chart a part of it. */
+.cg-wide { grid-column: 1 / -1; }
+.cg-wide .cg-plot { margin-top: 0; }
+.cg-wide .cg-plot kly-plot { max-width: 46rem; }
 .markdown-body .cg-plot :is(p, ul, ol, li, table, thead, tbody, tr, th, td, caption, a, strong, details, summary) { all: revert-layer; }
 .cg-code > summary { color: var(--klyroo-text-muted); }
 .cg-code > summary:hover { color: var(--klyroo-text-highlighted); }
 .cg-code .code-block { margin: 0.75rem 0 0; }
+
+/* Every chart at once, with its name only: the page of the documentation. */
+.cg-compact { grid-template-columns: repeat(auto-fill, minmax(min(100%, 17rem), 1fr)); gap: 0.75rem; }
+.cg-compact .cg-card { gap: 0.75rem; padding: 0.85rem 1rem; }
+.cg-compact .cg-head h3 { font-size: 0.9375rem; }
+
+/* A chart above the code of a guide: one block with it, like the live example of a component. */
+.cg-figure { margin: 1.25rem 0 0; padding: 1.25rem; border: 1px solid var(--klyroo-border); border-bottom: 0; border-radius: 0.75rem 0.75rem 0 0; background: var(--klyroo-bg); color: var(--klyroo-text); font-family: var(--sc-read); }
+.cg-figure + .code-block { margin-top: 0; border-radius: 0 0 0.75rem 0.75rem; }
+.markdown-body .cg-whole { margin: 0.75rem 0 0; max-width: none; text-align: end; font-size: 0.8125rem; line-height: 1.4; }
+.markdown-body .cg-whole a { display: inline-flex; align-items: center; gap: 0.3rem; color: var(--klyroo-text-muted); }
+.markdown-body .cg-whole a:hover { color: var(--klyroo-text-highlighted); }
 
 /* An open card takes the whole row: the chart next to its code. */
 .cg-card:has(> .cg-code[open]) { grid-column: 1 / -1; }

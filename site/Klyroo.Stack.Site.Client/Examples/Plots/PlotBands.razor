@@ -17,7 +17,7 @@
         [
             Mark.AreaY(Days, d => d.Date, d => d.Mean + d.Spread) with { From = d => d.Mean - d.Spread, Label = "Bands", Color = "chart-2", Opacity = 0.18 },
             Mark.LineY(Days, d => d.Date, d => d.Mean) with { Label = "20-day mean", Color = "chart-2", Dash = [4, 3] },
-            Mark.LineY(Days, d => d.Date, d => d.Price) with { Label = "Price", Color = "chart-1", Dash = [] },
+            Mark.LineY(Days, d => d.Date, d => d.Price) with { Label = "Price", Color = "chart-1" },
         ],
         Y = new() { Format = "C0", Zero = false },
     };

@@ -1,0 +1,24 @@
+<div class="grid gap-6 sm:grid-cols-2">
+    @foreach (var (option, chart) in Charts)
+    {
+        <div>
+            <p class="mb-2 text-center font-mono text-xs">@option</p>
+            <KlyPlot Definition="chart" AriaLabel="@option" Width="400" Height="220" />
+        </div>
+    }
+</div>
+
+@code {
+    private static readonly (string Source, int Visits)[] Rows = [("Search", 48), ("Direct", 27), ("Social", 15), ("Mail", 10)];
+
+    private static ChartDefinition Shared(bool show) => new()
+    {
+        Marks = [Mark.Pie(Rows, r => r.Source, r => r.Visits) with { ShowShare = show }],
+    };
+
+    private static readonly (string Option, ChartDefinition Chart)[] Charts =
+    [
+        ("ShowShare = true", Shared(true)),
+        ("ShowShare = false", Shared(false)),
+    ];
+}

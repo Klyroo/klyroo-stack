@@ -1,0 +1,27 @@
+<div class="grid gap-6 sm:grid-cols-3">
+    @foreach (var (option, chart) in Charts)
+    {
+        <div>
+            <p class="mb-2 text-center font-mono text-xs">@option</p>
+            <KlyPlot Definition="chart" AriaLabel="@option" Width="280" Height="180" />
+        </div>
+    }
+</div>
+
+@code {
+    private static readonly (DateTime Month, double Value)[] Rows = [(new(2026, 1, 1), 0.12), (new(2026, 2, 1), 0.31), (new(2026, 3, 1), 0.24), (new(2026, 4, 1), 0.47)];
+
+    private static ChartDefinition Written(string x, string y, double times = 1) => new()
+    {
+        Marks = [Mark.BarY(Rows, r => r.Month, r => r.Value * times)],
+        X = new() { Format = x },
+        Y = new() { Format = y },
+    };
+
+    private static readonly (string Option, ChartDefinition Chart)[] Charts =
+    [
+        ("MMM and P0", Written("MMM", "P0")),
+        ("MMM yy and C0", Written("MMM yy", "C0", 2000)),
+        ("MM/yyyy and 0.0 kg", Written("MM/yyyy", "0.0 'kg'", 10)),
+    ];
+}

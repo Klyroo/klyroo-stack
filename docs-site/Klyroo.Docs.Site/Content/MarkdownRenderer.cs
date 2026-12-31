@@ -575,6 +575,8 @@ public sealed partial class MarkdownRenderer
                 return;
             }
             if (info is not null && Demos.Marker(info) is { } marker) renderer.Write(marker);
+            // plot="PlotLineMoving" draws a chart of the gallery above the code of a guide.
+            if (info is not null && Demos.PlotMarker(info) is { } plot) renderer.Write(plot);
             renderer.Write(CodeBlockHtml.Render(code, language, info));
         }
     }

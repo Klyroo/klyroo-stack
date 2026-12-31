@@ -1,0 +1,25 @@
+<div class="grid gap-6 sm:grid-cols-2">
+    @foreach (var (option, chart) in Charts)
+    {
+        <div>
+            <p class="mb-2 text-center font-mono text-xs">@option</p>
+            <KlyPlot Definition="chart" AriaLabel="@option" Width="400" Height="200" />
+        </div>
+    }
+</div>
+
+@code {
+    private static readonly (string Step, int Seconds)[] Rows = [("Build", 95), ("Test", 260), ("Pack", 40), ("Deploy", 150)];
+
+    private static ChartDefinition Written(Func<ChartValue, System.Globalization.CultureInfo, string>? formatter) => new()
+    {
+        Marks = [Mark.BarX(Rows, r => r.Seconds, r => r.Step)],
+        X = new() { Formatter = formatter, Ticks = 4 },
+    };
+
+    private static readonly (string Option, ChartDefinition Chart)[] Charts =
+    [
+        ("Formatter = null", Written(null)),
+        ("Minutes and seconds", Written((value, _) => $"{(int)value.Number / 60}:{(int)value.Number % 60:00}")),
+    ];
+}

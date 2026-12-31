@@ -1,0 +1,32 @@
+<div class="grid gap-6 sm:grid-cols-3">
+    @foreach (var (option, chart) in Charts)
+    {
+        <div>
+            <p class="mb-2 text-center font-mono text-xs">@option</p>
+            <KlyPlot Definition="chart" AriaLabel="@option" Width="280" Height="200" />
+        </div>
+    }
+</div>
+
+@code {
+    private static readonly (string Quarter, string Region, int Sales)[] Rows =
+    [
+        ("Q1", "Europe", 24), ("Q1", "Americas", 17), ("Q1", "Asia", 9),
+        ("Q2", "Europe", 28), ("Q2", "Americas", 19), ("Q2", "Asia", 14),
+        ("Q3", "Europe", 31), ("Q3", "Americas", 24), ("Q3", "Asia", 16),
+        ("Q4", "Europe", 36), ("Q4", "Americas", 27), ("Q4", "Asia", 22),
+    ];
+
+    private static ChartDefinition Fixed(IReadOnlyList<ChartValue>? domain, bool all = false) => new()
+    {
+        Marks = [Mark.BarY(Rows.Where(r => all || r.Region != "Europe"), r => r.Quarter, r => r.Sales) with { ColorBy = r => r.Region }],
+        Color = new() { Domain = domain },
+    };
+
+    private static readonly (string Option, ChartDefinition Chart)[] Charts =
+    [
+        ("All series", Fixed(null, all: true)),
+        ("Without Europe, no Domain", Fixed(null)),
+        ("Without Europe, with Domain", Fixed(["Europe", "Americas", "Asia"])),
+    ];
+}

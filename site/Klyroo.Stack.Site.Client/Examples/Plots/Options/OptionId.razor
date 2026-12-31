@@ -1,0 +1,14 @@
+<KlyPlot Definition="_chart" AriaLabel="Sales and last year" Width="640" Height="220" Ui="@(new() { Svg = "[&_[data-layer=last-year]]:opacity-30" })" />
+
+@code {
+    private static readonly (string Month, double Sales, double Before)[] Rows = [("Jan", 42, 35), ("Feb", 55, 41), ("Mar", 48, 52), ("Apr", 71, 50), ("May", 66, 58), ("Jun", 84, 61)];
+
+    private readonly ChartDefinition _chart = new()
+    {
+        Marks =
+        [
+            Mark.AreaY(Rows, r => r.Month, r => r.Before) with { Id = "last-year", Label = "Last year", Arrange = ChartArrange.Overlap },
+            Mark.LineY(Rows, r => r.Month, r => r.Sales) with { Id = "sales", Label = "Sales", Points = true },
+        ],
+    };
+}

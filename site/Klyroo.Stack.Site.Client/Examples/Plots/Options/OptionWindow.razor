@@ -1,0 +1,30 @@
+<div class="grid gap-6 sm:grid-cols-3">
+    @foreach (var (option, chart) in Charts)
+    {
+        <div>
+            <p class="mb-2 text-center font-mono text-xs">@option</p>
+            <KlyPlot Definition="chart" AriaLabel="@option" Width="280" Height="180" />
+        </div>
+    }
+</div>
+
+@code {
+    private static readonly (int Day, double Price)[] Rows = Enumerable.Range(0, 60).Select(d => (d, 100 + 14 * Math.Sin(d / 7.0) + 6 * Math.Sin(d * 1.9))).ToArray();
+
+    private static ChartDefinition Smoothed(int window) => new()
+    {
+        Marks =
+        [
+            Mark.LineY(Rows, r => r.Day, r => r.Price) with { Color = ChartColor.BorderAccented, Width = 1 },
+            Mark.LineY(ChartTransform.MovingAverage(Rows, r => r.Price, window), m => m.Row.Day, m => m.Mean) with { Width = 3 },
+        ],
+        X = new() { Nice = false },
+    };
+
+    private static readonly (string Option, ChartDefinition Chart)[] Charts =
+    [
+        ("window = 3", Smoothed(3)),
+        ("window = 7", Smoothed(7)),
+        ("window = 20", Smoothed(20)),
+    ];
+}
