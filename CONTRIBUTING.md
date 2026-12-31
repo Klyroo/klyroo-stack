@@ -20,7 +20,7 @@ For anything larger than a bug fix (a new template, a new MCP tool, a change of 
 
 ## Your first pull request
 
-1. **Clone the repository next to its siblings.** The meta-packages, the sites, the playground and the tests reference every library by relative path (`../klyroo-ui`, `../klyroo-hotkey`, ...), and CI checks out every sibling the same way, so the hub needs the whole family in one folder:
+1. **Clone the repository next to its siblings.** The meta-packages, the sites, the playground and the tests reference every library by relative path (`../klyroo-ui`, `../klyroo-hotkey`, ...), and CI checks out every sibling the same way (on the branch of the same name as yours when it exists there, otherwise on `main`), so the hub needs the whole family in one folder:
 
    ```bash
    mkdir klyroo && cd klyroo
