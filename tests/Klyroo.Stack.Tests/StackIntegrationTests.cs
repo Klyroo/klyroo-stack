@@ -30,12 +30,14 @@ public sealed class StackIntegrationTests : BunitContext
     });
 
     [Fact]
-    public void KlyrooStackCatalog_indexes_all_11_libraries_and_resolves_components_to_their_owners()
+    public void KlyrooStackCatalog_indexes_all_12_libraries_and_resolves_components_to_their_owners()
     {
-        Assert.Equal(11, KlyrooStackCatalog.Modules.Count);
+        Assert.Equal(12, KlyrooStackCatalog.Modules.Count);
 
         Assert.Equal("klyroo-ui", KlyrooStackCatalog.ResolveComponentModule("KlyButton")?.Id);
         Assert.Equal("klyroo-query", KlyrooStackCatalog.ResolveComponentModule("QueryState")?.Id);
+        Assert.Equal("klyroo-db", KlyrooStackCatalog.ResolveComponentModule("LiveCollection<Todo, Guid>")?.Id);
+        Assert.Equal("klyroo-db", KlyrooStackCatalog.ResolveComponentModule("KlyLive")?.Id);
         Assert.Equal("klyroo-table", KlyrooStackCatalog.ResolveComponentModule("KlyDataList<Person>")?.Id);
         Assert.Equal("klyroo-form", KlyrooStackCatalog.ResolveComponentModule("KlyFormEngine")?.Id);
         Assert.Equal("klyroo-charts", KlyrooStackCatalog.ResolveComponentModule("KlyPlot")?.Id);
@@ -56,6 +58,7 @@ public sealed class StackIntegrationTests : BunitContext
         var form = KlyrooStackCatalog.Modules.Single(m => m.Id == "klyroo-form");
         Assert.Equal(["Klyroo.Form.DataAnnotations"], form.AddOnPackages);
         Assert.Contains("Klyroo.UI.Server", KlyrooStackCatalog.Modules.Single(m => m.Id == "klyroo-ui").AddOnPackages!);
+        Assert.Equal(["Klyroo.DB.Sqlite"], KlyrooStackCatalog.Modules.Single(m => m.Id == "klyroo-db").AddOnPackages);
         Assert.Contains("Klyroo.Query.EntityFrameworkCore", KlyrooStackCatalog.Modules.Single(m => m.Id == "klyroo-query").AddOnPackages!);
         Assert.Equal(["Klyroo.Agent.AI", "Klyroo.Agent.Chat"], KlyrooStackCatalog.Modules.Single(m => m.Id == "klyroo-agent").AddOnPackages);
     }

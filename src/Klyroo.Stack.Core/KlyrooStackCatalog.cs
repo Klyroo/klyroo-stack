@@ -33,12 +33,12 @@ public sealed record KlyrooStackModule(
     string LandingPagePath = "");
 
 /// <summary>
-/// The registry of the eleven libraries of the Klyroo ecosystem. It maps a component or controller name to the library, packages,
+/// The registry of the twelve libraries of the Klyroo ecosystem. It maps a component or controller name to the library, packages,
 /// <c>dotnet new</c> short name and agent skill that own it.
 /// </summary>
 public static class KlyrooStackCatalog
 {
-    /// <summary>One entry for each of the eleven libraries of the Klyroo ecosystem.</summary>
+    /// <summary>One entry for each of the twelve libraries of the Klyroo ecosystem.</summary>
     public static IReadOnlyList<KlyrooStackModule> Modules { get; } =
     [
         new(
@@ -71,6 +71,21 @@ public static class KlyrooStackCatalog
             AddOnPackages: ["Klyroo.Query.EntityFrameworkCore"],
             AccentHex: "#ff4154",
             LandingPagePath: "/query"),
+
+        new(
+            Id: "klyroo-db",
+            Name: "Klyroo.DB",
+            RepositoryPath: "klyroo-db",
+            SolutionFile: "klyroo-db/Klyroo.DB.slnx",
+            CorePackage: "Klyroo.DB.Core",
+            UiPackage: "Klyroo.DB",
+            TemplateShortName: "klyroo-headless",
+            SkillPath: "klyroo-db/skills/klyroo-db/SKILL.md",
+            Summary: "Client database: typed collections kept in sync with an API or a server push, live LINQ queries with joins and groups, optimistic writes with rollback, transactions, and an offline outbox in IndexedDB or SQLite.",
+            KeyComponents: ["LiveDb", "LiveDbOptions", "LiveCollection", "QueryCollectionOptions", "StreamCollectionOptions", "LiveQuery", "LiveView", "LiveTransaction", "LiveComponentBase", "KlyLive", "KlyDbConnection", "BrowserLiveStorage"],
+            AddOnPackages: ["Klyroo.DB.Sqlite"],
+            AccentHex: "#2563eb",
+            LandingPagePath: "/db"),
 
         new(
             Id: "klyroo-table",

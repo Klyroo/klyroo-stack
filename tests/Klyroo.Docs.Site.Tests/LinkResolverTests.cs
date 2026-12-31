@@ -82,11 +82,10 @@ public sealed class PlaygroundLinkTests
         Assert.Equal("klyroo.xyz", libraries.CustomDomain("klyroo-stack"));
         Assert.Equal("table.klyroo.xyz", libraries.CustomDomain("klyroo-table"));
         Assert.Equal("https://klyroo.xyz/playground/table/", libraries.PlaygroundOf("klyroo-table"));
+        Assert.Equal("https://klyroo.xyz/playground/db/", libraries.PlaygroundOf("klyroo-db"));
         Assert.Equal("https://klyroo.xyz/playground/ui/", libraries.PlaygroundOf("klyroo-ui"));
         Assert.Equal("https://klyroo.xyz/playground/hotkey/", libraries.PlaygroundOf(NetworkData.HotkeyRepo));
         Assert.Null(libraries.PlaygroundOf("klyroo-stack"));
-        // Klyroo.DB has no playground yet.
-        Assert.Null(libraries.PlaygroundOf(NetworkData.DbRepo));
-        Assert.All(NetworkData.Lines.Where(l => l.Repo != NetworkData.DbRepo), l => Assert.NotNull(libraries.PlaygroundOf(l.Repo)));
+        Assert.All(NetworkData.Lines, l => Assert.NotNull(libraries.PlaygroundOf(l.Repo)));
     }
 }

@@ -2,6 +2,7 @@ using System.Globalization;
 using Bunit;
 using Klyroo.Agent;
 using Klyroo.Dashboard;
+using Klyroo.DB;
 using Klyroo.Display;
 using Klyroo.Form;
 using Klyroo.Guides;
@@ -9,6 +10,7 @@ using Klyroo.Query;
 using Klyroo.Spreadsheet;
 using Klyroo.Stack;
 using Klyroo.Table;
+using Klyroo.UI;
 using Microsoft.AspNetCore.Components;
 using Microsoft.Extensions.DependencyInjection;
 using Xunit;
@@ -86,6 +88,42 @@ public sealed class StackFullEcosystemTests : BunitContext
         await cut.InvokeAsync(() => Services.GetRequiredService<GuideService>().StartAsync(new Guide("tour") { Title = "Tour", Steps = [new("one") { Title = "Welcome" }] }));
 
         Assert.Equal("Welcome", cut.Find("[data-slot=guide-title]").TextContent);
+    }
+
+    [Fact]
+    public void A_live_query_of_an_app_database_renders_in_the_components_of_the_stack()
+    {
+        Services.AddKlyrooStack();
+        Services.AddKlyrooDB<AppDb>();
+        JSInterop.Mode = JSRuntimeMode.Loose;
+        var db = Services.GetRequiredService<AppDb>();
+        db.Todos.Insert(new(1, "Send the invoice"));
+        db.Todos.Insert(new(2, "Call the supplier"));
+
+        var cut = Render<KlyLive<AppDb.Todo>>(p => p
+            .Add(l => l.Query, db.Todos.Where(t => !t.Done).OrderBy(t => t.Title))
+            .Add(l => l.Empty, "All done")
+            .Add(l => l.ChildContent, (RenderFragment<IReadOnlyList<AppDb.Todo>>)(todos => b =>
+            {
+                b.OpenComponent<KlyBadge>(0);
+                b.AddComponentParameter(1, nameof(KlyBadge.Label), string.Join(", ", todos.Select(t => t.Title)));
+                b.CloseComponent();
+            })));
+
+        Assert.Equal("Call the supplier, Send the invoice", cut.Find("span").TextContent.Trim());
+        db.Todos.Update(2, t => t with { Done = true });
+        cut.WaitForAssertion(() => Assert.Equal("Send the invoice", cut.Find("span").TextContent.Trim()));
+        db.Todos.Delete(1);
+        cut.WaitForAssertion(() => Assert.Contains("All done", cut.Markup));
+    }
+
+    private sealed class AppDb : LiveDb
+    {
+        public sealed record Todo(int Id, string Title, bool Done = false);
+
+        public AppDb(LiveDbOptions options) : base(options) => Todos = AddCollection(new CollectionOptions<Todo, int>("todos", t => t.Id));
+
+        public LiveCollection<Todo, int> Todos { get; }
     }
 
     [Fact]

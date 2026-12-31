@@ -289,7 +289,7 @@ public class ToolsTests
         var page = Tools.GetDocumentationPage("/form/docs/getting-started");
         Assert.Contains("FormSchema", page);
 
-        foreach (var library in new[] { "query", "table", "form", "dashboard", "display", "spreadsheet", "guides", "agent", "hotkey" })
+        foreach (var library in new[] { "query", "db", "table", "form", "charts", "dashboard", "display", "spreadsheet", "guides", "agent", "hotkey" })
         {
             Assert.Contains(TestSupport.Service.Bundle.LibraryDocs, g => g.Path == $"/{library}/docs/getting-started");
         }
@@ -322,6 +322,7 @@ public class ToolsTests
     [InlineData("GuideService", "Klyroo.Guides", "klyroo-saas")]
     [InlineData("AgentBridgeService", "Klyroo.Agent", "klyroo-headless")]
     [InlineData("klyroo-query", "Klyroo.Query", "klyroo-headless")]
+    [InlineData("KlyLive", "Klyroo.DB", "klyroo-headless")]
     [InlineData("Klyroo.Form.Core", "Klyroo.Form", "klyroo-saas")]
     [InlineData("klyroo.display", "Klyroo.Display", "klyroo-saas")]
     public void Resolve_module_names_the_library_the_packages_and_the_template(string name, string library, string template)
@@ -347,6 +348,13 @@ public class ToolsTests
         // One package, named once: it is not a Blazor package and a headless one besides.
         Assert.Single(System.Text.RegularExpressions.Regex.Matches(answer, "dotnet add package Klyroo.Hotkey "));
         Assert.DoesNotContain("Blazor:", answer);
+    }
+
+    [Fact]
+    public void Resolve_module_says_that_AddKlyrooStack_leaves_the_registration_of_the_database_to_the_app()
+    {
+        Assert.Contains("services.AddKlyrooDB<AppDb>()", Tools.ResolveModule("LiveDb"));
+        Assert.DoesNotContain("AddKlyrooDB", Tools.ResolveModule("KlyDataList"));
     }
 
     [Fact]

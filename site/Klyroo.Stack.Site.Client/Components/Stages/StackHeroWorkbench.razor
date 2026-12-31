@@ -252,6 +252,20 @@
                         </div>
                         break;
 
+                    case "db":
+                        <div class="space-y-2 text-xs">
+                            <div class="flex items-center justify-between gap-2 rounded-lg border border-(--klyroo-border) px-3 py-2">
+                                <span class="font-medium text-(--klyroo-text-highlighted)">Send the invoice</span>
+                                <span class="font-mono text-[11px] text-(--klyroo-text-muted)">@(_dbDone ? "done" : "open")</span>
+                            </div>
+                            <p class="m-0 font-mono text-[11px] text-(--klyroo-text-muted)">open.Rows.Count: <strong class="text-(--klyroo-text-highlighted)">@(_dbDone ? 2 : 3)</strong></p>
+                            <button type="button" class="inline-flex min-h-7 items-center rounded-md border border-(--klyroo-border-accented) bg-(--klyroo-bg-muted)/50 px-2.5 py-1 text-[11px] font-medium text-(--klyroo-text-highlighted) hover:border-(--klyroo-primary-text)"
+                                    @onclick="@(() => _dbDone = !_dbDone)">
+                                @(_dbDone ? "Open it again" : "Mark as done")
+                            </button>
+                        </div>
+                        break;
+
                     case "agent":
                         <div class="space-y-2 font-mono text-[11.5px]">
                             <div class="flex items-center justify-between gap-2">
@@ -327,6 +341,7 @@
         (");", null),
         ("builder.Services.AddKlyrooHotkey(sp => cfg[\"Hotkey:ApiKey\"]!);", "hotkey"),
         ("builder.Services.AddKlyrooGuides(g => g.Add(firstInvoice));", "guides"),
+        ("builder.Services.AddKlyrooDB<AppDb>();", "db"),
         ("var app = builder.Build();", null),
         ("app.MapKlyrooAi(); // llms.txt + MCP docs", "agent"),
         ("app.Run();", null),
@@ -342,6 +357,10 @@
             "var schema = DataListSchema.For<Order>(s => s\n  .RowKey(o => o.Id)\n  .Search(o => o.Customer)\n  .Field(o => o.Arr, f => f.Sortable()));",
             ["Static SSR", "Blazor Server", "WebAssembly", ".NET MAUI Hybrid", "NativeAOT API"],
             "Runs in Minimal APIs, EF Core SQL & Blazor URLs."),
+        new("db", 354, "Klyroo.DB.Core", "Klyroo.DB", "Headless (0 CSS)", "Live LINQ + offline outbox",
+            "var open = from t in db.Todos\n           where !t.Done\n           orderby t.Title\n           select t;\ndb.Todos.Update(id, t => t with { Done = true });",
+            ["Blazor Server", "WebAssembly", ".NET MAUI Hybrid", "NativeAOT API"],
+            "One database per user, on the web, mobile and desktop."),
         new("table", 138, "Klyroo.Table.Core", "Klyroo.Table", "klyroo-table.css", "Tree + GroupBy + Sum",
             "<KlyDataList Schema=\"@Schema\" Items=\"@Rows\">\n  <KlyDataListTable HeaderMenu=\"true\" GroupBy=\"@ByRegion\">\n    <KlyDataListFieldColumn Field=\"arr\" Summary=\"Sum\" />\n  </KlyDataListTable>\n</KlyDataList>",
             ["Static SSR", "Blazor Server", "WebAssembly", ".NET MAUI Hybrid", "NativeAOT API"],
@@ -392,6 +411,7 @@
     private bool _revealSecret;
     private string _agentProject = "Apollo";
     private int _guideStep = 1;
+    private bool _dbDone;
 
     private CapabilitySpec ActiveCap => Capabilities.First(c => c.Key == _activeKey);
 

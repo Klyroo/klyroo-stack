@@ -21,6 +21,7 @@ libraries:
     accent: "#ff4154"
   - repo: klyroo-db
     name: Klyroo.DB
+    playground: db
     accent: "#2563eb"
   - repo: klyroo-table
     name: Klyroo.Table

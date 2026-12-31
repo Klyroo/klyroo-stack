@@ -4,7 +4,7 @@
     <RootNamespace>Klyroo.Stack</RootNamespace>
     <PackageId>Klyroo.Stack</PackageId>
     <PackageTags>klyroo;blazor;dotnet;maui;ui;datagrid;forms;charts;dashboard;spreadsheet;ai-agents;tailwind;components;meta-package</PackageTags>
-    <Description>Umbrella meta-package for the entire Klyroo ecosystem (UI, Query, Table, Form, Charts, Dashboard, Display, Spreadsheet, Guides, Agent) for Blazor Web and .NET MAUI Hybrid.</Description>
+    <Description>Umbrella meta-package for the entire Klyroo ecosystem (UI, Query, DB, Table, Form, Charts, Dashboard, Display, Spreadsheet, Guides, Agent) for Blazor Web and .NET MAUI Hybrid.</Description>
     <GenerateDocumentationFile>true</GenerateDocumentationFile>
     <IsTrimmable>true</IsTrimmable>
   </PropertyGroup>
@@ -12,6 +12,7 @@
     <ProjectReference Include="..\Klyroo.Stack.Core\Klyroo.Stack.Core.csproj" />
     <ProjectReference Include="..\..\..\klyroo-ui\src\Klyroo.UI\Klyroo.UI.csproj" />
     <ProjectReference Include="..\..\..\klyroo-query\src\Klyroo.Query\Klyroo.Query.csproj" />
+    <ProjectReference Include="..\..\..\klyroo-db\src\Klyroo.DB\Klyroo.DB.csproj" />
     <ProjectReference Include="..\..\..\klyroo-table\src\Klyroo.Table\Klyroo.Table.csproj" />
     <ProjectReference Include="..\..\..\klyroo-form\src\Klyroo.Form\Klyroo.Form.csproj" />
     <ProjectReference Include="..\..\..\klyroo-charts\src\Klyroo.Charts\Klyroo.Charts.csproj" />

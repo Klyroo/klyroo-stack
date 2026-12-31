@@ -68,7 +68,7 @@ The steps below describe the files that the template generates; your copy may di
 
 ### Register the libraries
 
-`AddKlyrooStack()` registers the ten libraries of the package. Replace `Program.cs`:
+`AddKlyrooStack()` registers the libraries of the package. Only Klyroo.DB waits for a class of your own, which this tutorial does not need ([Keep live data on the client](guides.md#keep-live-data-on-the-client)). Replace `Program.cs`:
 
 ```csharp
 using Klyroo.Stack;

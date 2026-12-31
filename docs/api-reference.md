@@ -12,11 +12,11 @@ Static classes and extensions (1) · Records (1)
 
 `Klyroo.Stack` · service
 
-The registry of the eleven libraries of the Klyroo ecosystem. It maps a component or controller name to the library, packages, `dotnet new` short name and agent skill that own it.
+The registry of the twelve libraries of the Klyroo ecosystem. It maps a component or controller name to the library, packages, `dotnet new` short name and agent skill that own it.
 
 | Property | Type | Description |
 | :--- | :--- | :--- |
-| `static Modules` | `IReadOnlyList<KlyrooStackModule>` | One entry for each of the eleven libraries of the Klyroo ecosystem. |
+| `static Modules` | `IReadOnlyList<KlyrooStackModule>` | One entry for each of the twelve libraries of the Klyroo ecosystem. |
 
 | Method | Returns | Description |
 | :--- | :--- | :--- |
@@ -65,4 +65,4 @@ Dependency injection extensions of the `Klyroo.Stack` meta-package.
 
 | Method | Returns | Description |
 | :--- | :--- | :--- |
-| `static AddKlyrooStack(IServiceCollection services, Action<KlyrooOptions>? configureUi = null, Action<KlyrooTableOptions>? configureTable = null)` | `IServiceCollection` | Registers the entire Klyroo ecosystem in one call: `Klyroo.UI`, `Klyroo.Query`, `Klyroo.Table`, `Klyroo.Form`, `Klyroo.Charts`, `Klyroo.Dashboard`, `Klyroo.Display`, `Klyroo.Spreadsheet`, `Klyroo.Guides`, and `Klyroo.Agent`. Works in Blazor Web App (SSR / Interactive Server / WebAssembly) and .NET MAUI Blazor Hybrid. In an app with a WebAssembly client, call it in the server and in the client `Program.cs` with the same configuration. |
+| `static AddKlyrooStack(IServiceCollection services, Action<KlyrooOptions>? configureUi = null, Action<KlyrooTableOptions>? configureTable = null)` | `IServiceCollection` | Registers the entire Klyroo ecosystem in one call: `Klyroo.UI`, `Klyroo.Query`, `Klyroo.Table`, `Klyroo.Form`, `Klyroo.Charts`, `Klyroo.Dashboard`, `Klyroo.Display`, `Klyroo.Spreadsheet`, `Klyroo.Guides`, and `Klyroo.Agent`. Works in Blazor Web App (SSR / Interactive Server / WebAssembly) and .NET MAUI Blazor Hybrid. In an app with a WebAssembly client, call it in the server and in the client `Program.cs` with the same configuration. The package also has `Klyroo.DB`, whose database is a class of your app: register it with `AddKlyrooDB<AppDb>()`. |

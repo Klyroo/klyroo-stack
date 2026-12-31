@@ -78,12 +78,12 @@
                                         <p class="change-title">Change here for</p>
                                         <div class="change-row">
                                             <span class="roundel" style="--r: var(--sc-sys)"><span>Core</span></span>
-                                            <div><h4>Klyroo.Stack.Core</h4><p>The nine <code>.Core</code> engines, no Razor and no ASP.NET Core.</p></div>
+                                            <div><h4>Klyroo.Stack.Core</h4><p>The ten <code>.Core</code> engines, no Razor and no ASP.NET Core.</p></div>
                                         </div>
                                         <SignCode Language="bash" Title="Terminal" Value="dotnet add package Klyroo.Stack.Core --prerelease" />
                                         <div class="change-row">
                                             <span class="roundel" style="--r: #10b981"><span>UI</span></span>
-                                            <div><h4>Klyroo.Stack</h4><p>The ten Blazor and core libraries, registered with one call.</p></div>
+                                            <div><h4>Klyroo.Stack</h4><p>The eleven Blazor and core libraries. One call registers them, and one more your <code>Klyroo.DB</code> database.</p></div>
                                         </div>
                                         <SignCode Language="csharp" Title="Program.cs" Value="using Klyroo.Stack;&#10;&#10;builder.Services.AddKlyrooStack();" />
                                         <div class="change-row">
@@ -153,7 +153,7 @@
             <div class="close-top">
                 <div class="close-copy">
                     <h2 id="close-title" class="sc-h2">One network. Take the stack or one line.</h2>
-                    <p class="sc-lede">Install <code>Klyroo.Stack</code> for the ten Blazor and core libraries with one registration call, pick individual libraries, or add <code>Klyroo.DB</code> for live data on the client and <code>Klyroo.Hotkey</code> on your server.</p>
+                    <p class="sc-lede">Install <code>Klyroo.Stack</code> for the eleven Blazor and core libraries in one package, pick individual libraries, or add <code>Klyroo.Hotkey</code> on your server.</p>
                     <PlatformSign Command="@InstallCommand" Packages="Site.HomeContent.Packages" Urls="_urls" ShowPackages="true" />
                     <div class="close-actions" id="packages">
                         <KlyButton Href="@_urls.Repository" Target="KlyLinkTarget.Blank" Color="KlyColor.Primary" Size="KlySize.Lg" LeadingIcon="@GithubIcon">GitHub</KlyButton>
@@ -197,7 +197,7 @@
                                 <KlyLink Href="hotkey/" Raw="true" Class="lib-link">Integration guide</KlyLink>
                             }
                         </span>
-                        <p class="legend-tag">@line.Line.Tagline@if (line.Line.Repo == NetworkData.HotkeyRepo) { <span class="legend-note"> · Optional server-side add-on (not bundled in <code>Klyroo.Stack</code>)</span> }@if (line.Line.Repo == NetworkData.DbRepo) { <span class="legend-note"> · Optional add-on (not bundled in <code>Klyroo.Stack</code>)</span> }</p>
+                        <p class="legend-tag">@line.Line.Tagline@if (line.Line.Repo == NetworkData.HotkeyRepo) { <span class="legend-note"> · Optional server-side add-on (not bundled in <code>Klyroo.Stack</code>)</span> }</p>
                     </li>
                 }
             </ul>

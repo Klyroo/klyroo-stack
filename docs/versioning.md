@@ -47,7 +47,7 @@ One exception: a security problem that cannot be fixed without breaking an API i
 
 ## Preview libraries
 
-Klyroo.UI, Klyroo.Query, Klyroo.Table and Klyroo.Form reach `1.0.0` first. Klyroo.Charts, Klyroo.Dashboard, Klyroo.Display, Klyroo.Spreadsheet, Klyroo.Guides, Klyroo.Agent, Klyroo.Hotkey and Klyroo.Stack stay in preview after that: they work with each release of the four, but their own API can still change between two previews. The [roadmap](https://github.com/Klyroo/klyroo-stack/issues/26) has the dates, and says when a preview library is promoted.
+Klyroo.UI, Klyroo.Query, Klyroo.Table and Klyroo.Form reach `1.0.0` first. Klyroo.DB, Klyroo.Charts, Klyroo.Dashboard, Klyroo.Display, Klyroo.Spreadsheet, Klyroo.Guides, Klyroo.Agent, Klyroo.Hotkey and Klyroo.Stack stay in preview after that: they work with each release of the four, but their own API can still change between two previews. The [roadmap](https://github.com/Klyroo/klyroo-stack/issues/26) has the dates, and says when a preview library is promoted.
 
 ## Supported .NET versions
 
