@@ -185,8 +185,8 @@
                             <KlyButton Label="@d.ToString()" Size="KlySize.Sm" Color="@(_tableDensity == d ? KlyColor.Primary : KlyColor.Neutral)" Variant="KlyButtonVariant.Soft" OnClick="@(() => _tableDensity = d)" />
                         }
                     </div>
-                    <KlyDataList TItem="TableDemoRow" Schema="@TableSchema" Items="@TableRows" UrlSync="false">
-                        <KlyDataListTable TItem="TableDemoRow" Density="@_tableDensity" GroupBy="@TableGroupBy" Summaries="@(new DataListSummaries<TableDemoRow>())">
+                    <KlyDataList TItem="TableDemoRow" Schema="@TableSchema" Items="@TableRows" UrlSync="false" Density="@_tableDensity">
+                        <KlyDataListTable TItem="TableDemoRow" GroupBy="@TableGroupBy" Summaries="@(new DataListSummaries<TableDemoRow>())">
                             <KlyDataListFieldColumn TItem="TableDemoRow" Field="name" Title="Employee" />
                             <KlyDataListFieldColumn TItem="TableDemoRow" Field="dept" Title="Department" />
                             <KlyDataListFieldColumn TItem="TableDemoRow" Field="salary" Title="Salary (€)" Summary="DataListSummaryKind.Average" />

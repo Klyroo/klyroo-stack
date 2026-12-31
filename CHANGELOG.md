@@ -26,9 +26,7 @@ The format is based on [Keep a Changelog](https://keepachangelog.com/en/1.1.0/),
 - The playground explains its features. Each page lists those of its library, 100 in all: choosing one sets the knobs, says what the feature is for and what to try, names the types behind it and links to its guide. The page also gives the install command, lists what the library does beyond the playground, and has a link to copy, a hint on the options of a knob and, for Klyroo.UI, every variant, color, size and layout side by side.
 - The playground shows how to wait for data: a "Loading states" feature for Klyroo.UI (a page of skeletons, a spinner, a progress bar, a button, a shimmering text, and the content that takes their place), "Progress", and "Loading rows" for Klyroo.Table, with a server that answers late.
 - Cloudflare Web Analytics, without cookies, on every documentation site and the playground.
-
 - [Migrate to 0.2.0-preview](docs/versioning.md#migrate-to-020-preview): what to change in an app that uses UI, Query, Table, Form or the UI chart, with the code before and after.
-
 - Examples and option pages for the second axis, panels, zoom and selection of Klyroo.Charts, and for the questions, dialogs and beacons of Klyroo.Guides. The catalog names `Klyroo.Guides.Maui`.
 
 ### Changed
