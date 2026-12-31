@@ -6,12 +6,13 @@
 // `.ps-9` of klyroo.css and took the start padding of the search field back, so the icon covered the placeholder. What the stack sheet has to carry is
 // only what klyroo.css lacks.
 //
-//   node build/dedupe-stack-css.mjs [--check]
+//   node build/dedupe-stack-css.mjs [--check] [sheet]
 //
 // Reads ../klyroo-ui/src/Klyroo.UI/wwwroot/klyroo.css and src/Klyroo.Stack/wwwroot/klyroo-stack.css (siblings of this repository, like the projects).
-// Rewrites the stack sheet, or with --check only exits 1 when it would change (what CI and the tests use).
+// Rewrites the stack sheet, or with --check only exits 1 when it would change (what CI and the tests use). Give the path of another sheet that is
+// loaded after klyroo.css to do the same to it: klyroo-agent/build/build-css.sh does, for klyroo-agent-chat.css.
 import { readFileSync, writeFileSync } from 'node:fs';
-import { dirname, resolve } from 'node:path';
+import { basename, dirname, resolve } from 'node:path';
 import { fileURLToPath } from 'node:url';
 
 const root = resolve(dirname(fileURLToPath(import.meta.url)), '..');
@@ -52,14 +53,39 @@ export function statements(css) {
 const head = block => block.slice(0, block.indexOf('{')).trim();
 const body = block => block.slice(block.indexOf('{') + 1, block.lastIndexOf('}'));
 
-/** The rules of every `@layer utilities` block, each as its context (the at-rules around it) plus its text. */
+const isGroup = h => h.startsWith('@media') || h.startsWith('@supports') || h.startsWith('@container');
+
+/** The selectors of a rule: `.a,.b:is(.c,.d)` is `.a` and `.b:is(.c,.d)`. A comma in brackets or after a backslash belongs to its selector. */
+export function selectors(list) {
+  const out = [];
+  let depth = 0;
+  let start = 0;
+  for (let i = 0; i < list.length; i++) {
+    const c = list[i];
+    if (c === '\\') i++;
+    else if (c === '(' || c === '[') depth++;
+    else if (c === ')' || c === ']') depth--;
+    else if (c === ',' && depth === 0) {
+      out.push(list.slice(start, i).trim());
+      start = i + 1;
+    }
+  }
+  out.push(list.slice(start).trim());
+  return out;
+}
+
+/**
+ * The rules of every `@layer utilities` block, one per selector: the at-rules around it, the selector and the declarations. Tailwind merges the selectors that
+ * share their declarations, and not the same ones in each sheet: `.bg-x,.bg-x\/10{...}` here is `.bg-x\/10{...}` there. Compared as a whole they differ, and the
+ * opaque fallback of the translucent color stayed in the stack sheet without the `@supports` rule that follows it: every soft badge was drawn opaque.
+ */
 export function utilityRules(css) {
   const rules = [];
   const walk = (list, context) => {
     for (const block of list) {
       const h = head(block);
-      if (h.startsWith('@media') || h.startsWith('@supports') || h.startsWith('@container')) walk(statements(body(block)), context + h + '|');
-      else if (block.includes('{')) rules.push({ key: context + block.trim(), block, context });
+      if (isGroup(h)) walk(statements(body(block)), context + h + '|');
+      else if (block.includes('{')) for (const selector of selectors(h)) rules.push({ key: `${context}${selector}{${body(block)}}`, block, context });
     }
   };
   for (const block of statements(css)) {
@@ -74,11 +100,13 @@ export function dedupe(stackCss, uiCss) {
   const prune = (list, context) => list
     .map(block => {
       const h = head(block);
-      if (h.startsWith('@media') || h.startsWith('@supports') || h.startsWith('@container')) {
+      if (isGroup(h)) {
         const kept = prune(statements(body(block)), context + h + '|');
         return kept.length === 0 ? null : `${h}{${kept.join('')}}`;
       }
-      return block.includes('{') && known.has(context + block.trim()) ? null : block;
+      if (!block.includes('{')) return block;
+      const kept = selectors(h).filter(selector => !known.has(`${context}${selector}{${body(block)}}`));
+      return kept.length === 0 ? null : `${kept.join(',')}{${body(block)}}`;
     })
     .filter(block => block !== null);
 
@@ -88,16 +116,18 @@ export function dedupe(stackCss, uiCss) {
 }
 
 if (process.argv[1] === fileURLToPath(import.meta.url)) {
-  const stack = readFileSync(stackPath, 'utf8');
+  const sheetPath = resolve(process.argv.slice(2).find(argument => !argument.startsWith('--')) ?? stackPath);
+  const name = basename(sheetPath);
+  const stack = readFileSync(sheetPath, 'utf8');
   const result = dedupe(stack, readFileSync(uiPath, 'utf8'));
   if (process.argv.includes('--check')) {
     if (result !== stack) {
-      console.error('klyroo-stack.css repeats rules of klyroo.css: run node build/dedupe-stack-css.mjs');
+      console.error(`${name} repeats rules of klyroo.css: run its build script again.`);
       process.exit(1);
     }
-    console.log('klyroo-stack.css holds no rule of klyroo.css.');
+    console.log(`${name} holds no rule of klyroo.css.`);
   } else {
-    writeFileSync(stackPath, result);
-    console.log(`klyroo-stack.css: ${stack.length} -> ${result.length} bytes.`);
+    writeFileSync(sheetPath, result);
+    console.log(`${name}: ${stack.length} -> ${result.length} bytes.`);
   }
 }
