@@ -27,6 +27,8 @@ The format is based on [Keep a Changelog](https://keepachangelog.com/en/1.1.0/),
 - The playground shows how to wait for data: a "Loading states" feature for Klyroo.UI (a page of skeletons, a spinner, a progress bar, a button, a shimmering text, and the content that takes their place), "Progress", and "Loading rows" for Klyroo.Table, with a server that answers late.
 - Cloudflare Web Analytics, without cookies, on every documentation site and the playground.
 
+- [Migrate to 0.2.0-preview](docs/versioning.md#migrate-to-020-preview): what to change in an app that uses UI, Query, Table, Form or the UI chart, with the code before and after.
+
 ### Changed
 
 - The playground shows its pages at once. Each published page holds its HTML, drawn when the site is built, with a bar and a note until the live components take over; before, a visitor saw one line of text until the app had started. A page can also be read by search engines and link previews, with a description of its own.
@@ -38,6 +40,7 @@ The format is based on [Keep a Changelog](https://keepachangelog.com/en/1.1.0/),
 
 ### Fixed
 
+- The component pages, the skill reference and the MCP server list the slots of an `Ui` record that groups them, as `Toolbar.ResultCount`, and the page says how to write one.
 - `build/tag-release.sh` now tags and pushes in explicit 5-wave topological dependency order (`Wave 0`: UI/Hotkey/Query/DB, `Wave 1`: Charts/Display/Form/Spreadsheet/Guides/Table, `Wave 2`: Dashboard, `Wave 3`: Agent, `Wave 4`: Stack), fixing the bug where `klyroo-agent` was released before `klyroo-dashboard`.
 - On the home page of each library, the "Change here for" list no longer covers the line and its stations on a window between 1180 and 1440 pixels wide.
 - The component pages of the hub site name the registration method of each package: `AddKlyrooTable()` was written `AddKlyrooUile()`.

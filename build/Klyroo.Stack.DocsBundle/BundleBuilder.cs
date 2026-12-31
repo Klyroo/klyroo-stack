@@ -130,11 +130,21 @@ public static class BundleBuilder
         var ui = component.GetProperty("Ui", BindingFlags.Public | BindingFlags.Instance);
         if (ui is null) return null;
         var uiType = Nullable.GetUnderlyingType(ui.PropertyType) ?? ui.PropertyType;
-        var slots = uiType.GetProperties(BindingFlags.Public | BindingFlags.Instance | BindingFlags.DeclaredOnly)
-            .Where(p => p.Name != "EqualityContract" && p.PropertyType == typeof(string))
-            .Select(p => new BundleUiSlot(p.Name, ApiReader.Describe(p)))
-            .ToList();
+        var slots = SlotsOf(uiType).ToList();
         return new BundleUi(ApiReader.TypeName(uiType), slots);
+    }
+
+    /// <summary>The slots of an override record. A record that groups its slots by area (DataListUi) gives <c>Toolbar.ResultCount</c> for the ones of a group.</summary>
+    private static IEnumerable<BundleUiSlot> SlotsOf(Type uiType, string prefix = "")
+    {
+        foreach (var property in uiType.GetProperties(BindingFlags.Public | BindingFlags.Instance | BindingFlags.DeclaredOnly))
+        {
+            if (property.PropertyType == typeof(string)) yield return new BundleUiSlot(prefix + property.Name, ApiReader.Describe(property));
+            else if (prefix.Length == 0 && property.PropertyType.Name.EndsWith("Ui", StringComparison.Ordinal))
+            {
+                foreach (var slot in SlotsOf(property.PropertyType, property.Name + ".")) yield return slot;
+            }
+        }
     }
 
     private static BundleTheme? ThemeOf(Type component, IReadOnlyList<ThemeEntry> themes, string repoRoot)

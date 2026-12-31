@@ -147,10 +147,17 @@ public static class ComponentPages
 
         if (api.Ui is { Slots.Count: > 0 } ui)
         {
-            sb.Append($"\n#### Ui slots\n\n`Ui` takes a `{ui.Type}` with one class string per slot, merged after the theme.\n\n");
+            sb.Append($"\n#### Ui slots\n\n`Ui` takes a `{ui.Type}` with one class string per slot, merged after the theme.{GroupHint(ui)}\n\n");
             sb.Append("| Slot | Styles |\n| :--- | :--- |\n");
             foreach (var slot in ui.Slots) sb.Append($"| `{slot.Name}` | {Cell(slot.Description)} |\n");
         }
+    }
+
+    /// <summary>How to write a slot that is in a group, for an override record that has groups.</summary>
+    private static string GroupHint(BundleUi ui)
+    {
+        if (ui.Slots.FirstOrDefault(s => s.Name.Contains('.'))?.Name.Split('.') is not [var group, var slot]) return "";
+        return $" A name with a dot is a slot of a group: `new {ui.Type} {{ {group} = new() {{ {slot} = \"...\" }} }}`.";
     }
 
     private static void Parameters(StringBuilder sb, string title, IReadOnlyList<BundleParameter> parameters, bool bindableHint)

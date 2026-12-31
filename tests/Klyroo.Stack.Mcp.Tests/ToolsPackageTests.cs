@@ -25,6 +25,18 @@ public class ToolsPackageTests
     }
 
     [Fact]
+    public void Slots_grouped_by_area_are_listed_with_the_name_of_their_group()
+    {
+        var component = TestSupport.Bundle.Components.Single(c => c.Slug == "data-list");
+        var ui = component.Api.Single(a => a.Name == "KlyDataList<TItem>").Ui;
+
+        Assert.NotNull(ui);
+        Assert.Contains(ui.Slots, s => s.Name == "Root");
+        Assert.Contains(ui.Slots, s => s is { Name: "Toolbar.ResultCount", Description: not null });
+        Assert.Contains("`new DataListUi { Toolbar = new() { Root = \"...\" } }`", ComponentPages.Render(TestSupport.Bundle, "Klyroo.Table")["components/data-list.md"]);
+    }
+
+    [Fact]
     public void Components_of_Klyroo_UI_have_no_package()
     {
         // The data list (Klyroo.Table), the chart (Klyroo.Charts) and the families of the other libraries (the agent chat included) come from their own packages.
