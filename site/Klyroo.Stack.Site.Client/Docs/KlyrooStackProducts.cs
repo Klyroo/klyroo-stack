@@ -674,13 +674,16 @@ public static class KlyrooStackProducts
             UiCodeTitle: "wwwroot/klyroo-agent.js · Browser WebMCP Bridge",
             UiCode: """
                 // Served automatically via _content/Klyroo.Agent/klyroo-agent.js
-                const snap = window.Klyroo.agent.snapshot();
-                const res  = await window.Klyroo.agent.act([
+                import { createAgent, observe } from './_content/Klyroo.Agent/klyroo-agent.js';
+
+                const agent = createAgent();
+                const snap  = agent.snapshot();
+                const res   = await agent.act([
                   { ref: 'Project name', action: 'setValue', args: ['Atlas'] }
                 ]);
 
                 // Privacy-preserving observation stream (passwords auto-masked as "[redacted]")
-                const stop = window.Klyroo.agent.observe(evt => console.log(evt));
+                const stop = observe(evt => console.log(evt));
                 """,
             Components:
             [

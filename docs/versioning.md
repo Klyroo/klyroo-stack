@@ -112,6 +112,12 @@ using Klyroo.UI;
 using Klyroo.UI.Maui;
 ```
 
+A script of yours that uses the agent runtime or the headless helpers of the Klyroo.UI script (`Klyroo.agent`, `Klyroo.behaviors`, `Klyroo.definePrimitive`) loads them first:
+
+```js
+await Klyroo.loadAgent();
+```
+
 ### Charts
 
 The chart moved from Klyroo.UI to Klyroo.Charts. Its parameters do not change.
