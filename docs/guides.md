@@ -183,7 +183,7 @@ Create a test project with the Razor SDK so bUnit can render components. These a
   <ItemGroup>
     <PackageReference Include="xunit.v3" Version="4.0.4" />
     <PackageReference Include="bunit" Version="2.16.3" />
-    <PackageReference Include="Klyroo.Stack" Version="0.1.0-preview.4" />
+    <PackageReference Include="Klyroo.Stack" Version="0.2.0-preview.1" />
   </ItemGroup>
 </Project>
 ```
