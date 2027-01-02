@@ -1,11 +1,13 @@
 # Components
 
-183 components in 9 libraries. A card opens the page of the component on the site of its library, with the live examples above their code, then its parameters, events and slots. Each library also has its own index: [Klyroo.UI](https://ui.klyroo.xyz/components/), [Klyroo.Table](https://table.klyroo.xyz/components/), [Klyroo.Form](https://form.klyroo.xyz/components/), [Klyroo.Dashboard](https://dashboard.klyroo.xyz/components/), [Klyroo.Display](https://display.klyroo.xyz/components/), [Klyroo.Spreadsheet](https://spreadsheet.klyroo.xyz/components/), [Klyroo.Charts](https://charts.klyroo.xyz/components/), [Klyroo.Guides](https://guides.klyroo.xyz/components/), [Klyroo.Agent](https://agent.klyroo.xyz/components/).
+186 components in 9 libraries. A card opens the page of the component on the site of its library, with the live examples above their code, then its parameters, events and slots. Each library also has its own index: [Klyroo.UI](https://ui.klyroo.xyz/components/), [Klyroo.Table](https://table.klyroo.xyz/components/), [Klyroo.Form](https://form.klyroo.xyz/components/), [Klyroo.Dashboard](https://dashboard.klyroo.xyz/components/), [Klyroo.Display](https://display.klyroo.xyz/components/), [Klyroo.Spreadsheet](https://spreadsheet.klyroo.xyz/components/), [Klyroo.Charts](https://charts.klyroo.xyz/components/), [Klyroo.Guides](https://guides.klyroo.xyz/components/), [Klyroo.Agent](https://agent.klyroo.xyz/components/).
 
 ## Klyroo.UI: Elements
 
 - [Button](https://ui.klyroo.xyz/components/button/)\
   A button, or a link styled as one, in every color and variant.
+- [CopyButton](https://ui.klyroo.xyz/components/copy-button/)\
+  A button that copies a text, shows a check mark for two seconds and announces the copy to a screen reader.
 - [Badge](https://ui.klyroo.xyz/components/badge/)\
   A short label for a status, a count or a category.
 - [Avatar](https://ui.klyroo.xyz/components/avatar/)\
@@ -67,6 +69,8 @@
   A month grid following the WAI-ARIA date picker pattern: arrow keys, Page Up/Down, Home and End, in single, multiple or range mode.
 - [InputDate](https://ui.klyroo.xyz/components/input-date/)\
   A date field typed in segments with a calendar popover.
+- [DateRangePicker](https://ui.klyroo.xyz/components/date-range-picker/)\
+  A field for a period: two typed dates, a calendar and ready-made periods.
 - [InputTime](https://ui.klyroo.xyz/components/input-time/)\
   A time field made of spinbutton segments, with a 12 or 24 hour clock taken from the culture.
 - [ColorPicker](https://ui.klyroo.xyz/components/color-picker/)\
@@ -170,6 +174,8 @@
 
 - [Table](https://ui.klyroo.xyz/components/table/)\
   A data table with sortable columns.
+- [Scheduler](https://ui.klyroo.xyz/components/scheduler/)\
+  A calendar of your events by month, week or day, or as a list.
 - [Carousel](https://ui.klyroo.xyz/components/carousel/)\
   Slides in a scroll-snap viewport with previous and next buttons, a slide picker and optional autoplay that can be paused.
 

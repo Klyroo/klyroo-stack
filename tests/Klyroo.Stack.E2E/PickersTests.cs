@@ -4,7 +4,7 @@ namespace Klyroo.Stack.E2E;
 
 public class PickersTests(PlaygroundServer server) : PlaygroundTest(server)
 {
-    private static readonly string[] Slugs = ["calendar", "input-date", "input-time", "color-picker", "file-upload", "carousel"];
+    private static readonly string[] Slugs = ["calendar", "input-date", "input-time", "color-picker", "file-upload", "carousel", "date-range-picker", "copy-button", "scheduler"];
 
     public static TheoryData<string, string> EverySlugInEveryMode()
     {

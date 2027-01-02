@@ -1,0 +1,47 @@
+<div class="flex w-full max-w-lg flex-col gap-4" data-testid="form-loaded-options">
+    <KlyFormEngine TModel="Trip" Form="_form" Model="_trip" OnSubmit="Booked" />
+    @if (_booked is not null)
+    {
+        <p class="m-0 text-sm text-(--klyroo-text-muted)" data-testid="form-loaded-options-result">@_booked</p>
+    }
+</div>
+
+@code {
+    private readonly Trip _trip = new() { Country = "FR", City = "lyon" };
+    private readonly FormController<Trip> _form;
+    private string? _booked;
+
+    public FormEngineLoadedOptionsExample() => _form = new(Schema, _trip);
+
+    private static readonly FormSchema<Trip> Schema = FormSchema.For<Trip>(s =>
+    {
+        s.FormKey = "trip";
+        s.SubmitLabel = "Book";
+        var country = s.Field(m => m.Country, f => f.Options([new("FR", "France"), new("IT", "Italy"), new("XX", "A country whose server is down")]));
+        // Loads when the field is shown, and again when the country changes. France is asked for once: its cities are kept.
+        s.Field(m => m.City, f => f
+            .Required()
+            .OptionsAsync((form, ct) => LoadCitiesAsync(form.Get(country), ct))
+            .DependsOn(country));
+    });
+
+    // Stands for your API.
+    private static async ValueTask<IReadOnlyList<FormOption<string>>> LoadCitiesAsync(string? country, CancellationToken cancellationToken)
+    {
+        await Task.Delay(700, cancellationToken);
+        return country switch
+        {
+            "FR" => [new("paris", "Paris"), new("lyon", "Lyon"), new("lille", "Lille")],
+            "IT" => [new("rome", "Rome"), new("milan", "Milan"), new("turin", "Turin")],
+            _ => throw new HttpRequestException("The service did not answer."),
+        };
+    }
+
+    private void Booked(Trip trip) => _booked = $"Booked: {trip.City}, {trip.Country}";
+
+    public sealed class Trip
+    {
+        public string Country { get; set; } = "";
+        public string City { get; set; } = "";
+    }
+}

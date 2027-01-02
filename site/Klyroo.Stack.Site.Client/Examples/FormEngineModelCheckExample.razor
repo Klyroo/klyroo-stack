@@ -1,0 +1,43 @@
+<div class="flex w-full max-w-lg flex-col gap-4" data-testid="form-model-check">
+    <KlyFormEngine TModel="Booking" Schema="Schema" Model="_booking" OnSubmit="Booked" />
+    @if (_booked is not null)
+    {
+        <p class="m-0 text-sm text-(--klyroo-text-muted)">@_booked</p>
+    }
+</div>
+
+@code {
+    private readonly Booking _booking = new() { Rooms = 5 };
+    private string? _booked;
+
+    private static readonly FormSchema<Booking> Schema = FormSchema.For<Booking>(s =>
+    {
+        s.FormKey = "booking";
+        s.SubmitLabel = "Book";
+        s.Field(m => m.Guests, f => f.Range(1, 20));
+        s.Field(m => m.Rooms, f => f.Range(1, 20).Help("Three rooms are free"));
+        s.Validate((booking, errors) =>
+        {
+            if (booking.Rooms > booking.Guests) errors.Add(m => m.Rooms, "There are more rooms than guests");
+        });
+        // Asked only once everything else is right. In an app: s.ValidateWith<RoomValidator>(), with your services in its constructor.
+        s.ValidateWith(new RoomValidator());
+    });
+
+    private void Booked(Booking booking) => _booked = $"{booking.Rooms} rooms booked.";
+
+    private sealed class RoomValidator : IFormValidator<Booking>
+    {
+        public async ValueTask ValidateAsync(Booking model, FormModelErrors<Booking> errors, CancellationToken cancellationToken)
+        {
+            await Task.Delay(400, cancellationToken);
+            if (model.Rooms > 3) errors.Add(m => m.Rooms, "Only three rooms are free");
+        }
+    }
+
+    public sealed class Booking
+    {
+        public int Guests { get; set; } = 4;
+        public int Rooms { get; set; } = 1;
+    }
+}
