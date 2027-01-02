@@ -103,7 +103,7 @@ get_wave_repos() {
 # NuGet packages (lowercased for v3-flatcontainer) that downstream waves depend on for each repo.
 nuget_packages_for_repo() {
   case "$1" in
-    klyroo-ui)          echo "klyroo.ui" ;;
+    klyroo-ui)          echo "klyroo.ui.tokens klyroo.ui" ;;
     klyroo-hotkey)      echo "klyroo.hotkey" ;;
     klyroo-query)       echo "klyroo.query.core klyroo.query" ;;
     klyroo-db)          echo "klyroo.db.core klyroo.db" ;;
