@@ -7,6 +7,10 @@ The format is based on [Keep a Changelog](https://keepachangelog.com/en/1.1.0/),
 
 ## [Unreleased]
 
+### Fixed
+
+- `build/tag-release.sh --push --wait-nuget` pushes every tag, then follows the publication. It waited for the packages of a wave before it pushed the next tags, which the releases of that wave were waiting for.
+
 ## [0.2.0-preview.1]
 
 ### Added

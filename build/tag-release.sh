@@ -1,12 +1,14 @@
 #!/usr/bin/env bash
 # Checks that all thirteen Klyroo repositories are ready to release the same version, then (with --tag) creates the
 # annotated v<version> tag in each of them in topological dependency wave order, and (with --push) pushes the tags
-# wave by wave to origin to trigger each repository's OIDC + SLSA provenance release workflow.
+# to origin to trigger each repository's OIDC + SLSA provenance release workflow. All the tags go at once: a release
+# builds its siblings from source at the same tag, and it gives up when one has no tag after about 15 minutes.
+# Approve the publications in wave order, so that each package finds the ones it depends on.
 #
 #   build/tag-release.sh                       check only (dry-run)
 #   build/tag-release.sh --tag                 check, then create local annotated tags (does not push)
-#   build/tag-release.sh --push                check, tag, and push wave by wave in topological order
-#   build/tag-release.sh --push --wait-nuget   also wait for each wave's NuGet packages to appear before pushing the next wave
+#   build/tag-release.sh --push                check, tag, and push every tag
+#   build/tag-release.sh --push --wait-nuget   then follow the publication: wait for the NuGet packages, wave by wave
 set -euo pipefail
 
 usage() {
@@ -16,9 +18,10 @@ usage: tag-release.sh [--dry-run|--tag|--push] [--wait-nuget] [--nuget-timeout <
 Options:
   --dry-run                Validate all 13 repositories and print the wave plan (default).
   --tag                    Validate and create local annotated v<version> tags in all 13 repositories.
-  --push                   Validate, tag, and push tags wave by wave in topological dependency order.
-  --wait-nuget             When used with --push, poll the NuGet v3 flat container index for every
-                           package published by the current wave before pushing the next wave.
+  --push                   Validate, tag, and push every tag. The release workflows wait for each other's tag.
+  --wait-nuget             When used with --push, poll the NuGet v3 flat container index after the
+                           push, wave by wave, until every package is there. Approve the releases
+                           meanwhile.
   --nuget-timeout <sec>    Max seconds to wait per wave with --wait-nuget (default: 900).
   --nuget-interval <sec>   Polling interval in seconds with --wait-nuget (default: 15).
   -h, --help               Show this help text.
@@ -230,14 +233,18 @@ if [[ "$mode" == "push" ]]; then
       echo "Pushing $tag to $r..."
       git -C "$root/$r" push origin "$tag"
     done
-    if [[ "$wait_nuget" -eq 1 && "$w" -lt $((wave_count - 1)) ]]; then
-      wait_for_wave_nuget "$w" "${w_repos[@]}"
-    fi
   done
-  echo "Pushed $tag to all ${#repos[@]} repositories in topological wave order."
+  echo "Pushed $tag to all ${#repos[@]} repositories. Approve the releases in this order:"
+  print_waves
+  if [[ "$wait_nuget" -eq 1 ]]; then
+    for ((w = 0; w < wave_count; w++)); do
+      mapfile -t w_repos < <(get_wave_repos "$w")
+      wait_for_wave_nuget "$w" "${w_repos[@]}"
+    done
+  fi
 else
   echo "Nothing was pushed. Release wave order:"
   print_waves
-  echo "To push wave by wave (or rerun with --push --wait-nuget):"
+  echo "To push them, all at once:"
   echo "  for r in ${repos[*]}; do git -C \"$root/\$r\" push origin $tag; done"
 fi
