@@ -1,5 +1,5 @@
-@* Rendering markdown is up to the app: render the text with Markdig (Markdown.ToHtml) and give the result as ChildContent
-   with a MarkupString. Here the content is plain markup. *@
+@* An answer in Markdown goes in the Markdown parameter: AddKlyrooUi(o => o.RenderMarkdown = ...) says how it becomes HTML.
+   Here the content is plain markup. *@
 <div class="flex w-full max-w-xl flex-col gap-4" data-testid="chat-message-example">
     <KlyChatMessage Role="KlyChatRole.System" Text="Today, 9:41" />
     <KlyChatMessage Role="KlyChatRole.User" Text="How do I stream a reply in Blazor?" data-testid="chat-message-user" />

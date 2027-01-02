@@ -1,0 +1,31 @@
+<KlyScheduler AriaLabel="Shifts" Items="_shifts" Start="s => s.From" End="s => s.To" Title="s => s.Person" OnPeriodChanged="Load"
+              View="KlySchedulerView.Week" Views="Views" Date="new DateOnly(2026, 11, 19)" Now="new DateTime(2026, 11, 19, 10, 20, 0)"
+              StartHour="6" EndHour="20" data-testid="scheduler-load">
+    <EventTemplate>
+        <span class="truncate font-medium">@context.Person</span>
+        <span class="truncate">@context.Role</span>
+    </EventTemplate>
+    <Actions>
+        <KlyBadge Label="@($"{_shifts.Count} shifts")" Variant="KlyVariant.Subtle" Color="KlyColor.Neutral" data-testid="shift-count" />
+    </Actions>
+</KlyScheduler>
+
+@code {
+    private static readonly KlySchedulerView[] Views = [KlySchedulerView.Week, KlySchedulerView.Day];
+
+    private List<Shift> _shifts = [];
+
+    // Called with the days shown, at first and after each move: query the events of those days only.
+    private void Load(KlySchedulerPeriod period)
+    {
+        _shifts = [];
+        for (var day = period.Start; day <= period.End; day = day.AddDays(1))
+        {
+            if (day.DayOfWeek == DayOfWeek.Sunday) continue;
+            _shifts.Add(new("Ada", "Morning desk", day.ToDateTime(new(7, 0)), day.ToDateTime(new(13, 0))));
+            _shifts.Add(new("Grace", "Afternoon desk", day.ToDateTime(new(12, 30)), day.ToDateTime(new(18, 30))));
+        }
+    }
+
+    private sealed record Shift(string Person, string Role, DateTime From, DateTime To);
+}

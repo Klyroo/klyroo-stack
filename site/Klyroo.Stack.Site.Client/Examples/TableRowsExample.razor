@@ -1,0 +1,32 @@
+<div class="flex w-full flex-col gap-3">
+    <KlyTable TItem="Invoice" Items="Invoices" Caption="Invoices" @bind-Sort="_sort" OnRowClick="@(i => _opened = i.Number)" Class="rounded-xl border border-(--klyroo-border)" data-testid="invoices">
+        <KlyColumn Title="Number" Field="i => i.Number" Sortable Mono />
+        <KlyColumn Title="Customer" Field="i => i.Customer" Sortable />
+        <KlyColumn Title="Due" Field="i => i.Due" Format="d MMM yyyy" Sortable />
+        <KlyColumn Title="Amount" Field="i => i.Amount" Format="C2" Culture="@Dollars" Numeric Sortable />
+        <KlyTemplateColumn TItem="Invoice" Title="Copy">
+            <Template>
+                <KlyCopyButton Value="@context.Number" Size="KlySize.Sm" aria-label="@($"Copy {context.Number}")" />
+            </Template>
+        </KlyTemplateColumn>
+    </KlyTable>
+    <p class="text-sm text-(--klyroo-text-muted)" role="status" data-testid="invoices-state">
+        Opened: @(_opened ?? "none"). Order: @(_sort is null ? "as given" : $"{_sort.Column}{(_sort.Descending ? ", descending" : "")}").
+    </p>
+</div>
+
+@code {
+    private static readonly System.Globalization.CultureInfo Dollars = System.Globalization.CultureInfo.GetCultureInfo("en-US");
+
+    private string? _opened;
+    private KlyTableSort? _sort = new("Due");
+
+    private static readonly Invoice[] Invoices =
+    [
+        new("INV-204", "Northwind", new(2026, 12, 4), 1280m),
+        new("INV-201", "Contoso", new(2026, 11, 20), 420.5m),
+        new("INV-203", "Fabrikam", new(2026, 11, 28), 96m),
+    ];
+
+    private sealed record Invoice(string Number, string Customer, DateOnly Due, decimal Amount);
+}

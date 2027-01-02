@@ -1,0 +1,38 @@
+<div class="flex w-full flex-col gap-3">
+    <KlyScheduler TEvent="Meeting" AriaLabel="Meetings" Items="_meetings" Start="m => m.Start" End="m => m.End" Title="m => m.Title" EventColor="m => m.Color"
+                  @bind-View="_view" @bind-Date="_date" Now="new DateTime(2026, 11, 19, 10, 20, 0)"
+                  OnEventClick="@(m => _last = $"Opened {m.Title}")" OnSlotClick="Add" data-testid="scheduler" />
+    <p class="text-sm text-(--klyroo-text-muted)" role="status" data-testid="scheduler-state">@_last</p>
+</div>
+
+@code {
+    private KlySchedulerView _view = KlySchedulerView.Month;
+    private DateOnly? _date = new DateOnly(2026, 11, 19);
+    private string _last = "Choose an event, or an empty day or time to add one.";
+
+    private readonly List<Meeting> _meetings =
+    [
+        new("Team offsite", At(4), At(7), KlyColor.Info),
+        new("Release freeze", At(16), At(21), KlyColor.Warning),
+        new("Public holiday", At(11), null, KlyColor.Success),
+        new("Standup", At(16, 9), At(16, 9, 15)),
+        new("Design review", At(17, 10), At(17, 11, 30), KlyColor.Secondary),
+        new("Standup", At(18, 9), At(18, 9, 15)),
+        new("Customer call", At(19, 9), At(19, 10), KlyColor.Info),
+        new("Roadmap", At(19, 9, 30), At(19, 11)),
+        new("Interview", At(19, 14), At(19, 15), KlyColor.Secondary),
+        new("Retrospective", At(19, 16), At(19, 17)),
+        new("Deploy to production", At(20, 11), At(20, 12), KlyColor.Error),
+        new("One to one", At(25, 15), At(25, 15, 30)),
+    ];
+
+    private static DateTime At(int day, int hour = 0, int minute = 0) => new(2026, 11, day, hour, minute, 0);
+
+    private void Add(KlySchedulerSlot slot)
+    {
+        _meetings.Add(new("New event", slot.Start, slot.End, KlyColor.Success));
+        _last = slot.AllDay ? $"Added on {slot.Start:yyyy-MM-dd}" : $"Added on {slot.Start:yyyy-MM-dd} at {slot.Start:HH:mm}";
+    }
+
+    private sealed record Meeting(string Title, DateTime Start, DateTime? End, KlyColor? Color = null);
+}

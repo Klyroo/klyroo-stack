@@ -1,0 +1,38 @@
+@using System.ComponentModel.DataAnnotations
+
+<EditForm Model="Model" FormName="stay" OnValidSubmit="Save" class="flex w-full max-w-sm flex-col items-start gap-3">
+    <DataAnnotationsValidator />
+    <KlyFormField Label="Stay" Description="Arrival and departure." Field="FieldIdentifier.Create(() => Model!.Stay)" class="w-full">
+        <KlyDateRangePicker @bind-Value="Model!.Stay" Min="new DateOnly(2026, 11, 1)" data-testid="stay" />
+    </KlyFormField>
+    <KlyButton Type="KlyButtonType.Submit" Label="Book" />
+    @if (_saved)
+    {
+        <p role="status" class="text-sm text-(--klyroo-success-text)" data-testid="stay-saved">Booked: @Model!.Stay?.Start?.ToString("yyyy-MM-dd") to @Model.Stay?.End?.ToString("yyyy-MM-dd")</p>
+    }
+</EditForm>
+
+@code {
+    [SupplyParameterFromForm(FormName = "stay")]
+    private Booking? Model { get; set; }
+
+    private bool _saved;
+
+    protected override void OnInitialized() => Model ??= new();
+
+    private void Save() => _saved = true;
+
+    private sealed class Booking : IValidatableObject
+    {
+        public KlyDateRange? Stay { get; set; }
+
+        // A static page posts the dates as the browser sends them: check both, and their order, on the server.
+        public IEnumerable<ValidationResult> Validate(ValidationContext context)
+        {
+            if (Stay is not { Start: { } start, End: { } end })
+                yield return new("Choose both dates.", [nameof(Stay)]);
+            else if (end <= start)
+                yield return new("Leave at least one day after you arrive.", [nameof(Stay)]);
+        }
+    }
+}

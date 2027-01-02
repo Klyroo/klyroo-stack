@@ -1,0 +1,22 @@
+<div class="flex w-full max-w-sm flex-col gap-3">
+    <KlyFormField Label="Reporting period">
+        <KlyDateRangePicker @bind-Value="_period" Max="Today" Presets="Periods" Clearable data-testid="period" />
+    </KlyFormField>
+    <p class="text-sm text-(--klyroo-text-muted)" data-testid="period-state">
+        Selected: @(_period is null ? "none" : $"{_period.Start:yyyy-MM-dd} to {_period.End:yyyy-MM-dd}")
+    </p>
+</div>
+
+@code {
+    private static readonly DateOnly Today = new(2026, 11, 19);
+
+    private static readonly KlyDateRangePreset[] Periods =
+    [
+        new("Last 7 days", new(Today.AddDays(-6), Today)),
+        new("Last 30 days", new(Today.AddDays(-29), Today)),
+        new("This month", new(new(2026, 11, 1), Today)),
+        new("Last month", new(new(2026, 10, 1), new(2026, 10, 31))),
+    ];
+
+    private KlyDateRange? _period = new(new(2026, 11, 2), new(2026, 11, 13));
+}

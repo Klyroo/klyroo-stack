@@ -268,8 +268,8 @@ public class ContentTests(PlaygroundServer server) : PlaygroundTest(server)
 
         var previous = Surround.GetByRole(AriaRole.Link).Filter(new() { HasText = "Previous" });
         var next = Surround.GetByRole(AriaRole.Link).Filter(new() { HasText = "Next" });
-        await Assertions.Expect(previous).ToContainTextAsync("Button");
-        await Assertions.Expect(previous).ToHaveAttributeAsync("href", $"/{mode}/components/button");
+        await Assertions.Expect(previous).ToContainTextAsync("CopyButton");
+        await Assertions.Expect(previous).ToHaveAttributeAsync("href", $"/{mode}/components/copy-button");
         await Assertions.Expect(previous).ToHaveAttributeAsync("rel", "prev");
         await Assertions.Expect(next).ToContainTextAsync("Avatar");
         await Assertions.Expect(next).ToContainTextAsync("An image of a person");

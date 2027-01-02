@@ -1,0 +1,18 @@
+<div class="flex w-full max-w-md flex-col gap-4">
+    <div class="flex items-center justify-between gap-2 rounded-(--klyroo-radius) border border-(--klyroo-border) py-1 ps-3 pe-1">
+        <code class="truncate font-mono text-sm">@Command</code>
+        <KlyCopyButton Value="@Command" aria-label="Copy the command" data-testid="copy-command" />
+    </div>
+    <div class="flex flex-wrap items-center gap-2">
+        <KlyCopyButton Value="https://klyroo.xyz/docs" Label="Copy the link" Variant="KlyButtonVariant.Outline" Size="KlySize.Sm"
+                       OnCopied="() => _copies++" data-testid="copy-link" />
+        <KlyCopyButton Value="@null" Label="Nothing to copy" Variant="KlyButtonVariant.Outline" Size="KlySize.Sm" />
+    </div>
+    <p class="text-sm text-(--klyroo-text-muted)" data-testid="copy-count">The link was copied @_copies times.</p>
+</div>
+
+@code {
+    private const string Command = "dotnet add package Klyroo.UI";
+
+    private int _copies;
+}

@@ -6,7 +6,7 @@ public static partial class Catalog
 {
     private static readonly ComponentDoc[] Chat =
     [
-        new("chat-message", "ChatMessage", "Chat", "One message of a conversation, with an avatar, a surface, a header, attachments and actions. It renders the markup or text you give it: markdown is the app's job (render it with Markdig and pass the HTML as content).",
+        new("chat-message", "ChatMessage", "Chat", "One message of a conversation, with an avatar, a surface, a header, attachments and actions. It renders the markup or the text you give it, or Markdown with the renderer you choose in AddKlyrooUi.",
             [new("Roles and variants", typeof(Examples.ChatMessageExample), "A user message sits on the right with a soft surface, the others on the left with none. A message that is still arriving is marked busy, so it is announced once it is complete."),
              new("Files and actions", typeof(Examples.ChatMessageActionsExample), "Header and Files above the text, Actions below it.")],
             [typeof(KlyChatMessage)]),

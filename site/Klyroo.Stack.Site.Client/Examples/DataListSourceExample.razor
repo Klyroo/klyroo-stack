@@ -1,0 +1,31 @@
+@using Klyroo.Query
+
+@* One object holds the schema, loads the rows and says when they changed. The button knows the source and not the list, as a form in another component would. *@
+<div class="flex w-full flex-col gap-3" data-testid="list-source">
+    <div>
+        <KlyButton Label="Add an invoice" OnClick="Add" />
+    </div>
+    <KlyDataList TItem="Invoice" Label="Invoices from a source" Source="_source" UrlKey="src">
+        <KlyDataListResultCount />
+        <KlyDataListTable Caption="Invoices from a source">
+            <KlyDataListFieldColumn Field="id" Title="No." Align="DataListAlign.End" />
+            <KlyDataListFieldColumn Field="customer" />
+            <KlyDataListFieldColumn Field="amount" Align="DataListAlign.End" Format="C2" />
+        </KlyDataListTable>
+        <KlyDataListPagination />
+    </KlyDataList>
+</div>
+
+@code {
+    private readonly List<Invoice> _rows = [.. InvoiceData.All.Take(4)];
+    private readonly DataListSource<Invoice> _source;
+
+    public DataListSourceExample() => _source = DataListSource.FromItems(InvoiceData.Schema, _rows);
+
+    private void Add()
+    {
+        _rows.Add(InvoiceData.All[_rows.Count % InvoiceData.All.Length] with { Id = _rows.Count + 1 });
+        // Every list that shows this source loads its page again, and keeps its sort, its page and its selection.
+        _source.NotifyChanged();
+    }
+}

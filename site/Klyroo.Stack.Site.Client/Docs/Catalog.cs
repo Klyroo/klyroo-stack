@@ -24,6 +24,9 @@ public static partial class Catalog
             [new("Variants", typeof(Examples.ButtonVariantsExample)), new("Sizes and icons", typeof(Examples.ButtonSizesExample)),
              new("States", typeof(Examples.ButtonStatesExample), "A button with OnClick stays disabled until the page is interactive.")],
             [typeof(KlyButton)]),
+        new("copy-button", "CopyButton", "Elements", "A button that copies a text, shows a check mark for two seconds and announces the copy to a screen reader.",
+            [new("With and without a label", typeof(Examples.CopyButtonExample), "The browser copies, so the button works on a static page too; only OnCopied needs an interactive one.")],
+            [typeof(KlyCopyButton)]),
         new("badge", "Badge", "Elements", "A short label for a status, a count or a category.",
             [new("Variants", typeof(Examples.BadgeExample))], [typeof(KlyBadge)]),
         new("avatar", "Avatar", "Elements", "An image of a person, falling back to initials when there is none or it fails to load.",
@@ -84,7 +87,13 @@ public static partial class Catalog
              new("Text and DefaultOpen", typeof(Examples.AccordionTextExample), "An item takes a Text instead of content, and DefaultOpen opens it first (the first such item only, without Multiple).")], [typeof(KlyAccordion)]),
         new("table", "Table", "Data", "A data table with sortable columns.",
             [new("Sortable table", typeof(Examples.TableExample)),
-             new("Footer, alignment and Show more", typeof(Examples.TableFooterExample), "Every kind of column (KlyColumnBase) takes a Footer (or a FooterTemplate), Align, Numeric and Mono; Max with Step cuts the rows behind a Show more button.")], [typeof(KlyTable<object>), typeof(KlyColumn<object, object>), typeof(KlyTemplateColumn<object>)]),
+             new("Footer, alignment and Show more", typeof(Examples.TableFooterExample), "Every kind of column (KlyColumnBase) takes a Footer (or a FooterTemplate), Align, Numeric and Mono; Max with Step cuts the rows behind a Show more button."),
+             new("Rows to open, and the order bound", typeof(Examples.TableRowsExample), "OnRowClick makes a row open with a click, Enter or Space; a button inside the row keeps its own click. Sort binds the order, Format writes the values, and ManualSort leaves the sorting to your query.")],
+            [typeof(KlyTable<object>), typeof(KlyColumn<object, object>), typeof(KlyTemplateColumn<object>), typeof(KlyTableSort)]),
+        new("scheduler", "Scheduler", "Data", "A calendar of your events by month, week or day, or as a list.",
+            [new("Views, events and empty times", typeof(Examples.SchedulerExample), "Choose an event to open it, or an empty day or time to add one. The empty times are one tab stop, and the arrow keys move between them. The times are shown as given: convert them to the time zone of the reader first."),
+             new("Load the period shown", typeof(Examples.SchedulerLoadExample), "OnPeriodChanged gives the first and the last day shown, so a query reads those days only. EventTemplate draws an event your way.")],
+            [typeof(KlyScheduler<object>), typeof(KlySchedulerView), typeof(KlySchedulerPeriod), typeof(KlySchedulerSlot)]),
     ];
 
     public static ComponentDoc? Find(string slug) => Components.FirstOrDefault(c => c.Slug == slug);

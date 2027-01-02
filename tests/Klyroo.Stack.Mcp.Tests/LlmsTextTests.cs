@@ -26,7 +26,7 @@ public partial class LlmsTextTests
     public void Index_stays_a_short_overview()
     {
         // Roughly 5K tokens in Nuxt UI; ours lists one line per component, and the components of the sister libraries add theirs.
-        Assert.True(Index.Length < 40_000, $"llms.txt is {Index.Length} characters");
+        Assert.True(Index.Length < 42_000, $"llms.txt is {Index.Length} characters");
         Assert.DoesNotContain("```", Index);
     }
 

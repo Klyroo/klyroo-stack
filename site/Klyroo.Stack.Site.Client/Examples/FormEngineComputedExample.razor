@@ -1,0 +1,41 @@
+<div class="w-full max-w-2xl" data-testid="form-computed">
+    <KlyFormEngine Schema="Schema" Model="_invoice" />
+</div>
+
+@code {
+    private readonly Invoice _invoice = new() { Lines = [new() { Item = "Desk", Quantity = 2, Price = 150m }, new() { Item = "Lamp", Price = 40m }] };
+
+    private static readonly FormSchema<Invoice> Schema = FormSchema.For<Invoice>(s =>
+    {
+        s.FormKey = "invoice";
+        s.Title = "New invoice";
+        s.SubmitLabel = "Send invoice";
+        FormField<InvoiceLine, decimal> amount = null!;
+        var lines = s.List(m => m.Lines, row =>
+        {
+            row.Field(l => l.Item, f => f.Required());
+            var quantity = row.Field(l => l.Quantity, f => f.Range(1, 99));
+            var price = row.Field(l => l.Price);
+            amount = row.Field(l => l.Amount, f => f.Computed((line, form) => line.Get(quantity) * line.Get(price)));
+        }, addLabel: "Add line");
+        var shipping = s.Field(m => m.Shipping);
+        s.Field(m => m.Total, f => f
+            .Computed(form => form.Rows(lines).Sum(line => line.Get(amount)) + form.Get(shipping))
+            .Rule(total => total <= 1000m, "Ask a manager to approve more than 1,000"));
+    });
+
+    public sealed class Invoice
+    {
+        public List<InvoiceLine> Lines { get; set; } = [];
+        public decimal Shipping { get; set; } = 10m;
+        public decimal Total { get; set; }
+    }
+
+    public sealed class InvoiceLine
+    {
+        public string Item { get; set; } = "";
+        public int Quantity { get; set; } = 1;
+        public decimal Price { get; set; }
+        public decimal Amount { get; set; }
+    }
+}

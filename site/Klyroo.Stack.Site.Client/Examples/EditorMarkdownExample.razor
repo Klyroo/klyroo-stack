@@ -1,0 +1,32 @@
+<div class="flex w-full max-w-2xl flex-col gap-3">
+    <KlyFormField Label="Comment" Help="Saved as Markdown.">
+        <KlyEditor @bind-Value="_markdown" Format="KlyEditorFormat.Markdown" data-testid="markdown-editor">
+            <KlyEditorToolbar />
+            <KlyEditorMentionMenu Items="People" />
+        </KlyEditor>
+    </KlyFormField>
+    <pre class="overflow-x-auto font-mono text-xs text-(--klyroo-text-muted)" data-testid="markdown-source">@_markdown</pre>
+</div>
+
+@code {
+    private string? _markdown =
+        """
+        ## Release 1.0
+
+        The **API freeze** starts on Monday:
+
+        - [x] Publish the preview
+        - [ ] Write the migration guide
+
+        | Library | State  |
+        | ------- | ------ |
+        | UI      | Frozen |
+        | Query   | Frozen |
+        """;
+
+    private static readonly EditorMentionItem[] People =
+    [
+        new("ada", "Ada Lovelace") { Description = "Mathematician" },
+        new("grace", "Grace Hopper") { Description = "Rear admiral" },
+    ];
+}
